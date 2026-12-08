@@ -3,6 +3,7 @@
 
 mod inertia;
 mod refresh;
+mod uploads;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -59,6 +60,7 @@ impl<U: HasPanelUser> Panel<U> {
             });
 
             refresh::routes(route, &panel);
+            uploads::routes(route, &panel);
 
             let p = panel.clone();
             route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {

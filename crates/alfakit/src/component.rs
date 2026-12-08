@@ -85,6 +85,19 @@ pub trait Field: Component {
         None
     }
 
+    /// Loads what the field shows before the form is built (file sizes and URLs).
+    fn load(&self, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<()>> {
+        let _ = scope;
+        Box::pin(async { Ok(()) })
+    }
+
+    /// Finishes a validated, dehydrated value before it is saved (moves uploaded files into
+    /// place). `None` leaves the column out.
+    fn save(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Option<Value>>> {
+        let _ = scope;
+        Box::pin(async move { Ok(Some(value)) })
+    }
+
     /// Receives the options loaded for [`Field::options_relationship`].
     fn options_loaded(&self, options: Vec<(Value, String)>) {
         let _ = options;

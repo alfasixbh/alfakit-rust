@@ -8,6 +8,7 @@ mod base;
 mod choices;
 mod collections;
 pub mod dates;
+pub mod file_upload;
 mod hidden;
 mod icon_picker;
 mod lucide;
@@ -27,6 +28,7 @@ pub use affixes::Affixes;
 pub use base::{ExtraRule, FieldBase, Flag, SlotItem, StateCallback, breakpoints, columns, label_from_name, number};
 pub use choices::{CheckboxList, Radio, ToggleButtons};
 pub use collections::{KeyValue, TagsInput};
+pub use file_upload::FileUpload;
 pub use hidden::Hidden;
 pub use icon_picker::IconPicker;
 pub use options::{OptionEntry, Options, OptionsQuery, OptionsSearch};
@@ -94,6 +96,8 @@ impl Form {
                 let options = source.options(relation, None, 1000).await?;
                 field.options_loaded(options);
             }
+
+            field.load(scope.clone()).await?;
         }
 
         Ok(())
@@ -212,7 +216,20 @@ impl Form {
             return Ok(Err(errors));
         }
 
-        Ok(Ok(self.dehydrated(&data, scope)))
+        let mut values = self.dehydrated(&data, scope);
+
+        for field in self.fields(scope) {
+            let path = field.state_path();
+
+            if let Some(value) = state::get_path(&values, path).cloned() {
+                match field.save(value, scope.clone()).await? {
+                    Some(value) => state::set_path(&mut values, path, value),
+                    None => state::forget_path(&mut values, path),
+                }
+            }
+        }
+
+        Ok(Ok(values))
     }
 }
 

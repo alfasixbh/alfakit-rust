@@ -81,6 +81,10 @@ impl Resource for ShowcaseResource {
                 CodeEditor::make("snippet").language("json").column_span_full(),
                 TextInput::make("translations").label("Title translations").translatable(["en", "ar"]),
             ]),
+            Section::make("Files").columns(2).schema(schema![
+                FileUpload::make("cover").image().disk("public").directory("covers"),
+                FileUpload::make("attachments").multiple().directory("attachments").max_files(3).accepted_file_types(["application/pdf", "text/plain"]),
+            ]),
             Section::make("Lists").schema(schema![
                 Repeater::make("items")
                     .schema(schema![TextInput::make("name").required(), TextInput::make("qty").integer()])

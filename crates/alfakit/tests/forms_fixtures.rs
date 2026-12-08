@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block"];
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block", "FileUpload"];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -31,6 +31,10 @@ const SKIPPED: &[(&str, &str)] = &[
     ("Repeater/defer_loading_placeholder", "deferLoading() needs the deferred schema endpoint (layout area)"),
     ("Builder/customised_item_actions", "customised item actions are action schemas (actions area)"),
     ("Builder/defer_loading_placeholder", "deferLoading() needs the deferred schema endpoint (layout area)"),
+    ("FileUpload/with_stored_files", "stored file URLs and sizes come from the disk (load hook); covered in the browser test"),
+    ("FileUpload/stored_file_with_name_map", "storeFileNamesIn() is not ported"),
+    ("FileUpload/stored_file_on_disk", "stored file URLs and sizes come from the disk (load hook); covered in the browser test"),
+    ("FileUpload/stored_file_without_information", "openable/downloadable URL callbacks are not ported; files load from the disk"),
     ("KeyValue/custom_item_actions", "customised item actions are action schemas (actions area)"),
 ];
 
@@ -493,6 +497,61 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ])]),
         ("Block", "preview_component") => c(schema![
             Builder::make("content").block_previews(false).blocks(vec![Block::make("quote").schema(schema![TextInput::make("text")]).preview_component("QuotePreview")])
+        ]),
+
+        // ------------------------------------------------------------ FileUpload
+        ("FileUpload", "bare") => c(schema![FileUpload::make("attachment")]),
+        ("FileUpload", "image_all_options") => c(schema![
+            FileUpload::make("images")
+                .image()
+                .multiple()
+                .max_files(5)
+                .min_files(1)
+                .max_size(2048)
+                .min_size(10)
+                .accepted_file_types(["image/png", "image/jpeg"])
+                .downloadable()
+                .openable()
+                .reorderable()
+                .previewable(false)
+                .deletable(false)
+                .pasteable(false)
+                .append_files(false)
+                .panel_layout("grid")
+                .panel_aspect_ratio("16:9")
+                .image_preview_height(200)
+                .image_crop_aspect_ratio("1:1")
+                .image_resize_mode("cover")
+                .image_resize_target_width(800)
+                .image_resize_target_height(600)
+                .uploading_message("Uploading...")
+                .image_editor()
+                .image_editor_aspect_ratios(vec![Some("16:9"), Some("4:3"), None])
+                .image_dimensions(Some(100), Some(4000), None, None)
+                .max_parallel_uploads(2)
+                .remove_uploaded_file_button_position("right")
+                .upload_progress_indicator_position("left")
+                .upload_button_position("center")
+                .disk("public")
+                .directory("posts")
+        ]),
+        ("FileUpload", "image_aspect_ratio") => c(schema![FileUpload::make("photo").image().image_aspect_ratio(["16:9", "4:3"])]),
+        ("FileUpload", "automatic_resize") => c(schema![
+            FileUpload::make("photo")
+                .image()
+                .automatically_resize_images_to_width(1024)
+                .automatically_resize_images_to_height(768)
+                .automatically_resize_images_mode("contain")
+                .automatically_crop_images_to_aspect_ratio(Some("4:3"))
+        ]),
+        ("FileUpload", "avatar") => c(schema![FileUpload::make("avatar_url").avatar()]),
+        ("FileUpload", "mime_type_map") => c(schema![FileUpload::make("doc").accepted_file_types(["application/x-custom"]).mime_type_map([("cst", "application/x-custom")])]),
+        ("FileUpload", "image_editor_options") => c(schema![
+            FileUpload::make("photo").image().image_editor().image_editor_mode(2).image_editor_empty_fill_color("#000000").image_editor_viewport(1920, 1080).circle_cropper().image_editor_aspect_ratios(vec![Some("1:1")])
+        ]),
+        ("FileUpload", "temporary_upload_key") => c(schema![FileUpload::make("attachment")]).ignore_dehydrated(),
+        ("FileUpload", "positions") => c(schema![
+            FileUpload::make("attachment").upload_progress_indicator_position("right").remove_uploaded_file_button_position("left").upload_button_position("center")
         ]),
 
         _ => return None,

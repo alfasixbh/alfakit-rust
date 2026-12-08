@@ -143,6 +143,20 @@ await check('repeater and builder', async () => {
   await expectValue('blocks-0-data-text', 'Hello blocks')
 })
 
+await check('file uploads', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: png })
+  await page.getByText('cover.png').first().waitFor({ timeout: 10000 })
+  await page.locator('input[type=file]').nth(1).setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') })
+  await page.getByText('notes.txt').first().waitFor({ timeout: 10000 })
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await toast('Saved')
+  await page.reload()
+  const files = await page.locator('[data-slot="file-upload"], body').first().innerText()
+  if (!/covers\/|\.png/.test(files)) throw new Error('cover not listed after save')
+  if (!/\.txt/.test(files)) throw new Error('attachment not listed after save')
+})
+
 await check('icon picker searches on the server', async () => {
   await page.locator('#alfakit-icon').click()
   await page.getByRole('combobox', { name: 'Search icons' }).fill('rocket')
