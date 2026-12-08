@@ -2,12 +2,14 @@
 //! endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`).
 
 mod inertia;
+mod tables;
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use laravel::auth::{Auth, Authenticate};
 use laravel::axum::extract::Query as RawQuery;
+use laravel::axum::extract::RawQuery as QueryString;
 use laravel::http::{IntoResponse, Json, Redirect, Response, StatusCode};
 use laravel::inertia::Inertia;
 use laravel::prelude::*;
@@ -19,7 +21,6 @@ use crate::record::Record;
 use crate::resource::{Ability, Resource};
 use crate::scope::{Operation, PanelUser, Scope};
 use crate::support::headline;
-use crate::tables::TableState;
 use crate::token::Context;
 
 const COMPONENT: &str = "Alfakit/Page";
@@ -52,15 +53,18 @@ impl<U: HasPanelUser> Panel<U> {
             });
 
             let p = panel.clone();
-            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
-                async move { modal(&p, user.panel_user(), query).await }
+                async move { modal(&p, user.panel_user(), &session, query).await }
             });
 
+            tables::routes(route, &panel);
+
             let p = panel.clone();
-            route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+            route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, QueryString(query): QueryString, headers: laravel::axum::http::HeaderMap| {
                 let p = p.clone();
-                async move { list(&p, session, user.panel_user(), &slug, query).await }
+                let partial = headers.contains_key("x-inertia-partial-component");
+                async move { list(&p, session, user.panel_user(), &slug, query.unwrap_or_default(), partial).await }
             });
 
             let p = panel.clone();
@@ -116,23 +120,23 @@ fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resour
     vec![edit_action(move |record| format!("{base}/{}/edit", record.key_string())), delete_action()]
 }
 
-async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, query: HashMap<String, String>) -> laravel::Result<Response> {
+async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, query: String, partial: bool) -> laravel::Result<Response> {
     let resource = panel.find(slug).or_abort(404)?.clone();
     let scope = scope_for(panel, user.clone());
 
     authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
 
-    let mut table = resource.table(&scope);
-    table.record_actions = row_actions(panel, &resource, &table);
+    let table = tables::table_for(panel, &resource, &scope, &session, &user);
+    let state = tables::table_state(panel, slug, &user, &session, &table, &query, partial);
+    let mut block = table.render(&scope, &state, resource.source().as_ref()).await?;
 
-    let state = TableState::from_query(&query);
-    let list_query = table.query(&state);
-    let page = resource.source().list(list_query.clone()).await?;
+    if let Value::Object(object) = &mut block {
+        object.insert("key".into(), json!("table"));
+        object.insert("component".into(), json!("table"));
+    }
+
     let plural = resource.plural_model_label().to_owned();
     let list_url = panel.url(slug);
-    let block = table.block(&scope, &state, &page, &list_query, resource.model_label(), &plural, |record| {
-        Some(edit_url(panel, resource.as_ref(), &record.key_string()))
-    });
 
     let header_actions = if table.header_actions.is_empty() && resource.can(Ability::Create, &scope).await {
         vec![create_action(resource.model_label(), panel.url(&format!("{slug}/create")))]
@@ -152,8 +156,9 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
         "content": [block],
         "token": token,
     });
+    let url = if query.is_empty() { list_url } else { format!("{list_url}?{query}") };
 
-    render(panel, &session, &user, &request_url(&list_url, &query), page)
+    render(panel, &session, &user, &url, page)
 }
 
 async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str) -> laravel::Result<Response> {
@@ -232,28 +237,6 @@ fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser
     .into_response())
 }
 
-fn request_url(path: &str, query: &HashMap<String, String>) -> String {
-    if query.is_empty() {
-        return path.to_owned();
-    }
-
-    let mut pairs: Vec<_> = query.iter().collect();
-    pairs.sort();
-
-    let encoded: Vec<String> = pairs.iter().map(|(key, value)| format!("{}={}", encode(key), encode(value))).collect();
-
-    format!("{path}?{}", encoded.join("&"))
-}
-
-fn encode(text: &str) -> String {
-    text.bytes()
-        .map(|byte| match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (byte as char).to_string(),
-            _ => format!("%{byte:02X}"),
-        })
-        .collect()
-}
-
 // ---------------------------------------------------------------- internal endpoints
 
 fn rejected(rejection: crate::token::Rejection) -> laravel::Error {
@@ -301,6 +284,9 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
             resource.source().update(key, values).await?;
 
             ActionOutcome::notify("Saved")
+        }
+        ("list", _) if tables::is_bulk(&body) => {
+            return tables::bulk_action(panel, user, &session, &inertia, &resource, &name, &body).await;
         }
         ("list", _) => {
             // A row action names its record; the token only says which list it came from.
@@ -360,7 +346,11 @@ fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
 }
 
 /// `GET _alfakit/actions/modal`: the modal of a row action.
-async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, query: HashMap<String, String>) -> laravel::Result<Response> {
+async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, query: HashMap<String, String>) -> laravel::Result<Response> {
+    if tables::is_bulk_query(&query) {
+        return tables::bulk_modal(panel, user, session, &query).await;
+    }
+
     let context = Context::open(query.get("token").map(String::as_str), &panel.id, &user.key).map_err(rejected)?;
     let resource = panel.find(context.resource.as_deref().unwrap_or_default()).or_abort(404)?.clone();
     let key = query.get("record").cloned().or_abort(400)?;

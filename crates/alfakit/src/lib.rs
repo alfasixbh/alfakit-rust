@@ -33,13 +33,17 @@ pub use panel::{HasPanelUser, Panel};
 pub use record::Record;
 pub use resource::{Ability, Resource};
 pub use scope::{Operation, PanelUser, Scope};
-pub use source::{DataSource, TableSource};
+pub use source::{Cast, Constraint, DataSource, TableSource};
 
 /// Everything a panel definition usually needs.
 pub mod prelude {
     pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
     pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
     pub use crate::layout::{Grid, Section};
-    pub use crate::tables::{Table, TextColumn};
-    pub use crate::{Ability, Component, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, columns, schema};
+    pub use crate::tables::{
+        Average, BulkAction, BulkActionGroup, CheckboxColumn, ColorColumn, Count, Filter, Group, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
+        TextInputColumn, ToggleColumn, TrashedFilter, delete_bulk_action, force_delete_bulk_action, restore_bulk_action,
+    };
+    pub use crate::filters;
+    pub use crate::{Ability, Component, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, Cast, Constraint, columns, schema};
 }
