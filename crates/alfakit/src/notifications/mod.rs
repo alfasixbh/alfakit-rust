@@ -98,15 +98,18 @@ impl Notification {
         }
     }
 
+    /// Replaces the id.
     pub fn id(mut self, id: impl Into<String>) -> Self {
         self.id = id.into();
         self
     }
 
+    /// The id.
     pub fn get_id(&self) -> &str {
         &self.id
     }
 
+    /// The title.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
         self
@@ -124,21 +127,25 @@ impl Notification {
         self
     }
 
+    /// `success`, `warning`, `danger`, `info` or any colour: the icon colour follows it.
     pub fn status(mut self, status: impl Into<String>) -> Self {
         self.status = Some(status.into());
         self
     }
 
+    /// An icon (a Lucide name or an alias).
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// The icon's colour (default: the status).
     pub fn icon_color(mut self, color: impl Into<String>) -> Self {
         self.icon_color = Some(color.into());
         self
     }
 
+    /// The colour.
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
@@ -170,6 +177,7 @@ impl Notification {
         self
     }
 
+    /// How long the toast stays, in seconds.
     pub fn seconds(self, seconds: u64) -> Self {
         self.duration(seconds * 1000)
     }
@@ -205,10 +213,12 @@ impl Notification {
         self
     }
 
+    /// The title.
     pub fn get_title(&self) -> Option<&str> {
         self.title.as_deref()
     }
 
+    /// The status.
     pub fn get_status(&self) -> Option<&str> {
         self.status.as_deref()
     }
@@ -283,63 +293,100 @@ impl Notification {
     }
 }
 
-/// Removes what could run script from HTML another package stored: `<script>` and `<style>`
-/// elements, event handler attributes and `javascript:` links.
+/// Tags kept in HTML another package stored (all without attributes, but a safe `href`).
+const ALLOWED_TAGS: &[&str] = &["a", "b", "br", "code", "em", "i", "li", "ol", "p", "pre", "s", "small", "span", "strong", "u", "ul"];
+
+/// Elements removed with their content.
+const REMOVED_ELEMENTS: &[&str] = &["script", "style", "iframe", "object", "embed", "template", "textarea", "title", "noscript"];
+
+/// HTML another package stored, made safe to show: elements that run or hide content are
+/// removed with their content, other tags are rebuilt from an allowlist without attributes
+/// (links keep a safe `href`), and anything else is dropped.
 fn sanitize_html(html: &str) -> String {
-    let mut output = html.to_owned();
+    let mut text = html.to_owned();
 
-    for tag in ["script", "style", "iframe", "object", "embed"] {
+    for tag in REMOVED_ELEMENTS {
         loop {
-            let lower = output.to_lowercase();
+            // ASCII lowercasing keeps byte offsets the same as the original's.
+            let lower = text.to_ascii_lowercase();
             let Some(start) = lower.find(&format!("<{tag}")) else { break };
-            let close = format!("</{tag}>");
-            let end = lower[start..].find(&close).map_or_else(|| lower[start..].find('>').map_or(output.len(), |end| start + end + 1), |end| start + end + close.len());
+            let close = format!("</{tag}");
+            let end = match lower[start..].find(&close) {
+                Some(offset) => lower[start + offset..].find('>').map_or(text.len(), |end| start + offset + end + 1),
+                None => text.len(),
+            };
 
-            output.replace_range(start..end, "");
+            text.replace_range(start..end, "");
         }
     }
 
-    let mut cleaned = String::with_capacity(output.len());
-    let mut rest = output.as_str();
+    let mut cleaned = String::with_capacity(text.len());
+    let mut rest = text.as_str();
 
     while let Some(start) = rest.find('<') {
         cleaned.push_str(&rest[..start]);
-        let Some(end) = rest[start..].find('>') else {
+        let after = &rest[start + 1..];
+
+        let Some(end) = after.find('>') else {
             cleaned.push_str(&escape_html(&rest[start..]));
             rest = "";
             break;
         };
-        cleaned.push_str(&clean_tag(&rest[start..start + end + 1]));
-        rest = &rest[start + end + 1..];
+
+        cleaned.push_str(&clean_tag(&after[..end]));
+        rest = &after[end + 1..];
     }
 
     cleaned.push_str(rest);
     cleaned
 }
 
-/// A tag without `on*` attributes and with unsafe URLs removed.
-fn clean_tag(tag: &str) -> String {
-    let inner = &tag[1..tag.len() - 1];
-    let mut parts = inner.split_whitespace();
-    let Some(name) = parts.next() else { return String::new() };
-    let mut kept = vec![name.to_owned()];
+/// A tag rebuilt from the allowlist: `<b>`, `</b>`, `<a href="…">`, or nothing.
+fn clean_tag(inner: &str) -> String {
+    let closing = inner.starts_with('/');
+    let body = inner.trim_start_matches('/');
+    let name: String = body.chars().take_while(char::is_ascii_alphanumeric).collect::<String>().to_ascii_lowercase();
 
-    for attribute in parts {
-        let lower = attribute.to_lowercase();
-        let (key, value) = lower.split_once('=').unwrap_or((lower.as_str(), ""));
-
-        if key.starts_with("on") || key == "style" {
-            continue;
-        }
-
-        if ["href", "src", "action"].contains(&key) && crate::actions::text::sanitize_url(value.trim_matches(['"', '\''])).is_none() {
-            continue;
-        }
-
-        kept.push(attribute.to_owned());
+    if !ALLOWED_TAGS.contains(&name.as_str()) {
+        return String::new();
     }
 
-    format!("<{}>", kept.join(" "))
+    if closing {
+        return format!("</{name}>");
+    }
+
+    if name == "a"
+        && let Some(href) = attribute(&body[name.len()..], "href").as_deref().and_then(crate::actions::text::sanitize_url)
+    {
+        return format!("<a href=\"{}\">", escape_html(&href));
+    }
+
+    format!("<{name}>")
+}
+
+/// An attribute's value in a tag's attributes (`href="/x"`, `href='/x'`, `href=/x`).
+fn attribute(attributes: &str, name: &str) -> Option<String> {
+    let lower = attributes.to_ascii_lowercase();
+    let mut search = 0;
+
+    while let Some(found) = lower[search..].find(name) {
+        let start = search + found;
+        let before = lower[..start].chars().last();
+        let after = lower[start + name.len()..].trim_start();
+
+        if before.is_none_or(|character| character.is_ascii_whitespace() || character == '/') && after.starts_with('=') {
+            let value = attributes[attributes.len() - after.len() + 1..].trim_start();
+
+            return Some(match value.chars().next() {
+                Some(quote @ ('"' | '\'')) => value[1..].split(quote).next().unwrap_or_default().to_owned(),
+                _ => value.split(|character: char| character.is_ascii_whitespace()).next().unwrap_or_default().to_owned(),
+            });
+        }
+
+        search = start + name.len();
+    }
+
+    None
 }
 
 /// The notifications one request sends, in order. Cloning shares the list, so handlers and
@@ -350,6 +397,7 @@ pub struct Notifications {
 }
 
 impl Notifications {
+    /// No toasts yet.
     pub fn new() -> Self {
         Self::default()
     }
@@ -383,5 +431,27 @@ impl Notifications {
         if !sent.is_empty() {
             inertia.flash(FLASH_KEY, Value::Array(sent));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sanitize_html;
+
+    #[test]
+    fn foreign_html_is_rebuilt_from_an_allowlist() {
+        assert_eq!(sanitize_html("<script>x</script><b>ok</b>"), "<b>ok</b>");
+        assert_eq!(sanitize_html("<svg/onload=alert(1)>hi"), "hi");
+        assert_eq!(sanitize_html("<img src=x onerror=alert(1)>"), "");
+        assert_eq!(sanitize_html("<b/onclick=alert(1)>x</b>"), "<b>x</b>");
+        assert_eq!(sanitize_html("<a href=\"javascript:alert(1)\">x</a>"), "<a>x</a>");
+        assert_eq!(sanitize_html("<a href='/posts?a=1&b=2' onclick=x>x</a>"), "<a href=\"/posts?a=1&amp;b=2\">x</a>");
+        assert_eq!(sanitize_html("<a href=\"java&#115;cript:alert(1)\">x</a>"), "<a>x</a>");
+    }
+
+    #[test]
+    fn non_ascii_text_does_not_break_offsets() {
+        assert_eq!(sanitize_html("İİİ<script>alert(1)</script>ok"), "İİİok");
+        assert_eq!(sanitize_html("<SCRIPT>x</SCRIPT>ß"), "ß");
     }
 }

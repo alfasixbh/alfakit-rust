@@ -26,18 +26,17 @@ pub const DEFAULT_NOTIFIABLE_TYPE: &str = "App\\Models\\User";
 /// How many notifications one page of the bell lists.
 const PER_PAGE: u64 = 20;
 
-/// Creates Laravel's `notifications` table: call it from a migration.
+/// Creates Laravel's `notifications` table (as `php artisan make:notifications-table` does,
+/// with a numeric `notifiable_id`): call it from a migration.
 pub async fn create_table(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create(TABLE, |table| {
             table.uuid("id").primary();
             table.string("type");
-            table.string("notifiable_type");
-            table.string("notifiable_id");
+            table.morphs("notifiable");
             table.text("data");
             table.timestamp("read_at").nullable();
             table.timestamps();
-            table.index(["notifiable_type", "notifiable_id"]);
         })
         .await
 }
@@ -45,7 +44,9 @@ pub async fn create_table(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 /// Who a notification belongs to: the morph type and the user's key.
 #[derive(Clone, Debug)]
 pub struct Notifiable {
+    /// The morph type (`App\Models\User`).
     pub notifiable_type: String,
+    /// The notifiable's key.
     pub key: Value,
 }
 
@@ -55,21 +56,15 @@ impl Notifiable {
         Self { notifiable_type: DEFAULT_NOTIFIABLE_TYPE.into(), key: key.into() }
     }
 
+    /// A notifiable of a type.
     pub fn new(notifiable_type: impl Into<String>, key: impl Into<Value>) -> Self {
         Self { notifiable_type: notifiable_type.into(), key: key.into() }
-    }
-
-    fn key_text(&self) -> String {
-        match &self.key {
-            Value::String(text) => text.clone(),
-            other => other.to_string(),
-        }
     }
 
     fn query(&self) -> db::Builder {
         db::table(TABLE)
             .filter(col("notifiable_type").eq(self.notifiable_type.clone()))
-            .filter(col("notifiable_id").eq(self.key_text()))
+            .filter(col("notifiable_id").eq(to_db(&self.key)))
     }
 }
 
@@ -103,7 +98,7 @@ impl Notification {
             .set("id", laravel::str::uuid().to_string())
             .set("type", TYPE)
             .set("notifiable_type", notifiable.notifiable_type.clone())
-            .set("notifiable_id", notifiable.key_text())
+            .set("notifiable_id", to_db(&notifiable.key))
             .set("data", self.to_array().to_string())
             .set("read_at", to_db(&Value::Null))
             .set("created_at", now.clone())

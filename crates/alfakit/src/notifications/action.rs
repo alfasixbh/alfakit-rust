@@ -24,6 +24,7 @@ pub struct NotificationAction {
 }
 
 impl NotificationAction {
+    /// A button named `name` (its label is made from it: `view_post` → `View Post`).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -51,16 +52,19 @@ impl NotificationAction {
         button
     }
 
+    /// The label.
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Opens a URL (unsafe ones are dropped).
     pub fn url(mut self, url: impl Into<String>) -> Self {
         self.url = Some(url.into());
         self
     }
 
+    /// Opens the URL in a new tab.
     pub fn open_url_in_new_tab(mut self) -> Self {
         self.open_url_in_new_tab = true;
         self
@@ -84,11 +88,13 @@ impl NotificationAction {
         self
     }
 
+    /// The colour.
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// An icon (a Lucide name or an alias).
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
@@ -100,11 +106,13 @@ impl NotificationAction {
         self
     }
 
+    /// Shown as a button.
     pub fn button(mut self) -> Self {
         self.variant = Some("button".into());
         self
     }
 
+    /// Shown as a link.
     pub fn link(mut self) -> Self {
         self.variant = Some("link".into());
         self
