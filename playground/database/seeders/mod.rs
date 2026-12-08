@@ -28,5 +28,18 @@ pub async fn database() -> laravel::Result<()> {
             .await?;
     }
 
+    // Comments (has-many) and tags (belongs-to-many) for the posts' relation managers.
+    for (post, body) in [(1_i64, "First!"), (1, "Thanks for writing this."), (2, "Looking forward to the review.")] {
+        db::table("comments")
+            .insert(Values::new().set("post_id", post).set("body", body).set("created_at", laravel::now()).set("updated_at", laravel::now()))
+            .await?;
+    }
+
+    for name in ["php", "rust", "laravel"] {
+        db::table("tags").insert(Values::new().set("name", name).set("created_at", laravel::now()).set("updated_at", laravel::now())).await?;
+    }
+
+    db::table("post_tag").insert(Values::new().set("post_id", 1_i64).set("tag_id", 2_i64).set("note", "main")).await?;
+
     Ok(())
 }

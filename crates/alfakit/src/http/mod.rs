@@ -1,13 +1,17 @@
 //! The panel's routes: the list, create and edit pages of every resource, and the internal
 //! endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`).
 
+mod dashboard;
 mod inertia;
+mod nested;
+mod relation_managers;
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use laravel::auth::{Auth, Authenticate};
 use laravel::axum::extract::Query as RawQuery;
+use laravel::axum::http::HeaderMap;
 use laravel::http::{IntoResponse, Json, Redirect, Response, StatusCode};
 use laravel::inertia::Inertia;
 use laravel::prelude::*;
@@ -34,9 +38,14 @@ impl<U: HasPanelUser> Panel<U> {
 
         route.prefix(&prefix).middleware(Authenticate).middleware(laravel::inertia::middleware(middleware)).group(|route| {
             let p = panel.clone();
-            route.get("/", move || {
+            route.get("/", move |Authenticated(user): Authenticated<U>, session: Session, headers: HeaderMap, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
-                async move { dashboard(&p) }
+                async move {
+                    match p.dashboard.clone() {
+                        Some(board) => dashboard::show(&p, &board, session, user.panel_user(), &headers, query).await,
+                        None => Ok(dashboard(&p)),
+                    }
+                }
             });
 
             let p = panel.clone();
@@ -46,21 +55,21 @@ impl<U: HasPanelUser> Panel<U> {
             });
 
             let p = panel.clone();
-            route.post("/_alfakit/actions", move |Authenticated(user): Authenticated<U>, session: Session, inertia: Inertia, Json(body): Json<Value>| {
+            route.post("/_alfakit/actions", move |Authenticated(user): Authenticated<U>, session: Session, inertia: Inertia, headers: HeaderMap, Json(body): Json<Value>| {
                 let p = p.clone();
-                async move { action(&p, user.panel_user(), session, inertia, body).await }
+                async move { action(&p, user.panel_user(), session, inertia, headers, body).await }
             });
 
             let p = panel.clone();
-            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
-                async move { modal(&p, user.panel_user(), query).await }
+                async move { modal(&p, user.panel_user(), session, query).await }
             });
 
             let p = panel.clone();
-            route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+            route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, headers: HeaderMap, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
-                async move { list(&p, session, user.panel_user(), &slug, query).await }
+                async move { list(&p, session, user.panel_user(), &headers, &slug, query).await }
             });
 
             let p = panel.clone();
@@ -69,10 +78,29 @@ impl<U: HasPanelUser> Panel<U> {
                 async move { create(&p, session, user.panel_user(), &slug).await }
             });
 
+            // Nested resources: `/posts/{post}/comments`, `…/create`, `…/{child_record}/edit`.
             let p = panel.clone();
-            route.get("/{resource}/{record}/edit", move |Authenticated(user): Authenticated<U>, session: Session, Params((slug, record)): Params<(String, String)>| {
+            route.get("/{resource}/{record}/{child}", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
-                async move { edit(&p, session, user.panel_user(), &slug, record).await }
+                async move { nested::list(&p, session, user.panel_user(), path, query).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}/{child}/create", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String)>| {
+                let p = p.clone();
+                async move { nested::create(&p, session, user.panel_user(), path).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}/{child}/{child_record}/edit", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String, String)>| {
+                let p = p.clone();
+                async move { nested::edit(&p, session, user.panel_user(), path).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}/edit", move |Authenticated(user): Authenticated<U>, session: Session, headers: HeaderMap, Params((slug, record)): Params<(String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+                let p = p.clone();
+                async move { edit(&p, session, user.panel_user(), &headers, &slug, record, query).await }
             });
         });
     }
@@ -84,6 +112,11 @@ fn dashboard<U: HasPanelUser>(panel: &Panel<U>) -> Response {
     let first = panel.resources.first().map(|resource| resource.slug().to_owned()).unwrap_or_default();
 
     Redirect::to(panel.url(&first)).into_response()
+}
+
+/// A resource with pages of its own (nested resources are reached through their parent).
+fn top_level<U: HasPanelUser>(panel: &Panel<U>, slug: &str) -> laravel::Result<Arc<dyn Resource>> {
+    panel.find(slug).filter(|resource| resource.parent().is_none()).cloned().or_abort(404)
 }
 
 fn scope_for<U: HasPanelUser>(panel: &Panel<U>, user: PanelUser) -> Scope {
@@ -116,8 +149,8 @@ fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resour
     vec![edit_action(move |record| format!("{base}/{}/edit", record.key_string())), delete_action()]
 }
 
-async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, query: HashMap<String, String>) -> laravel::Result<Response> {
+    let resource = top_level(panel, slug)?;
     let scope = scope_for(panel, user.clone());
 
     authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
@@ -142,6 +175,8 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
 
     let title = headline(&plural);
     let token = Context::new(&panel.id, Some(slug), "list", None, user.key.clone()).seal()?;
+    let url = request_url(&list_url, &query);
+    let (content, extra) = dashboard::list_widgets(&scope, headers, query, resource.header_widgets(), resource.footer_widgets(), block).await?;
     let page = json!({
         "class": format!("{slug}/list"),
         "layout": "app",
@@ -149,15 +184,15 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
         "heading": title,
         "breadcrumbs": [{ "label": title, "url": list_url }, { "label": "List" }],
         "headerActions": header_actions.iter().map(|action| action.schema_for(None, &scope)).collect::<Vec<_>>(),
-        "content": [block],
+        "content": content,
         "token": token,
     });
 
-    render(panel, &session, &user, &request_url(&list_url, &query), page)
+    render_with(panel, &session, &user, &url, page, extra)
 }
 
 async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+    let resource = top_level(panel, slug)?;
     let scope = scope_for(panel, user.clone()).with_operation(Operation::Create);
 
     authorize(resource.as_ref(), Ability::Create, &scope).await?;
@@ -181,8 +216,8 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: 
     render(panel, &session, &user, &panel.url(&format!("{slug}/create")), page)
 }
 
-async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, key: String) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, key: String, query: HashMap<String, String>) -> laravel::Result<Response> {
+    let resource = top_level(panel, slug)?;
     let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
     let scope = scope_for(panel, user.clone()).with_operation(Operation::Edit).with_record(record.clone());
 
@@ -195,18 +230,20 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let list_url = panel.url(slug);
     let actions = form_actions("save", "Save changes", &list_url);
 
+    let mut content = vec![form.block(&scope, "edit", state, actions)];
+    let extra = relation_managers::blocks(&resource, &scope, &record, headers, query, &mut content).await?;
     let page = json!({
         "class": format!("{slug}/edit"),
         "layout": "app",
         "title": title,
         "heading": title,
         "breadcrumbs": [{ "label": headline(resource.plural_model_label()), "url": list_url }, { "label": name }, { "label": "Edit" }],
-        "content": [form.block(&scope, "edit", state, actions)],
+        "content": content,
         "token": Context::new(&panel.id, Some(slug), "edit", Some(record.key.clone()), user.key.clone()).seal()?,
         "record": record.key,
     });
 
-    render(panel, &session, &user, &edit_url(panel, resource.as_ref(), &key), page)
+    render_with(panel, &session, &user, &edit_url(panel, resource.as_ref(), &key), page, extra)
 }
 
 fn form_actions(action: &str, label: &str, cancel_url: &str) -> Vec<Value> {
@@ -217,9 +254,13 @@ fn form_actions(action: &str, label: &str, cancel_url: &str) -> Vec<Value> {
 }
 
 fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value) -> laravel::Result<Response> {
-    let errors = session.get::<Value>(ERRORS_KEY).filter(Value::is_object).unwrap_or_else(|| json!({}));
+    render_with(panel, session, user, url, page, Vec::new())
+}
 
-    Ok(laravel::inertia::render(
+/// Renders a page with more props: deferred (`alfakitLazy`) or optional (`alfakitPoll`) ones.
+fn render_with<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value, extra: Vec<(&'static str, laravel::inertia::Prop)>) -> laravel::Result<Response> {
+    let errors = session.get::<Value>(ERRORS_KEY).filter(Value::is_object).unwrap_or_else(|| json!({}));
+    let mut rendered = laravel::inertia::render(
         COMPONENT,
         json!({
             "errors": errors,
@@ -228,8 +269,13 @@ fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser
             "alfakitAppearance": "system",
             "alfakitSidebarOpen": null,
         }),
-    )
-    .into_response())
+    );
+
+    for (name, prop) in extra {
+        rendered = rendered.with(name, prop);
+    }
+
+    Ok(rendered.into_response())
 }
 
 fn request_url(path: &str, query: &HashMap<String, String>) -> String {
@@ -261,10 +307,29 @@ fn rejected(rejection: crate::token::Rejection) -> laravel::Error {
 }
 
 /// `POST _alfakit/actions`: runs a form or row action, as an Inertia visit.
-async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
+async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
     let context = Context::open(body["token"].as_str(), &panel.id, &user.key).map_err(rejected)?;
+
+    if context.page == dashboard::PAGE {
+        return dashboard::action(panel, user, session, inertia, headers, body).await;
+    }
+
+    if body["component"].as_str().is_some_and(|component| component.starts_with(relation_managers::PREFIX)) {
+        return relation_managers::action(panel, &context, user, session, inertia, body).await;
+    }
+
+    if context.parent.is_some() {
+        return nested::action(panel, &context, user, session, inertia, body).await;
+    }
+
+    // Actions inside widgets (table widget rows, a chart's empty state) are not served yet:
+    // never run a resource's action for them.
+    if body["component"].as_str().is_some_and(|component| component.starts_with("widget:")) {
+        return Err(laravel::abort(404));
+    }
+
     let slug = context.resource.clone().or_abort(404)?;
-    let resource = panel.find(&slug).or_abort(404)?.clone();
+    let resource = top_level(panel, &slug)?;
     let name = body["action"].as_str().unwrap_or_default().to_owned();
     let data = body["data"].as_object().cloned().unwrap_or_default();
 
@@ -360,9 +425,26 @@ fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
 }
 
 /// `GET _alfakit/actions/modal`: the modal of a row action.
-async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, query: HashMap<String, String>) -> laravel::Result<Response> {
+async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, query: HashMap<String, String>) -> laravel::Result<Response> {
     let context = Context::open(query.get("token").map(String::as_str), &panel.id, &user.key).map_err(rejected)?;
-    let resource = panel.find(context.resource.as_deref().unwrap_or_default()).or_abort(404)?.clone();
+
+    if context.page == dashboard::PAGE {
+        return dashboard::modal(panel, user, &session, &query);
+    }
+
+    if query.get("component").is_some_and(|component| component.starts_with(relation_managers::PREFIX)) {
+        return relation_managers::modal(panel, &context, user, &query).await;
+    }
+
+    if context.parent.is_some() {
+        return nested::modal(panel, &context, user, &query).await;
+    }
+
+    if query.get("component").is_some_and(|component| component.starts_with("widget:")) {
+        return Err(laravel::abort(404));
+    }
+
+    let resource = top_level(panel, context.resource.as_deref().unwrap_or_default())?;
     let key = query.get("record").cloned().or_abort(400)?;
     let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
     let scope = scope_for(panel, user).with_record(record.clone());

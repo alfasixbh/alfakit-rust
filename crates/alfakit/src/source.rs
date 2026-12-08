@@ -75,6 +75,28 @@ pub trait DataSource: Send + Sync + 'static {
         let _ = (relation, search, limit);
         Box::pin(async { Ok(Vec::new()) })
     }
+    /// The records of a has-many or belongs-to-many relationship of a parent record, as a
+    /// source scoped to that parent (relation managers, nested resources). `None` when the
+    /// relationship is not declared.
+    fn related(&self, relation: &str, parent: &Value) -> Option<Arc<dyn DataSource>> {
+        let _ = (relation, parent);
+        None
+    }
+    /// Belongs-to-many: links an existing record to the parent, with pivot values.
+    fn attach(&self, key: Value, pivot: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = (key, pivot);
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Belongs-to-many: unlinks a record from the parent.
+    fn detach(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = key;
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Belongs-to-many: `key => title` of the records that may be attached (not attached yet).
+    fn attachable(&self, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        let _ = (search, limit);
+        Box::pin(async { Ok(Vec::new()) })
+    }
 }
 
 /// A `belongs to` relationship of a table: `author` → `users` by `author_id`.
@@ -96,11 +118,13 @@ pub struct TableSource {
     pub soft_deletes: bool,
     pub timestamps: bool,
     pub belongs_to: Vec<BelongsTo>,
+    /// Has-many and belongs-to-many relationships ([`DataSource::related`]).
+    pub relations: Vec<crate::relations::Relation>,
 }
 
 impl TableSource {
     pub fn new(table: impl Into<String>) -> Self {
-        Self { table: table.into(), key: "id".into(), soft_deletes: false, timestamps: true, belongs_to: Vec::new() }
+        Self { table: table.into(), key: "id".into(), soft_deletes: false, timestamps: true, belongs_to: Vec::new(), relations: Vec::new() }
     }
 
     #[must_use]
@@ -131,6 +155,23 @@ impl TableSource {
             owner_key: "id".into(),
             title_column: title_column.into(),
         });
+        self
+    }
+
+    /// `comments` → the `comments` table by `post_id`: `has_many("comments", TableSource::new("comments"), "post_id")`.
+    #[must_use]
+    pub fn has_many(mut self, name: &str, related: TableSource, foreign_key: &str) -> Self {
+        self.relations.push(crate::relations::Relation::has_many(name, related, foreign_key));
+        self
+    }
+
+    /// `tags` → the `tags` table through `post_tag` (`post_id`, `tag_id`), named by `title_column`,
+    /// with the pivot columns to read and write:
+    /// `belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"])`.
+    #[must_use]
+    #[allow(clippy::too_many_arguments)]
+    pub fn belongs_to_many(mut self, name: &str, related: TableSource, pivot_table: &str, foreign_pivot_key: &str, related_pivot_key: &str, title_column: &str, pivot_columns: &[&str]) -> Self {
+        self.relations.push(crate::relations::Relation::belongs_to_many(name, related, pivot_table, foreign_pivot_key, related_pivot_key, title_column, pivot_columns));
         self
     }
 
@@ -238,6 +279,12 @@ fn same(left: Option<&Value>, right: &Value) -> bool {
 }
 
 impl DataSource for TableSource {
+    fn related(&self, relation: &str, parent: &Value) -> Option<Arc<dyn DataSource>> {
+        let relation = self.relations.iter().find(|candidate| candidate.name() == relation)?.clone();
+
+        Some(Arc::new(crate::relations::RelatedSource::new(relation, parent.clone())))
+    }
+
     fn list(&self, query: ListQuery) -> BoxFuture<'_, laravel::Result<Paginated>> {
         Box::pin(async move {
             let builder = self.apply(self.base(query.with_trashed), &query.constraints);
@@ -438,6 +485,6 @@ pub(crate) fn to_db(value: &Value) -> db::Value<'static> {
     }
 }
 
-fn values_of(attributes: &Map<String, Value>) -> Values {
+pub(crate) fn values_of(attributes: &Map<String, Value>) -> Values {
     attributes.iter().fold(Values::new(), |values, (column, value)| values.set(column, to_db(value)))
 }

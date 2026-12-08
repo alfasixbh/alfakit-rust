@@ -43,11 +43,49 @@ pub trait Resource: Send + Sync + 'static {
 
     fn table(&self, scope: &Scope) -> Table;
 
+    /// Nested under another resource's records (`/posts/{post}/comments`): the parent resource's
+    /// slug and the relationship (declared on the parent's source) that holds this resource's
+    /// records. A nested resource has no top-level pages and no navigation item.
+    fn parent(&self) -> Option<ParentResource> {
+        None
+    }
+
+    /// Relation managers under a record's edit page.
+    fn relations(&self) -> Vec<crate::relations::RelationManager> {
+        Vec::new()
+    }
+
+    /// Widgets above the list's table.
+    fn header_widgets(&self) -> Vec<Arc<dyn crate::widgets::Widget>> {
+        Vec::new()
+    }
+
+    /// Widgets below the list's table.
+    fn footer_widgets(&self) -> Vec<Arc<dyn crate::widgets::Widget>> {
+        Vec::new()
+    }
+
     /// Authorisation, per ability: `view_any`, `create`, `update`, `delete`. Allowed by default;
     /// check the scope's user (and record) to refuse.
     fn can(&self, ability: Ability, scope: &Scope) -> BoxFuture<'_, bool> {
         let _ = (ability, scope);
         Box::pin(async { true })
+    }
+}
+
+/// Where a nested resource sits: `ParentResource::new("posts", "comments")`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParentResource {
+    /// The parent resource's slug.
+    pub resource: String,
+    /// The has-many relationship of the parent's source that holds this resource's records.
+    pub relationship: String,
+}
+
+impl ParentResource {
+    /// `ParentResource::new("posts", "comments")`.
+    pub fn new(resource: impl Into<String>, relationship: impl Into<String>) -> Self {
+        Self { resource: resource.into(), relationship: relationship.into() }
     }
 }
 

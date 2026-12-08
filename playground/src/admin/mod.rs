@@ -1,5 +1,7 @@
 //! The application's panel at `/admin`, built with the `alfakit` crate.
 
+mod comments;
+mod dashboard;
 mod posts;
 
 use alfakit::prelude::*;
@@ -17,6 +19,8 @@ pub fn routes(route: &mut Router) {
     Panel::<User>::new("admin")
         .brand("AlfaKit Rust")
         .login_url("/admin/login")
+        .dashboard(dashboard::dashboard())
         .resource(posts::PostResource)
+        .resource(comments::CommentResource)
         .routes(route);
 }

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use alfakit::prelude::*;
+use alfakit::relations;
 
 /// The `posts` table, managed at `/admin/posts`.
 pub struct PostResource;
@@ -23,7 +24,11 @@ impl Resource for PostResource {
     }
 
     fn source(&self) -> Arc<dyn DataSource> {
-        Arc::new(TableSource::new("posts"))
+        Arc::new(
+            TableSource::new("posts")
+                .has_many("comments", TableSource::new("comments"), "post_id")
+                .belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"]),
+        )
     }
 
     fn form(&self, _scope: &Scope) -> Form {
@@ -43,5 +48,57 @@ impl Resource for PostResource {
                 TextColumn::make("updated_at").sortable(),
             ])
             .paginated([10])
+            .record_actions(vec![
+                Action::make("comments")
+                    .label("Comments")
+                    .icon("message-square")
+                    .record_url(|record| record.map(|record| format!("/admin/posts/{}/comments", record.key_string()))),
+                edit_action(|record| format!("/admin/posts/{}/edit", record.key_string())),
+                delete_action(),
+            ])
+    }
+
+    fn header_widgets(&self) -> Vec<Arc<dyn Widget>> {
+        let statuses = StatsOverviewWidget::make("posts-per-status").columns(3).stats(|_| {
+            Box::pin(async move {
+                let mut stats = Vec::new();
+
+                for (status, label, color) in [("draft", "Drafts", "gray"), ("review", "In review", "warning"), ("published", "Published", "success")] {
+                    let count = laravel::db::table("posts").filter(laravel::db::col("status").eq(status)).count().await?;
+
+                    stats.push(Stat::make(label, count).color(color));
+                }
+
+                Ok(stats)
+            })
+        });
+
+        vec![Arc::new(statuses)]
+    }
+
+    fn relations(&self) -> Vec<RelationManager> {
+        vec![
+            RelationManager::make("comments")
+                .model_labels("comment", "comments")
+                .record_title_attribute("body")
+                .form(|_| Form::new().schema(schema![Textarea::make("body").required().max_length(500)]))
+                .table(|_| {
+                    Table::new()
+                        .columns(columns![TextColumn::make("body").searchable(), TextColumn::make("created_at").sortable()])
+                        .header_actions(vec![relations::create_action("comment")])
+                        .record_actions(vec![relations::edit_action(), relations::delete_action()])
+                        .paginated([5, 10])
+                }),
+            RelationManager::make("tags")
+                .model_labels("tag", "tags")
+                .record_title_attribute("name")
+                .form(|_| Form::new().schema(schema![TextInput::make("name").required().max_length(40)]))
+                .table(|_| {
+                    Table::new()
+                        .columns(columns![TextColumn::make("name"), TextColumn::make("note")])
+                        .header_actions(vec![relations::attach_action(), relations::create_action("tag")])
+                        .record_actions(vec![relations::detach_action()])
+                }),
+        ]
     }
 }
