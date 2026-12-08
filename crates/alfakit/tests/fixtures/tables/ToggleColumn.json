@@ -1,0 +1,282 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn",
+    "type": "ToggleColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "updateStateUsing",
+            "signature": "updateStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:33"
+        },
+        {
+            "name": "rules",
+            "signature": "rules(Closure|array $rules): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:43"
+        },
+        {
+            "name": "beforeStateUpdated",
+            "signature": "beforeStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:50"
+        },
+        {
+            "name": "afterStateUpdated",
+            "signature": "afterStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:57"
+        },
+        {
+            "name": "disabled",
+            "signature": "disabled(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:64"
+        },
+        {
+            "name": "editable",
+            "signature": "editable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:98"
+        },
+        {
+            "name": "onColor",
+            "signature": "onColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/ToggleColumn.php:24"
+        },
+        {
+            "name": "offColor",
+            "signature": "offColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/ToggleColumn.php:31"
+        },
+        {
+            "name": "onIcon",
+            "signature": "onIcon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Columns/ToggleColumn.php:38"
+        },
+        {
+            "name": "offIcon",
+            "signature": "offIcon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Columns/ToggleColumn.php:45"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "plain",
+            "php": "return ToggleColumn::make('is_published');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ToggleColumn",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "editable": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "on/off colors and icons",
+            "php": "return ToggleColumn::make('is_published')->onColor('success')->offColor('danger')->onIcon('check')->offIcon('x');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ToggleColumn",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "editable": true,
+                    "onColor": "success",
+                    "offColor": "danger",
+                    "onIcon": "check",
+                    "offIcon": "x"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "disabled closure + editable()",
+            "php": "return ToggleColumn::make('is_published')->disabled(fn (Post $record) => $record->id === 1)->editable();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ToggleColumn",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "editable": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true,
+                            "disabled": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "updateState (server)",
+            "php": "$column = ToggleColumn::make('is_published')->rules(['boolean'])->updateStateUsing(null)->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->table(Table::make()->query(Post::query()));\n\nreturn ['returned' => $column->updateState(Post::query()->find(1), 0), 'stored' => Post::query()->find(1)->is_published];",
+            "json": {
+                "returned": false,
+                "stored": false
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"is_published\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        0,
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "array state refused (422)",
+            "php": "return ToggleColumn::make('is_published')->table(Table::make()->query(Post::query()))->updateState(Post::query()->find(1), ['x']);",
+            "throws": {
+                "class": "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+                "message": "",
+                "status": 422
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact).",
+        "CanUpdateState (TextColumn/CheckboxColumn/ToggleColumn/TextInputColumn/SelectColumn): validateState() then mutateStateForUpdate(), beforeStateUpdated hooks, updateStateUsing or setAttribute+save, afterStateUpdated hooks (Columns/Concerns/CanUpdateState.php:145-180)."
+    ]
+}

@@ -1,0 +1,554 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\BaseFilter",
+    "type": "(abstract; type = class basename)",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "table",
+            "signature": "table(?Table $table): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:105"
+        },
+        {
+            "name": "hidden",
+            "signature": "hidden(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:117"
+        },
+        {
+            "name": "hiddenOn",
+            "signature": "hiddenOn(array|string $owners): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:135"
+        },
+        {
+            "name": "visibleOn",
+            "signature": "visibleOn(array|string $owners): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:145"
+        },
+        {
+            "name": "default",
+            "signature": "default(Closure|array|null $state): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:171"
+        },
+        {
+            "name": "query",
+            "signature": "query(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:189"
+        },
+        {
+            "name": "baseQuery",
+            "signature": "baseQuery(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:202"
+        },
+        {
+            "name": "excludeWhenResolvingRecord",
+            "signature": "excludeWhenResolvingRecord(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:225"
+        },
+        {
+            "name": "modifyFormFieldUsing",
+            "signature": "modifyFormFieldUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:242"
+        },
+        {
+            "name": "indicateUsing",
+            "signature": "indicateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:287"
+        },
+        {
+            "name": "columnSpan",
+            "signature": "columnSpan(Closure|array|string|int|null $span): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:297"
+        },
+        {
+            "name": "state",
+            "signature": "state(array $state): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:309"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $name): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:70"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/BaseFilter.php:93"
+        }
+    ],
+    "calledInOtherFixtures": {
+        "table": [
+            "Column",
+            "TextColumn",
+            "CheckboxColumn",
+            "ToggleColumn",
+            "TextInputColumn",
+            "SelectColumn",
+            "ColumnGroup",
+            "LayoutComponent"
+        ]
+    },
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own.",
+        "table": "Set by the owning table before serialisation (every case goes through a table).",
+        "state": "Set by Table::state() from filters[<name>]."
+    },
+    "cases": [
+        {
+            "name": "label, columnSpan, default, indicateUsing (strings)",
+            "php": "return TernaryFilter::make('is_published')->label('Published?')->columnSpan(2)->default(['value' => '1'])->indicateUsing(fn (array $data) => ['Pub: '.$data['value'], '']);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TernaryFilter",
+                    "name": "is_published",
+                    "label": "Published?",
+                    "columnSpan": {
+                        "default": 2
+                    },
+                    "default": {
+                        "value": "1"
+                    },
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "is_published.value",
+                            "label": "Published?",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "Yes"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "No"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "is_published.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "is_published": {
+                        "value": "1"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "is_published",
+                        "label": "Pub: 1"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"is_published\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"is_published\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "columnSpan array",
+            "php": "return TernaryFilter::make('is_published')->columnSpan(['md' => 2, 'xl' => 'full']);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TernaryFilter",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "columnSpan": {
+                        "md": 2,
+                        "xl": "full"
+                    },
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "is_published.value",
+                            "label": "Is published",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "Yes"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "No"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "is_published.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "hidden filter is left out",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([TernaryFilter::make('is_published')->hidden(), TrashedFilter::make()])->defaultSort('id');",
+            "state": "filters[is_published][value]=1",
+            "json": {
+                "filters": [
+                    {
+                        "type": "TrashedFilter",
+                        "name": "trashed",
+                        "label": "Deleted records",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "trashed.value",
+                                "label": "Deleted records",
+                                "options": [
+                                    {
+                                        "value": "1",
+                                        "label": "With deleted records"
+                                    },
+                                    {
+                                        "value": "0",
+                                        "label": "Only deleted records"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "trashed.value",
+                                "placeholder": "Without deleted records"
+                            }
+                        ]
+                    }
+                ],
+                "filterState": {
+                    "is_published": {
+                        "value": "1"
+                    }
+                },
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Alpha"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Beta"
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Gamma"
+                            }
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Delta"
+                            }
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Epsilon 50%_off"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "hiddenOn / visibleOn the table context",
+            "php": "return Table::make(new \\ArrayObject())->query(Post::query())->columns([TextColumn::make('title')])->filters([TernaryFilter::make('a')->hiddenOn(\\ArrayObject::class), TernaryFilter::make('b')->visibleOn([\\ArrayObject::class]), TernaryFilter::make('c')->visibleOn(\\stdClass::class)])->defaultSort('id');",
+            "json": {
+                "filters": [
+                    {
+                        "type": "TernaryFilter",
+                        "name": "a",
+                        "label": "A",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "a.value",
+                                "label": "A",
+                                "options": [
+                                    {
+                                        "value": "1",
+                                        "label": "Yes"
+                                    },
+                                    {
+                                        "value": "0",
+                                        "label": "No"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "a.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "query() closure with $data",
+            "php": "return Filter::make('rated')->form([TextInput::make('min')->numeric()])->query(fn (Builder $query, array $data) => $query->where('rating', '>=', $data['min']));",
+            "state": "filters[rated][min]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "rated",
+                    "label": "Rated",
+                    "schema": [
+                        {
+                            "type": "TextInput",
+                            "key": "rated.min",
+                            "label": "Min",
+                            "inputType": "number",
+                            "name": "min",
+                            "statePath": "rated.min"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "rated": {
+                        "min": "3"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "rated",
+                        "label": "Rated"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "3"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "3"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "baseQuery() applies even when inactive",
+            "php": "return Filter::make('published_only')->baseQuery(fn (Builder $query) => $query->where('is_published', true));",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "published_only",
+                    "label": "Published only",
+                    "schema": [
+                        {
+                            "type": "Checkbox",
+                            "key": "published_only.isActive",
+                            "label": "Published only",
+                            "inline": true,
+                            "name": "isActive",
+                            "statePath": "published_only.isActive"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"is_published\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"is_published\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "excludeWhenResolvingRecord",
+            "php": "$filter = Filter::make('x')->excludeWhenResolvingRecord();\n\nreturn ['excluded' => $filter->isExcludedWhenResolvingRecord(), 'default' => Filter::make('y')->isExcludedWhenResolvingRecord()];",
+            "json": {
+                "excluded": true,
+                "default": false
+            }
+        },
+        {
+            "name": "modifyFormFieldUsing on a built-in field",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft'])->modifyFormFieldUsing(fn (Select $field) => $field->helperText('Pick a status'));",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.value",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "status.value",
+                            "placeholder": "All",
+                            "helperText": "Pick a status"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "applyToRecords on custom records (query closure on collections)",
+            "php": "return Table::make()->columns([TextColumn::make('name')])\n    ->filters([Filter::make('big')->query(fn (Collection $records) => $records->where('qty', '>', 4)), Filter::make('builder_only')->query(fn (Builder $query) => $query->where('x', 1))])\n    ->records([['id' => 1, 'name' => 'A', 'qty' => 5], ['id' => 2, 'name' => 'B', 'qty' => 1]]);",
+            "state": "filters[big][isActive]=1&filters[builder_only][isActive]=1",
+            "json": {
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "name": {
+                                "state": "A"
+                            }
+                        }
+                    }
+                ],
+                "filterIndicators": [
+                    {
+                        "filter": "big",
+                        "label": "Big"
+                    },
+                    {
+                        "filter": "builder_only",
+                        "label": "Builder only"
+                    }
+                ]
+            }
+        }
+    ],
+    "normalised": [
+        "Filter cases are wrapped: Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([{x}])->defaultSort('id'); json.filter is filters[0], plus filterState, filterIndicators and the record keys the query returned."
+    ]
+}

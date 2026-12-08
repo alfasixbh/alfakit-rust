@@ -1,0 +1,3169 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder",
+    "type": "QueryBuilder",
+    "extends": "BaseFilter",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "constraintPickerWidth",
+            "signature": "constraintPickerWidth(Width|Closure|string|null $width): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:122"
+        },
+        {
+            "name": "table",
+            "signature": "table(?Table $table): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:201"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $name = 'queryBuilder'): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:57"
+        },
+        {
+            "name": "constraints",
+            "signature": "constraints(Closure|array $constraints): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:68"
+        },
+        {
+            "name": "maxDepth",
+            "signature": "maxDepth(Closure|int $depth): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:79"
+        },
+        {
+            "name": "maxRules",
+            "signature": "maxRules(Closure|int $rules): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:86"
+        },
+        {
+            "name": "constraintPickerColumns",
+            "signature": "constraintPickerColumns(Closure|array|int|null $columns): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder.php:98"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "schema of every constraint",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "and of two rules",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "state": "filters[queryBuilder][query][combinator]=and&filters[queryBuilder][query][rules][0][type]=constraint&filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=a&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=gte&filters[queryBuilder][query][rules][1][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "combinator": "and",
+                            "rules": [
+                                {
+                                    "type": "constraint",
+                                    "constraint": "title",
+                                    "operator": "contains",
+                                    "value": "a"
+                                },
+                                {
+                                    "constraint": "rating",
+                                    "operator": "gte",
+                                    "value": "3"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title contains “a”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is at least “3”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"title\") like ?) and (\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%a%",
+                        3
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"title\") like ?) and (\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%a%",
+                        3
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "or with a nested group",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "state": "filters[queryBuilder][query][combinator]=or&filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value][]=archived&filters[queryBuilder][query][rules][1][type]=group&filters[queryBuilder][query][rules][1][combinator]=and&filters[queryBuilder][query][rules][1][rules][0][constraint]=is_published&filters[queryBuilder][query][rules][1][rules][0][operator]=is_true&filters[queryBuilder][query][rules][1][rules][1][constraint]=tags&filters[queryBuilder][query][rules][1][rules][1][operator]=has&filters[queryBuilder][query][rules][1][rules][1][value][]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "combinator": "or",
+                            "rules": [
+                                {
+                                    "constraint": "status",
+                                    "operator": "is",
+                                    "value": [
+                                        "archived"
+                                    ]
+                                },
+                                {
+                                    "type": "group",
+                                    "combinator": "and",
+                                    "rules": [
+                                        {
+                                            "constraint": "is_published",
+                                            "operator": "is_true"
+                                        },
+                                        {
+                                            "constraint": "tags",
+                                            "operator": "has",
+                                            "value": [
+                                                "1"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is “Archived”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Is published is true"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Tags has “News”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"tags\" where \"tags\".\"id\" in (1)",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" in (?)) or ((\"posts\".\"is_published\" = ?) and (exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (1))))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "archived",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"status\" in (?)) or ((\"posts\".\"is_published\" = ?) and (exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (1))))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "archived",
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "invalid rules are dropped (unknown constraint/operator, bad value)",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=nope&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=a&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=contains&filters[queryBuilder][query][rules][1][value]=a&filters[queryBuilder][query][rules][2][constraint]=rating&filters[queryBuilder][query][rules][2][operator]=gt&filters[queryBuilder][query][rules][2][value]=abc&filters[queryBuilder][query][rules][3][constraint]=title&filters[queryBuilder][query][rules][3][operator]=is_filled",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "rules": [
+                                {
+                                    "constraint": "nope",
+                                    "operator": "contains",
+                                    "value": "a"
+                                },
+                                {
+                                    "constraint": "rating",
+                                    "operator": "contains",
+                                    "value": "a"
+                                },
+                                {
+                                    "constraint": "rating",
+                                    "operator": "gt",
+                                    "value": "abc"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "is_filled"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title is filled"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        ""
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        ""
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "maxDepth(0) drops groups; maxRules(2) keeps the first two",
+            "php": "return QueryBuilder::make()->maxDepth(0)->maxRules(2)->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=is_filled&filters[queryBuilder][query][rules][1][type]=group&filters[queryBuilder][query][rules][1][rules][0][constraint]=title&filters[queryBuilder][query][rules][1][rules][0][operator]=is_blank&filters[queryBuilder][query][rules][2][constraint]=rating&filters[queryBuilder][query][rules][2][operator]=is_filled&filters[queryBuilder][query][rules][3][constraint]=is_published&filters[queryBuilder][query][rules][3][operator]=is_true",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 0,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "rules": [
+                                {
+                                    "constraint": "title",
+                                    "operator": "is_filled"
+                                },
+                                {
+                                    "type": "group",
+                                    "rules": [
+                                        {
+                                            "constraint": "title",
+                                            "operator": "is_blank"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "constraint": "rating",
+                                    "operator": "is_filled"
+                                },
+                                {
+                                    "constraint": "is_published",
+                                    "operator": "is_true"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title is filled"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is filled"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?) and (\"posts\".\"rating\" is not null)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        ""
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?) and (\"posts\".\"rating\" is not null)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        ""
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "more than five indicators are summarised",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=not_equals&filters[queryBuilder][query][rules][0][value]=x0&filters[queryBuilder][query][rules][1][constraint]=title&filters[queryBuilder][query][rules][1][operator]=not_equals&filters[queryBuilder][query][rules][1][value]=x1&filters[queryBuilder][query][rules][2][constraint]=title&filters[queryBuilder][query][rules][2][operator]=not_equals&filters[queryBuilder][query][rules][2][value]=x2&filters[queryBuilder][query][rules][3][constraint]=title&filters[queryBuilder][query][rules][3][operator]=not_equals&filters[queryBuilder][query][rules][3][value]=x3&filters[queryBuilder][query][rules][4][constraint]=title&filters[queryBuilder][query][rules][4][operator]=not_equals&filters[queryBuilder][query][rules][4][value]=x4&filters[queryBuilder][query][rules][5][constraint]=title&filters[queryBuilder][query][rules][5][operator]=not_equals&filters[queryBuilder][query][rules][5][value]=x5&filters[queryBuilder][query][rules][6][constraint]=title&filters[queryBuilder][query][rules][6][operator]=not_equals&filters[queryBuilder][query][rules][6][value]=x6",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "rules": [
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x0"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x1"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x2"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x3"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x4"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x5"
+                                },
+                                {
+                                    "constraint": "title",
+                                    "operator": "not_equals",
+                                    "value": "x6"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title does not equal “x0”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title does not equal “x1”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title does not equal “x2”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title does not equal “x3”"
+                    },
+                    {
+                        "filter": "queryBuilder",
+                        "label": "and 3 more"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "x0",
+                        "x1",
+                        "x2",
+                        "x3",
+                        "x4",
+                        "x5",
+                        "x6"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null)) and ((lower(\"posts\".\"title\") != ? or \"posts\".\"title\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "x0",
+                        "x1",
+                        "x2",
+                        "x3",
+                        "x4",
+                        "x5",
+                        "x6"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "grouped constraints, picker columns and width, label, name",
+            "php": "return QueryBuilder::make('advanced')->label('Advanced')->constraintPickerColumns(3)->constraintPickerWidth(Width::ExtraLarge)->constraints(['Text' => [TextConstraint::make('title'), TextConstraint::make('slug')], NumberConstraint::make('rating'), 'Flags' => [BooleanConstraint::make('is_published')]]);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "advanced",
+                    "label": "Advanced",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "advanced.query",
+                            "constraints": [
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "group": "Text"
+                                },
+                                {
+                                    "name": "slug",
+                                    "label": "Slug",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "group": "Text"
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "group": "Flags"
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "constraintPickerColumns": {
+                                "default": 3
+                            },
+                            "constraintPickerWidth": "xl",
+                            "name": "query",
+                            "statePath": "advanced.query"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "constraintPickerColumns(array), width string",
+            "php": "return QueryBuilder::make()->constraintPickerColumns(['md' => 2, 'xl' => 4])->constraintPickerWidth('3xl')->constraints([TextConstraint::make('title')]);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "constraintPickerColumns": {
+                                "md": 2,
+                                "xl": 4
+                            },
+                            "constraintPickerWidth": "3xl",
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "indicateUsing overrides the rule indicators",
+            "php": "return QueryBuilder::make()->constraints([\n    TextConstraint::make('title'),\n    NumberConstraint::make('rating')->integer(),\n    DateConstraint::make('published_at'),\n    BooleanConstraint::make('is_published'),\n    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),\n    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),\n    TextConstraint::make('author.name')->label('Author'),\n])->indicateUsing(fn (array $data) => 'Custom query');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=is_filled",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "QueryBuilder",
+                    "name": "queryBuilder",
+                    "label": "Query builder",
+                    "schema": [
+                        {
+                            "type": "QueryBuilderRules",
+                            "key": "queryBuilder.query",
+                            "constraints": [
+                                {
+                                    "name": "title",
+                                    "label": "Title",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "rating",
+                                    "label": "Rating",
+                                    "type": "number",
+                                    "operators": [
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gt",
+                                            "label": "is greater than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "gte",
+                                            "label": "is at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lt",
+                                            "label": "is less than",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "lte",
+                                            "label": "is at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "step": 1
+                                },
+                                {
+                                    "name": "published_at",
+                                    "label": "Published at",
+                                    "type": "date",
+                                    "operators": [
+                                        {
+                                            "name": "is_after",
+                                            "label": "is after",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_before",
+                                            "label": "is before",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_date",
+                                            "label": "is on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_not_date",
+                                            "label": "is not on",
+                                            "input": "date"
+                                        },
+                                        {
+                                            "name": "is_month",
+                                            "label": "is month",
+                                            "input": "month"
+                                        },
+                                        {
+                                            "name": "is_year",
+                                            "label": "is year",
+                                            "input": "year"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "is_published",
+                                    "label": "Is published",
+                                    "type": "boolean",
+                                    "operators": [
+                                        {
+                                            "name": "is_true",
+                                            "label": "is true",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_false",
+                                            "label": "is false",
+                                            "input": "none"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "status",
+                                    "label": "Status",
+                                    "type": "select",
+                                    "operators": [
+                                        {
+                                            "name": "is",
+                                            "label": "is",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_not",
+                                            "label": "is not",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "draft",
+                                            "label": "Draft"
+                                        },
+                                        {
+                                            "value": "published",
+                                            "label": "Published"
+                                        },
+                                        {
+                                            "value": "archived",
+                                            "label": "Archived"
+                                        }
+                                    ],
+                                    "multiple": true
+                                },
+                                {
+                                    "name": "tags",
+                                    "label": "Tags",
+                                    "type": "relationship",
+                                    "operators": [
+                                        {
+                                            "name": "has",
+                                            "label": "has",
+                                            "input": "select"
+                                        },
+                                        {
+                                            "name": "has_min",
+                                            "label": "has at least",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "has_max",
+                                            "label": "has at most",
+                                            "input": "number"
+                                        },
+                                        {
+                                            "name": "is_empty",
+                                            "label": "has none",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_not_empty",
+                                            "label": "has some",
+                                            "input": "none"
+                                        }
+                                    ],
+                                    "options": [
+                                        {
+                                            "value": "2",
+                                            "label": "Art"
+                                        },
+                                        {
+                                            "value": "1",
+                                            "label": "News"
+                                        }
+                                    ],
+                                    "multiple": true,
+                                    "step": 1
+                                },
+                                {
+                                    "name": "author.name",
+                                    "label": "Author",
+                                    "type": "text",
+                                    "operators": [
+                                        {
+                                            "name": "contains",
+                                            "label": "contains",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_contains",
+                                            "label": "does not contain",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "starts_with",
+                                            "label": "starts with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_starts_with",
+                                            "label": "does not start with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "ends_with",
+                                            "label": "ends with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_ends_with",
+                                            "label": "does not end with",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "equals",
+                                            "label": "equals",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "not_equals",
+                                            "label": "does not equal",
+                                            "input": "text"
+                                        },
+                                        {
+                                            "name": "is_filled",
+                                            "label": "is filled",
+                                            "input": "none"
+                                        },
+                                        {
+                                            "name": "is_blank",
+                                            "label": "is blank",
+                                            "input": "none"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "maxDepth": 2,
+                            "name": "query",
+                            "statePath": "queryBuilder.query"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "queryBuilder": {
+                        "query": {
+                            "rules": [
+                                {
+                                    "constraint": "title",
+                                    "operator": "is_filled"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Custom query"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        ""
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"title\" is not null and \"posts\".\"title\" != ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        ""
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "getRuleTree (server)",
+            "php": "$table = Table::make()->query(Post::query())->filters([QueryBuilder::make()->constraints([TextConstraint::make('title'), NumberConstraint::make('rating')])]);\n$table->state(TableState::fromRequest(request()));\n\nreturn $table->getFilter('queryBuilder')->getRuleTree();",
+            "state": "filters[queryBuilder][query][combinator]=xor&filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=%20%20al%20%20&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=lt&filters[queryBuilder][query][rules][1][value]=2.5",
+            "json": {
+                "combinator": "and",
+                "rules": [
+                    {
+                        "type": "constraint",
+                        "constraint": "title",
+                        "operator": "contains",
+                        "value": "al"
+                    },
+                    {
+                        "type": "constraint",
+                        "constraint": "rating",
+                        "operator": "lt",
+                        "value": 2.5
+                    }
+                ]
+            }
+        }
+    ],
+    "normalised": []
+}

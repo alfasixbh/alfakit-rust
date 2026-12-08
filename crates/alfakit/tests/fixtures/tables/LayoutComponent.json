@@ -1,0 +1,252 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Layout\\Component",
+    "type": "(abstract; contentLayout node type = class basename)",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "columnSpan",
+            "signature": "columnSpan(Closure|array|string|int|null $span): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColumnSpan.php:26"
+        },
+        {
+            "name": "columnSpanFull",
+            "signature": "columnSpanFull(): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColumnSpan.php:33"
+        },
+        {
+            "name": "columnStart",
+            "signature": "columnStart(Closure|array|string|int|null $start): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColumnSpan.php:43"
+        },
+        {
+            "name": "columnOrder",
+            "signature": "columnOrder(Closure|array|int|null $order): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColumnSpan.php:57"
+        },
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "extraAttributes",
+            "signature": "extraAttributes(Closure|array $attributes, bool $merge = false): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasExtraAttributes.php:19"
+        },
+        {
+            "name": "table",
+            "signature": "table(?Table $table): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:129"
+        },
+        {
+            "name": "hidden",
+            "signature": "hidden(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:147"
+        },
+        {
+            "name": "visible",
+            "signature": "visible(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:154"
+        },
+        {
+            "name": "visibleFrom",
+            "signature": "visibleFrom(Closure|string|null $breakpoint): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:169"
+        },
+        {
+            "name": "hiddenFrom",
+            "signature": "hiddenFrom(Closure|string|null $breakpoint): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:179"
+        },
+        {
+            "name": "grow",
+            "signature": "grow(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:190"
+        },
+        {
+            "name": "make",
+            "signature": "static make(Closure|array $schema = []): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:60"
+        },
+        {
+            "name": "schema",
+            "signature": "schema(Closure|array $schema): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Component.php:83"
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
+    },
+    "cases": [
+        {
+            "name": "visibleFrom, hiddenFrom, grow(false), extraAttributes, columnSpan/Start",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Grid::make(2)->schema([Split::make([TextColumn::make('title')])->visibleFrom('md')->hiddenFrom('xl')->grow(false)->extraAttributes(['class' => 'p-2'])->columnSpan(2)->columnStart(1)])]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Grid",
+                        "schema": [
+                            {
+                                "type": "Split",
+                                "schema": [
+                                    {
+                                        "type": "Column",
+                                        "name": "title"
+                                    }
+                                ],
+                                "visibleFrom": "md",
+                                "hiddenFrom": "xl",
+                                "grow": false,
+                                "extraAttributes": {
+                                    "class": "p-2"
+                                },
+                                "columnSpan": {
+                                    "lg": 2
+                                },
+                                "columnStart": {
+                                    "lg": 1
+                                }
+                            }
+                        ],
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        }
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    }
+                ],
+                "visibleColumns": [
+                    "title"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "hidden layout drops its columns from the layout but not the table",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('title'), Stack::make([TextColumn::make('status')])->hidden(), Stack::make([TextColumn::make('rating')])->visible(fn () => false)]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Column",
+                        "name": "title"
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "rating",
+                        "label": "Rating"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status",
+                    "rating"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "make([schema]) and schema() setter; columnSpanFull/columnOrder",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Grid::make()->schema([Stack::make()->schema([TextColumn::make('title')])->columnSpanFull()->columnOrder(2)])]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Grid",
+                        "schema": [
+                            {
+                                "type": "Stack",
+                                "schema": [
+                                    {
+                                        "type": "Column",
+                                        "name": "title"
+                                    }
+                                ],
+                                "columnSpan": {
+                                    "default": "full"
+                                }
+                            }
+                        ],
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        }
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    }
+                ],
+                "visibleColumns": [
+                    "title"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "table() is set by the table",
+            "php": "return ['columns' => array_map(fn ($c) => $c->getName(), Stack::make([TextColumn::make('title')])->table(Table::make())->getColumns())];",
+            "json": {
+                "columns": [
+                    "title"
+                ]
+            }
+        }
+    ],
+    "normalised": []
+}

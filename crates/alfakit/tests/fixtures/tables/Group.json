@@ -1,0 +1,924 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Grouping\\Group",
+    "type": "(table keys groups[], grouping, recordGroups[])",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "enum",
+            "signature": "enum(Closure|string|null $enum): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasEnumState.php:26"
+        },
+        {
+            "name": "column",
+            "signature": "column(?string $column): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:102"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:114"
+        },
+        {
+            "name": "getTitleFromRecordUsing",
+            "signature": "getTitleFromRecordUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:129"
+        },
+        {
+            "name": "getDescriptionFromRecordUsing",
+            "signature": "getDescriptionFromRecordUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:139"
+        },
+        {
+            "name": "getKeyFromRecordUsing",
+            "signature": "getKeyFromRecordUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:150"
+        },
+        {
+            "name": "orderQueryUsing",
+            "signature": "orderQueryUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:160"
+        },
+        {
+            "name": "scopeQueryByKeyUsing",
+            "signature": "scopeQueryByKeyUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:170"
+        },
+        {
+            "name": "groupQueryUsing",
+            "signature": "groupQueryUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:182"
+        },
+        {
+            "name": "collapsible",
+            "signature": "collapsible(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:213"
+        },
+        {
+            "name": "titlePrefixedWithLabel",
+            "signature": "titlePrefixedWithLabel(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:228"
+        },
+        {
+            "name": "date",
+            "signature": "date(Closure|bool $condition = true, Closure|string|null $format = null): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:238"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $id, ?string $column = null): static",
+            "source": "packages/alfakit/src/Tables/Grouping/Group.php:84"
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
+    },
+    "cases": [
+        {
+            "name": "column with label",
+            "php": "return Group::make('status')->label('State');",
+            "state": "group=status",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "status",
+                        "label": "State"
+                    }
+                ],
+                "grouping": {
+                    "group": "status",
+                    "label": "State",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "archived",
+                        "title": "State: archived"
+                    },
+                    {
+                        "key": "draft",
+                        "title": "State: draft"
+                    },
+                    {
+                        "key": "published",
+                        "title": "State: published"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": "archived"
+                    },
+                    {
+                        "key": 2,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 3,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 1,
+                        "group": "published"
+                    },
+                    {
+                        "key": 5,
+                        "group": "published"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "id differs from column",
+            "php": "return Group::make('state', 'status');",
+            "state": "group=state&groupDirection=desc",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "state",
+                        "label": "Status"
+                    }
+                ],
+                "grouping": {
+                    "group": "state",
+                    "label": "Status",
+                    "direction": "desc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "published",
+                        "title": "Status: published"
+                    },
+                    {
+                        "key": "draft",
+                        "title": "Status: draft"
+                    },
+                    {
+                        "key": "archived",
+                        "title": "Status: archived"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 1,
+                        "group": "published"
+                    },
+                    {
+                        "key": 5,
+                        "group": "published"
+                    },
+                    {
+                        "key": 2,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 3,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 4,
+                        "group": "archived"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" desc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "titlePrefixedWithLabel(false), collapsible",
+            "php": "return Group::make('status')->titlePrefixedWithLabel(false)->collapsible();",
+            "state": "group=status",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "status",
+                        "label": "Status"
+                    }
+                ],
+                "grouping": {
+                    "group": "status",
+                    "label": "Status",
+                    "direction": "asc",
+                    "collapsible": true
+                },
+                "recordGroups": [
+                    {
+                        "key": "archived",
+                        "title": "archived",
+                        "collapsible": true
+                    },
+                    {
+                        "key": "draft",
+                        "title": "draft",
+                        "collapsible": true
+                    },
+                    {
+                        "key": "published",
+                        "title": "published",
+                        "collapsible": true
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": "archived"
+                    },
+                    {
+                        "key": 2,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 3,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 1,
+                        "group": "published"
+                    },
+                    {
+                        "key": 5,
+                        "group": "published"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "date()",
+            "php": "return Group::make('published_at')->date();",
+            "state": "group=published_at",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "published_at",
+                        "label": "Published at"
+                    }
+                ],
+                "grouping": {
+                    "group": "published_at",
+                    "label": "Published at",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "",
+                        "title": "Published at: No value"
+                    },
+                    {
+                        "key": "2026-01-05",
+                        "title": "Published at: Jan 5, 2026"
+                    },
+                    {
+                        "key": "2026-01-10",
+                        "title": "Published at: Jan 10, 2026"
+                    },
+                    {
+                        "key": "2026-02-01",
+                        "title": "Published at: Feb 1, 2026"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 2,
+                        "group": ""
+                    },
+                    {
+                        "key": 4,
+                        "group": ""
+                    },
+                    {
+                        "key": 1,
+                        "group": "2026-01-05"
+                    },
+                    {
+                        "key": 5,
+                        "group": "2026-01-10"
+                    },
+                    {
+                        "key": 3,
+                        "group": "2026-02-01"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"published_at\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "date(format) in the panel timezone",
+            "php": "return Group::make('published_at')->date(format: 'Y-m-d D');",
+            "setup": "alfakit()->setCurrentPanel(alfakit()->getDefaultPanel()->timezone('America/New_York'));",
+            "state": "group=published_at",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "published_at",
+                        "label": "Published at"
+                    }
+                ],
+                "grouping": {
+                    "group": "published_at",
+                    "label": "Published at",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "",
+                        "title": "Published at: No value"
+                    },
+                    {
+                        "key": "2026-01-05",
+                        "title": "Published at: 2026-01-05 Mon"
+                    },
+                    {
+                        "key": "2026-01-10",
+                        "title": "Published at: 2026-01-10 Sat"
+                    },
+                    {
+                        "key": "2026-02-01",
+                        "title": "Published at: 2026-02-01 Sun"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 2,
+                        "group": ""
+                    },
+                    {
+                        "key": 4,
+                        "group": ""
+                    },
+                    {
+                        "key": 1,
+                        "group": "2026-01-05"
+                    },
+                    {
+                        "key": 5,
+                        "group": "2026-01-10"
+                    },
+                    {
+                        "key": 3,
+                        "group": "2026-02-01"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"published_at\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "boolean values",
+            "php": "return Group::make('is_published');",
+            "state": "group=is_published",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "is_published",
+                        "label": "Is published"
+                    }
+                ],
+                "grouping": {
+                    "group": "is_published",
+                    "label": "Is published",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "0",
+                        "title": "Is published: No"
+                    },
+                    {
+                        "key": "1",
+                        "title": "Is published: Yes"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 2,
+                        "group": "0"
+                    },
+                    {
+                        "key": 4,
+                        "group": "0"
+                    },
+                    {
+                        "key": 1,
+                        "group": "1"
+                    },
+                    {
+                        "key": 3,
+                        "group": "1"
+                    },
+                    {
+                        "key": 5,
+                        "group": "1"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"is_published\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum()",
+            "php": "return Group::make('status')->enum(PostStatus::class);",
+            "state": "group=status",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "status",
+                        "label": "Status"
+                    }
+                ],
+                "grouping": {
+                    "group": "status",
+                    "label": "Status",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "archived",
+                        "title": "Status: Archived"
+                    },
+                    {
+                        "key": "draft",
+                        "title": "Status: Draft copy",
+                        "icon": "pencil",
+                        "color": "gray"
+                    },
+                    {
+                        "key": "published",
+                        "title": "Status: Live",
+                        "icon": "circle-check",
+                        "color": "success"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": "archived"
+                    },
+                    {
+                        "key": 2,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 3,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 1,
+                        "group": "published"
+                    },
+                    {
+                        "key": 5,
+                        "group": "published"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship column",
+            "php": "return Group::make('author.name');",
+            "state": "group=author.name",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "author.name",
+                        "label": "Author"
+                    }
+                ],
+                "grouping": {
+                    "group": "author.name",
+                    "label": "Author",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "",
+                        "title": "Author: No value"
+                    },
+                    {
+                        "key": "Ada",
+                        "title": "Author: Ada"
+                    },
+                    {
+                        "key": "Bob",
+                        "title": "Author: Bob"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": ""
+                    },
+                    {
+                        "key": 1,
+                        "group": "Ada"
+                    },
+                    {
+                        "key": 3,
+                        "group": "Ada"
+                    },
+                    {
+                        "key": 2,
+                        "group": "Bob"
+                    },
+                    {
+                        "key": 5,
+                        "group": "Bob"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by (select \"users\".\"name\" from \"users\" where \"users\".\"id\" = \"posts\".\"author_id\" limit 1) asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" in (1, 2)",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "title, description and key from the record",
+            "php": "return Group::make('rating')->getTitleFromRecordUsing(fn (Post $record) => $record->rating >= 3 ? 'Good' : 'Poor')->getKeyFromRecordUsing(fn (Post $record) => $record->rating >= 3 ? 'good' : 'poor')->getDescriptionFromRecordUsing(fn (Post $record) => 'Rated '.$record->rating)->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderByRaw('rating >= 3 '.$direction));",
+            "state": "group=rating",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "rating",
+                        "label": "Rating"
+                    }
+                ],
+                "grouping": {
+                    "group": "rating",
+                    "label": "Rating",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "poor",
+                        "title": "Rating: Poor",
+                        "description": "Rated "
+                    },
+                    {
+                        "key": "good",
+                        "title": "Rating: Good",
+                        "description": "Rated 5"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": "poor"
+                    },
+                    {
+                        "key": 3,
+                        "group": "poor"
+                    },
+                    {
+                        "key": 1,
+                        "group": "good"
+                    },
+                    {
+                        "key": 2,
+                        "group": "good"
+                    },
+                    {
+                        "key": 5,
+                        "group": "good"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by rating >= 3 asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "scopeQueryByKeyUsing for group summaries",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('rating')->summarize(Sum::make())])->groups([Group::make('band', 'rating')->getKeyFromRecordUsing(fn (Post $record) => $record->rating >= 3 ? 'high' : 'low')->scopeQueryByKeyUsing(fn (Builder $query, ?string $key) => $key === 'high' ? $query->where('rating', '>=', 3) : $query->where(fn ($q) => $q->where('rating', '<', 3)->orWhereNull('rating')))])->defaultSort('id');",
+            "state": "group=band",
+            "json": {
+                "recordGroups": [
+                    {
+                        "key": "low",
+                        "title": "Rating: No value",
+                        "summary": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "key": "high",
+                        "title": "Rating: 3",
+                        "summary": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "12"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "summaries": {
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "13"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"rating\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where (\"rating\" < ? or \"rating\" is null) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        3
+                    ]
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        3
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "groupQueryUsing for groupsOnly",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('rating')->summarize(Count::make())])->groups([Group::make('status')->groupQueryUsing(fn (Builder $query) => $query->select('status')->groupBy('status'))])->groupsOnly()->defaultSort('id');",
+            "state": "group=status",
+            "json": {
+                "records": [],
+                "pagination": null,
+                "recordGroups": [
+                    {
+                        "key": "archived",
+                        "title": "Status: archived",
+                        "summary": {
+                            "rating": [
+                                {
+                                    "label": "Count",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "key": "draft",
+                        "title": "Status: draft",
+                        "summary": {
+                            "rating": [
+                                {
+                                    "label": "Count",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "key": "published",
+                        "title": "Status: published",
+                        "summary": {
+                            "rating": [
+                                {
+                                    "label": "Count",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "grouping": {
+                    "group": "status",
+                    "label": "Status",
+                    "direction": "asc",
+                    "groupsOnly": true
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"status\" from \"posts\" where \"posts\".\"deleted_at\" is null group by \"status\" order by \"posts\".\"status\" asc limit 1000",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        "archived"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        "draft"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        "published"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "column() setter",
+            "php": "return Group::make('x')->column('status');",
+            "state": "group=x",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([<object>])->defaultSort('id')",
+            "json": {
+                "groups": [
+                    {
+                        "id": "x",
+                        "label": "Status"
+                    }
+                ],
+                "grouping": {
+                    "group": "x",
+                    "label": "Status",
+                    "direction": "asc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "archived",
+                        "title": "Status: archived"
+                    },
+                    {
+                        "key": "draft",
+                        "title": "Status: draft"
+                    },
+                    {
+                        "key": "published",
+                        "title": "Status: published"
+                    }
+                ],
+                "groupingDirectionSettingHidden": null,
+                "recordKeys": [
+                    {
+                        "key": 4,
+                        "group": "archived"
+                    },
+                    {
+                        "key": 2,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 3,
+                        "group": "draft"
+                    },
+                    {
+                        "key": 1,
+                        "group": "published"
+                    },
+                    {
+                        "key": 5,
+                        "group": "published"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" asc, \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Group cases are wrapped: Table::make()->query(Post::query())->columns([TextColumn::make('title')])->groups([{x}])->defaultSort('id'); json keeps groups/grouping/recordGroups and each record key with its group key."
+    ]
+}

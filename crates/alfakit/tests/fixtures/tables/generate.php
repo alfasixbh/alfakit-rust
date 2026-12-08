@@ -23,7 +23,7 @@ namespace {
         passthru(implode(' ', [
             escapeshellarg(PHP_BINARY), '-d', 'memory_limit=2G',
             escapeshellarg($alfakit.'/vendor/bin/phpunit'),
-            '--no-configuration', '--do-not-cache-result',
+            '--no-configuration', '--do-not-record-test-run-history',
             '--bootstrap', escapeshellarg($alfakit.'/vendor/autoload.php'),
             ...array_map('escapeshellarg', array_slice($argv, 1)),
             escapeshellarg(__FILE__),
@@ -211,7 +211,7 @@ final class TablesFixturesGenerate extends TestCase
         $test = $this;
 
         if (isset($case['setup'])) {
-            eval(PRELUDE."\n".$case['setup']);
+            self::evaluateCase($case['setup'], $test);
         }
 
         $this->listen();
@@ -234,8 +234,10 @@ final class TablesFixturesGenerate extends TestCase
         }
 
         try {
-            $this->queries = null;
-            $value = eval(PRELUDE."\n".$case['php']);
+            // Server cases record what their own php runs; tables and wrapped objects only
+            // what serialisation runs (reset in serialize()).
+            $this->queries = [];
+            $value = self::evaluateCase($case['php'], $test);
             [$json, $wrapper] = $this->serialize($value, $case, $request);
 
             if ($wrapper !== null) {
@@ -264,6 +266,16 @@ final class TablesFixturesGenerate extends TestCase
         self::$results[$case['class']][] = $result;
 
         $this->assertTrue(true);
+    }
+
+    /**
+     * Evaluate case code in its own scope (`$test` is the running test case).
+     */
+    private static function evaluateCase(string $code, TestCase $test): mixed
+    {
+        return (static function (string $__code, TestCase $test): mixed {
+            return eval(PRELUDE."\n".$__code);
+        })($code, $test);
     }
 
     private function listen(): void
@@ -298,7 +310,6 @@ final class TablesFixturesGenerate extends TestCase
 
         if ($kind === 'value') {
             // Custom outputs: the php ran its own calls; queries are those it ran.
-            $this->queries = [];
             $value = $value instanceof \Closure ? $value() : $value;
 
             return [Serializable::value($value), null];
@@ -456,18 +467,32 @@ final class Writer
         }
 
         $meta = Cases::meta();
+        $allPhp = [];
+
+        foreach ($results as $file => $cases) {
+            $allPhp[$file] = implode("\n", array_map(static fn (array $case): string => ($case['setup'] ?? '')."\n".$case['php'], $cases));
+        }
 
         foreach ($results as $file => $cases) {
             $info = $meta[$file] ?? [];
             $class = $info['class'] ?? null;
             $methods = $info['methods'] ?? ($class !== null ? self::methods($class, $info['own'] ?? 'declared') : []);
-            $php = implode("\n", array_map(static fn (array $case): string => ($case['setup'] ?? '')."\n".$case['php'], $cases));
             $uncovered = [];
+            $coveredIn = [];
 
             foreach ($methods as $method) {
                 $name = $method['name'];
+                $pattern = '/(->|::)'.preg_quote($name, '/').'\(/';
 
-                if (! preg_match('/(->|::)'.preg_quote($name, '/').'\(/', $php) && ! in_array($name, $info['coveredElsewhere'] ?? [], true)) {
+                if (preg_match($pattern, $allPhp[$file]) || in_array($name, $info['coveredElsewhere'] ?? [], true)) {
+                    continue;
+                }
+
+                $elsewhere = array_keys(array_filter($allPhp, static fn (string $php): bool => preg_match($pattern, $php) === 1));
+
+                if ($elsewhere !== []) {
+                    $coveredIn[$name] = $elsewhere;
+                } else {
                     $uncovered[] = $name;
                 }
             }
@@ -478,6 +503,7 @@ final class Writer
                 ...(isset($info['extends']) ? ['extends' => $info['extends']] : []),
                 'generatedBy' => 'generate.php (alfakit '.self::alfakitCommit().', PHP '.PHP_VERSION.', Laravel '.app()->version().', sqlite)',
                 'methods' => $methods,
+                ...($coveredIn !== [] ? ['calledInOtherFixtures' => $coveredIn] : []),
                 'uncovered' => $uncovered,
                 ...(isset($info['uncoveredReasons']) ? ['uncoveredReasons' => $info['uncoveredReasons']] : []),
                 'cases' => $cases,
@@ -561,6 +587,24 @@ final class Writer
         usort($methods, static fn (array $a, array $b): int => strcmp($a['source'], $b['source']) ?: strcmp($a['name'], $b['name']));
 
         return $methods;
+    }
+
+    /**
+     * One method (static ones included), for classes without fluent methods.
+     *
+     * @param  class-string  $class
+     * @return array<string, string>
+     */
+    public static function method(string $class, string $name): array
+    {
+        $method = new ReflectionMethod($class, $name);
+        $file = (string) $method->getFileName();
+
+        return [
+            'name' => $name,
+            'signature' => self::signature($method),
+            'source' => substr($file, (int) strpos($file, 'packages/alfakit/')).':'.$method->getStartLine(),
+        ];
     }
 
     private static function signature(ReflectionMethod $method): string
@@ -730,7 +774,7 @@ PHP, 'search=gamma');
         $sortable = "TextColumn::make('title')->sortable(), TextColumn::make('author.name')->sortable(), TextColumn::make('rating')->sortable(), TextColumn::make('status')";
         self::add('sort: requested column', "return {$posts}->columns([{$sortable}]);", 'sort=rating&direction=desc');
         self::add('sort: relationship column (correlated sub-select)', "return {$posts}->columns([{$sortable}]);", 'sort=author.name');
-        self::add('sort: unsortable column falls back to defaultSort', "return {$posts}->columns([{$sortable}])->defaultSort('rating', 'desc');", 'sort=status&direction=asc');
+        self::add('sort: unsortable column falls back to defaultSort', "return {$posts}->columns([{$sortable}])->defaultSort('title', 'desc');", 'sort=status&direction=asc');
         self::add('sort: invalid direction becomes asc', "return {$posts}->columns([{$sortable}]);", 'sort=title&direction=sideways');
         self::add('sort: defaultSort on a column that is not shown', "return {$posts}->columns([TextColumn::make('title')])->defaultSort('published_at', 'desc');");
         self::add('sort: defaultSort closure ordering the query', "return {$posts}->columns([TextColumn::make('title')])->defaultSort(fn (Builder \$query, string \$direction) => \$query->orderBy('status', \$direction)->orderBy('title'), 'desc');");
@@ -1088,6 +1132,649 @@ return [
 PHP, 'search=a&sort=title&direction=desc&filters[status][value]=draft&group=status&perPage=5&columns[]=status');
     }
 
+    private static function casesColumn(): void
+    {
+        self::$class = 'Column';
+        $posts = "Table::make()->query(Post::query())->defaultSort('id')";
+
+        self::add('label from the name (relationship and snake case)', "return {$posts}->columns([TextColumn::make('author.name'), TextColumn::make('published_at'), TextColumn::make('title')->label('Headline')]);", null, ['pick' => ['columns']]);
+        self::add('label closure', "return TextColumn::make('title')->label(fn (Table \$table) => 'Title of '.\$table->getPluralModelLabel());");
+        self::add('hidden / visible / hidden closure', "return {$posts}->columns([TextColumn::make('title'), TextColumn::make('slug')->hidden(), TextColumn::make('status')->visible(false), TextColumn::make('rating')->hidden(fn () => false)]);", null, ['pick' => ['columns', 'visibleColumns', 'records']]);
+        self::add('hiddenOn / visibleOn table context', "return Table::make(new \\ArrayObject())->query(Post::query())->defaultSort('id')->columns([TextColumn::make('title')->hiddenOn(\\ArrayObject::class), TextColumn::make('status')->visibleOn([\\ArrayObject::class]), TextColumn::make('rating')->visibleOn(\\stdClass::class)]);", null, ['pick' => ['columns', 'visibleColumns']]);
+        self::add('toggleable(false) and toggled hidden by default', "return {$posts}->columns([TextColumn::make('title')->toggleable(false), TextColumn::make('status')->toggleable(true, true)]);", null, ['pick' => ['columns', 'visibleColumns', 'toggleableColumns']]);
+        self::add('visibleFrom / hiddenFrom (unknown breakpoints dropped)', "return {$posts}->columns([TextColumn::make('title')->visibleFrom('md'), TextColumn::make('status')->hiddenFrom('2xl'), TextColumn::make('rating')->visibleFrom('huge')]);", null, ['pick' => ['columns']]);
+        self::add('sortable([columns]) orders by each', "return TextColumn::make('title')->sortable(['status', 'title']);", 'sort=title&direction=desc');
+        self::add('sortable(query:) closure', "return TextColumn::make('title')->sortable(query: fn (Builder \$query, string \$direction) => \$query->orderByRaw('length(title) '.\$direction));", 'sort=title&direction=desc');
+        self::add('sortable(closure condition false)', "return TextColumn::make('title')->sortable(fn () => false);", 'sort=title');
+        self::add('nested relationship sort through two belongsTo', "return Table::make()->query(Comment::query())->columns([TextColumn::make('post.author.name')->sortable()]);", 'sort=post.author.name&direction=desc', ['pick' => ['columns', 'records', 'sort']]);
+        self::add('searchable([columns]) searches each (or)', "return TextColumn::make('title')->searchable(['slug', 'author.email']);", 'search=bob');
+        self::add('searchable(query:) closure', "return TextColumn::make('title')->searchable(query: fn (Builder \$query, string \$search) => \$query->orWhere('status', \$search));", 'search=draft');
+        self::add('forceSearchCaseInsensitive: lower(column) like lower(term)', "return TextColumn::make('title')->searchable()->forceSearchCaseInsensitive();", 'search=ALPHA');
+        self::add('forceSearchCaseInsensitive on a relationship column', "return TextColumn::make('author.name')->searchable()->forceSearchCaseInsensitive();", 'search=ADA');
+        self::add('splitIndividualSearchTerms on the column', "return TextColumn::make('title')->searchable(isIndividual: true)->splitIndividualSearchTerms();", 'columnSearch[title]=al%20ph');
+        self::add('splitIndividualSearchTerms(false) beats the table setting', "return {$posts}->columns([TextColumn::make('title')->searchable(isIndividual: true)->splitIndividualSearchTerms(false)])->splitIndividualSearchTerms();", 'columnSearch[title]=al%20ph', ['pick' => ['columns', 'columnSearches', 'records']]);
+        self::add('alignment + vertical alignment', "return {$posts}->columns([TextColumn::make('title')->alignEnd()->verticallyAlignStart(), TextColumn::make('status')->alignCenter()->verticallyAlignCenter(), TextColumn::make('rating')->alignStart()->verticallyAlignEnd(false), TextColumn::make('slug')->alignment(Alignment::Justify)->verticalAlignment(VerticalAlignment::End)]);", null, ['pick' => ['columns']]);
+        self::add('width, grow(false), wrapHeader, headerTooltip', "return TextColumn::make('title')->width('12rem')->grow(false)->wrapHeader()->headerTooltip('The title');");
+        self::add('extraHeaderAttributes and extraCellAttributes (merge)', "return TextColumn::make('title')->extraHeaderAttributes(['class' => 'w-1'])->extraHeaderAttributes(['data-x' => 'y'], merge: true)->extraCellAttributes(fn (Post \$record) => ['data-id' => \$record->id])->extraCellAttributes(['class' => 'font-mono'], true)->extraAttributes(['data-unused' => 1]);");
+        self::add('url + openUrlInNewTab, unsafe urls dropped', "return TextColumn::make('title')->url(fn (Post \$record) => \$record->id === 2 ? 'javascript:alert(1)' : '/posts/'.\$record->id)->openUrlInNewTab();");
+        self::add('url(string, newTab: true)', "return TextColumn::make('title')->url('https://example.com/x', true);");
+        self::add('action name / Action instance', "return {$posts}->columns([TextColumn::make('title')->action('edit'), TextColumn::make('status')->action(Action::make('preview')->action(fn () => null))])->paginationPageOptions([2]);", null, ['pick' => ['records']]);
+        self::add('tooltip closure', "return TextColumn::make('title')->tooltip(fn (Post \$record) => \$record->status);");
+        self::add('disabledClick drops url and action', "return TextColumn::make('title')->url('/x')->action('edit')->disabledClick(fn (Post \$record) => \$record->id === 1);");
+        self::add('getStateUsing / state / default', "return {$posts}->columns([TextColumn::make('computed')->getStateUsing(fn (Post \$record) => strtoupper(\$record->slug)), TextColumn::make('fixed')->state('same'), TextColumn::make('published_at')->default('never'), TextColumn::make('missing.attr')->default(fn () => '—')]);", null, ['pick' => ['records']]);
+        self::add('rowLoop and index in closures', "return TextColumn::make('title')->formatStateUsing(fn (\$state, \$rowLoop, \$index) => \$rowLoop->iteration.'/'.\$rowLoop->count.' '.\$state.' #'.\$index.(\$rowLoop->last ? ' (last)' : ''));");
+        self::add('counts(): withCount, sortable, searchable', "return TextColumn::make('comments_count')->counts('comments')->sortable()->searchable();", 'sort=comments_count&direction=desc&search=3');
+        self::add('counts() with a constraint and alias', "return TextColumn::make('long_count')->counts(['comments as long_count' => fn (Builder \$query) => \$query->where('sort', '>', 1)]);");
+        self::add('exists()', "return TextColumn::make('comments_exists')->exists('comments');");
+        self::add('avg/sum/min/max()', "return Table::make()->query(Post::query())->defaultSort('id')->columns([TextColumn::make('comments_avg_sort')->avg('comments', 'sort'), TextColumn::make('comments_sum_sort')->sum('comments', 'sort')->sortable(), TextColumn::make('comments_min_sort')->min('comments', 'sort'), TextColumn::make('comments_max_sort')->max('comments', 'sort')->searchable(isIndividual: true)]);", 'sort=comments_sum_sort&columnSearch[comments_max_sort]=3', ['pick' => ['columns', 'records']]);
+        self::add('aggregate column search with forceSearchCaseInsensitive', "return TextColumn::make('comments_count')->counts('comments')->searchable()->forceSearchCaseInsensitive();", 'search=1');
+        self::add('columnSpan / columnStart / columnSpanFull / columnOrder in a Grid layout', "return {$posts}->columns([Grid::make(3)->schema([TextColumn::make('title')->columnSpan(2)->columnStart(2), TextColumn::make('status')->columnSpanFull(), TextColumn::make('rating')->columnSpan(['md' => 1])->columnOrder(1)])]);", null, ['pick' => ['contentLayout']]);
+        self::add('custom Column subclass type', "return StarsColumn::make('rating');", null, ['setup' => "if (! class_exists('StarsColumn', false)) { eval('class StarsColumn extends \\\\AlfaSix\\\\Alfakit\\\\Tables\\\\Columns\\\\Column {}'); }"]);
+        self::add('subclass of a built-in column keeps its type', "return StatusIconColumn::make('is_published')->boolean();", null, ['setup' => "if (! class_exists('StatusIconColumn', false)) { eval('class StatusIconColumn extends \\\\AlfaSix\\\\Alfakit\\\\Tables\\\\Columns\\\\IconColumn {}'); }"]);
+        self::add('summarize() (see Summarizer fixtures)', "return TextColumn::make('rating')->summarize(Sum::make());", null, ['pick' => ['summaries']]);
+        self::add('table() / record() / serializingRows() are set by the table', <<<'PHP'
+$column = TextColumn::make('title')->table(Table::make()->query(Post::query()))->record(Post::query()->find(2))->serializingRows()->rowLoop(Table::makeRowLoop(0, 1));
+
+return ['state' => $column->getState(), 'loop' => (array) $column->getRowLoop(), 'cell' => $column->toCell(Post::query()->find(3))];
+PHP);
+    }
+
+    private static function casesTextColumn(): void
+    {
+        self::$class = 'TextColumn';
+
+        self::add('plain', "return TextColumn::make('title');");
+        self::add('null state with placeholder', "return TextColumn::make('rating')->placeholder('n/a');");
+        self::add('badge, color closure, icon, iconPosition, iconColor', "return TextColumn::make('status')->badge()->color(fn (string \$state) => match (\$state) { 'draft' => 'gray', 'published' => 'success', default => null })->icon('circle')->iconPosition(\\AlfaSix\\Alfakit\\Support\\Enums\\IconPosition::After)->iconColor('primary');");
+        self::add('size, weight, fontFamily, lineClamp, wrap', "return TextColumn::make('content')->size('lg')->weight('bold')->fontFamily('mono')->lineClamp(2)->wrap();");
+        self::add('copyable with message and duration', "return TextColumn::make('slug')->copyable()->copyMessage('Copied!')->copyMessageDuration(1500);");
+        self::add('copyable(message:, duration:)', "return TextColumn::make('slug')->copyable(message: 'Done', duration: 800);");
+        self::add('description below / above', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->description(fn (Post \$record) => \$record->slug), TextColumn::make('status')->description('Status', 'above')]);", null, ['pick' => ['columns', 'records']]);
+        self::add('date()', "return TextColumn::make('published_at')->date();");
+        self::add('date(format, timezone)', "return TextColumn::make('published_at')->date('d/m/Y H:i', 'Asia/Karachi');");
+        self::add('dateTime()', "return TextColumn::make('published_at')->dateTime();");
+        self::add('time()', "return TextColumn::make('published_at')->time();");
+        self::add('timezone()', "return TextColumn::make('published_at')->dateTime()->timezone('America/New_York');");
+        self::add('since()', "return TextColumn::make('published_at')->since();");
+        self::add('isoDate / isoDateTime / isoTime', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('a')->getStateUsing(fn (Post \$record) => \$record->published_at)->isoDate(), TextColumn::make('b')->getStateUsing(fn (Post \$record) => \$record->published_at)->isoDateTime('LLLL'), TextColumn::make('c')->getStateUsing(fn (Post \$record) => \$record->published_at)->isoTime()]);", null, ['pick' => ['records']]);
+        self::add('date tooltips', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('a')->getStateUsing(fn (Post \$record) => \$record->published_at)->since()->dateTooltip(), TextColumn::make('b')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->dateTimeTooltip(), TextColumn::make('c')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->timeTooltip('H:i'), TextColumn::make('d')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->isoDateTooltip(), TextColumn::make('e')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->isoDateTimeTooltip(), TextColumn::make('f')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->isoTimeTooltip(), TextColumn::make('g')->getStateUsing(fn (Post \$record) => \$record->published_at)->dateTime()->sinceTooltip(), TextColumn::make('h')->getStateUsing(fn (Post \$record) => \$record->published_at)->date()->dateTooltip()->tooltip('explicit wins')]);", null, ['pick' => ['records']]);
+        self::add('money()', "return TextColumn::make('rating')->money('USD');");
+        self::add('money(divideBy, locale, decimals)', "return TextColumn::make('rating')->money('EUR', divideBy: 100, locale: 'de', decimalPlaces: 3);");
+        self::add('money(inMinorUnits)', "return TextColumn::make('rating')->money('JPY', inMinorUnits: true);");
+        self::add('numeric()', "return TextColumn::make('rating')->getStateUsing(fn (Post \$record) => \$record->rating === null ? null : \$record->rating * 1234.5678)->numeric();");
+        self::add('numeric(decimals, separators, max, locale)', "return TextColumn::make('rating')->getStateUsing(fn (Post \$record) => \$record->rating === null ? null : \$record->rating * 1234.5678)->numeric(2, ',', '.', 3, 'de');");
+        self::add('limit / words', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('content')->limit(5), TextColumn::make('slug')->limit(3, '...'), TextColumn::make('w')->state('one two three four')->words(2), TextColumn::make('v')->state('one two three')->words(1, ' [more]')]);", null, ['pick' => ['records']]);
+        self::add('prefix / suffix', "return TextColumn::make('rating')->prefix('#')->suffix(' pts');");
+        self::add('markdown', "return TextColumn::make('content')->markdown();");
+        self::add('html (sanitised) and html(sanitize: false)', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('a')->state('<b>bold</b><script>x()</script>')->html(), TextColumn::make('b')->state('<b>raw</b><script>x()</script>')->html(sanitize: false)]);", null, ['pick' => ['columns', 'records']]);
+        self::add('list state with separator', "return TextColumn::make('tags_list')->separator(' | ');");
+        self::add('list state: bulleted, listWithLineBreaks, limitList, expandableLimitedList', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('tags_list')->bulleted(), TextColumn::make('t2')->getStateUsing(fn (Post \$record) => \$record->tags_list)->listWithLineBreaks()->limitList(1)->expandableLimitedList(), TextColumn::make('t3')->getStateUsing(fn (Post \$record) => \$record->tags_list)->badge()->limitList(1)]);", null, ['pick' => ['columns', 'records']]);
+        self::add('comma-separated string with separator()', "return TextColumn::make('csv')->state('a,b,c')->separator(',')->badge();");
+        self::add('boolean()', "return TextColumn::make('is_published')->boolean();");
+        self::add('formatStateUsing', "return TextColumn::make('title')->formatStateUsing(fn (string \$state, Post \$record) => \$state.' ('.\$record->status.')');");
+        self::add('enum(): label, color, icon from the enum', "return TextColumn::make('status')->enum(PostStatus::class)->badge();");
+        self::add('nested json path', "return TextColumn::make('meta.color');");
+        self::add('relationship list: tags.name with per-item color/icon/url', "return TextColumn::make('tags.name')->badge()->color(fn (Tag \$relatedRecord) => \$relatedRecord->name === 'Art' ? 'warning' : 'info')->icon(fn (string \$state) => \$state === 'News' ? 'newspaper' : null)->url(fn (Tag \$relatedRecord) => '/tags/'.\$relatedRecord->id);");
+        self::add('relationship list with a plain color', "return TextColumn::make('tags.name')->badge()->color('primary')->url('/tags');");
+        self::add('editable without spreadsheet: no editState', "return TextColumn::make('title')->editable();");
+        self::add('editable in spreadsheet: editState and disabled', "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([3])->spreadsheet()->columns([TextColumn::make('title')->editable()->disabled(fn (Post \$record) => \$record->id === 2), TextColumn::make('published_at')->dateTime()->editable(), TextColumn::make('author.name')->editable(), TextColumn::make('author.email')->editable()->updateStateUsing(fn () => null)]);", null, ['pick' => ['columns', 'records', 'spreadsheet']]);
+        self::add('updateState: rules, before/after hooks (server)', <<<'PHP'
+$log = [];
+$column = TextColumn::make('title')->editable()->rules(['required', 'min:3'])
+    ->beforeStateUpdated(function ($state) use (&$log) { $log[] = 'before '.$state; })
+    ->afterStateUpdated(function ($state) use (&$log) { $log[] = 'after '.$state; })
+    ->table(Table::make()->query(Post::query()));
+$result = $column->updateState(Post::query()->find(1), 'Renamed');
+try { $column->updateState(Post::query()->find(1), 'x'); } catch (\Illuminate\Validation\ValidationException $e) { $log[] = $e->errors(); }
+
+return ['returned' => $result, 'log' => $log, 'title' => Post::query()->find(1)->title];
+PHP);
+        self::add('updateStateUsing replaces the save (server)', "\$column = TextColumn::make('title')->editable()->updateStateUsing(fn (Post \$record, \$state) => \$record->update(['slug' => \$state]))->table(Table::make()->query(Post::query()));\n\$column->updateState(Post::query()->find(1), 'new-slug');\n\nreturn Post::query()->find(1)->only(['title', 'slug']);");
+    }
+
+    private static function casesIconColumn(): void
+    {
+        self::$class = 'IconColumn';
+
+        self::add('boolean defaults', "return IconColumn::make('is_published')->boolean();");
+        self::add('boolean with custom icons/colors', "return IconColumn::make('is_published')->boolean()->trueIcon('thumbs-up')->falseIcon('thumbs-down')->trueColor('info')->falseColor('gray');");
+        self::add('state is the icon name', "return IconColumn::make('icon')->getStateUsing(fn (Post \$record) => \$record->is_published ? 'heroicon-o-check' : 'x');");
+        self::add('icon and color closures, size, wrap', "return IconColumn::make('status')->icon(fn (string \$state) => \$state === 'draft' ? 'pencil' : 'circle-check')->color(fn (string \$state) => \$state === 'draft' ? 'gray' : 'success')->size('lg')->wrap();");
+        self::add('size enum', "return IconColumn::make('is_published')->boolean()->size(\\AlfaSix\\Alfakit\\Support\\Enums\\Size::ExtraLarge);");
+        self::add('enum state', "return IconColumn::make('status')->enum(PostStatus::class);");
+        self::add('list state: one icon per item', "return IconColumn::make('tags_list')->icon(fn (\$state) => \$state === 'php' ? 'code' : 'tag')->color('primary');");
+        self::add('boolean(false) / iconPosition ignored', "return IconColumn::make('status')->boolean(false)->iconPosition(\\AlfaSix\\Alfakit\\Support\\Enums\\IconPosition::After);");
+    }
+
+    private static function casesImageColumn(): void
+    {
+        self::$class = 'ImageColumn';
+
+        self::add('list of paths and urls on the public disk', "return ImageColumn::make('images');");
+        self::add('appearance: circular, size, height, width, imageWidth/Height, alt', "return ImageColumn::make('images')->circular()->size(40)->height('3rem')->width('8rem')->imageWidth(32)->imageHeight(32)->alt(fn (Post \$record) => 'Images of '.\$record->title)->extraImgAttributes(['loading' => 'lazy']);");
+        self::add('square', "return ImageColumn::make('images')->square()->size('2rem');");
+        self::add('stacked, limit, remaining text, ring, overlap, wrap', "return ImageColumn::make('images')->stacked()->limit(1)->limitedRemainingText(size: 'sm')->ring(2)->overlap(3)->wrap();");
+        self::add('defaultImageUrl', "return ImageColumn::make('images')->defaultImageUrl('/img/placeholder.png');");
+        self::add('checkFileExistence drops missing files', "return ImageColumn::make('images')->checkFileExistence();");
+        self::add('disk and visibility private (temporary urls unsupported on local disk)', "return ImageColumn::make('images')->disk('local')->visibility('private')->temporaryUrlExpiry(10);");
+        self::add('single path state', "return ImageColumn::make('avatar')->getStateUsing(fn (Post \$record) => \$record->id === 1 ? 'avatars/1.png' : null);");
+    }
+
+    private static function casesColorColumn(): void
+    {
+        self::$class = 'ColorColumn';
+
+        self::add('colour from a json path', "return ColorColumn::make('meta.color');");
+        self::add('copyable, size, wrap', "return ColorColumn::make('meta.color')->copyable()->copyMessage('Copied colour')->copyMessageDuration(500)->size('sm')->wrap();");
+        self::add('text styles (weight, fontFamily, lineClamp, badge)', "return ColorColumn::make('meta.color')->weight('bold')->fontFamily('mono')->lineClamp(1)->badge();");
+    }
+
+    private static function casesCheckboxColumn(): void
+    {
+        self::$class = 'CheckboxColumn';
+
+        self::add('plain', "return CheckboxColumn::make('is_published');");
+        self::add('disabled closure', "return CheckboxColumn::make('is_published')->disabled(fn (Post \$record) => \$record->status === 'archived');");
+        self::add('disabled for everyone', "return CheckboxColumn::make('is_published')->disabled();");
+        self::add('editable(false) keeps editable: true in JSON', "return CheckboxColumn::make('is_published')->editable(false);");
+        self::add('updateState casts to bool; rules; hooks (server)', <<<'PHP'
+$log = [];
+$column = CheckboxColumn::make('is_published')->rules(['boolean'])
+    ->beforeStateUpdated(function ($state) use (&$log) { $log[] = ['before' => $state]; })
+    ->afterStateUpdated(function ($state) use (&$log) { $log[] = ['after' => $state]; })
+    ->table(Table::make()->query(Post::query()));
+
+return ['returned' => $column->updateState(Post::query()->find(2), '1'), 'log' => $log, 'stored' => Post::query()->find(2)->is_published];
+PHP);
+        self::add('updateStateUsing (server)', "\$seen = null;\n\$column = CheckboxColumn::make('is_published')->updateStateUsing(function (\$state, Post \$record) use (&\$seen) { \$seen = [\$record->id, \$state]; })->table(Table::make()->query(Post::query()));\n\$column->updateState(Post::query()->find(2), 'yes');\n\nreturn ['seen' => \$seen, 'stored' => Post::query()->find(2)->is_published];");
+        self::add('disabled column refuses updates (403)', "return CheckboxColumn::make('is_published')->disabled()->table(Table::make()->query(Post::query()))->updateState(Post::query()->find(2), true);", null, ['throws' => true]);
+    }
+
+    private static function casesToggleColumn(): void
+    {
+        self::$class = 'ToggleColumn';
+
+        self::add('plain', "return ToggleColumn::make('is_published');");
+        self::add('on/off colors and icons', "return ToggleColumn::make('is_published')->onColor('success')->offColor('danger')->onIcon('check')->offIcon('x');");
+        self::add('disabled closure + editable()', "return ToggleColumn::make('is_published')->disabled(fn (Post \$record) => \$record->id === 1)->editable();");
+        self::add('updateState (server)', "\$column = ToggleColumn::make('is_published')->rules(['boolean'])->updateStateUsing(null)->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->table(Table::make()->query(Post::query()));\n\nreturn ['returned' => \$column->updateState(Post::query()->find(1), 0), 'stored' => Post::query()->find(1)->is_published];");
+        self::add('array state refused (422)', "return ToggleColumn::make('is_published')->table(Table::make()->query(Post::query()))->updateState(Post::query()->find(1), ['x']);", null, ['throws' => true]);
+    }
+
+    private static function casesTextInputColumn(): void
+    {
+        self::$class = 'TextInputColumn';
+
+        self::add('plain', "return TextInputColumn::make('title');");
+        self::add('type number, placeholder, inputMode, step', "return TextInputColumn::make('rating')->type('number')->placeholder('0')->inputMode('decimal')->step(0.5);");
+        self::add('prefix/suffix (per record) and icons', "return TextInputColumn::make('rating')->prefix(fn (Post \$record) => \$record->id === 1 ? '\$' : '')->suffix('pts')->prefixIcon('currency-dollar', 'success')->suffixIcon('star')->suffixIconColor('warning');");
+        self::add('prefixIconColor alone', "return TextInputColumn::make('rating')->prefixIcon('hash')->prefixIconColor('gray');");
+        self::add('disabled and editable', "return TextInputColumn::make('title')->disabled(fn (Post \$record) => \$record->is_published)->editable();");
+        self::add('updateState: number cast, empty → null, rules (server)', <<<'PHP'
+$column = TextInputColumn::make('rating')->type('number')->rules(['nullable', 'integer', 'max:10'])->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->updateStateUsing(null)->table(Table::make()->query(Post::query()));
+$out = ['number' => $column->updateState(Post::query()->find(1), '7'), 'empty' => $column->updateState(Post::query()->find(2), '')];
+try { $column->updateState(Post::query()->find(3), '99'); } catch (\Illuminate\Validation\ValidationException $e) { $out['invalid'] = $e->errors(); }
+
+return [...$out, 'stored' => Post::query()->whereKey([1, 2, 3])->pluck('rating', 'id')->all()];
+PHP);
+    }
+
+    private static function casesSelectColumn(): void
+    {
+        self::$class = 'SelectColumn';
+        $options = "['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']";
+
+        self::add('static options (native by default)', "return SelectColumn::make('status')->options({$options});");
+        self::add('non-native with messages, debounce, wrap', "return SelectColumn::make('status')->options({$options})->native(false)->loadingMessage('Loading…')->noOptionsMessage('None')->noSearchResultsMessage('No match')->searchPrompt('Type')->searchingMessage('Searching')->optionsSearchDebounce(300)->wrapOptionLabels(false);");
+        self::add('placeholder, selectablePlaceholder(false)', "return SelectColumn::make('status')->options({$options})->placeholder('Pick one')->selectablePlaceholder(false);");
+        self::add('searchableOptions, optionsLimit, allowOptionsHtml (local options)', "return SelectColumn::make('status')->options({$options})->native(false)->searchableOptions()->optionsLimit(2)->allowOptionsHtml();");
+        self::add('enum options + disableOptionWhen + descriptions/icons/colors', "return SelectColumn::make('status')->options(PostStatus::class)->disableOptionWhen(fn (string \$value) => \$value === 'archived')->descriptions(['draft' => 'Not live'])->icons(['draft' => 'pencil'])->colors(['published' => 'success']);");
+        self::add('optionsRelationship preloaded', "return SelectColumn::make('category_id')->optionsRelationship('category', 'name')->preloadOptions();");
+        self::add('optionsRelationship searched on the server (remote)', "return SelectColumn::make('category_id')->optionsRelationship('category', 'name')->native(false)->searchableOptions()->getOptionLabelFromRecordUsing(fn (Category \$record) => strtoupper(\$record->name));");
+        self::add('getOptionsSearchResultsUsing + getOptionLabelUsing (remote)', "return SelectColumn::make('author_id')->native(false)->searchableOptions(['name'])->getOptionsSearchResultsUsing(fn (string \$search) => User::query()->where('name', 'like', \"%{\$search}%\")->pluck('name', 'id')->all())->getOptionLabelUsing(fn (\$value) => User::query()->find(\$value)?->name)->rememberOptions();");
+        self::add('ignoreRecord on a self relationship', "return SelectColumn::make('author_id')->optionsRelationship('author', 'name', ignoreRecord: true, modifyQueryUsing: fn (Builder \$query) => \$query->orderBy('name'));");
+        self::add('remote options field in the filters schema (server)', <<<'PHP'
+$table = Table::make()->query(Post::query())->columns([SelectColumn::make('category_id')->optionsRelationship('category', 'name')->native(false)->searchableOptions()]);
+$table->state(TableState::fromRequest(request()));
+$schema = $table->getFiltersSchema();
+$field = $table->getColumn('category_id')->makeOptionsField()->container($schema);
+
+return ['schema' => $schema->toSchema(), 'search' => $field->getSearchResults('ne'), 'labels' => $field->getOptionLabelsFor([1, 2])];
+PHP);
+        self::add('updateState validates against the options (server)', <<<'PHP'
+$column = SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])->rules(['required'])->table(Table::make()->query(Post::query()));
+$out = ['ok' => $column->updateState(Post::query()->find(2), 'published')];
+try { $column->updateState(Post::query()->find(2), 'deleted'); } catch (\Illuminate\Validation\ValidationException $e) { $out['notAnOption'] = $e->errors(); }
+try { $column->updateState(Post::query()->find(2), ''); } catch (\Illuminate\Validation\ValidationException $e) { $out['empty'] = $e->errors(); }
+
+return [...$out, 'stored' => Post::query()->find(2)->status];
+PHP);
+        self::add('timezones / currencies / languages helpers', "return Table::make()->query(Post::query()->whereKey(1))->columns([SelectColumn::make('tz')->state('UTC')->timezones(['UTC', 'Asia/Karachi']), SelectColumn::make('cur')->state('USD')->currencies(['USD', 'EUR']), SelectColumn::make('lang')->state('en')->languages(['en', 'ur']), SelectColumn::make('loc')->state('en')->panelLocales()]);", null, ['pick' => ['columns']]);
+        self::add('disabled + editable', "return SelectColumn::make('status')->options({$options})->disabled(fn (Post \$record) => \$record->id === 1)->editable(false)->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->updateStateUsing(null);");
+    }
+
+    private static function casesViewColumn(): void
+    {
+        self::$class = 'ViewColumn';
+
+        self::add('component + props', "return ViewColumn::make('rating')->component('StarRating')->props(fn (Post \$record) => ['stars' => \$record->rating, 'max' => 5]);");
+        self::add('view() alias + viewData()', "return ViewColumn::make('title')->view('columns.fancy-title')->viewData(['size' => 'lg']);");
+        self::add('no component', "return ViewColumn::make('title');");
+    }
+
+    private static function casesColumnGroup(): void
+    {
+        self::$class = 'ColumnGroup';
+        $posts = "Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])";
+
+        self::add('group with alignment, wrapHeader, extraAttributes', "return {$posts}->columns([TextColumn::make('title'), ColumnGroup::make('Details', [TextColumn::make('status'), TextColumn::make('rating')])->alignCenter()->wrapHeader()->extraAttributes(['class' => 'bg-gray-50'])]);", null, ['pick' => ['columns', 'visibleColumns', 'columnGroups', 'contentLayout']]);
+        self::add('columns() and label() setters, alignStart/alignEnd/alignment', "return {$posts}->columns([ColumnGroup::make('x')->label(fn () => 'Meta')->columns([TextColumn::make('status')])->alignStart(), ColumnGroup::make('y', [TextColumn::make('slug')])->alignEnd(), ColumnGroup::make('z', [TextColumn::make('rating')])->alignment(Alignment::Center)]);", null, ['pick' => ['columnGroups']]);
+        self::add('group of hidden columns is left out', "return {$posts}->columns([TextColumn::make('title'), ColumnGroup::make('Hidden', [TextColumn::make('status')->hidden()])]);", null, ['pick' => ['columnGroups', 'visibleColumns']]);
+        self::add('group of toggled-off columns', "return {$posts}->columns([TextColumn::make('title'), ColumnGroup::make('Toggle', [TextColumn::make('status')->toggleable(isToggledHiddenByDefault: true), TextColumn::make('rating')])]);", null, ['pick' => ['columnGroups', 'visibleColumns']]);
+        self::add('table() is set by the table', "return ['label' => ColumnGroup::make('G', [TextColumn::make('title')])->table(Table::make())->getLabel()];");
+    }
+
+    private static function casesLayout(): void
+    {
+        $posts = "Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])";
+        $pick = ['pick' => ['contentLayout', 'contentGrid', 'columns', 'visibleColumns', 'reorderableColumns']];
+
+        self::$class = 'LayoutComponent';
+        self::add('visibleFrom, hiddenFrom, grow(false), extraAttributes, columnSpan/Start', "return {$posts}->columns([Grid::make(2)->schema([Split::make([TextColumn::make('title')])->visibleFrom('md')->hiddenFrom('xl')->grow(false)->extraAttributes(['class' => 'p-2'])->columnSpan(2)->columnStart(1)])]);", null, $pick);
+        self::add('hidden layout drops its columns from the layout but not the table', "return {$posts}->columns([TextColumn::make('title'), Stack::make([TextColumn::make('status')])->hidden(), Stack::make([TextColumn::make('rating')])->visible(fn () => false)]);", null, $pick);
+        self::add('make([schema]) and schema() setter; columnSpanFull/columnOrder', "return {$posts}->columns([Grid::make()->schema([Stack::make()->schema([TextColumn::make('title')])->columnSpanFull()->columnOrder(2)])]);", null, $pick);
+        self::add('table() is set by the table', "return ['columns' => array_map(fn (\$c) => \$c->getName(), Stack::make([TextColumn::make('title')])->table(Table::make())->getColumns())];");
+
+        self::$class = 'Split';
+        self::add('from(breakpoint)', "return {$posts}->columns([Split::make([TextColumn::make('title'), TextColumn::make('status')])->from('md')]);", null, $pick);
+        self::add('from(invalid) dropped', "return {$posts}->columns([Split::make([TextColumn::make('title')])->from('tablet')]);", null, $pick);
+
+        self::$class = 'Stack';
+        self::add('space and alignment', "return {$posts}->columns([Stack::make([TextColumn::make('title'), TextColumn::make('status')])->space(3)->alignCenter()]);", null, $pick);
+        self::add('alignStart / alignEnd / alignment(enum)', "return {$posts}->columns([Stack::make([TextColumn::make('title')])->alignStart(), Stack::make([TextColumn::make('status')])->alignEnd(), Stack::make([TextColumn::make('rating')])->alignment(Alignment::Justify)]);", null, $pick);
+
+        self::$class = 'Grid';
+        self::add('make(int) and columns(array)', "return {$posts}->columns([Grid::make(3)->schema([TextColumn::make('title')]), Grid::make()->columns(['sm' => 1, 'lg' => 4])->schema([TextColumn::make('status')])]);", null, $pick);
+
+        self::$class = 'Panel';
+        self::add('collapsible + collapsed', "return {$posts}->columns([TextColumn::make('title'), Panel::make([TextColumn::make('status')])->collapsible()->collapsed()]);", null, $pick);
+        self::add('collapsed without collapsible is ignored', "return {$posts}->columns([Panel::make([TextColumn::make('status')])->collapsed()]);", null, $pick);
+    }
+
+    private static function casesSummarizers(): void
+    {
+        $posts = "Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])";
+        $pick = ['pick' => ['summaries']];
+
+        self::$class = 'Summarizer';
+        self::add('using() custom aggregate on the wrapped query', "return {$posts}->columns([TextColumn::make('rating')->summarize(Summarizer::make('median')->label('Max x2')->using(fn (\\Illuminate\\Database\\Query\\Builder \$query, string \$attribute) => \$query->max(\$attribute) * 2))]);", null, $pick);
+        self::add('query() narrows, attribute() reads another column', "return {$posts}->columns([TextColumn::make('title')->summarize(Sum::make()->attribute('rating')->query(fn (Builder \$query) => \$query->where('is_published', true)))]);", null, $pick);
+        self::add('hiddenLabel, hidden, visible', "return {$posts}->columns([TextColumn::make('rating')->summarize([Sum::make()->hiddenLabel(), Average::make()->hidden(), Count::make()->visible(fn () => false)])]);", null, $pick);
+        self::add('label(null) default label; Summarizer without label', "return {$posts}->columns([TextColumn::make('rating')->summarize([Summarizer::make()->using(fn () => 42), Sum::make()->label('Total')])]);", null, $pick);
+        self::add('formatting: numeric, money, prefix/suffix, formatStateUsing', "return {$posts}->columns([TextColumn::make('rating')->summarize([Sum::make()->money('USD'), Average::make()->numeric(3), Sum::make('s2')->prefix('= ')->suffix(' pts'), Sum::make('s3')->formatStateUsing(fn (\$state) => 'total '.\$state)])]);", null, $pick);
+        self::add('more formatting: limit/words/placeholder/boolean/date/dateTime/time/since/timezone/markdown/html/list', "return {$posts}->columns([TextColumn::make('rating')->summarize([Summarizer::make('a')->using(fn () => 'a long summary text')->limit(6)->words(2), Summarizer::make('b')->using(fn () => null)->placeholder('none'), Summarizer::make('c')->using(fn () => true)->boolean(), Summarizer::make('d')->using(fn () => '2026-01-05 10:00:00')->date(), Summarizer::make('e')->using(fn () => '2026-01-05 10:00:00')->dateTime()->timezone('Asia/Karachi'), Summarizer::make('f')->using(fn () => '2026-01-05 10:00:00')->time(), Summarizer::make('g')->using(fn () => '2026-01-05 10:00:00')->since(), Summarizer::make('h')->using(fn () => '**b**')->markdown(), Summarizer::make('i')->using(fn () => '<i>x</i>')->html(), Summarizer::make('j')->using(fn () => ['x', 'y'])->separator(';')->listWithLineBreaks()->bulleted()->limitList(1)])]);", null, $pick);
+        self::add('relationship column without using() summarises nothing', "return {$posts}->columns([TextColumn::make('author.name')->summarize(Count::make())]);", null, $pick);
+        self::add('summary of an aggregate column (sub-select alias)', "return {$posts}->columns([TextColumn::make('comments_count')->counts('comments')->summarize(Sum::make())]);", null, $pick);
+        self::add('closure summarizers and hidden column', "return {$posts}->columns([TextColumn::make('rating')->summarize(fn () => [Sum::make()]), TextColumn::make('status')->summarize(Count::make())->toggleable(isToggledHiddenByDefault: true)]);", null, $pick);
+
+        self::$class = 'Sum';
+        self::add('sum with search narrowing', "return {$posts}->columns([TextColumn::make('title')->searchable(), TextColumn::make('rating')->summarize(Sum::make())]);", 'search=a', $pick);
+        self::add('sum of nothing', "return Table::make()->query(Post::query()->whereRaw('1 = 0'))->columns([TextColumn::make('rating')->summarize(Sum::make())]);", null, $pick);
+
+        self::$class = 'Average';
+        self::add('average (2 decimals max)', "return {$posts}->columns([TextColumn::make('rating')->summarize(Average::make())]);", null, $pick);
+
+        self::$class = 'Count';
+        self::add('count rows', "return {$posts}->columns([TextColumn::make('rating')->summarize(Count::make())]);", null, $pick);
+        self::add('icons() counts per icon of an IconColumn', "return {$posts}->columns([IconColumn::make('is_published')->boolean()->summarize(Count::make()->icons())]);", null, $pick);
+        self::add('icons() ignored on a TextColumn', "return {$posts}->columns([TextColumn::make('status')->summarize(Count::make()->icons())]);", null, $pick);
+
+        self::$class = 'Range';
+        self::add('numeric range', "return {$posts}->columns([TextColumn::make('rating')->summarize(Range::make())]);", null, $pick);
+        self::add('excludeNull(false) with a null gives no range', "return {$posts}->columns([TextColumn::make('rating')->summarize(Range::make()->excludeNull(false))]);", null, $pick);
+        self::add('minimalDateTimeDifference', "return {$posts}->columns([TextColumn::make('published_at')->summarize(Range::make()->minimalDateTimeDifference())]);", null, $pick);
+        self::add('minimalDateTimeDifference same day', "return Table::make()->query(Post::query()->whereKey([1]))->columns([TextColumn::make('published_at')->summarize(Range::make()->minimalDateTimeDifference())])->paginationPageOptions([2]);", null, $pick);
+        self::add('minimalTextualDifference', "return {$posts}->columns([TextColumn::make('title')->summarize(Range::make()->minimalTextualDifference())]);", null, $pick);
+        self::add('text range without minimal difference', "return {$posts}->columns([TextColumn::make('title')->summarize(Range::make())]);", null, $pick);
+    }
+
+    private static function casesFilters(): void
+    {
+        self::$class = 'BaseFilter';
+        self::add('label, columnSpan, default, indicateUsing (strings)', "return TernaryFilter::make('is_published')->label('Published?')->columnSpan(2)->default(['value' => '1'])->indicateUsing(fn (array \$data) => ['Pub: '.\$data['value'], '']);");
+        self::add('columnSpan array', "return TernaryFilter::make('is_published')->columnSpan(['md' => 2, 'xl' => 'full']);");
+        self::add('hidden filter is left out', "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([TernaryFilter::make('is_published')->hidden(), TrashedFilter::make()])->defaultSort('id');", 'filters[is_published][value]=1', ['pick' => ['filters', 'filterState', 'records']]);
+        self::add('hiddenOn / visibleOn the table context', "return Table::make(new \\ArrayObject())->query(Post::query())->columns([TextColumn::make('title')])->filters([TernaryFilter::make('a')->hiddenOn(\\ArrayObject::class), TernaryFilter::make('b')->visibleOn([\\ArrayObject::class]), TernaryFilter::make('c')->visibleOn(\\stdClass::class)])->defaultSort('id');", null, ['pick' => ['filters']]);
+        self::add('query() closure with $data', "return Filter::make('rated')->form([TextInput::make('min')->numeric()])->query(fn (Builder \$query, array \$data) => \$query->where('rating', '>=', \$data['min']));", 'filters[rated][min]=3');
+        self::add('baseQuery() applies even when inactive', "return Filter::make('published_only')->baseQuery(fn (Builder \$query) => \$query->where('is_published', true));");
+        self::add('excludeWhenResolvingRecord', "\$filter = Filter::make('x')->excludeWhenResolvingRecord();\n\nreturn ['excluded' => \$filter->isExcludedWhenResolvingRecord(), 'default' => Filter::make('y')->isExcludedWhenResolvingRecord()];");
+        self::add('modifyFormFieldUsing on a built-in field', "return SelectFilter::make('status')->options(['draft' => 'Draft'])->modifyFormFieldUsing(fn (Select \$field) => \$field->helperText('Pick a status'));");
+        self::add('applyToRecords on custom records (query closure on collections)', <<<'PHP'
+return Table::make()->columns([TextColumn::make('name')])
+    ->filters([Filter::make('big')->query(fn (Collection $records) => $records->where('qty', '>', 4)), Filter::make('builder_only')->query(fn (Builder $query) => $query->where('x', 1))])
+    ->records([['id' => 1, 'name' => 'A', 'qty' => 5], ['id' => 2, 'name' => 'B', 'qty' => 1]]);
+PHP, 'filters[big][isActive]=1&filters[builder_only][isActive]=1', ['pick' => ['records', 'filterIndicators']]);
+
+        self::$class = 'Filter';
+        self::add('checkbox (default)', "return Filter::make('featured')->query(fn (Builder \$query) => \$query->where('rating', '>=', 4));", 'filters[featured][isActive]=1');
+        self::add('inactive checkbox', "return Filter::make('featured')->query(fn (Builder \$query) => \$query->where('rating', '>=', 4));", 'filters[featured][isActive]=0');
+        self::add('toggle()', "return Filter::make('featured')->toggle()->query(fn (Builder \$query) => \$query->where('rating', '>=', 4));", 'filters[featured][isActive]=true');
+        self::add('checkbox() after toggle()', "return Filter::make('featured')->toggle()->checkbox();");
+        self::add('custom form(): blank state fills every field', "return Filter::make('published')->form([DatePicker::make('from'), DatePicker::make('until')])->query(fn (Builder \$query, array \$data) => \$query->when(\$data['from'], fn (\$q, \$v) => \$q->whereDate('published_at', '>=', \$v))->when(\$data['until'], fn (\$q, \$v) => \$q->whereDate('published_at', '<=', \$v)));", 'filters[published][from]=2026-01-06');
+        self::add('schema() alias + Indicator objects', <<<'PHP'
+return Filter::make('published')->schema([DatePicker::make('from'), DatePicker::make('until')])
+    ->query(fn (Builder $query, array $data) => $query->when($data['from'], fn ($q, $v) => $q->whereDate('published_at', '>=', $v)))
+    ->indicateUsing(fn (array $data) => array_filter([
+        $data['from'] ? Indicator::make('From '.$data['from'])->removeField('from') : null,
+        $data['until'] ? Indicator::make('Until '.$data['until'])->removeField('until')->removable(false) : null,
+    ]));
+PHP, 'filters[published][from]=2026-01-01&filters[published][until]=2026-12-31');
+
+        self::$class = 'Indicator';
+        self::add('label() override, removeField, removable(false)', "return TernaryFilter::make('is_published')->indicateUsing(fn () => [Indicator::make('x')->label('Published only')->removeField('value'), Indicator::make('Locked')->removable(false), 'plain string']);", 'filters[is_published][value]=1');
+
+        self::$class = 'SelectFilter';
+        $options = "['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']";
+        self::add('options, single value', "return SelectFilter::make('status')->options({$options});", 'filters[status][value]=draft');
+        self::add('no value: inactive', "return SelectFilter::make('status')->options({$options});", 'filters[status][value]=');
+        self::add('multiple', "return SelectFilter::make('status')->options({$options})->multiple();", 'filters[status][values][]=draft&filters[status][values][]=archived');
+        self::add('non-scalar values are ignored', "return SelectFilter::make('status')->options({$options})->multiple();", 'filters[status][values][0][]=x&filters[status][values][1]=draft');
+        self::add('attribute() other column', "return SelectFilter::make('state')->label('State')->attribute('status')->options({$options});", 'filters[state][value]=published');
+        self::add('searchable, native(false), preload, optionsLimit, placeholder, selectablePlaceholder(false)', "return SelectFilter::make('status')->options({$options})->searchable()->native(false)->preload()->optionsLimit(5)->placeholder('Any status')->selectablePlaceholder(false);");
+        self::add('enum options with icons/colors/descriptions/disableOptionWhen', "return SelectFilter::make('status')->options(PostStatus::class)->icons(['draft' => 'pencil'])->colors(['draft' => 'gray'])->descriptions(['draft' => 'Not live'])->disableOptionWhen(fn (\$value) => \$value === 'archived');", 'filters[status][value]=published');
+        self::add('relationship', "return SelectFilter::make('category')->relationship('category', 'name');", 'filters[category][value]=2');
+        self::add('relationship multiple with modifyQueryUsing', "return SelectFilter::make('author')->relationship('author', 'name', fn (Builder \$query) => \$query->where('name', '!=', 'Nobody'))->multiple()->preload();", 'filters[author][values][]=1&filters[author][values][]=2');
+        self::add('relationship hasEmptyOption: none selected', "return SelectFilter::make('author')->relationship('author', 'name', hasEmptyOption: true)->emptyRelationshipOptionLabel('No author');", 'filters[author][value]=__empty');
+        self::add('relationship hasEmptyOption(): none or a value', "return SelectFilter::make('author')->relationship('author', 'name')->hasEmptyOption()->multiple();", 'filters[author][values][]=__empty&filters[author][values][]=2');
+        self::add('belongsToMany relationship (tags)', "return SelectFilter::make('tags')->relationship('tags', 'name')->multiple();", 'filters[tags][values][]=2');
+        self::add('currencies/languages/timezones/panelLocales helpers', "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([SelectFilter::make('cur')->currencies(['USD', 'EUR']), SelectFilter::make('lang')->languages(['en']), SelectFilter::make('tz')->timezones(['UTC']), SelectFilter::make('loc')->panelLocales()])->defaultSort('id');", null, ['pick' => ['filters']]);
+        self::add('options on custom records', "return Table::make()->columns([TextColumn::make('name')])->filters([SelectFilter::make('kind')->options(['a' => 'A', 'b' => 'B'])->multiple()])->records([['id' => 1, 'name' => 'x', 'kind' => 'a'], ['id' => 2, 'name' => 'y', 'kind' => 'b'], ['id' => 3, 'name' => 'z', 'kind' => 'c']]);", 'filters[kind][values][]=a&filters[kind][values][]=c', ['pick' => ['records', 'filterIndicators']]);
+
+        self::$class = 'EmptyOptionSelect';
+        self::add('empty option first in the options; label; search results (server)', <<<'PHP'
+$table = Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([SelectFilter::make('author')->relationship('author', 'name', hasEmptyOption: true)->searchable()->preload()->emptyRelationshipOptionLabel('Nobody')]);
+$table->state(TableState::fromRequest(request()));
+$select = $table->getFilter('author')->getForm()[0];
+$select->container($table->getFiltersSchema());
+
+return ['schema' => $select->toSchema(), 'search' => $select->getSearchResults('nob'), 'labels' => $select->getOptionLabelsFor(['__empty', 2])];
+PHP);
+
+        self::$class = 'TernaryFilter';
+        self::add('true', "return TernaryFilter::make('is_published');", 'filters[is_published][value]=1');
+        self::add('false', "return TernaryFilter::make('is_published');", 'filters[is_published][value]=0');
+        self::add('blank: inactive', "return TernaryFilter::make('is_published');", 'filters[is_published][value]=');
+        self::add('labels, placeholder, native(false), attribute', "return TernaryFilter::make('live')->attribute('is_published')->trueLabel('Live')->falseLabel('Hidden')->placeholder('Everything')->native(false);", 'filters[live][value]=true');
+        self::add('nullable: whereNotNull / whereNull', "return TernaryFilter::make('published_at')->nullable();", 'filters[published_at][value]=0');
+        self::add('boolean() after nullable()', "return TernaryFilter::make('rating')->nullable()->boolean();", 'filters[rating][value]=1');
+        self::add('queries(true, false, blank)', "return TernaryFilter::make('rated')->queries(true: fn (Builder \$query) => \$query->where('rating', '>=', 3), false: fn (Builder \$query) => \$query->where('rating', '<', 3), blank: fn (Builder \$query) => \$query->where('status', '!=', 'archived'));", 'filters[rated][value]=0');
+        self::add('queries blank applies without a value', "return TernaryFilter::make('rated')->queries(fn (Builder \$query) => \$query, fn (Builder \$query) => \$query, fn (Builder \$query) => \$query->where('status', '!=', 'archived'));");
+
+        self::$class = 'TrashedFilter';
+        self::add('blank: without trashed', "return TrashedFilter::make();");
+        self::add('with trashed', "return TrashedFilter::make();", 'filters[trashed][value]=1');
+        self::add('only trashed', "return TrashedFilter::make();", 'filters[trashed][value]=0');
+        self::add('custom name', "return TrashedFilter::make('deleted');", 'filters[deleted][value]=0');
+        self::add('on a model without soft deletes', "return Table::make()->query(Comment::query())->columns([TextColumn::make('author_name')])->filters([TrashedFilter::make()])->defaultSort('id');", 'filters[trashed][value]=0', ['pick' => ['filters', 'filterIndicators', 'records']]);
+    }
+
+    private static function casesQueryBuilder(): void
+    {
+        $constraints = <<<'PHP'
+[
+    TextConstraint::make('title'),
+    NumberConstraint::make('rating')->integer(),
+    DateConstraint::make('published_at'),
+    BooleanConstraint::make('is_published'),
+    SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple(),
+    RelationshipConstraint::make('tags')->titleAttribute('name')->multiple(),
+    TextConstraint::make('author.name')->label('Author'),
+]
+PHP;
+        self::$class = 'QueryBuilder';
+        self::add('schema of every constraint', "return QueryBuilder::make()->constraints({$constraints});");
+        self::add('and of two rules', "return QueryBuilder::make()->constraints({$constraints});", 'filters[queryBuilder][query][combinator]=and&filters[queryBuilder][query][rules][0][type]=constraint&filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=a&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=gte&filters[queryBuilder][query][rules][1][value]=3');
+        self::add('or with a nested group', "return QueryBuilder::make()->constraints({$constraints});", 'filters[queryBuilder][query][combinator]=or&filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value][]=archived&filters[queryBuilder][query][rules][1][type]=group&filters[queryBuilder][query][rules][1][combinator]=and&filters[queryBuilder][query][rules][1][rules][0][constraint]=is_published&filters[queryBuilder][query][rules][1][rules][0][operator]=is_true&filters[queryBuilder][query][rules][1][rules][1][constraint]=tags&filters[queryBuilder][query][rules][1][rules][1][operator]=has&filters[queryBuilder][query][rules][1][rules][1][value][]=1');
+        self::add('invalid rules are dropped (unknown constraint/operator, bad value)', "return QueryBuilder::make()->constraints({$constraints});", 'filters[queryBuilder][query][rules][0][constraint]=nope&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=a&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=contains&filters[queryBuilder][query][rules][1][value]=a&filters[queryBuilder][query][rules][2][constraint]=rating&filters[queryBuilder][query][rules][2][operator]=gt&filters[queryBuilder][query][rules][2][value]=abc&filters[queryBuilder][query][rules][3][constraint]=title&filters[queryBuilder][query][rules][3][operator]=is_filled');
+        self::add('maxDepth(0) drops groups; maxRules(2) keeps the first two', "return QueryBuilder::make()->maxDepth(0)->maxRules(2)->constraints({$constraints});", 'filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=is_filled&filters[queryBuilder][query][rules][1][type]=group&filters[queryBuilder][query][rules][1][rules][0][constraint]=title&filters[queryBuilder][query][rules][1][rules][0][operator]=is_blank&filters[queryBuilder][query][rules][2][constraint]=rating&filters[queryBuilder][query][rules][2][operator]=is_filled&filters[queryBuilder][query][rules][3][constraint]=is_published&filters[queryBuilder][query][rules][3][operator]=is_true');
+        self::add('more than five indicators are summarised', "return QueryBuilder::make()->constraints({$constraints});", implode('&', array_map(static fn (int $i): string => "filters[queryBuilder][query][rules][{$i}][constraint]=title&filters[queryBuilder][query][rules][{$i}][operator]=not_equals&filters[queryBuilder][query][rules][{$i}][value]=x{$i}", range(0, 6))));
+        self::add('grouped constraints, picker columns and width, label, name', "return QueryBuilder::make('advanced')->label('Advanced')->constraintPickerColumns(3)->constraintPickerWidth(Width::ExtraLarge)->constraints(['Text' => [TextConstraint::make('title'), TextConstraint::make('slug')], NumberConstraint::make('rating'), 'Flags' => [BooleanConstraint::make('is_published')]]);");
+        self::add('constraintPickerColumns(array), width string', "return QueryBuilder::make()->constraintPickerColumns(['md' => 2, 'xl' => 4])->constraintPickerWidth('3xl')->constraints([TextConstraint::make('title')]);");
+        self::add('indicateUsing overrides the rule indicators', "return QueryBuilder::make()->constraints({$constraints})->indicateUsing(fn (array \$data) => 'Custom query');", 'filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=is_filled');
+        self::add('getRuleTree (server)', <<<'PHP'
+$table = Table::make()->query(Post::query())->filters([QueryBuilder::make()->constraints([TextConstraint::make('title'), NumberConstraint::make('rating')])]);
+$table->state(TableState::fromRequest(request()));
+
+return $table->getFilter('queryBuilder')->getRuleTree();
+PHP, 'filters[queryBuilder][query][combinator]=xor&filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=%20%20al%20%20&filters[queryBuilder][query][rules][1][constraint]=rating&filters[queryBuilder][query][rules][1][operator]=lt&filters[queryBuilder][query][rules][1][value]=2.5');
+
+        self::$class = 'QueryBuilderRules';
+        self::add('form field schema inside the filter', "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->maxDepth(3)->constraintPickerColumns(2)->constraintPickerWidth('lg')->constraints(['Group' => [TextConstraint::make('title')], BooleanConstraint::make('is_published')])])->defaultSort('id');", null, ['pick' => ['filters']]);
+        self::add('direct field (server)', "return \\AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Components\\QueryBuilderRules::make('query')->constraints([TextConstraint::make('title')])->maxDepth(1)->constraintPickerColumns(['default' => 2])->constraintPickerWidth('md')->container(\\AlfaSix\\Alfakit\\Schemas\\Schema::make())->toSchema();");
+    }
+
+    private static function casesConstraints(): void
+    {
+        $rule = static fn (string $constraint, string $operator, array|string|null $value = null): string => 'filters[queryBuilder][query][rules][0][constraint]='.rawurlencode($constraint).'&filters[queryBuilder][query][rules][0][operator]='.$operator
+            .(is_array($value) ? implode('', array_map(static fn (string $item): string => '&filters[queryBuilder][query][rules][0][value][]='.rawurlencode($item), $value)) : ($value === null ? '' : '&filters[queryBuilder][query][rules][0][value]='.rawurlencode($value)));
+
+        self::$class = 'TextConstraint';
+        foreach (['contains' => 'IR', 'not_contains' => 'ir', 'starts_with' => 'fi', 'not_starts_with' => 'FI', 'ends_with' => 'RD', 'not_ends_with' => 'rd', 'equals' => 'third', 'not_equals' => 'Third', 'is_filled' => null, 'is_blank' => null] as $operator => $value) {
+            self::add("operator {$operator}", "return TextConstraint::make('content');", $rule('content', $operator, $value));
+        }
+        self::add('wildcards escaped', "return TextConstraint::make('title');", $rule('title', 'contains', '50%_'));
+        self::add('relationship via dotted attribute', "return TextConstraint::make('author.name')->label('Author');", $rule('author.name', 'starts_with', 'b'));
+        self::add('relationship is_blank matches records without the relation', "return TextConstraint::make('author.name');", $rule('author.name', 'is_blank'));
+        self::add('relationship() with modifyQueryUsing', "return TextConstraint::make('author_email')->relationship('author', 'email', fn (Builder \$query) => \$query->where('name', '!=', 'Zed'));", $rule('author_email', 'ends_with', 'example.com'));
+        self::add('attribute(), icon(), label()', "return TextConstraint::make('headline')->attribute('title')->icon('type')->label('Headline');", $rule('headline', 'equals', 'Alpha'));
+        self::add('value too long is invalid', "return TextConstraint::make('title');", $rule('title', 'contains', str_repeat('x', 256)));
+
+        self::$class = 'NumberConstraint';
+        foreach (['equals' => '3', 'not_equals' => '3', 'gt' => '3', 'gte' => '3', 'lt' => '3', 'lte' => '3', 'is_filled' => null, 'is_blank' => null] as $operator => $value) {
+            self::add("operator {$operator}", "return NumberConstraint::make('rating');", $rule('rating', $operator, $value));
+        }
+        self::add('integer() rejects decimals', "return NumberConstraint::make('rating')->integer();", $rule('rating', 'gt', '2.5'));
+        self::add('decimal value without integer()', "return NumberConstraint::make('rating');", $rule('rating', 'gt', '2.5'));
+        self::add('nullable(false) removes is_filled/is_blank', "return NumberConstraint::make('rating')->nullable(false);", $rule('rating', 'is_blank'));
+
+        self::$class = 'DateConstraint';
+        foreach (['is_after' => '2026-01-05', 'is_before' => '2026-01-10', 'is_date' => '2026-01-05', 'is_not_date' => '2026-01-05', 'is_month' => '2026-01', 'is_year' => '2026', 'is_filled' => null, 'is_blank' => null] as $operator => $value) {
+            self::add("operator {$operator}", "return DateConstraint::make('published_at');", $rule('published_at', $operator, $value));
+        }
+        self::add('time(): datetime input for after/before', "return DateConstraint::make('published_at')->time();", $rule('published_at', 'is_after', '2026-01-05T09:30'));
+        self::add('invalid date', "return DateConstraint::make('published_at');", $rule('published_at', 'is_date', '2026-02-30'));
+        self::add('panel timezone shifts the day bounds', "return DateConstraint::make('published_at');", $rule('published_at', 'is_date', '2026-01-05'), ['setup' => "alfakit()->setCurrentPanel(alfakit()->getDefaultPanel()->timezone('Asia/Karachi'));"]);
+
+        self::$class = 'BooleanConstraint';
+        self::add('is_true', "return BooleanConstraint::make('is_published');", $rule('is_published', 'is_true'));
+        self::add('is_false', "return BooleanConstraint::make('is_published');", $rule('is_published', 'is_false'));
+
+        self::$class = 'SelectConstraint';
+        $options = "['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']";
+        self::add('is (single)', "return SelectConstraint::make('status')->options({$options});", $rule('status', 'is', 'draft'));
+        self::add('is_not (single, keeps nulls)', "return SelectConstraint::make('status')->options({$options});", $rule('status', 'is_not', 'draft'));
+        self::add('is (multiple)', "return SelectConstraint::make('status')->options({$options})->multiple()->searchable();", $rule('status', 'is', ['draft', 'archived']));
+        self::add('value not an option is invalid', "return SelectConstraint::make('status')->options({$options});", $rule('status', 'is', 'deleted'));
+        self::add('is_filled / is_blank', "return SelectConstraint::make('status')->options({$options});", $rule('status', 'is_blank'));
+        self::add('enum options with icons/colors/descriptions/disableOptionWhen', "return SelectConstraint::make('status')->options(PostStatus::class)->icons(['draft' => 'pencil'])->colors(['draft' => 'gray'])->descriptions(['draft' => 'x'])->disableOptionWhen(fn (\$value) => \$value === 'archived');", $rule('status', 'is', 'published'));
+        self::add('currencies/languages/timezones/panelLocales', "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([SelectConstraint::make('a')->currencies(['USD']), SelectConstraint::make('b')->languages(['en']), SelectConstraint::make('c')->timezones(['UTC']), SelectConstraint::make('d')->panelLocales()])]);", null, ['pick' => ['filters']]);
+
+        self::$class = 'RelationshipConstraint';
+        self::add('has (multiple) on belongsToMany', "return RelationshipConstraint::make('tags')->titleAttribute('name')->multiple()->searchable();", $rule('tags', 'has', ['1', '2']));
+        self::add('has_min / has_max counts', "return RelationshipConstraint::make('comments')->titleAttribute('author_name');", $rule('comments', 'has_min', '2'));
+        self::add('has_max', "return RelationshipConstraint::make('comments')->titleAttribute('author_name');", $rule('comments', 'has_max', '1'));
+        self::add('is_empty', "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable();", $rule('comments', 'is_empty'));
+        self::add('is_not_empty', "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable();", $rule('comments', 'is_not_empty'));
+        self::add('emptyable(false) removes is_empty / is_not_empty (on by default)', "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable(false);", $rule('comments', 'is_empty'));
+        self::add('belongsTo single value, optionsLimit, modifyOptionsQueryUsing, relationship() modify', "return RelationshipConstraint::make('author')->titleAttribute('name')->optionsLimit(1)->modifyOptionsQueryUsing(fn (Builder \$query) => \$query->orderBy('name', 'desc'))->relationship('author', modifyQueryUsing: fn (Builder \$query) => \$query->where('email', 'like', '%example.com'));", $rule('author', 'has', ['2']));
+        self::add('selectable(IsRelatedToOperator)', "return RelationshipConstraint::make('category')->selectable(IsRelatedToOperator::make()->titleAttribute('name')->multiple()->searchable()->optionsLimit(10)->modifyQueryUsing(fn (Builder \$query) => \$query->orderBy('name')));", $rule('category', 'has', ['1']));
+
+        self::$class = 'IsRelatedToOperator';
+        self::add('relationship(name, title, modify): only title and query apply (the name is the constraint\'s)', "return RelationshipConstraint::make('author')->selectable(IsRelatedToOperator::make()->relationship('ignored', 'email', fn (Builder \$query) => \$query->where('id', '>', 0)));", $rule('author', 'has', ['1']));
+
+        self::$class = 'Operator';
+        self::add('custom operators: push, unshift, input select/number, validateValueUsing, query', <<<'PHP'
+return NumberConstraint::make('rating')
+    ->unshiftOperators([Operator::make('is_top')->label('is top rated')->query(fn (Builder $query, string $column) => $query->where($column, '>=', 5))])
+    ->pushOperators([
+        Operator::make('in_band')->input('select')->options(['low' => 'Low (1-2)', 'high' => 'High (4-5)'])->query(fn (Builder $query, string $column, $value) => $value === 'low' ? $query->whereBetween($column, [1, 2]) : $query->whereBetween($column, [4, 5])),
+        Operator::make('above_half')->input('number')->validateValueUsing(fn ($value) => $value > 0 ? $value : null)->query(fn (Builder $query, string $column, $value) => $query->where($column, '>', $value / 2)),
+        Operator::make('bad_input')->input('nope'),
+    ]);
+PHP, $rule('rating', 'in_band', 'high'));
+        self::add('custom operator without value (input none)', "return NumberConstraint::make('rating')->pushOperators([Operator::make('is_top')->query(fn (Builder \$query, string \$column) => \$query->where(\$column, '>=', 5))]);", $rule('rating', 'is_top'));
+        self::add('custom number operator value validated', "return NumberConstraint::make('rating')->pushOperators([Operator::make('above_half')->input('number')->validateValueUsing(fn (\$value) => \$value > 0 ? \$value : null)->query(fn (Builder \$query, string \$column, \$value) => \$query->where(\$column, '>', \$value / 2))]);", $rule('rating', 'above_half', '6'));
+        self::add('operators([...]) restricts and orders built-ins', "return TextConstraint::make('title')->operators(['equals', 'contains', 'nope', Operator::make('is_alpha')->query(fn (Builder \$query, string \$column) => \$query->where(\$column, 'Alpha'))]);", $rule('title', 'is_alpha'));
+        self::add('custom operator on a relationship constraint', "return TextConstraint::make('author.name')->pushOperators([Operator::make('is_ada')->query(fn (Builder \$query, string \$column) => \$query->where(\$column, 'Ada'))]);", $rule('author.name', 'is_ada'));
+        self::add('inputs: text, date, datetime, month, year', <<<'PHP'
+$operators = ['text' => '  hi  ', 'date' => '2026-01-05', 'datetime' => '2026-01-05 10:30:00', 'month' => '2026-13', 'year' => '0'];
+$out = [];
+foreach ($operators as $input => $value) {
+    $out[$input] = Operator::make('x')->input($input)->validateValue($value);
+}
+
+return $out;
+PHP);
+
+        self::$class = 'Constraint';
+        self::add('custom Constraint subclass', "return MoodConstraint::make('status');", $rule('status', 'is_happy'), ['setup' => <<<'PHP'
+if (! class_exists('MoodConstraint', false)) {
+    eval('class MoodConstraint extends \AlfaSix\Alfakit\Tables\Filters\QueryBuilder\Constraints\Constraint {
+        public function getType(): string { return "mood"; }
+        public function getOperators(): array { return ["is_happy" => "is happy", "is_filled" => "is filled", "is_blank" => "is blank"]; }
+        protected function getValuelessOperators(): array { return ["is_happy", "is_filled", "is_blank"]; }
+        protected function validateValue(string $operator, mixed $value): ?array { return ["value" => $value]; }
+        protected function applyOperator(\Illuminate\Database\Eloquent\Builder $query, string $column, string $operator, mixed $value): void { $query->where($column, "published"); }
+    }');
+}
+PHP]);
+    }
+
+    private static function casesGroup(): void
+    {
+        self::$class = 'Group';
+
+        self::add('column with label', "return Group::make('status')->label('State');", 'group=status');
+        self::add('id differs from column', "return Group::make('state', 'status');", 'group=state&groupDirection=desc');
+        self::add('titlePrefixedWithLabel(false), collapsible', "return Group::make('status')->titlePrefixedWithLabel(false)->collapsible();", 'group=status');
+        self::add('date()', "return Group::make('published_at')->date();", 'group=published_at');
+        self::add('date(format) in the panel timezone', "return Group::make('published_at')->date(format: 'Y-m-d D');", 'group=published_at', ['setup' => "alfakit()->setCurrentPanel(alfakit()->getDefaultPanel()->timezone('America/New_York'));"]);
+        self::add('boolean values', "return Group::make('is_published');", 'group=is_published');
+        self::add('enum()', "return Group::make('status')->enum(PostStatus::class);", 'group=status');
+        self::add('relationship column', "return Group::make('author.name');", 'group=author.name');
+        self::add('title, description and key from the record', "return Group::make('rating')->getTitleFromRecordUsing(fn (Post \$record) => \$record->rating >= 3 ? 'Good' : 'Poor')->getKeyFromRecordUsing(fn (Post \$record) => \$record->rating >= 3 ? 'good' : 'poor')->getDescriptionFromRecordUsing(fn (Post \$record) => 'Rated '.\$record->rating)->orderQueryUsing(fn (Builder \$query, string \$direction) => \$query->orderByRaw('rating >= 3 '.\$direction));", 'group=rating');
+        self::add('scopeQueryByKeyUsing for group summaries', "return Table::make()->query(Post::query())->columns([TextColumn::make('rating')->summarize(Sum::make())])->groups([Group::make('band', 'rating')->getKeyFromRecordUsing(fn (Post \$record) => \$record->rating >= 3 ? 'high' : 'low')->scopeQueryByKeyUsing(fn (Builder \$query, ?string \$key) => \$key === 'high' ? \$query->where('rating', '>=', 3) : \$query->where(fn (\$q) => \$q->where('rating', '<', 3)->orWhereNull('rating')))])->defaultSort('id');", 'group=band', ['pick' => ['recordGroups', 'summaries']]);
+        self::add('groupQueryUsing for groupsOnly', "return Table::make()->query(Post::query())->columns([TextColumn::make('rating')->summarize(Count::make())])->groups([Group::make('status')->groupQueryUsing(fn (Builder \$query) => \$query->select('status')->groupBy('status'))])->groupsOnly()->defaultSort('id');", 'group=status', ['pick' => ['records', 'pagination', 'recordGroups', 'grouping']]);
+        self::add('column() setter', "return Group::make('x')->column('status');", 'group=x');
+    }
+
+    private static function casesViews(): void
+    {
+        self::$class = 'TableView';
+        self::add('every option', <<<'PHP'
+return [
+    'state' => TableView::make('mine')->label('Mine')->icon('user')->filters(['status' => ['value' => 'draft']])->search('a')->sort('title', 'desc')->columns(['title', 'status'])->group('status', 'desc')->perPage(25)->default()->getState(),
+    'label' => TableView::make('my_drafts')->getLabel(),
+    'hidden' => [TableView::make('a')->hidden()->isHidden(), TableView::make('b')->visible(false)->isHidden(), TableView::make('c')->isHidden()],
+    'closures' => TableView::make('c')->filters(fn () => ['x' => ['value' => 1]])->search(fn () => 'q')->columns(fn () => ['title'])->perPage(fn () => 10)->getState(),
+];
+PHP);
+        self::add('preset view state applied to the table', <<<'PHP'
+return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2, 5])
+    ->columns([TextColumn::make('title')->sortable()->searchable(), TextColumn::make('status')->toggleable(), TextColumn::make('rating')->toggleable()])
+    ->filters([SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])])
+    ->groups(['status'])->savedViews(false)
+    ->views([TableView::make('grouped')->filters(['status' => ['value' => 'published']])->search('a')->sort('title', 'desc')->columns(['rating', 'title'])->group('status', 'desc')->perPage(5)->visible()]);
+PHP, 'view=grouped');
+
+        self::$class = 'SavedTableView';
+        self::add('owner(), visibleTo(), isOwnedBy() (server)', <<<'PHP'
+$ada = User::query()->find(1);
+$bob = User::query()->find(2);
+$base = ['panel' => 'admin', 'table_key' => 'k', 'tenant_key' => ''];
+SavedTableView::query()->create([...$base, ...SavedTableView::owner($ada), 'slug' => 'a1', 'name' => 'Ada private', 'state' => ['search' => 'x'], 'is_shared' => false]);
+SavedTableView::query()->create([...$base, ...SavedTableView::owner($bob), 'slug' => 'b1', 'name' => 'Bob shared', 'state' => [], 'is_shared' => true]);
+SavedTableView::query()->create([...$base, ...SavedTableView::owner($bob), 'slug' => 'b2', 'name' => 'Bob private', 'state' => [], 'is_shared' => false]);
+
+return [
+    'owner' => SavedTableView::owner($ada),
+    'visibleToAda' => SavedTableView::visibleTo('admin', 'k', null, $ada)->get()->map->only(['slug', 'name', 'is_shared', 'state'])->all(),
+    'isOwnedBy' => SavedTableView::query()->where('slug', 'b1')->first()->isOwnedBy($ada),
+    'available' => SavedTableView::isAvailable(),
+];
+PHP, null, ['migrate' => true]);
+    }
+
+    private static function casesStateAndQueryString(): void
+    {
+        self::$class = 'TableState';
+        $dump = 'return get_object_vars(TableState::fromRequest(request()));';
+        self::add('empty query', $dump);
+        self::add('every key', $dump, 'sort=title&direction=DESC&search=%20hello%20&filters[status][value]=draft&columnSearch[title]=%20al%20&page=3&perPage=25&columns[]=title&columns[]=status&group=status&groupDirection=asc&cursor=abc&reordering=1');
+        self::add('user input hardening: arrays where scalars expected', $dump, 'sort[]=x&direction[]=asc&search[]=x&page[]=2&perPage[]=5&filters=str&columnSearch=str&group[]=x');
+        self::add('filters keep only string keys with array values', $dump, 'filters[status]=draft&filters[0][value]=x&filters[ok][value]=1');
+        self::add('columnSearch drops blank and non-scalar', $dump, 'columnSearch[a]=%20&columnSearch[b][]=x&columnSearch[c]=ok');
+        self::add('page below 1 / non-numeric; bad directions', $dump, 'page=-4&direction=up&groupDirection=sideways');
+        self::add('page non-numeric', $dump, 'page=abc');
+        self::add('empty group is explicit no grouping', $dump, 'group=&search=');
+        self::add('columns scalar and empty', $dump, 'columns=title');
+        self::add('columns empty value', $dump, 'columns=');
+        self::add('reordering falsy values', $dump, 'reordering=no');
+        self::add('identifier prefix', 'return get_object_vars(TableState::fromRequest(request(), \'posts\'));', 'posts_sort=title&sort=ignored&posts_search=a&posts_filters[status][value]=draft&posts_page=2&posts_group=');
+        self::add('loadDeferred from the Inertia partial header', $dump, null, ['headers' => ['X-Inertia-Partial-Component' => 'alfakit/Page']]);
+        self::add('empty()', 'return get_object_vars(TableState::empty());');
+
+        self::$class = 'TableQueryString';
+        self::add('apply(): only table-state keys are copied', <<<'PHP'
+$request = Request::create('/_alfakit/table/cell', 'POST', ['tableQuery' => '?search=a&sort=title&direction=desc&filters[status][value]=draft&page=2&cursor=x&token=evil&posts_search=b&bad-key!_search=c&activeTab=drafts&view=mine&reordering=1&columnSearch[title]=x&columns[]=title&perPage=5&group=status&groupDirection=asc']);
+TableQueryString::apply($request);
+
+return $request->query->all();
+PHP);
+        self::add('apply(withPagination: true) keeps page and cursor', <<<'PHP'
+$request = Request::create('/_alfakit/table/totals', 'POST', ['tableQuery' => 'page=2&posts_page=3&cursor=x&search=a']);
+TableQueryString::apply($request, withPagination: true);
+
+return $request->query->all();
+PHP);
+        self::add('apply(): keys already in the query win; empty input ignored', <<<'PHP'
+$request = Request::create('/x?search=own', 'POST', ['tableQuery' => 'search=page&sort=title', 'other' => '']);
+TableQueryString::apply($request);
+$empty = Request::create('/y', 'POST', ['other' => '']);
+TableQueryString::apply($empty, 'other');
+
+return ['merged' => $request->query->all(), 'empty' => $empty->query->all()];
+PHP);
+    }
+
+    private static function casesEnums(): void
+    {
+        self::$class = 'Enums';
+        self::add('values', <<<'PHP'
+$enums = [ColumnManagerLayout::class, ColumnManagerResetActionPosition::class, FiltersLayout::class, FiltersResetActionPosition::class, PaginationMode::class, RecordActionsPosition::class];
+$out = [];
+foreach ($enums as $enum) {
+    $out[class_basename($enum)] = array_combine(array_map(fn ($case) => $case->name, $enum::cases()), array_map(fn ($case) => $case->value, $enum::cases()));
+}
+$out['PaginationMode::isAppending'] = array_map(fn ($case) => $case->isAppending(), array_combine(array_map(fn ($case) => $case->name, PaginationMode::cases()), PaginationMode::cases()));
+
+return $out;
+PHP);
+    }
+
+    private static function casesSelectColumnOptionsField(): void
+    {
+        self::$class = 'SelectColumnOptionsField';
+        self::add('allowsOptionsHtml sanitises labels (server)', <<<'PHP'
+$table = Table::make()->query(Post::query())->columns([SelectColumn::make('author_id')->native(false)->searchableOptions()->allowOptionsHtml()->getOptionsSearchResultsUsing(fn (string $search) => [1 => '<b>Ada</b><script>x</script>', 2 => '<i>Bob</i>'])->getOptionLabelUsing(fn ($value) => '<b>#'.$value.'</b><img src=x onerror=y>')]);
+$table->state(TableState::fromRequest(request()));
+$field = $table->getColumn('author_id')->makeOptionsField()->container($table->getFiltersSchema());
+$plain = \AlfaSix\Alfakit\Tables\Columns\Support\SelectColumnOptionsField::make('x')->allowsOptionsHtml(false);
+
+return ['search' => $field->getSearchResults('a'), 'labels' => $field->getOptionLabelsFor([1]), 'plain' => $plain->sanitizeLabels(['1' => '<b>x</b>'])];
+PHP);
+    }
+
     // @@CASES@@
 }
 
@@ -1099,24 +1786,89 @@ final class Meta
     public static function all(): array
     {
         $t = 'AlfaSix\\Alfakit\\Tables\\';
-        $internal = ['configure' => 'Configurable::configure() applies Table::configureUsing() callbacks at make(); no JSON of its own.'];
+        $configure = ['configure' => 'Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own.'];
+        $setByTable = ['table' => 'Set by the owning table before serialisation (every case goes through a table).'];
+        $updates = 'CanUpdateState (TextColumn/CheckboxColumn/ToggleColumn/TextInputColumn/SelectColumn): validateState() then mutateStateForUpdate(), beforeStateUpdated hooks, updateStateUsing or setAttribute+save, afterStateUpdated hooks (Columns/Concerns/CanUpdateState.php:145-180).';
+        $cell = 'Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact).';
 
         return [
             'Table' => [
                 'class' => $t.'Table',
                 'type' => 'Table',
-                'uncoveredReasons' => [
-                    ...$internal,
-                    'state' => 'Called by the generator for every case (TableState::fromRequest of the case query string).',
-                ],
+                'uncoveredReasons' => $configure,
                 'coveredElsewhere' => ['state'],
                 'normalised' => [
-                    'selectionScope: substr(md5(json_encode([filters, search, columnSearches, activeTab])), 0, 12) (Table.php:1799-1810); with selectGroupsOnly md5 of [grouping, fingerprint] (Table.php:1783-1797). PHP json_encode of the state arrays; reproduce exactly or treat as opaque.',
-                    'deferredTotals.key: xxh3 of json_encode([request path, context class (PHP FQCN), identifier, model FQCN, ksorted query]) (CanDeferTotals.php). Contains PHP class names: opaque, compare only presence.',
-                    'pagination.nextCursor/previousCursor: Laravel Cursor::encode() = base64url(json_encode([column => value, ..., "_pointsToNextItems" => bool])) without padding.',
-                    'Saved views: SavedTableView ids/slugs/created_at come from the seeded rows; getTableViewsKey() = sha1(context class|identifier|model FQCN).',
+                    'Every case: the generator calls ->state(TableState::fromRequest(<request for "/admin/posts?" + state>, identifier)) then ->toSchema(). Custom (server) cases return their own value.',
+                    'selectionScope: substr(md5(json_encode([filters, search, columnSearches, activeTab])), 0, 12) (Table.php:1799-1810); under selectGroupsOnly md5 of [[groupId, direction], fingerprint] (Table.php:1783-1797). Depends on PHP json_encode of the state arrays (escaped slashes, unicode escapes).',
+                    'deferredTotals.key: hash("xxh3", json_encode([request path, context FQCN|null, identifier, model FQCN, ksorted query without page/cursor/sort/direction unless a page summary])) (Concerns/CanDeferTotals.php:64-104). Embeds PHP class names: treat as opaque.',
+                    'pagination.nextCursor/previousCursor: Laravel Cursor::encode() = base64url(json_encode([orderColumn => value, ..., "_pointsToNextItems" => bool])) without padding; the cursor case shows it decoded.',
+                    'Saved views: getTableViewsKey() = sha1(context FQCN|"" , identifier, model FQCN) (Concerns/HasSavedViews.php:192-197); user preference key "table-view:".sha1(viewsKey|tenant).',
+                    'Session keys: getPersistenceSessionKey() = "alfakit.tables.{panel}.".sha1(tenant|user|owner|identifier); getColumnOrderSessionKey() = "alfakit.tables.".sha1(panel|context|identifier|model).".columns".',
                 ],
             ],
+            'TableState' => [
+                'class' => $t.'TableState',
+                'methods' => [
+                    Writer::method($t.'TableState', 'fromRequest'),
+                    Writer::method($t.'TableState', 'empty'),
+                ],
+                'normalised' => ['json is get_object_vars() of the TableState (public properties, declaration order; filtersRestored is declared before the promoted constructor properties).'],
+            ],
+            'TableQueryString' => [
+                'class' => $t.'TableQueryString',
+                'methods' => [Writer::method($t.'TableQueryString', 'apply')],
+                'normalised' => ['json is $request->query->all() after apply().'],
+            ],
+            'Column' => [
+                'class' => $t.'Columns\\Column',
+                'type' => '(abstract; type = class basename of the nearest AlfaKit column class, or of a custom subclass)',
+                'uncoveredReasons' => [...$configure, ...$setByTable, 'make' => 'Every case.'],
+                'coveredElsewhere' => ['make'],
+                'normalised' => [$cell, 'Column cases are wrapped: '.WRAPPERS['column'].'; json.column is columns[0], json.cells the cell of each record (keys 1-5; post 6 is soft-deleted).'],
+            ],
+            'TextColumn' => ['class' => $t.'Columns\\TextColumn', 'type' => 'TextColumn', 'extends' => 'Column', 'normalised' => [$cell, $updates, 'since()/sinceTooltip(): relative to the frozen now 2026-01-15 12:00:00 UTC.']],
+            'IconColumn' => ['class' => $t.'Columns\\IconColumn', 'type' => 'IconColumn', 'extends' => 'Column', 'normalised' => [$cell]],
+            'ImageColumn' => ['class' => $t.'Columns\\ImageColumn', 'type' => 'ImageColumn', 'extends' => 'Column', 'normalised' => [$cell, 'Disk "public" url http://localhost/storage (Testbench config); paths are made URLs with Storage::disk()->url().']],
+            'ColorColumn' => ['class' => $t.'Columns\\ColorColumn', 'type' => 'ColorColumn', 'extends' => 'Column', 'normalised' => [$cell]],
+            'CheckboxColumn' => ['class' => $t.'Columns\\CheckboxColumn', 'type' => 'CheckboxColumn', 'extends' => 'Column', 'normalised' => [$cell, $updates]],
+            'ToggleColumn' => ['class' => $t.'Columns\\ToggleColumn', 'type' => 'ToggleColumn', 'extends' => 'Column', 'normalised' => [$cell, $updates]],
+            'TextInputColumn' => ['class' => $t.'Columns\\TextInputColumn', 'type' => 'TextInputColumn', 'extends' => 'Column', 'normalised' => [$cell, $updates]],
+            'SelectColumn' => ['class' => $t.'Columns\\SelectColumn', 'type' => 'SelectColumn', 'extends' => 'Column', 'normalised' => [$cell, $updates]],
+            'ViewColumn' => ['class' => $t.'Columns\\ViewColumn', 'type' => 'ViewColumn', 'extends' => 'Column', 'normalised' => [$cell]],
+            'ColumnGroup' => ['class' => $t.'Columns\\ColumnGroup', 'type' => '(table key columnGroups[])', 'uncoveredReasons' => $configure],
+            'LayoutComponent' => ['class' => $t.'Columns\\Layout\\Component', 'type' => '(abstract; contentLayout node type = class basename)', 'uncoveredReasons' => $configure],
+            'Split' => ['class' => $t.'Columns\\Layout\\Split', 'type' => 'Split', 'extends' => 'LayoutComponent'],
+            'Stack' => ['class' => $t.'Columns\\Layout\\Stack', 'type' => 'Stack', 'extends' => 'LayoutComponent'],
+            'Grid' => ['class' => $t.'Columns\\Layout\\Grid', 'type' => 'Grid', 'extends' => 'LayoutComponent'],
+            'Panel' => ['class' => $t.'Columns\\Layout\\Panel', 'type' => 'Panel', 'extends' => 'LayoutComponent'],
+            'Summarizer' => ['class' => $t.'Columns\\Summarizers\\Summarizer', 'type' => '(table key summaries / recordGroups[].summary)', 'uncoveredReasons' => [...$configure, 'column' => 'Set by HasSummarizers::getSummarizers().'], 'coveredElsewhere' => ['column']],
+            'Sum' => ['class' => $t.'Columns\\Summarizers\\Sum', 'extends' => 'Summarizer'],
+            'Average' => ['class' => $t.'Columns\\Summarizers\\Average', 'extends' => 'Summarizer'],
+            'Count' => ['class' => $t.'Columns\\Summarizers\\Count', 'extends' => 'Summarizer'],
+            'Range' => ['class' => $t.'Columns\\Summarizers\\Range', 'extends' => 'Summarizer'],
+            'SelectColumnOptionsField' => ['class' => $t.'Columns\\Support\\SelectColumnOptionsField', 'own' => 'tables', 'type' => 'SelectColumnOptionsField (form field type, under __columnOptions in the filters schema)', 'extends' => 'Forms\\Components\\Select'],
+            'BaseFilter' => ['class' => $t.'Filters\\BaseFilter', 'type' => '(abstract; type = class basename)', 'uncoveredReasons' => [...$configure, ...$setByTable, 'state' => 'Set by Table::state() from filters[<name>].'], 'coveredElsewhere' => ['state', 'make'], 'normalised' => ['Filter cases are wrapped: '.WRAPPERS['filter'].'; json.filter is filters[0], plus filterState, filterIndicators and the record keys the query returned.']],
+            'Filter' => ['class' => $t.'Filters\\Filter', 'type' => 'Filter', 'extends' => 'BaseFilter', 'coveredElsewhere' => ['state']],
+            'SelectFilter' => ['class' => $t.'Filters\\SelectFilter', 'type' => 'SelectFilter', 'extends' => 'BaseFilter'],
+            'TernaryFilter' => ['class' => $t.'Filters\\TernaryFilter', 'type' => 'TernaryFilter', 'extends' => 'BaseFilter'],
+            'TrashedFilter' => ['class' => $t.'Filters\\TrashedFilter', 'type' => 'TrashedFilter', 'extends' => 'TernaryFilter'],
+            'QueryBuilder' => ['class' => $t.'Filters\\QueryBuilder', 'type' => 'QueryBuilder', 'extends' => 'BaseFilter', 'coveredElsewhere' => ['table']],
+            'QueryBuilderRules' => ['class' => $t.'Filters\\QueryBuilder\\Components\\QueryBuilderRules', 'own' => 'tables', 'type' => 'QueryBuilderRules (form field)', 'extends' => 'Forms\\Components\\Field'],
+            'Indicator' => ['class' => $t.'Filters\\Indicator', 'type' => '(table key filterIndicators[])'],
+            'EmptyOptionSelect' => ['class' => $t.'Filters\\Support\\EmptyOptionSelect', 'own' => 'tables', 'type' => 'Select (form field; $type forced to Select)', 'extends' => 'Forms\\Components\\Select', 'uncoveredReasons' => ['emptyOptionLabel' => 'Called by SelectFilter::getFormComponents() with emptyRelationshipOptionLabel() (SelectFilter cases).']],
+            'Constraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\Constraint', 'type' => '(abstract; constraint type = getType())', 'uncoveredReasons' => $configure, 'coveredElsewhere' => ['make'], 'normalised' => ['Constraint cases are wrapped: '.WRAPPERS['constraint'].' with state filters[queryBuilder][query][rules][0][constraint|operator|value]; json.constraint is the constraint toSchema(), json.ruleTree the validated rule tree.']],
+            'TextConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\TextConstraint', 'type' => 'text', 'extends' => 'Constraint'],
+            'NumberConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\NumberConstraint', 'type' => 'number', 'extends' => 'Constraint'],
+            'DateConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\DateConstraint', 'type' => 'date', 'extends' => 'Constraint'],
+            'BooleanConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\BooleanConstraint', 'type' => 'boolean', 'extends' => 'Constraint'],
+            'SelectConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\SelectConstraint', 'type' => 'select', 'extends' => 'Constraint'],
+            'RelationshipConstraint' => ['class' => $t.'Filters\\QueryBuilder\\Constraints\\RelationshipConstraint', 'type' => 'relationship', 'extends' => 'Constraint', 'uncoveredReasons' => ['model' => 'Set by QueryBuilder::getConstraints() from the table model.'], 'coveredElsewhere' => ['model']],
+            'Operator' => ['class' => $t.'Filters\\QueryBuilder\\Operators\\Operator', 'type' => '(constraint operators[])', 'uncoveredReasons' => $configure],
+            'IsRelatedToOperator' => ['class' => $t.'Filters\\QueryBuilder\\Operators\\IsRelatedToOperator', 'extends' => 'Operator'],
+            'Group' => ['class' => $t.'Grouping\\Group', 'type' => '(table keys groups[], grouping, recordGroups[])', 'uncoveredReasons' => $configure, 'normalised' => ['Group cases are wrapped: '.WRAPPERS['group'].'; json keeps groups/grouping/recordGroups and each record key with its group key.']],
+            'TableView' => ['class' => $t.'Views\\TableView', 'type' => '(table key views.items[] type "preset")'],
+            'SavedTableView' => ['class' => $t.'Views\\SavedTableView', 'type' => '(Eloquent model alfakit_table_views; table key views.items[] type "personal"/"shared")', 'methods' => []],
+            'Enums' => ['class' => $t.'Enums\\*', 'methods' => []],
         ];
     }
 }

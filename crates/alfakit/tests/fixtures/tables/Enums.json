@@ -1,0 +1,58 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Enums\\*",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "values",
+            "php": "$enums = [ColumnManagerLayout::class, ColumnManagerResetActionPosition::class, FiltersLayout::class, FiltersResetActionPosition::class, PaginationMode::class, RecordActionsPosition::class];\n$out = [];\nforeach ($enums as $enum) {\n    $out[class_basename($enum)] = array_combine(array_map(fn ($case) => $case->name, $enum::cases()), array_map(fn ($case) => $case->value, $enum::cases()));\n}\n$out['PaginationMode::isAppending'] = array_map(fn ($case) => $case->isAppending(), array_combine(array_map(fn ($case) => $case->name, PaginationMode::cases()), PaginationMode::cases()));\n\nreturn $out;",
+            "json": {
+                "ColumnManagerLayout": {
+                    "Dropdown": "dropdown",
+                    "Modal": "modal"
+                },
+                "ColumnManagerResetActionPosition": {
+                    "Header": "header",
+                    "Footer": "footer"
+                },
+                "FiltersLayout": {
+                    "Dropdown": "dropdown",
+                    "AboveContent": "above-content",
+                    "AboveContentCollapsible": "above-content-collapsible",
+                    "BelowContent": "below-content",
+                    "Modal": "modal",
+                    "BeforeContent": "before-content",
+                    "BeforeContentCollapsible": "before-content-collapsible",
+                    "AfterContent": "after-content",
+                    "AfterContentCollapsible": "after-content-collapsible"
+                },
+                "FiltersResetActionPosition": {
+                    "Header": "header",
+                    "Footer": "footer"
+                },
+                "PaginationMode": {
+                    "Default": "default",
+                    "Simple": "simple",
+                    "Cursor": "cursor",
+                    "LoadMore": "load-more",
+                    "InfiniteScroll": "infinite"
+                },
+                "RecordActionsPosition": {
+                    "BeforeCells": "before-cells",
+                    "BeforeColumns": "before-columns",
+                    "AfterColumns": "after-columns",
+                    "AfterCells": "after-cells"
+                },
+                "PaginationMode::isAppending": {
+                    "Default": false,
+                    "Simple": false,
+                    "Cursor": false,
+                    "LoadMore": true,
+                    "InfiniteScroll": true
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

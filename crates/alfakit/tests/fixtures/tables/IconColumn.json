@@ -1,0 +1,594 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\IconColumn",
+    "type": "IconColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "color",
+            "signature": "color(Color|Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColor.php:14"
+        },
+        {
+            "name": "icon",
+            "signature": "icon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasIcon.php:22"
+        },
+        {
+            "name": "iconPosition",
+            "signature": "iconPosition(IconPosition|Closure|null $position): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasIcon.php:29"
+        },
+        {
+            "name": "enum",
+            "signature": "enum(Closure|string|null $enum): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasEnumState.php:26"
+        },
+        {
+            "name": "boolean",
+            "signature": "boolean(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:40"
+        },
+        {
+            "name": "trueIcon",
+            "signature": "trueIcon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:47"
+        },
+        {
+            "name": "falseIcon",
+            "signature": "falseIcon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:54"
+        },
+        {
+            "name": "trueColor",
+            "signature": "trueColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:61"
+        },
+        {
+            "name": "falseColor",
+            "signature": "falseColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:68"
+        },
+        {
+            "name": "size",
+            "signature": "size(Size|Closure|string|null $size): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:75"
+        },
+        {
+            "name": "wrap",
+            "signature": "wrap(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/IconColumn.php:85"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "boolean defaults",
+            "php": "return IconColumn::make('is_published')->boolean();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "is_published",
+                    "label": "Is published"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false,
+                            "icon": "circle-x",
+                            "color": "danger"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false,
+                            "icon": "circle-x",
+                            "color": "danger"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "boolean with custom icons/colors",
+            "php": "return IconColumn::make('is_published')->boolean()->trueIcon('thumbs-up')->falseIcon('thumbs-down')->trueColor('info')->falseColor('gray');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "is_published",
+                    "label": "Is published"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true,
+                            "icon": "thumbs-up",
+                            "color": "info"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false,
+                            "icon": "thumbs-down",
+                            "color": "gray"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true,
+                            "icon": "thumbs-up",
+                            "color": "info"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false,
+                            "icon": "thumbs-down",
+                            "color": "gray"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true,
+                            "icon": "thumbs-up",
+                            "color": "info"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "state is the icon name",
+            "php": "return IconColumn::make('icon')->getStateUsing(fn (Post $record) => $record->is_published ? 'heroicon-o-check' : 'x');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "icon",
+                    "label": "Icon"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "heroicon-o-check",
+                            "icon": "check"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "x",
+                            "icon": "x"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "heroicon-o-check",
+                            "icon": "check"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "x",
+                            "icon": "x"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "heroicon-o-check",
+                            "icon": "check"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "icon and color closures, size, wrap",
+            "php": "return IconColumn::make('status')->icon(fn (string $state) => $state === 'draft' ? 'pencil' : 'circle-check')->color(fn (string $state) => $state === 'draft' ? 'gray' : 'success')->size('lg')->wrap();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "wrap": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published",
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "lg"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "pencil",
+                            "color": "gray",
+                            "size": "lg"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "pencil",
+                            "color": "gray",
+                            "size": "lg"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived",
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "lg"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published",
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "lg"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "size enum",
+            "php": "return IconColumn::make('is_published')->boolean()->size(\\AlfaSix\\Alfakit\\Support\\Enums\\Size::ExtraLarge);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "is_published",
+                    "label": "Is published"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "xl"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false,
+                            "icon": "circle-x",
+                            "color": "danger",
+                            "size": "xl"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "xl"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false,
+                            "icon": "circle-x",
+                            "color": "danger",
+                            "size": "xl"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true,
+                            "icon": "circle-check",
+                            "color": "success",
+                            "size": "xl"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum state",
+            "php": "return IconColumn::make('status')->enum(PostStatus::class);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "status",
+                    "label": "Status"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published",
+                            "icon": "circle-check",
+                            "color": "success"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "pencil",
+                            "color": "gray"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "pencil",
+                            "color": "gray"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published",
+                            "icon": "circle-check",
+                            "color": "success"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "list state: one icon per item",
+            "php": "return IconColumn::make('tags_list')->icon(fn ($state) => $state === 'php' ? 'code' : 'tag')->color('primary');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "tags_list",
+                    "label": "Tags list"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": [
+                                "php",
+                                "laravel"
+                            ],
+                            "icons": [
+                                {
+                                    "icon": "code",
+                                    "color": "primary"
+                                },
+                                {
+                                    "icon": "tag",
+                                    "color": "primary"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": [
+                                "rust"
+                            ],
+                            "icons": [
+                                {
+                                    "icon": "tag",
+                                    "color": "primary"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": [],
+                            "icons": []
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "icon": "tag",
+                            "color": "primary"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "icon": "tag",
+                            "color": "primary"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "boolean(false) / iconPosition ignored",
+            "php": "return IconColumn::make('status')->boolean(false)->iconPosition(\\AlfaSix\\Alfakit\\Support\\Enums\\IconPosition::After);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "IconColumn",
+                    "name": "status",
+                    "label": "Status"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published",
+                            "icon": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft",
+                            "icon": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived",
+                            "icon": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published",
+                            "icon": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact)."
+    ]
+}

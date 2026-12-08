@@ -1,0 +1,281 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Views\\TableView",
+    "type": "(table key views.items[] type \"preset\")",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "filters",
+            "signature": "filters(Closure|array|null $filters): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:106"
+        },
+        {
+            "name": "search",
+            "signature": "search(Closure|string|null $search): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:113"
+        },
+        {
+            "name": "sort",
+            "signature": "sort(string $column, string $direction = 'asc'): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:120"
+        },
+        {
+            "name": "columns",
+            "signature": "columns(Closure|array|null $columns): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:133"
+        },
+        {
+            "name": "group",
+            "signature": "group(string $group, ?string $direction = null): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:143"
+        },
+        {
+            "name": "perPage",
+            "signature": "perPage(Closure|string|int|null $perPage): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:150"
+        },
+        {
+            "name": "default",
+            "signature": "default(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:160"
+        },
+        {
+            "name": "hidden",
+            "signature": "hidden(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:172"
+        },
+        {
+            "name": "visible",
+            "signature": "visible(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:179"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $name): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:59"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:74"
+        },
+        {
+            "name": "icon",
+            "signature": "icon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Views/TableView.php:88"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "every option",
+            "php": "return [\n    'state' => TableView::make('mine')->label('Mine')->icon('user')->filters(['status' => ['value' => 'draft']])->search('a')->sort('title', 'desc')->columns(['title', 'status'])->group('status', 'desc')->perPage(25)->default()->getState(),\n    'label' => TableView::make('my_drafts')->getLabel(),\n    'hidden' => [TableView::make('a')->hidden()->isHidden(), TableView::make('b')->visible(false)->isHidden(), TableView::make('c')->isHidden()],\n    'closures' => TableView::make('c')->filters(fn () => ['x' => ['value' => 1]])->search(fn () => 'q')->columns(fn () => ['title'])->perPage(fn () => 10)->getState(),\n];",
+            "json": {
+                "state": {
+                    "filters": {
+                        "status": {
+                            "value": "draft"
+                        }
+                    },
+                    "search": "a",
+                    "sort": {
+                        "column": "title",
+                        "direction": "desc"
+                    },
+                    "columns": [
+                        "title",
+                        "status"
+                    ],
+                    "group": {
+                        "id": "status",
+                        "direction": "desc"
+                    },
+                    "perPage": 25
+                },
+                "label": "My drafts",
+                "hidden": [
+                    true,
+                    true,
+                    false
+                ],
+                "closures": {
+                    "filters": {
+                        "x": {
+                            "value": 1
+                        }
+                    },
+                    "search": "q",
+                    "columns": [
+                        "title"
+                    ],
+                    "perPage": 10
+                }
+            }
+        },
+        {
+            "name": "preset view state applied to the table",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2, 5])\n    ->columns([TextColumn::make('title')->sortable()->searchable(), TextColumn::make('status')->toggleable(), TextColumn::make('rating')->toggleable()])\n    ->filters([SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])])\n    ->groups(['status'])->savedViews(false)\n    ->views([TableView::make('grouped')->filters(['status' => ['value' => 'published']])->search('a')->sort('title', 'desc')->columns(['rating', 'title'])->group('status', 'desc')->perPage(5)->visible()]);",
+            "state": "view=grouped",
+            "json": {
+                "type": "Table",
+                "modelLabel": "post",
+                "pluralModelLabel": "posts",
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "rating",
+                        "label": "Rating",
+                        "toggleable": true
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title",
+                        "sortable": true
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status",
+                        "toggleable": true
+                    }
+                ],
+                "visibleColumns": [
+                    "rating",
+                    "title"
+                ],
+                "toggleableColumns": true,
+                "filters": [
+                    {
+                        "type": "SelectFilter",
+                        "name": "status",
+                        "label": "Status",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "status.value",
+                                "label": "Status",
+                                "options": [
+                                    {
+                                        "value": "draft",
+                                        "label": "Draft"
+                                    },
+                                    {
+                                        "value": "published",
+                                        "label": "Published"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "status.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    }
+                ],
+                "filtersLayout": "dropdown",
+                "filterState": {
+                    "status": {
+                        "value": "published"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "status",
+                        "label": "Status: Published"
+                    }
+                ],
+                "recordActionsPosition": "after-columns",
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "group": "published",
+                        "cells": {
+                            "title": {
+                                "state": "Alpha"
+                            },
+                            "rating": {
+                                "state": "5"
+                            }
+                        }
+                    }
+                ],
+                "pagination": {
+                    "currentPage": 1,
+                    "lastPage": 1,
+                    "perPage": 5,
+                    "total": 1,
+                    "from": 1,
+                    "to": 1,
+                    "pageOptions": [
+                        2,
+                        5
+                    ]
+                },
+                "sort": {
+                    "column": "title",
+                    "direction": "desc"
+                },
+                "search": "a",
+                "searchable": true,
+                "searchPlaceholder": "Search",
+                "searchDebounce": 500,
+                "views": {
+                    "layout": "tabs",
+                    "items": [
+                        {
+                            "key": "grouped",
+                            "label": "Grouped",
+                            "type": "preset"
+                        }
+                    ],
+                    "active": "grouped",
+                    "queryKey": "view"
+                },
+                "emptyState": {
+                    "heading": "No posts",
+                    "description": null,
+                    "icon": "inbox",
+                    "actions": null
+                },
+                "virtualize": {
+                    "threshold": 50
+                },
+                "groups": [
+                    {
+                        "id": "status",
+                        "label": "Status"
+                    }
+                ],
+                "grouping": {
+                    "group": "status",
+                    "label": "Status",
+                    "direction": "desc"
+                },
+                "recordGroups": [
+                    {
+                        "key": "published",
+                        "title": "Status: published"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "published",
+                        "%a%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" desc, \"posts\".\"title\" desc, \"posts\".\"id\" desc limit 5 offset 0",
+                    "bindings": [
+                        "published",
+                        "%a%"
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

@@ -1,0 +1,96 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Summarizers\\Sum",
+    "extends": "Summarizer",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "sum with search narrowing",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->searchable(), TextColumn::make('rating')->summarize(Sum::make())]);",
+            "state": "search=a",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "8"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "9"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%a%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": [
+                        "%a%"
+                    ]
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        "%a%"
+                    ]
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where (\"posts\".\"title\" like ? escape '!') and \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        "%a%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "sum of nothing",
+            "php": "return Table::make()->query(Post::query()->whereRaw('1 = 0'))->columns([TextColumn::make('rating')->summarize(Sum::make())]);",
+            "json": {
+                "summaries": {
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "0"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where 1 = 0 and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where 1 = 0 and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

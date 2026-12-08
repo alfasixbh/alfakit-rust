@@ -1,0 +1,184 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Summarizers\\Count",
+    "extends": "Summarizer",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "icons",
+            "signature": "icons(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Count.php:26"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "count rows",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(Count::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Count",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Count",
+                                    "value": "5"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "icons() counts per icon of an IconColumn",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([IconColumn::make('is_published')->boolean()->summarize(Count::make()->icons())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "is_published": [
+                                {
+                                    "label": "Count",
+                                    "value": null,
+                                    "icons": [
+                                        {
+                                            "icon": "circle-x",
+                                            "color": "danger",
+                                            "count": 1
+                                        },
+                                        {
+                                            "icon": "circle-check",
+                                            "color": "success",
+                                            "count": 1
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "is_published": [
+                                {
+                                    "label": "Count",
+                                    "value": null,
+                                    "icons": [
+                                        {
+                                            "icon": "circle-x",
+                                            "color": "danger",
+                                            "count": 2
+                                        },
+                                        {
+                                            "icon": "circle-check",
+                                            "color": "success",
+                                            "count": 3
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"is_published\", count(*) as alfakit_count from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" group by \"is_published\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"is_published\", count(*) as alfakit_count from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" group by \"is_published\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "icons() ignored on a TextColumn",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('status')->summarize(Count::make()->icons())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "status": [
+                                {
+                                    "label": "Count",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "status": [
+                                {
+                                    "label": "Count",
+                                    "value": "5"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

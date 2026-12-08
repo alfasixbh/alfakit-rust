@@ -1,0 +1,1601 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\TextConstraint",
+    "type": "text",
+    "extends": "Constraint",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "operator contains",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=IR",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "contains",
+                            "value": "IR"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content contains “IR”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%ir%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%ir%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator not_contains",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=not_contains&filters[queryBuilder][query][rules][0][value]=ir",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "not_contains",
+                            "value": "ir"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content does not contain “ir”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%ir%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%ir%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator starts_with",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=starts_with&filters[queryBuilder][query][rules][0][value]=fi",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "starts_with",
+                            "value": "fi"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content starts with “fi”"
+                    }
+                ],
+                "recordKeys": [
+                    1
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "fi%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "fi%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator not_starts_with",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=not_starts_with&filters[queryBuilder][query][rules][0][value]=FI",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "not_starts_with",
+                            "value": "FI"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content does not start with “FI”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "fi%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "fi%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator ends_with",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=ends_with&filters[queryBuilder][query][rules][0][value]=RD",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "ends_with",
+                            "value": "RD"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content ends with “RD”"
+                    }
+                ],
+                "recordKeys": [
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%rd"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"content\") like ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%rd"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator not_ends_with",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=not_ends_with&filters[queryBuilder][query][rules][0][value]=rd",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "not_ends_with",
+                            "value": "rd"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content does not end with “rd”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%rd"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((lower(\"posts\".\"content\") not like ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%rd"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator equals",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=equals&filters[queryBuilder][query][rules][0][value]=third",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "equals",
+                            "value": "third"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content equals “third”"
+                    }
+                ],
+                "recordKeys": [
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"content\") = ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "third"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"content\") = ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "third"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator not_equals",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=not_equals&filters[queryBuilder][query][rules][0][value]=Third",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "not_equals",
+                            "value": "Third"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content does not equal “Third”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((lower(\"posts\".\"content\") != ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "third"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((lower(\"posts\".\"content\") != ? or \"posts\".\"content\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "third"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator is_filled",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=is_filled",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "is_filled",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content is filled"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"content\" is not null and \"posts\".\"content\" != ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        ""
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"content\" is not null and \"posts\".\"content\" != ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        ""
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator is_blank",
+            "php": "return TextConstraint::make('content');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=content&filters[queryBuilder][query][rules][0][operator]=is_blank",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "content",
+                    "label": "Content",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "content",
+                            "operator": "is_blank",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Content is blank"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((\"posts\".\"content\" is null or \"posts\".\"content\" = ?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        ""
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((\"posts\".\"content\" is null or \"posts\".\"content\" = ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        ""
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "wildcards escaped",
+            "php": "return TextConstraint::make('title');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=50%25_",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "title",
+                    "label": "Title",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "title",
+                            "operator": "contains",
+                            "value": "50%_"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title contains “50%_”"
+                    }
+                ],
+                "recordKeys": [
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"title\") like ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%50%_%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"title\") like ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%50%_%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "relationship via dotted attribute",
+            "php": "return TextConstraint::make('author.name')->label('Author');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=author.name&filters[queryBuilder][query][rules][0][operator]=starts_with&filters[queryBuilder][query][rules][0][value]=b",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "author.name",
+                    "label": "Author",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "author.name",
+                            "operator": "starts_with",
+                            "value": "b"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Author starts with “b”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and lower(\"users\".\"name\") like ?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "b%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and lower(\"users\".\"name\") like ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "b%"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "relationship is_blank matches records without the relation",
+            "php": "return TextConstraint::make('author.name');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=author.name&filters[queryBuilder][query][rules][0][operator]=is_blank",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "author.name",
+                    "label": "Author",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "author.name",
+                            "operator": "is_blank",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Author is blank"
+                    }
+                ],
+                "recordKeys": [
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"name\" is not null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"name\" is not null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship() with modifyQueryUsing",
+            "php": "return TextConstraint::make('author_email')->relationship('author', 'email', fn (Builder $query) => $query->where('name', '!=', 'Zed'));",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=author_email&filters[queryBuilder][query][rules][0][operator]=ends_with&filters[queryBuilder][query][rules][0][value]=example.com",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "author_email",
+                    "label": "Author email",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "author_email",
+                            "operator": "ends_with",
+                            "value": "example.com"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Author email ends with “example.com”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"name\" != ? and lower(\"users\".\"email\") like ?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "Zed",
+                        "%example.com"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"name\" != ? and lower(\"users\".\"email\") like ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "Zed",
+                        "%example.com"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "attribute(), icon(), label()",
+            "php": "return TextConstraint::make('headline')->attribute('title')->icon('type')->label('Headline');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=headline&filters[queryBuilder][query][rules][0][operator]=equals&filters[queryBuilder][query][rules][0][value]=Alpha",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "headline",
+                    "label": "Headline",
+                    "type": "text",
+                    "icon": "type",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "headline",
+                            "operator": "equals",
+                            "value": "Alpha"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Headline equals “Alpha”"
+                    }
+                ],
+                "recordKeys": [
+                    1
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((lower(\"posts\".\"title\") = ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "alpha"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((lower(\"posts\".\"title\") = ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "alpha"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "value too long is invalid",
+            "php": "return TextConstraint::make('title');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=contains&filters[queryBuilder][query][rules][0][value]=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "title",
+                    "label": "Title",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": []
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

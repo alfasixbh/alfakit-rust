@@ -1,0 +1,381 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\Filter",
+    "type": "Filter",
+    "extends": "BaseFilter",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "form",
+            "signature": "form(Closure|array|null $components): static",
+            "source": "packages/alfakit/src/Tables/Filters/Filter.php:36"
+        },
+        {
+            "name": "schema",
+            "signature": "schema(Closure|array|null $components): static",
+            "source": "packages/alfakit/src/Tables/Filters/Filter.php:46"
+        },
+        {
+            "name": "toggle",
+            "signature": "toggle(): static",
+            "source": "packages/alfakit/src/Tables/Filters/Filter.php:51"
+        },
+        {
+            "name": "checkbox",
+            "signature": "checkbox(): static",
+            "source": "packages/alfakit/src/Tables/Filters/Filter.php:58"
+        },
+        {
+            "name": "state",
+            "signature": "state(array $state): static",
+            "source": "packages/alfakit/src/Tables/Filters/Filter.php:92"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "checkbox (default)",
+            "php": "return Filter::make('featured')->query(fn (Builder $query) => $query->where('rating', '>=', 4));",
+            "state": "filters[featured][isActive]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "featured",
+                    "label": "Featured",
+                    "schema": [
+                        {
+                            "type": "Checkbox",
+                            "key": "featured.isActive",
+                            "label": "Featured",
+                            "inline": true,
+                            "name": "isActive",
+                            "statePath": "featured.isActive"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "featured": {
+                        "isActive": "1"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "featured",
+                        "label": "Featured"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        4
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        4
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "inactive checkbox",
+            "php": "return Filter::make('featured')->query(fn (Builder $query) => $query->where('rating', '>=', 4));",
+            "state": "filters[featured][isActive]=0",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "featured",
+                    "label": "Featured",
+                    "schema": [
+                        {
+                            "type": "Checkbox",
+                            "key": "featured.isActive",
+                            "label": "Featured",
+                            "inline": true,
+                            "name": "isActive",
+                            "statePath": "featured.isActive"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "featured": {
+                        "isActive": "0"
+                    }
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "toggle()",
+            "php": "return Filter::make('featured')->toggle()->query(fn (Builder $query) => $query->where('rating', '>=', 4));",
+            "state": "filters[featured][isActive]=true",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "featured",
+                    "label": "Featured",
+                    "schema": [
+                        {
+                            "type": "Toggle",
+                            "key": "featured.isActive",
+                            "label": "Featured",
+                            "inline": true,
+                            "name": "isActive",
+                            "statePath": "featured.isActive"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "featured": {
+                        "isActive": "true"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "featured",
+                        "label": "Featured"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        4
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"rating\" >= ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        4
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "checkbox() after toggle()",
+            "php": "return Filter::make('featured')->toggle()->checkbox();",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "featured",
+                    "label": "Featured",
+                    "schema": [
+                        {
+                            "type": "Checkbox",
+                            "key": "featured.isActive",
+                            "label": "Featured",
+                            "inline": true,
+                            "name": "isActive",
+                            "statePath": "featured.isActive"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "custom form(): blank state fills every field",
+            "php": "return Filter::make('published')->form([DatePicker::make('from'), DatePicker::make('until')])->query(fn (Builder $query, array $data) => $query->when($data['from'], fn ($q, $v) => $q->whereDate('published_at', '>=', $v))->when($data['until'], fn ($q, $v) => $q->whereDate('published_at', '<=', $v)));",
+            "state": "filters[published][from]=2026-01-06",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "published",
+                    "label": "Published",
+                    "schema": [
+                        {
+                            "type": "DatePicker",
+                            "key": "published.from",
+                            "label": "From",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "UTC",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "from",
+                            "statePath": "published.from"
+                        },
+                        {
+                            "type": "DatePicker",
+                            "key": "published.until",
+                            "label": "Until",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "UTC",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "until",
+                            "statePath": "published.until"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "published": {
+                        "from": "2026-01-06"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "published",
+                        "label": "Published"
+                    }
+                ],
+                "recordKeys": [
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where strftime('%Y-%m-%d', \"published_at\") >= cast(? as text) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "2026-01-06"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where strftime('%Y-%m-%d', \"published_at\") >= cast(? as text) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "2026-01-06"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "schema() alias + Indicator objects",
+            "php": "return Filter::make('published')->schema([DatePicker::make('from'), DatePicker::make('until')])\n    ->query(fn (Builder $query, array $data) => $query->when($data['from'], fn ($q, $v) => $q->whereDate('published_at', '>=', $v)))\n    ->indicateUsing(fn (array $data) => array_filter([\n        $data['from'] ? Indicator::make('From '.$data['from'])->removeField('from') : null,\n        $data['until'] ? Indicator::make('Until '.$data['until'])->removeField('until')->removable(false) : null,\n    ]));",
+            "state": "filters[published][from]=2026-01-01&filters[published][until]=2026-12-31",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "Filter",
+                    "name": "published",
+                    "label": "Published",
+                    "schema": [
+                        {
+                            "type": "DatePicker",
+                            "key": "published.from",
+                            "label": "From",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "UTC",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "from",
+                            "statePath": "published.from"
+                        },
+                        {
+                            "type": "DatePicker",
+                            "key": "published.until",
+                            "label": "Until",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "UTC",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "until",
+                            "statePath": "published.until"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "published": {
+                        "from": "2026-01-01",
+                        "until": "2026-12-31"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "published",
+                        "label": "From 2026-01-01",
+                        "removeField": "from"
+                    },
+                    {
+                        "filter": "published",
+                        "label": "Until 2026-12-31",
+                        "removeField": "until",
+                        "removable": false
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where strftime('%Y-%m-%d', \"published_at\") >= cast(? as text) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "2026-01-01"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where strftime('%Y-%m-%d', \"published_at\") >= cast(? as text) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "2026-01-01"
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

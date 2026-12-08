@@ -1,0 +1,212 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\ColorColumn",
+    "type": "ColorColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "size",
+            "signature": "size(Closure|string|null $size): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:29"
+        },
+        {
+            "name": "weight",
+            "signature": "weight(Closure|string|null $weight): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:36"
+        },
+        {
+            "name": "fontFamily",
+            "signature": "fontFamily(Closure|string|null $family): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:43"
+        },
+        {
+            "name": "lineClamp",
+            "signature": "lineClamp(Closure|int|null $lines): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:50"
+        },
+        {
+            "name": "badge",
+            "signature": "badge(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:57"
+        },
+        {
+            "name": "copyable",
+            "signature": "copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:64"
+        },
+        {
+            "name": "copyMessage",
+            "signature": "copyMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:82"
+        },
+        {
+            "name": "copyMessageDuration",
+            "signature": "copyMessageDuration(Closure|int|null $milliseconds): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:92"
+        },
+        {
+            "name": "wrap",
+            "signature": "wrap(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:99"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "colour from a json path",
+            "php": "return ColorColumn::make('meta.color');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ColorColumn",
+                    "name": "meta.color",
+                    "label": "Meta color"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "red"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "blue"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "copyable, size, wrap",
+            "php": "return ColorColumn::make('meta.color')->copyable()->copyMessage('Copied colour')->copyMessageDuration(500)->size('sm')->wrap();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ColorColumn",
+                    "name": "meta.color",
+                    "label": "Meta color",
+                    "size": "sm",
+                    "copyable": true,
+                    "copyMessage": "Copied colour",
+                    "copyMessageDuration": 500,
+                    "wrap": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "red"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "blue"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "text styles (weight, fontFamily, lineClamp, badge)",
+            "php": "return ColorColumn::make('meta.color')->weight('bold')->fontFamily('mono')->lineClamp(1)->badge();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ColorColumn",
+                    "name": "meta.color",
+                    "label": "Meta color",
+                    "weight": "bold",
+                    "fontFamily": "mono",
+                    "lineClamp": 1,
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "red"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "blue"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact)."
+    ]
+}

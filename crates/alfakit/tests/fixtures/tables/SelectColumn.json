@@ -1,0 +1,1094 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\SelectColumn",
+    "type": "SelectColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "icons",
+            "signature": "icons(array $icons): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:105"
+        },
+        {
+            "name": "colors",
+            "signature": "colors(array $colors): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:115"
+        },
+        {
+            "name": "disableOptionWhen",
+            "signature": "disableOptionWhen(Closure|array $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:130"
+        },
+        {
+            "name": "options",
+            "signature": "options(Arrayable|Closure|array|string|null $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:42"
+        },
+        {
+            "name": "currencies",
+            "signature": "currencies(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:55"
+        },
+        {
+            "name": "languages",
+            "signature": "languages(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:66"
+        },
+        {
+            "name": "panelLocales",
+            "signature": "panelLocales(): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:74"
+        },
+        {
+            "name": "timezones",
+            "signature": "timezones(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:87"
+        },
+        {
+            "name": "descriptions",
+            "signature": "descriptions(array $descriptions): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:95"
+        },
+        {
+            "name": "updateStateUsing",
+            "signature": "updateStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:33"
+        },
+        {
+            "name": "rules",
+            "signature": "rules(Closure|array $rules): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:43"
+        },
+        {
+            "name": "beforeStateUpdated",
+            "signature": "beforeStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:50"
+        },
+        {
+            "name": "afterStateUpdated",
+            "signature": "afterStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:57"
+        },
+        {
+            "name": "disabled",
+            "signature": "disabled(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:64"
+        },
+        {
+            "name": "editable",
+            "signature": "editable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:98"
+        },
+        {
+            "name": "native",
+            "signature": "native(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:103"
+        },
+        {
+            "name": "searchableOptions",
+            "signature": "searchableOptions(Closure|array|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:116"
+        },
+        {
+            "name": "optionsLimit",
+            "signature": "optionsLimit(Closure|int $limit): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:126"
+        },
+        {
+            "name": "allowOptionsHtml",
+            "signature": "allowOptionsHtml(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:137"
+        },
+        {
+            "name": "preloadOptions",
+            "signature": "preloadOptions(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:147"
+        },
+        {
+            "name": "optionsRelationship",
+            "signature": "optionsRelationship(Closure|string $name, Closure|string|null $titleAttribute = null, Closure|bool $ignoreRecord = false, ?Closure $modifyQueryUsing = null): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:159"
+        },
+        {
+            "name": "getOptionsSearchResultsUsing",
+            "signature": "getOptionsSearchResultsUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:173"
+        },
+        {
+            "name": "getOptionLabelUsing",
+            "signature": "getOptionLabelUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:180"
+        },
+        {
+            "name": "getOptionLabelFromRecordUsing",
+            "signature": "getOptionLabelFromRecordUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:187"
+        },
+        {
+            "name": "loadingMessage",
+            "signature": "loadingMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:197"
+        },
+        {
+            "name": "noOptionsMessage",
+            "signature": "noOptionsMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:207"
+        },
+        {
+            "name": "noSearchResultsMessage",
+            "signature": "noSearchResultsMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:217"
+        },
+        {
+            "name": "searchPrompt",
+            "signature": "searchPrompt(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:227"
+        },
+        {
+            "name": "searchingMessage",
+            "signature": "searchingMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:237"
+        },
+        {
+            "name": "optionsSearchDebounce",
+            "signature": "optionsSearchDebounce(Closure|int|null $milliseconds): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:248"
+        },
+        {
+            "name": "rememberOptions",
+            "signature": "rememberOptions(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:260"
+        },
+        {
+            "name": "wrapOptionLabels",
+            "signature": "wrapOptionLabels(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:276"
+        },
+        {
+            "name": "selectablePlaceholder",
+            "signature": "selectablePlaceholder(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:85"
+        },
+        {
+            "name": "placeholder",
+            "signature": "placeholder(Closure|string|null $placeholder): static",
+            "source": "packages/alfakit/src/Tables/Columns/SelectColumn.php:92"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "static options (native by default)",
+            "php": "return SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "selectablePlaceholder": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "non-native with messages, debounce, wrap",
+            "php": "return SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->native(false)->loadingMessage('Loading…')->noOptionsMessage('None')->noSearchResultsMessage('No match')->searchPrompt('Type')->searchingMessage('Searching')->optionsSearchDebounce(300)->wrapOptionLabels(false);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "selectablePlaceholder": true,
+                    "native": false,
+                    "loadingMessage": "Loading…",
+                    "noOptionsMessage": "None",
+                    "noSearchResultsMessage": "No match",
+                    "searchPrompt": "Type",
+                    "searchingMessage": "Searching",
+                    "optionsSearchDebounce": 300,
+                    "wrapOptionLabels": false
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "placeholder, selectablePlaceholder(false)",
+            "php": "return SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->placeholder('Pick one')->selectablePlaceholder(false);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "selectablePlaceholder": false,
+                    "placeholder": "Pick one"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "searchableOptions, optionsLimit, allowOptionsHtml (local options)",
+            "php": "return SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->native(false)->searchableOptions()->optionsLimit(2)->allowOptionsHtml();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "selectablePlaceholder": true,
+                    "native": false,
+                    "searchableOptions": true,
+                    "optionsLimit": 2,
+                    "allowOptionsHtml": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum options + disableOptionWhen + descriptions/icons/colors",
+            "php": "return SelectColumn::make('status')->options(PostStatus::class)->disableOptionWhen(fn (string $value) => $value === 'archived')->descriptions(['draft' => 'Not live'])->icons(['draft' => 'pencil'])->colors(['published' => 'success']);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft copy",
+                            "description": "Not live",
+                            "icon": "pencil"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Live",
+                            "color": "success"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived",
+                            "disabled": true
+                        }
+                    ],
+                    "selectablePlaceholder": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "optionsRelationship preloaded",
+            "php": "return SelectColumn::make('category_id')->optionsRelationship('category', 'name')->preloadOptions();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "category_id",
+                    "label": "Category",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "Art"
+                        },
+                        {
+                            "value": "1",
+                            "label": "News"
+                        }
+                    ],
+                    "selectablePlaceholder": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 1
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 2
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 2
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 1
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"categories\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "optionsRelationship searched on the server (remote)",
+            "php": "return SelectColumn::make('category_id')->optionsRelationship('category', 'name')->native(false)->searchableOptions()->getOptionLabelFromRecordUsing(fn (Category $record) => strtoupper($record->name));",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "category_id",
+                    "label": "Category",
+                    "editable": true,
+                    "options": [],
+                    "selectablePlaceholder": true,
+                    "native": false,
+                    "searchableOptions": true,
+                    "optionsLimit": 50,
+                    "optionsSearchPath": "__columnOptions.category_id"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 1,
+                            "optionLabel": "NEWS"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 2,
+                            "optionLabel": "ART"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 2,
+                            "optionLabel": "ART"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 1,
+                            "optionLabel": "NEWS"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"categories\" where \"id\" in (?, ?)",
+                    "bindings": [
+                        "1",
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "getOptionsSearchResultsUsing + getOptionLabelUsing (remote)",
+            "php": "return SelectColumn::make('author_id')->native(false)->searchableOptions(['name'])->getOptionsSearchResultsUsing(fn (string $search) => User::query()->where('name', 'like', \"%{$search}%\")->pluck('name', 'id')->all())->getOptionLabelUsing(fn ($value) => User::query()->find($value)?->name)->rememberOptions();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "author_id",
+                    "label": "Author",
+                    "editable": true,
+                    "options": [],
+                    "selectablePlaceholder": true,
+                    "native": false,
+                    "searchableOptions": true,
+                    "optionsLimit": 50,
+                    "optionsSearchPath": "__columnOptions.author_id"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 1,
+                            "optionLabel": "Ada"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 2,
+                            "optionLabel": "Bob"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1,
+                            "optionLabel": "Ada"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 2,
+                            "optionLabel": "Bob"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" = ? limit 1",
+                    "bindings": [
+                        "1"
+                    ]
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" = ? limit 1",
+                    "bindings": [
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "ignoreRecord on a self relationship",
+            "php": "return SelectColumn::make('author_id')->optionsRelationship('author', 'name', ignoreRecord: true, modifyQueryUsing: fn (Builder $query) => $query->orderBy('name'));",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "author_id",
+                    "label": "Author",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Ada"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Bob"
+                        }
+                    ],
+                    "selectablePlaceholder": true,
+                    "ignoreRecord": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 1
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 2
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 2
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "remote options field in the filters schema (server)",
+            "php": "$table = Table::make()->query(Post::query())->columns([SelectColumn::make('category_id')->optionsRelationship('category', 'name')->native(false)->searchableOptions()]);\n$table->state(TableState::fromRequest(request()));\n$schema = $table->getFiltersSchema();\n$field = $table->getColumn('category_id')->makeOptionsField()->container($schema);\n\nreturn ['schema' => $schema->toSchema(), 'search' => $field->getSearchResults('ne'), 'labels' => $field->getOptionLabelsFor([1, 2])];",
+            "json": {
+                "schema": [
+                    {
+                        "type": "Group",
+                        "key": "alfakit:column-options",
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "SelectColumnOptionsField",
+                                "key": "__columnOptions.category_id",
+                                "label": "Category",
+                                "options": [],
+                                "selectedLabels": [],
+                                "searchable": true,
+                                "selectablePlaceholder": true,
+                                "searchDebounce": 300,
+                                "name": "category_id",
+                                "statePath": "__columnOptions.category_id"
+                            }
+                        ]
+                    }
+                ],
+                "search": {
+                    "1": "News"
+                },
+                "labels": {
+                    "1": "News",
+                    "2": "Art"
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"categories\" where (\"name\" like ? escape '!') order by \"name\" asc limit 50",
+                    "bindings": [
+                        "%ne%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"categories\" where \"id\" in (?, ?)",
+                    "bindings": [
+                        1,
+                        2
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "updateState validates against the options (server)",
+            "php": "$column = SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])->rules(['required'])->table(Table::make()->query(Post::query()));\n$out = ['ok' => $column->updateState(Post::query()->find(2), 'published')];\ntry { $column->updateState(Post::query()->find(2), 'deleted'); } catch (\\Illuminate\\Validation\\ValidationException $e) { $out['notAnOption'] = $e->errors(); }\ntry { $column->updateState(Post::query()->find(2), ''); } catch (\\Illuminate\\Validation\\ValidationException $e) { $out['empty'] = $e->errors(); }\n\nreturn [...$out, 'stored' => Post::query()->find(2)->status];",
+            "json": {
+                "ok": "published",
+                "notAnOption": {
+                    "state": [
+                        "The selected status is invalid."
+                    ]
+                },
+                "empty": {
+                    "state": [
+                        "The status field is required."
+                    ]
+                },
+                "stored": "published"
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        2
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"status\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        "published",
+                        "2026-01-15 12:00:00",
+                        2
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        2
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        2
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        2
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "timezones / currencies / languages helpers",
+            "php": "return Table::make()->query(Post::query()->whereKey(1))->columns([SelectColumn::make('tz')->state('UTC')->timezones(['UTC', 'Asia/Karachi']), SelectColumn::make('cur')->state('USD')->currencies(['USD', 'EUR']), SelectColumn::make('lang')->state('en')->languages(['en', 'ur']), SelectColumn::make('loc')->state('en')->panelLocales()]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "SelectColumn",
+                        "name": "tz",
+                        "label": "Tz",
+                        "editable": true,
+                        "options": [
+                            {
+                                "value": "UTC",
+                                "label": "UTC (UTC+00:00)"
+                            },
+                            {
+                                "value": "Asia/Karachi",
+                                "label": "Asia/Karachi (UTC+05:00)"
+                            }
+                        ],
+                        "selectablePlaceholder": true
+                    },
+                    {
+                        "type": "SelectColumn",
+                        "name": "cur",
+                        "label": "Cur",
+                        "editable": true,
+                        "options": [
+                            {
+                                "value": "USD",
+                                "label": "US Dollar (USD)"
+                            },
+                            {
+                                "value": "EUR",
+                                "label": "Euro (EUR)"
+                            }
+                        ],
+                        "selectablePlaceholder": true
+                    },
+                    {
+                        "type": "SelectColumn",
+                        "name": "lang",
+                        "label": "Lang",
+                        "editable": true,
+                        "options": [
+                            {
+                                "value": "en",
+                                "label": "English"
+                            },
+                            {
+                                "value": "ur",
+                                "label": "Urdu · اردو"
+                            }
+                        ],
+                        "selectablePlaceholder": true
+                    },
+                    {
+                        "type": "SelectColumn",
+                        "name": "loc",
+                        "label": "Loc",
+                        "editable": true,
+                        "options": [
+                            {
+                                "value": "en",
+                                "label": "English"
+                            }
+                        ],
+                        "selectablePlaceholder": true
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" desc limit 10 offset 0",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "disabled + editable",
+            "php": "return SelectColumn::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->disabled(fn (Post $record) => $record->id === 1)->editable(false)->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->updateStateUsing(null);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "SelectColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "editable": true,
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "selectablePlaceholder": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published",
+                            "disabled": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact).",
+        "CanUpdateState (TextColumn/CheckboxColumn/ToggleColumn/TextInputColumn/SelectColumn): validateState() then mutateStateForUpdate(), beforeStateUpdated hooks, updateStateUsing or setAttribute+save, afterStateUpdated hooks (Columns/Concerns/CanUpdateState.php:145-180)."
+    ]
+}

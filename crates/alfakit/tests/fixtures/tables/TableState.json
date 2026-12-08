@@ -1,0 +1,385 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\TableState",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "fromRequest",
+            "signature": "static fromRequest(Request $request, ?string $identifier = null): self",
+            "source": "packages/alfakit/src/Tables/TableState.php:50"
+        },
+        {
+            "name": "empty",
+            "signature": "static empty(): self",
+            "source": "packages/alfakit/src/Tables/TableState.php:127"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "empty query",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "every key",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "sort=title&direction=DESC&search=%20hello%20&filters[status][value]=draft&columnSearch[title]=%20al%20&page=3&perPage=25&columns[]=title&columns[]=status&group=status&groupDirection=asc&cursor=abc&reordering=1",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": "title",
+                "sortDirection": "desc",
+                "search": "hello",
+                "filters": {
+                    "status": {
+                        "value": "draft"
+                    }
+                },
+                "columnSearches": {
+                    "title": "al"
+                },
+                "page": 3,
+                "perPage": "25",
+                "toggledColumns": [
+                    "title",
+                    "status"
+                ],
+                "loadDeferred": false,
+                "group": "status",
+                "groupDirection": "asc",
+                "present": [
+                    "search",
+                    "sort",
+                    "filters",
+                    "columnSearch",
+                    "group",
+                    "groupDirection",
+                    "perPage",
+                    "columns"
+                ],
+                "cursor": "abc",
+                "reordering": true
+            }
+        },
+        {
+            "name": "user input hardening: arrays where scalars expected",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "sort[]=x&direction[]=asc&search[]=x&page[]=2&perPage[]=5&filters=str&columnSearch=str&group[]=x",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": "",
+                "groupDirection": null,
+                "present": [
+                    "search",
+                    "sort",
+                    "filters",
+                    "columnSearch",
+                    "group",
+                    "perPage"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "filters keep only string keys with array values",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "filters[status]=draft&filters[0][value]=x&filters[ok][value]=1",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": {
+                    "ok": {
+                        "value": "1"
+                    }
+                },
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [
+                    "filters"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "columnSearch drops blank and non-scalar",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "columnSearch[a]=%20&columnSearch[b][]=x&columnSearch[c]=ok",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": {
+                    "c": "ok"
+                },
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [
+                    "columnSearch"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "page below 1 / non-numeric; bad directions",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "page=-4&direction=up&groupDirection=sideways",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [
+                    "groupDirection"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "page non-numeric",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "page=abc",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "empty group is explicit no grouping",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "group=&search=",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": "",
+                "groupDirection": null,
+                "present": [
+                    "search",
+                    "group"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "columns scalar and empty",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "columns=title",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": [
+                    "title"
+                ],
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [
+                    "columns"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "columns empty value",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "columns=",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": [],
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [
+                    "columns"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "reordering falsy values",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "state": "reordering=no",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "identifier prefix",
+            "php": "return get_object_vars(TableState::fromRequest(request(), 'posts'));",
+            "state": "posts_sort=title&sort=ignored&posts_search=a&posts_filters[status][value]=draft&posts_page=2&posts_group=",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": "title",
+                "sortDirection": null,
+                "search": "a",
+                "filters": {
+                    "status": {
+                        "value": "draft"
+                    }
+                },
+                "columnSearches": [],
+                "page": 2,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": "",
+                "groupDirection": null,
+                "present": [
+                    "search",
+                    "sort",
+                    "filters",
+                    "group"
+                ],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "loadDeferred from the Inertia partial header",
+            "php": "return get_object_vars(TableState::fromRequest(request()));",
+            "headers": {
+                "X-Inertia-Partial-Component": "alfakit/Page"
+            },
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": true,
+                "group": null,
+                "groupDirection": null,
+                "present": [],
+                "cursor": null,
+                "reordering": false
+            }
+        },
+        {
+            "name": "empty()",
+            "php": "return get_object_vars(TableState::empty());",
+            "json": {
+                "filtersRestored": false,
+                "sortColumn": null,
+                "sortDirection": null,
+                "search": null,
+                "filters": [],
+                "columnSearches": [],
+                "page": 1,
+                "perPage": null,
+                "toggledColumns": null,
+                "loadDeferred": false,
+                "group": null,
+                "groupDirection": null,
+                "present": [],
+                "cursor": null,
+                "reordering": false
+            }
+        }
+    ],
+    "normalised": [
+        "json is get_object_vars() of the TableState (public properties, declaration order; filtersRestored is declared before the promoted constructor properties)."
+    ]
+}

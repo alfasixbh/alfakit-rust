@@ -1,0 +1,542 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Operators\\Operator",
+    "type": "(constraint operators[])",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "options",
+            "signature": "options(Closure|array $options): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:120"
+        },
+        {
+            "name": "validateValueUsing",
+            "signature": "validateValueUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:139"
+        },
+        {
+            "name": "query",
+            "signature": "query(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:191"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $name): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:62"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:80"
+        },
+        {
+            "name": "input",
+            "signature": "input(Closure|string|null $input): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Operators/Operator.php:96"
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
+    },
+    "cases": [
+        {
+            "name": "custom operators: push, unshift, input select/number, validateValueUsing, query",
+            "php": "return NumberConstraint::make('rating')\n    ->unshiftOperators([Operator::make('is_top')->label('is top rated')->query(fn (Builder $query, string $column) => $query->where($column, '>=', 5))])\n    ->pushOperators([\n        Operator::make('in_band')->input('select')->options(['low' => 'Low (1-2)', 'high' => 'High (4-5)'])->query(fn (Builder $query, string $column, $value) => $value === 'low' ? $query->whereBetween($column, [1, 2]) : $query->whereBetween($column, [4, 5])),\n        Operator::make('above_half')->input('number')->validateValueUsing(fn ($value) => $value > 0 ? $value : null)->query(fn (Builder $query, string $column, $value) => $query->where($column, '>', $value / 2)),\n        Operator::make('bad_input')->input('nope'),\n    ]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=in_band&filters[queryBuilder][query][rules][0][value]=high",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "is_top",
+                            "label": "is top rated",
+                            "input": "none"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        },
+                        {
+                            "name": "in_band",
+                            "label": "in band",
+                            "input": "select",
+                            "options": [
+                                {
+                                    "value": "low",
+                                    "label": "Low (1-2)"
+                                },
+                                {
+                                    "value": "high",
+                                    "label": "High (4-5)"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "above_half",
+                            "label": "above half",
+                            "input": "number"
+                        },
+                        {
+                            "name": "bad_input",
+                            "label": "bad input",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "in_band",
+                            "value": "high"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating in band “High (4-5)”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" between ? and ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        4,
+                        5
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" between ? and ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        4,
+                        5
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "custom operator without value (input none)",
+            "php": "return NumberConstraint::make('rating')->pushOperators([Operator::make('is_top')->query(fn (Builder $query, string $column) => $query->where($column, '>=', 5))]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=is_top",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_top",
+                            "label": "is top",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "is_top",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is top"
+                    }
+                ],
+                "recordKeys": [
+                    1
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        5
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        5
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "custom number operator value validated",
+            "php": "return NumberConstraint::make('rating')->pushOperators([Operator::make('above_half')->input('number')->validateValueUsing(fn ($value) => $value > 0 ? $value : null)->query(fn (Builder $query, string $column, $value) => $query->where($column, '>', $value / 2))]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=above_half&filters[queryBuilder][query][rules][0][value]=6",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        },
+                        {
+                            "name": "above_half",
+                            "label": "above half",
+                            "input": "number"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "above_half",
+                            "value": 6
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating above half “6”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operators([...]) restricts and orders built-ins",
+            "php": "return TextConstraint::make('title')->operators(['equals', 'contains', 'nope', Operator::make('is_alpha')->query(fn (Builder $query, string $column) => $query->where($column, 'Alpha'))]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=title&filters[queryBuilder][query][rules][0][operator]=is_alpha",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "title",
+                    "label": "Title",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_alpha",
+                            "label": "is alpha",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "title",
+                            "operator": "is_alpha",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Title is alpha"
+                    }
+                ],
+                "recordKeys": [
+                    1
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"title\" = ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "Alpha"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"title\" = ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "Alpha"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "custom operator on a relationship constraint",
+            "php": "return TextConstraint::make('author.name')->pushOperators([Operator::make('is_ada')->query(fn (Builder $query, string $column) => $query->where($column, 'Ada'))]);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=author.name&filters[queryBuilder][query][rules][0][operator]=is_ada",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "author.name",
+                    "label": "Author",
+                    "type": "text",
+                    "operators": [
+                        {
+                            "name": "contains",
+                            "label": "contains",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_contains",
+                            "label": "does not contain",
+                            "input": "text"
+                        },
+                        {
+                            "name": "starts_with",
+                            "label": "starts with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_starts_with",
+                            "label": "does not start with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "ends_with",
+                            "label": "ends with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_ends_with",
+                            "label": "does not end with",
+                            "input": "text"
+                        },
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "text"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "text"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_ada",
+                            "label": "is ada",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "author.name",
+                            "operator": "is_ada",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Author is ada"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"name\" = ?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "Ada"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"name\" = ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "Ada"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "inputs: text, date, datetime, month, year",
+            "php": "$operators = ['text' => '  hi  ', 'date' => '2026-01-05', 'datetime' => '2026-01-05 10:30:00', 'month' => '2026-13', 'year' => '0'];\n$out = [];\nforeach ($operators as $input => $value) {\n    $out[$input] = Operator::make('x')->input($input)->validateValue($value);\n}\n\nreturn $out;",
+            "json": {
+                "text": "hi",
+                "date": "2026-01-05",
+                "datetime": "2026-01-05T10:30",
+                "month": null,
+                "year": null
+            }
+        }
+    ],
+    "normalised": []
+}

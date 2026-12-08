@@ -1,0 +1,219 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Components\\QueryBuilderRules",
+    "type": "QueryBuilderRules (form field)",
+    "extends": "Forms\\Components\\Field",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "constraints",
+            "signature": "constraints(Closure|array $constraints): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Components/QueryBuilderRules.php:40"
+        },
+        {
+            "name": "maxDepth",
+            "signature": "maxDepth(Closure|int $depth): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Components/QueryBuilderRules.php:47"
+        },
+        {
+            "name": "constraintPickerColumns",
+            "signature": "constraintPickerColumns(Closure|array|null $columns): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Components/QueryBuilderRules.php:57"
+        },
+        {
+            "name": "constraintPickerWidth",
+            "signature": "constraintPickerWidth(Closure|string|null $width): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Components/QueryBuilderRules.php:64"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "form field schema inside the filter",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->maxDepth(3)->constraintPickerColumns(2)->constraintPickerWidth('lg')->constraints(['Group' => [TextConstraint::make('title')], BooleanConstraint::make('is_published')])])->defaultSort('id');",
+            "json": {
+                "filters": [
+                    {
+                        "type": "QueryBuilder",
+                        "name": "queryBuilder",
+                        "label": "Query builder",
+                        "schema": [
+                            {
+                                "type": "QueryBuilderRules",
+                                "key": "queryBuilder.query",
+                                "constraints": [
+                                    {
+                                        "name": "is_published",
+                                        "label": "Is published",
+                                        "type": "boolean",
+                                        "operators": [
+                                            {
+                                                "name": "is_true",
+                                                "label": "is true",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_false",
+                                                "label": "is false",
+                                                "input": "none"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "title",
+                                        "label": "Title",
+                                        "type": "text",
+                                        "operators": [
+                                            {
+                                                "name": "contains",
+                                                "label": "contains",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "not_contains",
+                                                "label": "does not contain",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "starts_with",
+                                                "label": "starts with",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "not_starts_with",
+                                                "label": "does not start with",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "ends_with",
+                                                "label": "ends with",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "not_ends_with",
+                                                "label": "does not end with",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "equals",
+                                                "label": "equals",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "not_equals",
+                                                "label": "does not equal",
+                                                "input": "text"
+                                            },
+                                            {
+                                                "name": "is_filled",
+                                                "label": "is filled",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_blank",
+                                                "label": "is blank",
+                                                "input": "none"
+                                            }
+                                        ],
+                                        "group": "Group"
+                                    }
+                                ],
+                                "maxDepth": 3,
+                                "constraintPickerColumns": {
+                                    "default": 2
+                                },
+                                "constraintPickerWidth": "lg",
+                                "name": "query",
+                                "statePath": "queryBuilder.query"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "direct field (server)",
+            "php": "return \\AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Components\\QueryBuilderRules::make('query')->constraints([TextConstraint::make('title')])->maxDepth(1)->constraintPickerColumns(['default' => 2])->constraintPickerWidth('md')->container(\\AlfaSix\\Alfakit\\Schemas\\Schema::make())->toSchema();",
+            "json": {
+                "type": "QueryBuilderRules",
+                "key": "query",
+                "constraints": [
+                    {
+                        "name": "title",
+                        "label": "Title",
+                        "type": "text",
+                        "operators": [
+                            {
+                                "name": "contains",
+                                "label": "contains",
+                                "input": "text"
+                            },
+                            {
+                                "name": "not_contains",
+                                "label": "does not contain",
+                                "input": "text"
+                            },
+                            {
+                                "name": "starts_with",
+                                "label": "starts with",
+                                "input": "text"
+                            },
+                            {
+                                "name": "not_starts_with",
+                                "label": "does not start with",
+                                "input": "text"
+                            },
+                            {
+                                "name": "ends_with",
+                                "label": "ends with",
+                                "input": "text"
+                            },
+                            {
+                                "name": "not_ends_with",
+                                "label": "does not end with",
+                                "input": "text"
+                            },
+                            {
+                                "name": "equals",
+                                "label": "equals",
+                                "input": "text"
+                            },
+                            {
+                                "name": "not_equals",
+                                "label": "does not equal",
+                                "input": "text"
+                            },
+                            {
+                                "name": "is_filled",
+                                "label": "is filled",
+                                "input": "none"
+                            },
+                            {
+                                "name": "is_blank",
+                                "label": "is blank",
+                                "input": "none"
+                            }
+                        ]
+                    }
+                ],
+                "maxDepth": 1,
+                "constraintPickerColumns": {
+                    "default": 2
+                },
+                "constraintPickerWidth": "md",
+                "name": "query",
+                "statePath": "query"
+            }
+        }
+    ],
+    "normalised": []
+}

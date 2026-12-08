@@ -1,0 +1,106 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Layout\\Split",
+    "type": "Split",
+    "extends": "LayoutComponent",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "from",
+            "signature": "from(Closure|string|null $breakpoint): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Split.php:29"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "from(breakpoint)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Split::make([TextColumn::make('title'), TextColumn::make('status')])->from('md')]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Split",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "title"
+                            },
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ],
+                        "from": "md"
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "from(invalid) dropped",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Split::make([TextColumn::make('title')])->from('tablet')]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Split",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "title"
+                            }
+                        ]
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    }
+                ],
+                "visibleColumns": [
+                    "title"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

@@ -1,0 +1,33 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Support\\SelectColumnOptionsField",
+    "type": "SelectColumnOptionsField (form field type, under __columnOptions in the filters schema)",
+    "extends": "Forms\\Components\\Select",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "allowsOptionsHtml",
+            "signature": "allowsOptionsHtml(bool $condition): static",
+            "source": "packages/alfakit/src/Tables/Columns/Support/SelectColumnOptionsField.php:23"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "allowsOptionsHtml sanitises labels (server)",
+            "php": "$table = Table::make()->query(Post::query())->columns([SelectColumn::make('author_id')->native(false)->searchableOptions()->allowOptionsHtml()->getOptionsSearchResultsUsing(fn (string $search) => [1 => '<b>Ada</b><script>x</script>', 2 => '<i>Bob</i>'])->getOptionLabelUsing(fn ($value) => '<b>#'.$value.'</b><img src=x onerror=y>')]);\n$table->state(TableState::fromRequest(request()));\n$field = $table->getColumn('author_id')->makeOptionsField()->container($table->getFiltersSchema());\n$plain = \\AlfaSix\\Alfakit\\Tables\\Columns\\Support\\SelectColumnOptionsField::make('x')->allowsOptionsHtml(false);\n\nreturn ['search' => $field->getSearchResults('a'), 'labels' => $field->getOptionLabelsFor([1]), 'plain' => $plain->sanitizeLabels(['1' => '<b>x</b>'])];",
+            "json": {
+                "search": {
+                    "1": "<b>Ada</b>",
+                    "2": "<i>Bob</i>"
+                },
+                "labels": {
+                    "1": "<b>#1</b><img src=\"x\" />"
+                },
+                "plain": {
+                    "1": "<b>x</b>"
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

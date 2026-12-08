@@ -1,0 +1,789 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\RelationshipConstraint",
+    "type": "relationship",
+    "extends": "Constraint",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "optionsLimit",
+            "signature": "optionsLimit(Closure|int $limit): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:101"
+        },
+        {
+            "name": "modifyOptionsQueryUsing",
+            "signature": "modifyOptionsQueryUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:111"
+        },
+        {
+            "name": "model",
+            "signature": "model(?Model $model): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:122"
+        },
+        {
+            "name": "titleAttribute",
+            "signature": "titleAttribute(Closure|string $attribute): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:43"
+        },
+        {
+            "name": "emptyable",
+            "signature": "emptyable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:54"
+        },
+        {
+            "name": "searchable",
+            "signature": "searchable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:70"
+        },
+        {
+            "name": "selectable",
+            "signature": "selectable(IsRelatedToOperator $operator): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:87"
+        },
+        {
+            "name": "multiple",
+            "signature": "multiple(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/RelationshipConstraint.php:94"
+        }
+    ],
+    "uncovered": [],
+    "uncoveredReasons": {
+        "model": "Set by QueryBuilder::getConstraints() from the table model."
+    },
+    "cases": [
+        {
+            "name": "has (multiple) on belongsToMany",
+            "php": "return RelationshipConstraint::make('tags')->titleAttribute('name')->multiple()->searchable();",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=tags&filters[queryBuilder][query][rules][0][operator]=has&filters[queryBuilder][query][rules][0][value][]=1&filters[queryBuilder][query][rules][0][value][]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "tags",
+                    "label": "Tags",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "Art"
+                        },
+                        {
+                            "value": "1",
+                            "label": "News"
+                        }
+                    ],
+                    "multiple": true,
+                    "searchable": true,
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "tags",
+                            "operator": "has",
+                            "value": [
+                                "1",
+                                "2"
+                            ]
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Tags has “News, Art”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"tags\".\"id\", \"tags\".\"name\" from \"tags\" order by \"tags\".\"name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"tags\" where \"tags\".\"id\" in (1, 2)",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (1, 2)))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (1, 2)))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "has_min / has_max counts",
+            "php": "return RelationshipConstraint::make('comments')->titleAttribute('author_name');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=comments&filters[queryBuilder][query][rules][0][operator]=has_min&filters[queryBuilder][query][rules][0][value]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "comments",
+                    "label": "Comments",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Carol"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Dan"
+                        },
+                        {
+                            "value": "3",
+                            "label": "Eve"
+                        },
+                        {
+                            "value": "4",
+                            "label": "Finn"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "comments",
+                            "operator": "has_min",
+                            "value": 2
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Comments has at least “2”"
+                    }
+                ],
+                "recordKeys": [
+                    1
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"comments\".\"id\", \"comments\".\"author_name\" from \"comments\" order by \"comments\".\"author_name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") >= 2)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where (((select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") >= 2)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "has_max",
+            "php": "return RelationshipConstraint::make('comments')->titleAttribute('author_name');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=comments&filters[queryBuilder][query][rules][0][operator]=has_max&filters[queryBuilder][query][rules][0][value]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "comments",
+                    "label": "Comments",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Carol"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Dan"
+                        },
+                        {
+                            "value": "3",
+                            "label": "Eve"
+                        },
+                        {
+                            "value": "4",
+                            "label": "Finn"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "comments",
+                            "operator": "has_max",
+                            "value": 1
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Comments has at most “1”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"comments\".\"id\", \"comments\".\"author_name\" from \"comments\" order by \"comments\".\"author_name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") <= 1 or not exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where (((select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") <= 1 or not exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "is_empty",
+            "php": "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable();",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=comments&filters[queryBuilder][query][rules][0][operator]=is_empty",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "comments",
+                    "label": "Comments",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Carol"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Dan"
+                        },
+                        {
+                            "value": "3",
+                            "label": "Eve"
+                        },
+                        {
+                            "value": "4",
+                            "label": "Finn"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "comments",
+                            "operator": "is_empty",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Comments has none"
+                    }
+                ],
+                "recordKeys": [
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"comments\".\"id\", \"comments\".\"author_name\" from \"comments\" order by \"comments\".\"author_name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((not exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((not exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "is_not_empty",
+            "php": "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable();",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=comments&filters[queryBuilder][query][rules][0][operator]=is_not_empty",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "comments",
+                    "label": "Comments",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Carol"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Dan"
+                        },
+                        {
+                            "value": "3",
+                            "label": "Eve"
+                        },
+                        {
+                            "value": "4",
+                            "label": "Finn"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "comments",
+                            "operator": "is_not_empty",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Comments has some"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"comments\".\"id\", \"comments\".\"author_name\" from \"comments\" order by \"comments\".\"author_name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\"))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "emptyable(false) removes is_empty / is_not_empty (on by default)",
+            "php": "return RelationshipConstraint::make('comments')->titleAttribute('author_name')->emptyable(false);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=comments&filters[queryBuilder][query][rules][0][operator]=is_empty",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "comments",
+                    "label": "Comments",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "1",
+                            "label": "Carol"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Dan"
+                        },
+                        {
+                            "value": "3",
+                            "label": "Eve"
+                        },
+                        {
+                            "value": "4",
+                            "label": "Finn"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": []
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"comments\".\"id\", \"comments\".\"author_name\" from \"comments\" order by \"comments\".\"author_name\" asc limit 100",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "belongsTo single value, optionsLimit, modifyOptionsQueryUsing, relationship() modify",
+            "php": "return RelationshipConstraint::make('author')->titleAttribute('name')->optionsLimit(1)->modifyOptionsQueryUsing(fn (Builder $query) => $query->orderBy('name', 'desc'))->relationship('author', modifyQueryUsing: fn (Builder $query) => $query->where('email', 'like', '%example.com'));",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=author&filters[queryBuilder][query][rules][0][operator]=has&filters[queryBuilder][query][rules][0][value][]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "author",
+                    "label": "Author",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "Bob"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "author",
+                            "operator": "has",
+                            "value": [
+                                "2"
+                            ]
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Author has “Bob”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"users\".\"id\", \"users\".\"name\" from \"users\" order by \"name\" desc, \"users\".\"name\" asc limit 1",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" in (2) order by \"name\" desc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"email\" like ? and \"users\".\"id\" in (2)))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "%example.com"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"email\" like ? and \"users\".\"id\" in (2)))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "%example.com"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "selectable(IsRelatedToOperator)",
+            "php": "return RelationshipConstraint::make('category')->selectable(IsRelatedToOperator::make()->titleAttribute('name')->multiple()->searchable()->optionsLimit(10)->modifyQueryUsing(fn (Builder $query) => $query->orderBy('name')));",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=category&filters[queryBuilder][query][rules][0][operator]=has&filters[queryBuilder][query][rules][0][value][]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "category",
+                    "label": "Category",
+                    "type": "relationship",
+                    "operators": [
+                        {
+                            "name": "has",
+                            "label": "has",
+                            "input": "select"
+                        },
+                        {
+                            "name": "has_min",
+                            "label": "has at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "has_max",
+                            "label": "has at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_empty",
+                            "label": "has none",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_not_empty",
+                            "label": "has some",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "2",
+                            "label": "Art"
+                        },
+                        {
+                            "value": "1",
+                            "label": "News"
+                        }
+                    ],
+                    "multiple": true,
+                    "searchable": true,
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "category",
+                            "operator": "has",
+                            "value": [
+                                "1"
+                            ]
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Category has “News”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"categories\".\"id\", \"categories\".\"name\" from \"categories\" order by \"name\" asc, \"categories\".\"name\" asc limit 10",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"categories\" where \"categories\".\"id\" in (1) order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((exists (select * from \"categories\" where \"posts\".\"category_id\" = \"categories\".\"id\" and \"categories\".\"id\" in (1)))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((exists (select * from \"categories\" where \"posts\".\"category_id\" = \"categories\".\"id\" and \"categories\".\"id\" in (1)))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

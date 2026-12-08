@@ -1,0 +1,232 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\ViewColumn",
+    "type": "ViewColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "view",
+            "signature": "view(Closure|string|null $view): static",
+            "source": "packages/alfakit/src/Tables/Columns/ViewColumn.php:28"
+        },
+        {
+            "name": "component",
+            "signature": "component(Closure|string|null $component): static",
+            "source": "packages/alfakit/src/Tables/Columns/ViewColumn.php:38"
+        },
+        {
+            "name": "viewData",
+            "signature": "viewData(Closure|array $data): static",
+            "source": "packages/alfakit/src/Tables/Columns/ViewColumn.php:53"
+        },
+        {
+            "name": "props",
+            "signature": "props(Closure|array $props): static",
+            "source": "packages/alfakit/src/Tables/Columns/ViewColumn.php:65"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "component + props",
+            "php": "return ViewColumn::make('rating')->component('StarRating')->props(fn (Post $record) => ['stars' => $record->rating, 'max' => 5]);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ViewColumn",
+                    "name": "rating",
+                    "label": "Rating",
+                    "component": "StarRating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 5,
+                            "props": {
+                                "stars": 5,
+                                "max": 5
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 3,
+                            "props": {
+                                "stars": 3,
+                                "max": 5
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1,
+                            "props": {
+                                "stars": 1,
+                                "max": 5
+                            }
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "props": {
+                                "stars": null,
+                                "max": 5
+                            }
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 4,
+                            "props": {
+                                "stars": 4,
+                                "max": 5
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "view() alias + viewData()",
+            "php": "return ViewColumn::make('title')->view('columns.fancy-title')->viewData(['size' => 'lg']);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ViewColumn",
+                    "name": "title",
+                    "label": "Title",
+                    "component": "columns.fancy-title"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha",
+                            "props": {
+                                "size": "lg"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta",
+                            "props": {
+                                "size": "lg"
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma",
+                            "props": {
+                                "size": "lg"
+                            }
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta",
+                            "props": {
+                                "size": "lg"
+                            }
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off",
+                            "props": {
+                                "size": "lg"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "no component",
+            "php": "return ViewColumn::make('title');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "ViewColumn",
+                    "name": "title",
+                    "label": "Title"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact)."
+    ]
+}

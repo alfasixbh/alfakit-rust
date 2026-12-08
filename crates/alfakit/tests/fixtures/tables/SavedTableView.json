@@ -1,0 +1,121 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Views\\SavedTableView",
+    "type": "(Eloquent model alfakit_table_views; table key views.items[] type \"personal\"/\"shared\")",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "owner(), visibleTo(), isOwnedBy() (server)",
+            "php": "$ada = User::query()->find(1);\n$bob = User::query()->find(2);\n$base = ['panel' => 'admin', 'table_key' => 'k', 'tenant_key' => ''];\nSavedTableView::query()->create([...$base, ...SavedTableView::owner($ada), 'slug' => 'a1', 'name' => 'Ada private', 'state' => ['search' => 'x'], 'is_shared' => false]);\nSavedTableView::query()->create([...$base, ...SavedTableView::owner($bob), 'slug' => 'b1', 'name' => 'Bob shared', 'state' => [], 'is_shared' => true]);\nSavedTableView::query()->create([...$base, ...SavedTableView::owner($bob), 'slug' => 'b2', 'name' => 'Bob private', 'state' => [], 'is_shared' => false]);\n\nreturn [\n    'owner' => SavedTableView::owner($ada),\n    'visibleToAda' => SavedTableView::visibleTo('admin', 'k', null, $ada)->get()->map->only(['slug', 'name', 'is_shared', 'state'])->all(),\n    'isOwnedBy' => SavedTableView::query()->where('slug', 'b1')->first()->isOwnedBy($ada),\n    'available' => SavedTableView::isAvailable(),\n];",
+            "json": {
+                "owner": {
+                    "user_type": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\User",
+                    "user_id": "1"
+                },
+                "visibleToAda": [
+                    {
+                        "slug": "b1",
+                        "name": "Bob shared",
+                        "is_shared": true,
+                        "state": []
+                    },
+                    {
+                        "slug": "a1",
+                        "name": "Ada private",
+                        "is_shared": false,
+                        "state": {
+                            "search": "x"
+                        }
+                    }
+                ],
+                "isOwnedBy": false,
+                "available": true
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" = ? limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" = ? limit 1",
+                    "bindings": [
+                        2
+                    ]
+                },
+                {
+                    "sql": "insert into \"alfakit_table_views\" (\"panel\", \"table_key\", \"tenant_key\", \"user_type\", \"user_id\", \"slug\", \"name\", \"state\", \"is_shared\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "bindings": [
+                        "admin",
+                        "k",
+                        "",
+                        "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\User",
+                        "1",
+                        "a1",
+                        "Ada private",
+                        "{\"search\":\"x\"}",
+                        0,
+                        "2026-01-15 12:00:00",
+                        "2026-01-15 12:00:00"
+                    ]
+                },
+                {
+                    "sql": "insert into \"alfakit_table_views\" (\"panel\", \"table_key\", \"tenant_key\", \"user_type\", \"user_id\", \"slug\", \"name\", \"state\", \"is_shared\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "bindings": [
+                        "admin",
+                        "k",
+                        "",
+                        "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\User",
+                        "2",
+                        "b1",
+                        "Bob shared",
+                        "[]",
+                        1,
+                        "2026-01-15 12:00:00",
+                        "2026-01-15 12:00:00"
+                    ]
+                },
+                {
+                    "sql": "insert into \"alfakit_table_views\" (\"panel\", \"table_key\", \"tenant_key\", \"user_type\", \"user_id\", \"slug\", \"name\", \"state\", \"is_shared\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "bindings": [
+                        "admin",
+                        "k",
+                        "",
+                        "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\User",
+                        "2",
+                        "b2",
+                        "Bob private",
+                        "[]",
+                        0,
+                        "2026-01-15 12:00:00",
+                        "2026-01-15 12:00:00"
+                    ]
+                },
+                {
+                    "sql": "select * from \"alfakit_table_views\" where (\"panel\" = ? and \"table_key\" = ? and \"tenant_key\" = ?) and (\"is_shared\" = ? or ((\"user_type\" = ? and \"user_id\" = ?))) order by \"is_shared\" desc, \"id\" asc",
+                    "bindings": [
+                        "admin",
+                        "k",
+                        "",
+                        1,
+                        "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\User",
+                        "1"
+                    ]
+                },
+                {
+                    "sql": "select * from \"alfakit_table_views\" where \"slug\" = ? limit 1",
+                    "bindings": [
+                        "b1"
+                    ]
+                },
+                {
+                    "sql": "select exists (select 1 from \"main\".sqlite_master where name = 'alfakit_table_views' and type = 'table') as \"exists\"",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

@@ -1,0 +1,58 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Summarizers\\Average",
+    "extends": "Summarizer",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "average (2 decimals max)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(Average::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Average",
+                                    "value": "4"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Average",
+                                    "value": "3.25"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select avg(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select avg(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

@@ -1,0 +1,219 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\ColumnGroup",
+    "type": "(table key columnGroups[])",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "extraAttributes",
+            "signature": "extraAttributes(Closure|array $attributes, bool $merge = false): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasExtraAttributes.php:19"
+        },
+        {
+            "name": "alignment",
+            "signature": "alignment(Alignment|Closure|null $alignment): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:101"
+        },
+        {
+            "name": "alignStart",
+            "signature": "alignStart(): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:108"
+        },
+        {
+            "name": "alignCenter",
+            "signature": "alignCenter(): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:113"
+        },
+        {
+            "name": "alignEnd",
+            "signature": "alignEnd(): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:118"
+        },
+        {
+            "name": "wrapHeader",
+            "signature": "wrapHeader(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:123"
+        },
+        {
+            "name": "table",
+            "signature": "table(?Table $table): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:130"
+        },
+        {
+            "name": "make",
+            "signature": "static make(Closure|string $label, Closure|array $columns = []): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:56"
+        },
+        {
+            "name": "columns",
+            "signature": "columns(Closure|array $columns): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:74"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string $label): static",
+            "source": "packages/alfakit/src/Tables/Columns/ColumnGroup.php:89"
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
+    },
+    "cases": [
+        {
+            "name": "group with alignment, wrapHeader, extraAttributes",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('title'), ColumnGroup::make('Details', [TextColumn::make('status'), TextColumn::make('rating')])->alignCenter()->wrapHeader()->extraAttributes(['class' => 'bg-gray-50'])]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "rating",
+                        "label": "Rating"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status",
+                    "rating"
+                ],
+                "columnGroups": [
+                    {
+                        "label": "Details",
+                        "columns": [
+                            "status",
+                            "rating"
+                        ],
+                        "alignment": "center",
+                        "wrapHeader": true,
+                        "extraHeaderAttributes": {
+                            "class": "bg-gray-50"
+                        }
+                    }
+                ],
+                "contentLayout": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "columns() and label() setters, alignStart/alignEnd/alignment",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([ColumnGroup::make('x')->label(fn () => 'Meta')->columns([TextColumn::make('status')])->alignStart(), ColumnGroup::make('y', [TextColumn::make('slug')])->alignEnd(), ColumnGroup::make('z', [TextColumn::make('rating')])->alignment(Alignment::Center)]);",
+            "json": {
+                "columnGroups": [
+                    {
+                        "label": "Meta",
+                        "columns": [
+                            "status"
+                        ],
+                        "alignment": "start"
+                    },
+                    {
+                        "label": "y",
+                        "columns": [
+                            "slug"
+                        ],
+                        "alignment": "end"
+                    },
+                    {
+                        "label": "z",
+                        "columns": [
+                            "rating"
+                        ],
+                        "alignment": "center"
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "group of hidden columns is left out",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('title'), ColumnGroup::make('Hidden', [TextColumn::make('status')->hidden()])]);",
+            "json": {
+                "columnGroups": null,
+                "visibleColumns": [
+                    "title"
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "group of toggled-off columns",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('title'), ColumnGroup::make('Toggle', [TextColumn::make('status')->toggleable(isToggledHiddenByDefault: true), TextColumn::make('rating')])]);",
+            "json": {
+                "columnGroups": [
+                    {
+                        "label": "Toggle",
+                        "columns": [
+                            "status",
+                            "rating"
+                        ]
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "rating"
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "table() is set by the table",
+            "php": "return ['label' => ColumnGroup::make('G', [TextColumn::make('title')])->table(Table::make())->getLabel()];",
+            "json": {
+                "label": "G"
+            }
+        }
+    ],
+    "normalised": []
+}

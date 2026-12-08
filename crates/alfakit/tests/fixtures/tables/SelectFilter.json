@@ -1,0 +1,1110 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\SelectFilter",
+    "type": "SelectFilter",
+    "extends": "BaseFilter",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "icons",
+            "signature": "icons(array $icons): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:105"
+        },
+        {
+            "name": "colors",
+            "signature": "colors(array $colors): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:115"
+        },
+        {
+            "name": "disableOptionWhen",
+            "signature": "disableOptionWhen(Closure|array $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:130"
+        },
+        {
+            "name": "options",
+            "signature": "options(Arrayable|Closure|array|string|null $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:42"
+        },
+        {
+            "name": "currencies",
+            "signature": "currencies(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:55"
+        },
+        {
+            "name": "languages",
+            "signature": "languages(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:66"
+        },
+        {
+            "name": "panelLocales",
+            "signature": "panelLocales(): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:74"
+        },
+        {
+            "name": "timezones",
+            "signature": "timezones(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:87"
+        },
+        {
+            "name": "descriptions",
+            "signature": "descriptions(array $descriptions): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:95"
+        },
+        {
+            "name": "relationship",
+            "signature": "relationship(Closure|string $name, Closure|string $titleAttribute = 'name', ?Closure $modifyQueryUsing = null, Closure|bool $hasEmptyOption = false): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:106"
+        },
+        {
+            "name": "hasEmptyOption",
+            "signature": "hasEmptyOption(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:119"
+        },
+        {
+            "name": "emptyRelationshipOptionLabel",
+            "signature": "emptyRelationshipOptionLabel(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:126"
+        },
+        {
+            "name": "multiple",
+            "signature": "multiple(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:46"
+        },
+        {
+            "name": "searchable",
+            "signature": "searchable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:53"
+        },
+        {
+            "name": "native",
+            "signature": "native(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:60"
+        },
+        {
+            "name": "preload",
+            "signature": "preload(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:67"
+        },
+        {
+            "name": "attribute",
+            "signature": "attribute(Closure|string|null $attribute): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:74"
+        },
+        {
+            "name": "placeholder",
+            "signature": "placeholder(Closure|string|null $placeholder): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:81"
+        },
+        {
+            "name": "selectablePlaceholder",
+            "signature": "selectablePlaceholder(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:88"
+        },
+        {
+            "name": "optionsLimit",
+            "signature": "optionsLimit(Closure|int $limit): static",
+            "source": "packages/alfakit/src/Tables/Filters/SelectFilter.php:95"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "options, single value",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[status][value]=draft",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.value",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "status.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "status": {
+                        "value": "draft"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "status",
+                        "label": "Status: Draft"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "no value: inactive",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[status][value]=",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.value",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "status.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "status": {
+                        "value": ""
+                    }
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "multiple",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple();",
+            "state": "filters[status][values][]=draft&filters[status][values][]=archived",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.values",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "multiple": true,
+                            "selectablePlaceholder": true,
+                            "name": "values",
+                            "statePath": "status.values",
+                            "placeholder": "All"
+                        }
+                    ],
+                    "multiple": true
+                },
+                "filterState": {
+                    "status": {
+                        "values": [
+                            "draft",
+                            "archived"
+                        ]
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "status",
+                        "label": "Status: Draft, Archived"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3,
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" in (?, ?) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft",
+                        "archived"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" in (?, ?) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft",
+                        "archived"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "non-scalar values are ignored",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple();",
+            "state": "filters[status][values][0][]=x&filters[status][values][1]=draft",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.values",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "multiple": true,
+                            "selectablePlaceholder": true,
+                            "name": "values",
+                            "statePath": "status.values",
+                            "placeholder": "All"
+                        }
+                    ],
+                    "multiple": true
+                },
+                "filterState": {
+                    "status": {
+                        "values": [
+                            [
+                                "x"
+                            ],
+                            "draft"
+                        ]
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "status",
+                        "label": "Status: Draft"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" in (?) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" in (?) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "attribute() other column",
+            "php": "return SelectFilter::make('state')->label('State')->attribute('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[state][value]=published",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "state",
+                    "label": "State",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "state.value",
+                            "label": "State",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "state.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "state": {
+                        "value": "published"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "state",
+                        "label": "State: Published"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "published"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "published"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "searchable, native(false), preload, optionsLimit, placeholder, selectablePlaceholder(false)",
+            "php": "return SelectFilter::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->searchable()->native(false)->preload()->optionsLimit(5)->placeholder('Any status')->selectablePlaceholder(false);",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.value",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Published"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "selectedLabels": [],
+                            "searchable": true,
+                            "selectablePlaceholder": false,
+                            "searchDebounce": 300,
+                            "name": "value",
+                            "statePath": "status.value",
+                            "placeholder": "Any status"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum options with icons/colors/descriptions/disableOptionWhen",
+            "php": "return SelectFilter::make('status')->options(PostStatus::class)->icons(['draft' => 'pencil'])->colors(['draft' => 'gray'])->descriptions(['draft' => 'Not live'])->disableOptionWhen(fn ($value) => $value === 'archived');",
+            "state": "filters[status][value]=published",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "status",
+                    "label": "Status",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "status.value",
+                            "label": "Status",
+                            "options": [
+                                {
+                                    "value": "draft",
+                                    "label": "Draft copy"
+                                },
+                                {
+                                    "value": "published",
+                                    "label": "Live"
+                                },
+                                {
+                                    "value": "archived",
+                                    "label": "Archived"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "status.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "status": {
+                        "value": "published"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "status",
+                        "label": "Status: Live"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "published"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"status\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "published"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "relationship",
+            "php": "return SelectFilter::make('category')->relationship('category', 'name');",
+            "state": "filters[category][value]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "category",
+                    "label": "Category",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "category.value",
+                            "label": "Category",
+                            "options": [
+                                {
+                                    "value": "2",
+                                    "label": "Art"
+                                },
+                                {
+                                    "value": "1",
+                                    "label": "News"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "category.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "category": {
+                        "value": "2"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "category",
+                        "label": "Category: Art"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"categories\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"categories\" where \"id\" in (?)",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where exists (select * from \"categories\" where \"posts\".\"category_id\" = \"categories\".\"id\" and \"categories\".\"id\" in (?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where exists (select * from \"categories\" where \"posts\".\"category_id\" = \"categories\".\"id\" and \"categories\".\"id\" in (?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "relationship multiple with modifyQueryUsing",
+            "php": "return SelectFilter::make('author')->relationship('author', 'name', fn (Builder $query) => $query->where('name', '!=', 'Nobody'))->multiple()->preload();",
+            "state": "filters[author][values][]=1&filters[author][values][]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "author",
+                    "label": "Author",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "author.values",
+                            "label": "Author",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "Ada"
+                                },
+                                {
+                                    "value": "2",
+                                    "label": "Bob"
+                                }
+                            ],
+                            "multiple": true,
+                            "selectablePlaceholder": true,
+                            "name": "values",
+                            "statePath": "author.values",
+                            "placeholder": "All"
+                        }
+                    ],
+                    "multiple": true
+                },
+                "filterState": {
+                    "author": {
+                        "values": [
+                            "1",
+                            "2"
+                        ]
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "author",
+                        "label": "Author: Ada, Bob"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" where \"name\" != ? order by \"name\" asc",
+                    "bindings": [
+                        "Nobody"
+                    ]
+                },
+                {
+                    "sql": "select * from \"users\" where \"name\" != ? and \"id\" in (?, ?)",
+                    "bindings": [
+                        "Nobody",
+                        "1",
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"id\" in (?, ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "1",
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"id\" in (?, ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "1",
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "relationship hasEmptyOption: none selected",
+            "php": "return SelectFilter::make('author')->relationship('author', 'name', hasEmptyOption: true)->emptyRelationshipOptionLabel('No author');",
+            "state": "filters[author][value]=__empty",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "author",
+                    "label": "Author",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "author.value",
+                            "label": "Author",
+                            "options": [
+                                {
+                                    "value": "__empty",
+                                    "label": "No author"
+                                },
+                                {
+                                    "value": "1",
+                                    "label": "Ada"
+                                },
+                                {
+                                    "value": "2",
+                                    "label": "Bob"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "author.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "author": {
+                        "value": "__empty"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "author",
+                        "label": "Author: No author"
+                    }
+                ],
+                "recordKeys": [
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\")) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where (not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\")) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship hasEmptyOption(): none or a value",
+            "php": "return SelectFilter::make('author')->relationship('author', 'name')->hasEmptyOption()->multiple();",
+            "state": "filters[author][values][]=__empty&filters[author][values][]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "author",
+                    "label": "Author",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "author.values",
+                            "label": "Author",
+                            "options": [
+                                {
+                                    "value": "__empty",
+                                    "label": "None"
+                                },
+                                {
+                                    "value": "1",
+                                    "label": "Ada"
+                                },
+                                {
+                                    "value": "2",
+                                    "label": "Bob"
+                                }
+                            ],
+                            "multiple": true,
+                            "selectablePlaceholder": true,
+                            "name": "values",
+                            "statePath": "author.values",
+                            "placeholder": "All"
+                        }
+                    ],
+                    "multiple": true
+                },
+                "filterState": {
+                    "author": {
+                        "values": [
+                            "__empty",
+                            "2"
+                        ]
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "author",
+                        "label": "Author: None, Bob"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"id\" in (?)",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\") or exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"id\" in (?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (not exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\") or exists (select * from \"users\" where \"posts\".\"author_id\" = \"users\".\"id\" and \"users\".\"id\" in (?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "belongsToMany relationship (tags)",
+            "php": "return SelectFilter::make('tags')->relationship('tags', 'name')->multiple();",
+            "state": "filters[tags][values][]=2",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "SelectFilter",
+                    "name": "tags",
+                    "label": "Tags",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "tags.values",
+                            "label": "Tags",
+                            "options": [
+                                {
+                                    "value": "2",
+                                    "label": "Art"
+                                },
+                                {
+                                    "value": "1",
+                                    "label": "News"
+                                }
+                            ],
+                            "multiple": true,
+                            "selectablePlaceholder": true,
+                            "name": "values",
+                            "statePath": "tags.values",
+                            "placeholder": "All"
+                        }
+                    ],
+                    "multiple": true
+                },
+                "filterState": {
+                    "tags": {
+                        "values": [
+                            "2"
+                        ]
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "tags",
+                        "label": "Tags: Art"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"tags\" order by \"name\" asc",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"tags\" where \"id\" in (?)",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where exists (select * from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"posts\".\"id\" = \"post_tag\".\"post_id\" and \"tags\".\"id\" in (?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "currencies/languages/timezones/panelLocales helpers",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([SelectFilter::make('cur')->currencies(['USD', 'EUR']), SelectFilter::make('lang')->languages(['en']), SelectFilter::make('tz')->timezones(['UTC']), SelectFilter::make('loc')->panelLocales()])->defaultSort('id');",
+            "json": {
+                "filters": [
+                    {
+                        "type": "SelectFilter",
+                        "name": "cur",
+                        "label": "Cur",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "cur.value",
+                                "label": "Cur",
+                                "options": [
+                                    {
+                                        "value": "USD",
+                                        "label": "US Dollar (USD)"
+                                    },
+                                    {
+                                        "value": "EUR",
+                                        "label": "Euro (EUR)"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "cur.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "SelectFilter",
+                        "name": "lang",
+                        "label": "Lang",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "lang.value",
+                                "label": "Lang",
+                                "options": [
+                                    {
+                                        "value": "en",
+                                        "label": "English"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "lang.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "SelectFilter",
+                        "name": "tz",
+                        "label": "Tz",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "tz.value",
+                                "label": "Tz",
+                                "options": [
+                                    {
+                                        "value": "UTC",
+                                        "label": "UTC (UTC+00:00)"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "tz.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "SelectFilter",
+                        "name": "loc",
+                        "label": "Loc",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "loc.value",
+                                "label": "Loc",
+                                "options": [
+                                    {
+                                        "value": "en",
+                                        "label": "English"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "loc.value",
+                                "placeholder": "All"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "options on custom records",
+            "php": "return Table::make()->columns([TextColumn::make('name')])->filters([SelectFilter::make('kind')->options(['a' => 'A', 'b' => 'B'])->multiple()])->records([['id' => 1, 'name' => 'x', 'kind' => 'a'], ['id' => 2, 'name' => 'y', 'kind' => 'b'], ['id' => 3, 'name' => 'z', 'kind' => 'c']]);",
+            "state": "filters[kind][values][]=a&filters[kind][values][]=c",
+            "json": {
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "name": {
+                                "state": "x"
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "selectable": true,
+                        "cells": {
+                            "name": {
+                                "state": "z"
+                            }
+                        }
+                    }
+                ],
+                "filterIndicators": [
+                    {
+                        "filter": "kind",
+                        "label": "Kind: A, c"
+                    }
+                ]
+            }
+        }
+    ],
+    "normalised": []
+}

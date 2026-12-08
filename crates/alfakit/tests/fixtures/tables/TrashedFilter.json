@@ -1,0 +1,337 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\TrashedFilter",
+    "type": "TrashedFilter",
+    "extends": "TernaryFilter",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "make",
+            "signature": "static make(string $name = 'trashed'): static",
+            "source": "packages/alfakit/src/Tables/Filters/TrashedFilter.php:16"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "blank: without trashed",
+            "php": "return TrashedFilter::make();",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TrashedFilter",
+                    "name": "trashed",
+                    "label": "Deleted records",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "trashed.value",
+                            "label": "Deleted records",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "With deleted records"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "Only deleted records"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "trashed.value",
+                            "placeholder": "Without deleted records"
+                        }
+                    ]
+                },
+                "filterState": null,
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "with trashed",
+            "php": "return TrashedFilter::make();",
+            "state": "filters[trashed][value]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TrashedFilter",
+                    "name": "trashed",
+                    "label": "Deleted records",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "trashed.value",
+                            "label": "Deleted records",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "With deleted records"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "Only deleted records"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "trashed.value",
+                            "placeholder": "Without deleted records"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "trashed": {
+                        "value": "1"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "trashed",
+                        "label": "Deleted records: With deleted records"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "only trashed",
+            "php": "return TrashedFilter::make();",
+            "state": "filters[trashed][value]=0",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TrashedFilter",
+                    "name": "trashed",
+                    "label": "Deleted records",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "trashed.value",
+                            "label": "Deleted records",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "With deleted records"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "Only deleted records"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "trashed.value",
+                            "placeholder": "Without deleted records"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "trashed": {
+                        "value": "0"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "trashed",
+                        "label": "Deleted records: Only deleted records"
+                    }
+                ],
+                "recordKeys": [
+                    6
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is not null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is not null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "custom name",
+            "php": "return TrashedFilter::make('deleted');",
+            "state": "filters[deleted][value]=0",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TrashedFilter",
+                    "name": "deleted",
+                    "label": "Deleted records",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "deleted.value",
+                            "label": "Deleted records",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "With deleted records"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "Only deleted records"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "deleted.value",
+                            "placeholder": "Without deleted records"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "deleted": {
+                        "value": "0"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "deleted",
+                        "label": "Deleted records: Only deleted records"
+                    }
+                ],
+                "recordKeys": [
+                    6
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is not null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is not null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "on a model without soft deletes",
+            "php": "return Table::make()->query(Comment::query())->columns([TextColumn::make('author_name')])->filters([TrashedFilter::make()])->defaultSort('id');",
+            "state": "filters[trashed][value]=0",
+            "json": {
+                "filters": [
+                    {
+                        "type": "TrashedFilter",
+                        "name": "trashed",
+                        "label": "Deleted records",
+                        "schema": [
+                            {
+                                "type": "Select",
+                                "key": "trashed.value",
+                                "label": "Deleted records",
+                                "options": [
+                                    {
+                                        "value": "1",
+                                        "label": "With deleted records"
+                                    },
+                                    {
+                                        "value": "0",
+                                        "label": "Only deleted records"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "value",
+                                "statePath": "trashed.value",
+                                "placeholder": "Without deleted records"
+                            }
+                        ]
+                    }
+                ],
+                "filterIndicators": [
+                    {
+                        "filter": "trashed",
+                        "label": "Deleted records: Only deleted records"
+                    }
+                ],
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "author_name": {
+                                "state": "Carol"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "selectable": true,
+                        "cells": {
+                            "author_name": {
+                                "state": "Dan"
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "selectable": true,
+                        "cells": {
+                            "author_name": {
+                                "state": "Eve"
+                            }
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "selectable": true,
+                        "cells": {
+                            "author_name": {
+                                "state": "Finn"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"comments\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"comments\" order by \"comments\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

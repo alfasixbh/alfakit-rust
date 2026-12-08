@@ -1,0 +1,183 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\Constraint",
+    "type": "(abstract; constraint type = getType())",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:114"
+        },
+        {
+            "name": "icon",
+            "signature": "icon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:126"
+        },
+        {
+            "name": "attribute",
+            "signature": "attribute(Closure|string|null $attribute): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:141"
+        },
+        {
+            "name": "relationship",
+            "signature": "relationship(Closure|string $name, Closure|string|null $titleAttribute = null, ?Closure $modifyQueryUsing = null): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:151"
+        },
+        {
+            "name": "nullable",
+            "signature": "nullable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:167"
+        },
+        {
+            "name": "operators",
+            "signature": "operators(?array $operators): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:205"
+        },
+        {
+            "name": "pushOperators",
+            "signature": "pushOperators(array $operators): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:217"
+        },
+        {
+            "name": "unshiftOperators",
+            "signature": "unshiftOperators(array $operators): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:229"
+        },
+        {
+            "name": "make",
+            "signature": "static make(string $name): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/Constraint.php:61"
+        }
+    ],
+    "calledInOtherFixtures": {
+        "label": [
+            "Table",
+            "Column",
+            "ColumnGroup",
+            "Summarizer",
+            "BaseFilter",
+            "Indicator",
+            "SelectFilter",
+            "QueryBuilder",
+            "TextConstraint",
+            "Operator",
+            "Group",
+            "TableView"
+        ],
+        "icon": [
+            "Table",
+            "TextColumn",
+            "IconColumn",
+            "TextConstraint",
+            "TableView"
+        ],
+        "attribute": [
+            "Summarizer",
+            "SelectFilter",
+            "TernaryFilter",
+            "TextConstraint"
+        ],
+        "relationship": [
+            "SelectFilter",
+            "EmptyOptionSelect",
+            "TextConstraint",
+            "RelationshipConstraint",
+            "IsRelatedToOperator"
+        ],
+        "nullable": [
+            "TernaryFilter",
+            "NumberConstraint"
+        ],
+        "operators": [
+            "Operator"
+        ],
+        "pushOperators": [
+            "Operator"
+        ],
+        "unshiftOperators": [
+            "Operator"
+        ]
+    },
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
+    },
+    "cases": [
+        {
+            "name": "custom Constraint subclass",
+            "php": "return MoodConstraint::make('status');",
+            "setup": "if (! class_exists('MoodConstraint', false)) {\n    eval('class MoodConstraint extends \\AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\Constraint {\n        public function getType(): string { return \"mood\"; }\n        public function getOperators(): array { return [\"is_happy\" => \"is happy\", \"is_filled\" => \"is filled\", \"is_blank\" => \"is blank\"]; }\n        protected function getValuelessOperators(): array { return [\"is_happy\", \"is_filled\", \"is_blank\"]; }\n        protected function validateValue(string $operator, mixed $value): ?array { return [\"value\" => $value]; }\n        protected function applyOperator(\\Illuminate\\Database\\Eloquent\\Builder $query, string $column, string $operator, mixed $value): void { $query->where($column, \"published\"); }\n    }');\n}",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is_happy",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "mood",
+                    "operators": [
+                        {
+                            "name": "is_happy",
+                            "label": "is happy",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is_happy",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is happy"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" = ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "published"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"status\" = ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "published"
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Constraint cases are wrapped: Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([{x}])])->defaultSort('id') with state filters[queryBuilder][query][rules][0][constraint|operator|value]; json.constraint is the constraint toSchema(), json.ruleTree the validated rule tree."
+    ]
+}

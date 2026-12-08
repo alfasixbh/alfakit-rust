@@ -1,0 +1,65 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\TableQueryString",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "apply",
+            "signature": "static apply(Request $request, string $input = 'tableQuery', bool $withPagination = false): void",
+            "source": "packages/alfakit/src/Tables/TableQueryString.php:23"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "apply(): only table-state keys are copied",
+            "php": "$request = Request::create('/_alfakit/table/cell', 'POST', ['tableQuery' => '?search=a&sort=title&direction=desc&filters[status][value]=draft&page=2&cursor=x&token=evil&posts_search=b&bad-key!_search=c&activeTab=drafts&view=mine&reordering=1&columnSearch[title]=x&columns[]=title&perPage=5&group=status&groupDirection=asc']);\nTableQueryString::apply($request);\n\nreturn $request->query->all();",
+            "json": {
+                "search": "a",
+                "sort": "title",
+                "direction": "desc",
+                "filters": {
+                    "status": {
+                        "value": "draft"
+                    }
+                },
+                "posts_search": "b",
+                "activeTab": "drafts",
+                "view": "mine",
+                "reordering": "1",
+                "columnSearch": {
+                    "title": "x"
+                },
+                "columns": [
+                    "title"
+                ],
+                "perPage": "5",
+                "group": "status",
+                "groupDirection": "asc"
+            }
+        },
+        {
+            "name": "apply(withPagination: true) keeps page and cursor",
+            "php": "$request = Request::create('/_alfakit/table/totals', 'POST', ['tableQuery' => 'page=2&posts_page=3&cursor=x&search=a']);\nTableQueryString::apply($request, withPagination: true);\n\nreturn $request->query->all();",
+            "json": {
+                "page": "2",
+                "posts_page": "3",
+                "cursor": "x",
+                "search": "a"
+            }
+        },
+        {
+            "name": "apply(): keys already in the query win; empty input ignored",
+            "php": "$request = Request::create('/x?search=own', 'POST', ['tableQuery' => 'search=page&sort=title', 'other' => '']);\nTableQueryString::apply($request);\n$empty = Request::create('/y', 'POST', ['other' => '']);\nTableQueryString::apply($empty, 'other');\n\nreturn ['merged' => $request->query->all(), 'empty' => $empty->query->all()];",
+            "json": {
+                "merged": {
+                    "search": "own",
+                    "sort": "title"
+                },
+                "empty": []
+            }
+        }
+    ],
+    "normalised": [
+        "json is $request->query->all() after apply()."
+    ]
+}

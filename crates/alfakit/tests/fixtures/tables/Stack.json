@@ -1,0 +1,160 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Layout\\Stack",
+    "type": "Stack",
+    "extends": "LayoutComponent",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "space",
+            "signature": "space(Closure|int|null $space): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Stack.php:29"
+        },
+        {
+            "name": "alignment",
+            "signature": "alignment(Alignment|Closure|null $alignment): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Stack.php:36"
+        },
+        {
+            "name": "alignStart",
+            "signature": "alignStart(): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Stack.php:43"
+        },
+        {
+            "name": "alignCenter",
+            "signature": "alignCenter(): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Stack.php:48"
+        },
+        {
+            "name": "alignEnd",
+            "signature": "alignEnd(): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Stack.php:53"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "space and alignment",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Stack::make([TextColumn::make('title'), TextColumn::make('status')])->space(3)->alignCenter()]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Stack",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "title"
+                            },
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ],
+                        "space": 3,
+                        "alignment": "center"
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "alignStart / alignEnd / alignment(enum)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Stack::make([TextColumn::make('title')])->alignStart(), Stack::make([TextColumn::make('status')])->alignEnd(), Stack::make([TextColumn::make('rating')])->alignment(Alignment::Justify)]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Stack",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "title"
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    {
+                        "type": "Stack",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ],
+                        "alignment": "end"
+                    },
+                    {
+                        "type": "Stack",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "rating"
+                            }
+                        ],
+                        "alignment": "justify"
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "rating",
+                        "label": "Rating"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status",
+                    "rating"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

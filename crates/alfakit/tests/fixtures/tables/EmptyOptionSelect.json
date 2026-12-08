@@ -1,0 +1,79 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\Support\\EmptyOptionSelect",
+    "type": "Select (form field; $type forced to Select)",
+    "extends": "Forms\\Components\\Select",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "emptyOptionLabel",
+            "signature": "emptyOptionLabel(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/Support/EmptyOptionSelect.php:23"
+        }
+    ],
+    "uncovered": [
+        "emptyOptionLabel"
+    ],
+    "uncoveredReasons": {
+        "emptyOptionLabel": "Called by SelectFilter::getFormComponents() with emptyRelationshipOptionLabel() (SelectFilter cases)."
+    },
+    "cases": [
+        {
+            "name": "empty option first in the options; label; search results (server)",
+            "php": "$table = Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([SelectFilter::make('author')->relationship('author', 'name', hasEmptyOption: true)->searchable()->preload()->emptyRelationshipOptionLabel('Nobody')]);\n$table->state(TableState::fromRequest(request()));\n$select = $table->getFilter('author')->getForm()[0];\n$select->container($table->getFiltersSchema());\n\nreturn ['schema' => $select->toSchema(), 'search' => $select->getSearchResults('nob'), 'labels' => $select->getOptionLabelsFor(['__empty', 2])];",
+            "json": {
+                "schema": {
+                    "type": "Select",
+                    "key": "value",
+                    "label": "Author",
+                    "options": [
+                        {
+                            "value": "__empty",
+                            "label": "Nobody"
+                        },
+                        {
+                            "value": "1",
+                            "label": "Ada"
+                        },
+                        {
+                            "value": "2",
+                            "label": "Bob"
+                        }
+                    ],
+                    "selectedLabels": [],
+                    "searchable": true,
+                    "selectablePlaceholder": true,
+                    "searchDebounce": 300,
+                    "name": "value",
+                    "statePath": "value",
+                    "placeholder": "All"
+                },
+                "search": {
+                    "__empty": "Nobody"
+                },
+                "labels": {
+                    "__empty": "Nobody",
+                    "2": "Bob"
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" order by \"name\" asc limit 50",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"name\", \"id\" from \"users\" where (\"name\" like ? escape '!') order by \"name\" asc limit 50",
+                    "bindings": [
+                        "%nob%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"users\" where \"id\" in (?)",
+                    "bindings": [
+                        2
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

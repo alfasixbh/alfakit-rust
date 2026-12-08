@@ -1,0 +1,726 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\SelectConstraint",
+    "type": "select",
+    "extends": "Constraint",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "icons",
+            "signature": "icons(array $icons): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:105"
+        },
+        {
+            "name": "colors",
+            "signature": "colors(array $colors): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:115"
+        },
+        {
+            "name": "disableOptionWhen",
+            "signature": "disableOptionWhen(Closure|array $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:130"
+        },
+        {
+            "name": "options",
+            "signature": "options(Arrayable|Closure|array|string|null $options): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:42"
+        },
+        {
+            "name": "currencies",
+            "signature": "currencies(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:55"
+        },
+        {
+            "name": "languages",
+            "signature": "languages(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:66"
+        },
+        {
+            "name": "panelLocales",
+            "signature": "panelLocales(): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:74"
+        },
+        {
+            "name": "timezones",
+            "signature": "timezones(?array $only = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:87"
+        },
+        {
+            "name": "descriptions",
+            "signature": "descriptions(array $descriptions): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasOptions.php:95"
+        },
+        {
+            "name": "searchable",
+            "signature": "searchable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/SelectConstraint.php:26"
+        },
+        {
+            "name": "multiple",
+            "signature": "multiple(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/SelectConstraint.php:38"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "is (single)",
+            "php": "return SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value]=draft",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is",
+                            "value": "draft"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is “Draft”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" in (?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"status\" in (?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "is_not (single, keeps nulls)",
+            "php": "return SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is_not&filters[queryBuilder][query][rules][0][value]=draft",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is_not",
+                            "value": "draft"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is not “Draft”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((\"posts\".\"status\" not in (?) or \"posts\".\"status\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((\"posts\".\"status\" not in (?) or \"posts\".\"status\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "is (multiple)",
+            "php": "return SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])->multiple()->searchable();",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value][]=draft&filters[queryBuilder][query][rules][0][value][]=archived",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ],
+                    "multiple": true,
+                    "searchable": true
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is",
+                            "value": [
+                                "draft",
+                                "archived"
+                            ]
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is “Draft, Archived”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3,
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" in (?, ?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "draft",
+                        "archived"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"status\" in (?, ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "draft",
+                        "archived"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "value not an option is invalid",
+            "php": "return SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value]=deleted",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": []
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "is_filled / is_blank",
+            "php": "return SelectConstraint::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived']);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is_blank",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Published"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is_blank",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is blank"
+                    }
+                ],
+                "recordKeys": []
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" is null)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum options with icons/colors/descriptions/disableOptionWhen",
+            "php": "return SelectConstraint::make('status')->options(PostStatus::class)->icons(['draft' => 'pencil'])->colors(['draft' => 'gray'])->descriptions(['draft' => 'x'])->disableOptionWhen(fn ($value) => $value === 'archived');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=status&filters[queryBuilder][query][rules][0][operator]=is&filters[queryBuilder][query][rules][0][value]=published",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "status",
+                    "label": "Status",
+                    "type": "select",
+                    "operators": [
+                        {
+                            "name": "is",
+                            "label": "is",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_not",
+                            "label": "is not",
+                            "input": "select"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "value": "draft",
+                            "label": "Draft copy",
+                            "description": "x",
+                            "icon": "pencil",
+                            "color": "gray"
+                        },
+                        {
+                            "value": "published",
+                            "label": "Live"
+                        },
+                        {
+                            "value": "archived",
+                            "label": "Archived",
+                            "disabled": true
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "status",
+                            "operator": "is",
+                            "value": "published"
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Status is “Live”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"status\" in (?))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        "published"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"status\" in (?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        "published"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "currencies/languages/timezones/panelLocales",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([SelectConstraint::make('a')->currencies(['USD']), SelectConstraint::make('b')->languages(['en']), SelectConstraint::make('c')->timezones(['UTC']), SelectConstraint::make('d')->panelLocales()])]);",
+            "json": {
+                "filters": [
+                    {
+                        "type": "QueryBuilder",
+                        "name": "queryBuilder",
+                        "label": "Query builder",
+                        "schema": [
+                            {
+                                "type": "QueryBuilderRules",
+                                "key": "queryBuilder.query",
+                                "constraints": [
+                                    {
+                                        "name": "a",
+                                        "label": "A",
+                                        "type": "select",
+                                        "operators": [
+                                            {
+                                                "name": "is",
+                                                "label": "is",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_not",
+                                                "label": "is not",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_filled",
+                                                "label": "is filled",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_blank",
+                                                "label": "is blank",
+                                                "input": "none"
+                                            }
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "USD",
+                                                "label": "US Dollar (USD)"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "b",
+                                        "label": "B",
+                                        "type": "select",
+                                        "operators": [
+                                            {
+                                                "name": "is",
+                                                "label": "is",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_not",
+                                                "label": "is not",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_filled",
+                                                "label": "is filled",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_blank",
+                                                "label": "is blank",
+                                                "input": "none"
+                                            }
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "en",
+                                                "label": "English"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "c",
+                                        "label": "C",
+                                        "type": "select",
+                                        "operators": [
+                                            {
+                                                "name": "is",
+                                                "label": "is",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_not",
+                                                "label": "is not",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_filled",
+                                                "label": "is filled",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_blank",
+                                                "label": "is blank",
+                                                "input": "none"
+                                            }
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "UTC",
+                                                "label": "UTC (UTC+00:00)"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "d",
+                                        "label": "D",
+                                        "type": "select",
+                                        "operators": [
+                                            {
+                                                "name": "is",
+                                                "label": "is",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_not",
+                                                "label": "is not",
+                                                "input": "select"
+                                            },
+                                            {
+                                                "name": "is_filled",
+                                                "label": "is filled",
+                                                "input": "none"
+                                            },
+                                            {
+                                                "name": "is_blank",
+                                                "label": "is blank",
+                                                "input": "none"
+                                            }
+                                        ],
+                                        "options": [
+                                            {
+                                                "value": "en",
+                                                "label": "English"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "maxDepth": 2,
+                                "name": "query",
+                                "statePath": "queryBuilder.query"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" desc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

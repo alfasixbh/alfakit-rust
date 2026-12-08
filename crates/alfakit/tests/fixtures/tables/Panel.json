@@ -1,0 +1,112 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Layout\\Panel",
+    "type": "Panel",
+    "extends": "LayoutComponent",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "collapsible",
+            "signature": "collapsible(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Panel.php:28"
+        },
+        {
+            "name": "collapsed",
+            "signature": "collapsed(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Panel.php:38"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "collapsible + collapsed",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('title'), Panel::make([TextColumn::make('status')])->collapsible()->collapsed()]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Column",
+                        "name": "title"
+                    },
+                    {
+                        "type": "Panel",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ],
+                        "collapsible": true,
+                        "collapsed": true
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "collapsed without collapsible is ignored",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Panel::make([TextColumn::make('status')])->collapsed()]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Panel",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ]
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    }
+                ],
+                "visibleColumns": [
+                    "status"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

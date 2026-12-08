@@ -1,0 +1,699 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Summarizers\\Summarizer",
+    "type": "(table key summaries / recordGroups[].summary)",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "timezone",
+            "signature": "timezone(Closure|string|null $timezone): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:111"
+        },
+        {
+            "name": "dateTime",
+            "signature": "dateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:118"
+        },
+        {
+            "name": "time",
+            "signature": "time(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:123"
+        },
+        {
+            "name": "since",
+            "signature": "since(Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:128"
+        },
+        {
+            "name": "money",
+            "signature": "money(Closure|string|null $currency = null, Closure|int|null $divideBy = null, BackedEnum|Closure|string|null $locale = null, Closure|int|bool $inMinorUnits = false, Closure|int|null $decimalPlaces = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:148"
+        },
+        {
+            "name": "numeric",
+            "signature": "numeric(Closure|int|null $decimalPlaces = null, Closure|string|null $decimalSeparator = null, Closure|string|null $thousandsSeparator = null, Closure|int|null $maxDecimalPlaces = null, BackedEnum|Closure|string|null $locale = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:177"
+        },
+        {
+            "name": "limit",
+            "signature": "limit(Closure|int|null $length = 100, Closure|string $end = '…'): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:194"
+        },
+        {
+            "name": "words",
+            "signature": "words(Closure|int|null $words = 100, Closure|string $end = '…'): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:202"
+        },
+        {
+            "name": "prefix",
+            "signature": "prefix(Closure|string|null $prefix): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:210"
+        },
+        {
+            "name": "suffix",
+            "signature": "suffix(Closure|string|null $suffix): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:217"
+        },
+        {
+            "name": "markdown",
+            "signature": "markdown(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:227"
+        },
+        {
+            "name": "html",
+            "signature": "html(Closure|bool $condition = true, Closure|bool $sanitize = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:240"
+        },
+        {
+            "name": "listWithLineBreaks",
+            "signature": "listWithLineBreaks(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:248"
+        },
+        {
+            "name": "bulleted",
+            "signature": "bulleted(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:255"
+        },
+        {
+            "name": "separator",
+            "signature": "separator(Closure|string|null $separator = ','): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:262"
+        },
+        {
+            "name": "limitList",
+            "signature": "limitList(Closure|int|null $limit = 3): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:269"
+        },
+        {
+            "name": "placeholder",
+            "signature": "placeholder(Closure|string|null $placeholder): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:276"
+        },
+        {
+            "name": "boolean",
+            "signature": "boolean(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:283"
+        },
+        {
+            "name": "formatStateUsing",
+            "signature": "formatStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:88"
+        },
+        {
+            "name": "date",
+            "signature": "date(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:95"
+        },
+        {
+            "name": "configure",
+            "signature": "configure(): static",
+            "source": "packages/alfakit/src/Support/Concerns/Configurable.php:48"
+        },
+        {
+            "name": "using",
+            "signature": "using(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:118"
+        },
+        {
+            "name": "query",
+            "signature": "query(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:128"
+        },
+        {
+            "name": "attribute",
+            "signature": "attribute(Closure|string|null $attribute): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:138"
+        },
+        {
+            "name": "hidden",
+            "signature": "hidden(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:145"
+        },
+        {
+            "name": "visible",
+            "signature": "visible(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:152"
+        },
+        {
+            "name": "column",
+            "signature": "column(?Column $column): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:164"
+        },
+        {
+            "name": "make",
+            "signature": "static make(?string $id = null): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:63"
+        },
+        {
+            "name": "label",
+            "signature": "label(Closure|string|null $label): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:81"
+        },
+        {
+            "name": "hiddenLabel",
+            "signature": "hiddenLabel(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Summarizer.php:91"
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "uncoveredReasons": {
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own.",
+        "column": "Set by HasSummarizers::getSummarizers()."
+    },
+    "cases": [
+        {
+            "name": "using() custom aggregate on the wrapped query",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(Summarizer::make('median')->label('Max x2')->using(fn (\\Illuminate\\Database\\Query\\Builder $query, string $attribute) => $query->max($attribute) * 2))]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Max x2",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Max x2",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select max(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select max(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "query() narrows, attribute() reads another column",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->summarize(Sum::make()->attribute('rating')->query(fn (Builder $query) => $query->where('is_published', true)))]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Sum",
+                                    "value": "5"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Sum",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"is_published\" = ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"is_published\" = ? and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "hiddenLabel, hidden, visible",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize([Sum::make()->hiddenLabel(), Average::make()->hidden(), Count::make()->visible(fn () => false)])]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "hiddenLabel": true,
+                                    "value": "8"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "hiddenLabel": true,
+                                    "value": "13"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "label(null) default label; Summarizer without label",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize([Summarizer::make()->using(fn () => 42), Sum::make()->label('Total')])]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "value": "42"
+                                },
+                                {
+                                    "label": "Total",
+                                    "value": "8"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "value": "42"
+                                },
+                                {
+                                    "label": "Total",
+                                    "value": "13"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "formatting: numeric, money, prefix/suffix, formatStateUsing",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize([Sum::make()->money('USD'), Average::make()->numeric(3), Sum::make('s2')->prefix('= ')->suffix(' pts'), Sum::make('s3')->formatStateUsing(fn ($state) => 'total '.$state)])]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "$8.00"
+                                },
+                                {
+                                    "label": "Average",
+                                    "value": "4.000"
+                                },
+                                {
+                                    "label": "Sum",
+                                    "value": "= 8 pts"
+                                },
+                                {
+                                    "label": "Sum",
+                                    "value": "total 8"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "$13.00"
+                                },
+                                {
+                                    "label": "Average",
+                                    "value": "3.250"
+                                },
+                                {
+                                    "label": "Sum",
+                                    "value": "= 13 pts"
+                                },
+                                {
+                                    "label": "Sum",
+                                    "value": "total 13"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select avg(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select avg(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "more formatting: limit/words/placeholder/boolean/date/dateTime/time/since/timezone/markdown/html/list",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize([Summarizer::make('a')->using(fn () => 'a long summary text')->limit(6)->words(2), Summarizer::make('b')->using(fn () => null)->placeholder('none'), Summarizer::make('c')->using(fn () => true)->boolean(), Summarizer::make('d')->using(fn () => '2026-01-05 10:00:00')->date(), Summarizer::make('e')->using(fn () => '2026-01-05 10:00:00')->dateTime()->timezone('Asia/Karachi'), Summarizer::make('f')->using(fn () => '2026-01-05 10:00:00')->time(), Summarizer::make('g')->using(fn () => '2026-01-05 10:00:00')->since(), Summarizer::make('h')->using(fn () => '**b**')->markdown(), Summarizer::make('i')->using(fn () => '<i>x</i>')->html(), Summarizer::make('j')->using(fn () => ['x', 'y'])->separator(';')->listWithLineBreaks()->bulleted()->limitList(1)])]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "value": "a long…"
+                                },
+                                {
+                                    "value": null
+                                },
+                                {
+                                    "value": "1"
+                                },
+                                {
+                                    "value": "Jan 5, 2026"
+                                },
+                                {
+                                    "value": "Jan 5, 2026 15:00"
+                                },
+                                {
+                                    "value": "10:00"
+                                },
+                                {
+                                    "value": "1 week ago"
+                                },
+                                {
+                                    "value": "<p><strong>b</strong></p>\n"
+                                },
+                                {
+                                    "value": "<i>x</i>"
+                                },
+                                {
+                                    "value": null
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "value": "a long…"
+                                },
+                                {
+                                    "value": null
+                                },
+                                {
+                                    "value": "1"
+                                },
+                                {
+                                    "value": "Jan 5, 2026"
+                                },
+                                {
+                                    "value": "Jan 5, 2026 15:00"
+                                },
+                                {
+                                    "value": "10:00"
+                                },
+                                {
+                                    "value": "1 week ago"
+                                },
+                                {
+                                    "value": "<p><strong>b</strong></p>\n"
+                                },
+                                {
+                                    "value": "<i>x</i>"
+                                },
+                                {
+                                    "value": null
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship column without using() summarises nothing",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('author.name')->summarize(Count::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "author.name": [
+                                {
+                                    "label": "Count",
+                                    "value": null
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "author.name": [
+                                {
+                                    "label": "Count",
+                                    "value": null
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" in (1, 2)",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "summary of an aggregate column (sub-select alias)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('comments_count')->counts('comments')->summarize(Sum::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "comments_count": [
+                                {
+                                    "label": "Sum",
+                                    "value": "4"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "comments_count": [
+                                {
+                                    "label": "Sum",
+                                    "value": "4"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"posts\".*, (select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") as \"comments_count\" from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"comments_count\") as \"aggregate\" from (select \"posts\".*, (select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") as \"comments_count\" from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"comments_count\") as \"aggregate\" from (select \"posts\".*, (select count(*) from \"comments\" where \"posts\".\"id\" = \"comments\".\"post_id\") as \"comments_count\" from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "closure summarizers and hidden column",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(fn () => [Sum::make()]), TextColumn::make('status')->summarize(Count::make())->toggleable(isToggledHiddenByDefault: true)]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "8"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Sum",
+                                    "value": "13"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

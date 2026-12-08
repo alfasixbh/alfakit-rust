@@ -1,0 +1,446 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn",
+    "type": "TextInputColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "updateStateUsing",
+            "signature": "updateStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:33"
+        },
+        {
+            "name": "rules",
+            "signature": "rules(Closure|array $rules): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:43"
+        },
+        {
+            "name": "beforeStateUpdated",
+            "signature": "beforeStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:50"
+        },
+        {
+            "name": "afterStateUpdated",
+            "signature": "afterStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:57"
+        },
+        {
+            "name": "disabled",
+            "signature": "disabled(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:64"
+        },
+        {
+            "name": "editable",
+            "signature": "editable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:98"
+        },
+        {
+            "name": "inputMode",
+            "signature": "inputMode(Closure|string|null $mode): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:106"
+        },
+        {
+            "name": "step",
+            "signature": "step(Closure|string|int|float|null $step): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:113"
+        },
+        {
+            "name": "prefix",
+            "signature": "prefix(Closure|string|null $prefix): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:39"
+        },
+        {
+            "name": "suffix",
+            "signature": "suffix(Closure|string|null $suffix): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:49"
+        },
+        {
+            "name": "prefixIcon",
+            "signature": "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon, Closure|string|null $color = null): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:56"
+        },
+        {
+            "name": "prefixIconColor",
+            "signature": "prefixIconColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:67"
+        },
+        {
+            "name": "suffixIcon",
+            "signature": "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon, Closure|string|null $color = null): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:74"
+        },
+        {
+            "name": "suffixIconColor",
+            "signature": "suffixIconColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:85"
+        },
+        {
+            "name": "type",
+            "signature": "type(Closure|string $type): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:92"
+        },
+        {
+            "name": "placeholder",
+            "signature": "placeholder(Closure|string|null $placeholder): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextInputColumn.php:99"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "plain",
+            "php": "return TextInputColumn::make('title');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextInputColumn",
+                    "name": "title",
+                    "label": "Title",
+                    "editable": true,
+                    "inputType": "text"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "type number, placeholder, inputMode, step",
+            "php": "return TextInputColumn::make('rating')->type('number')->placeholder('0')->inputMode('decimal')->step(0.5);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextInputColumn",
+                    "name": "rating",
+                    "label": "Rating",
+                    "editable": true,
+                    "inputType": "number",
+                    "placeholder": "0",
+                    "inputMode": "decimal",
+                    "step": 0.5
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 5
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 3
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 4
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "prefix/suffix (per record) and icons",
+            "php": "return TextInputColumn::make('rating')->prefix(fn (Post $record) => $record->id === 1 ? '$' : '')->suffix('pts')->prefixIcon('currency-dollar', 'success')->suffixIcon('star')->suffixIconColor('warning');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextInputColumn",
+                    "name": "rating",
+                    "label": "Rating",
+                    "editable": true,
+                    "inputType": "text",
+                    "prefixIcon": "currency-dollar",
+                    "prefixIconColor": "success",
+                    "suffixIcon": "star",
+                    "suffixIconColor": "warning"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 5,
+                            "prefix": "$",
+                            "suffix": "pts"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 3,
+                            "suffix": "pts"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1,
+                            "suffix": "pts"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "suffix": "pts"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 4,
+                            "suffix": "pts"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "prefixIconColor alone",
+            "php": "return TextInputColumn::make('rating')->prefixIcon('hash')->prefixIconColor('gray');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextInputColumn",
+                    "name": "rating",
+                    "label": "Rating",
+                    "editable": true,
+                    "inputType": "text",
+                    "prefixIcon": "hash",
+                    "prefixIconColor": "gray"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": 5
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": 3
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": 1
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": 4
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "disabled and editable",
+            "php": "return TextInputColumn::make('title')->disabled(fn (Post $record) => $record->is_published)->editable();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextInputColumn",
+                    "name": "title",
+                    "label": "Title",
+                    "editable": true,
+                    "inputType": "text"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha",
+                            "disabled": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma",
+                            "disabled": true
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off",
+                            "disabled": true
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "updateState: number cast, empty → null, rules (server)",
+            "php": "$column = TextInputColumn::make('rating')->type('number')->rules(['nullable', 'integer', 'max:10'])->beforeStateUpdated(fn () => null)->afterStateUpdated(fn () => null)->updateStateUsing(null)->table(Table::make()->query(Post::query()));\n$out = ['number' => $column->updateState(Post::query()->find(1), '7'), 'empty' => $column->updateState(Post::query()->find(2), '')];\ntry { $column->updateState(Post::query()->find(3), '99'); } catch (\\Illuminate\\Validation\\ValidationException $e) { $out['invalid'] = $e->errors(); }\n\nreturn [...$out, 'stored' => Post::query()->whereKey([1, 2, 3])->pluck('rating', 'id')->all()];",
+            "json": {
+                "number": 7,
+                "empty": null,
+                "invalid": {
+                    "state": [
+                        "The rating field must not be greater than 10."
+                    ]
+                },
+                "stored": {
+                    "1": 7,
+                    "2": null,
+                    "3": 1
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"rating\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        7,
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        2
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"rating\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        null,
+                        "2026-01-15 12:00:00",
+                        2
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        3
+                    ]
+                },
+                {
+                    "sql": "select \"rating\", \"id\" from \"posts\" where \"posts\".\"id\" in (1, 2, 3) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact).",
+        "CanUpdateState (TextColumn/CheckboxColumn/ToggleColumn/TextInputColumn/SelectColumn): validateState() then mutateStateForUpdate(), beforeStateUpdated hooks, updateStateUsing or setAttribute+save, afterStateUpdated hooks (Columns/Concerns/CanUpdateState.php:145-180)."
+    ]
+}

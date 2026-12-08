@@ -593,8 +593,7 @@
         "configure"
     ],
     "uncoveredReasons": {
-        "configure": "Configurable::configure() applies Table::configureUsing() callbacks at make(); no JSON of its own.",
-        "state": "Called by the generator for every case (TableState::fromRequest of the case query string)."
+        "configure": "Configurable::configure(): runs configureUsing() callbacks inside make(); no JSON of its own."
     },
     "cases": [
         {
@@ -3952,7 +3951,7 @@
         },
         {
             "name": "sort: unsortable column falls back to defaultSort",
-            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')->sortable(), TextColumn::make('author.name')->sortable(), TextColumn::make('rating')->sortable(), TextColumn::make('status')])->defaultSort('rating', 'desc');",
+            "php": "return Table::make()->query(Post::query())->columns([TextColumn::make('title')->sortable(), TextColumn::make('author.name')->sortable(), TextColumn::make('rating')->sortable(), TextColumn::make('status')])->defaultSort('title', 'desc');",
             "state": "sort=status&direction=asc",
             "json": {
                 "type": "Table",
@@ -3993,20 +3992,20 @@
                 "recordActionsPosition": "after-columns",
                 "records": [
                     {
-                        "key": 1,
+                        "key": 3,
                         "selectable": true,
                         "cells": {
                             "title": {
-                                "state": "Alpha"
+                                "state": "Gamma"
                             },
                             "author.name": {
                                 "state": "Ada"
                             },
                             "rating": {
-                                "state": "5"
+                                "state": "1"
                             },
                             "status": {
-                                "state": "published"
+                                "state": "draft"
                             }
                         }
                     },
@@ -4029,6 +4028,20 @@
                         }
                     },
                     {
+                        "key": 4,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Delta"
+                            },
+                            "author.name": [],
+                            "rating": [],
+                            "status": {
+                                "state": "archived"
+                            }
+                        }
+                    },
+                    {
                         "key": 2,
                         "selectable": true,
                         "cells": {
@@ -4047,34 +4060,20 @@
                         }
                     },
                     {
-                        "key": 3,
+                        "key": 1,
                         "selectable": true,
                         "cells": {
                             "title": {
-                                "state": "Gamma"
+                                "state": "Alpha"
                             },
                             "author.name": {
                                 "state": "Ada"
                             },
                             "rating": {
-                                "state": "1"
+                                "state": "5"
                             },
                             "status": {
-                                "state": "draft"
-                            }
-                        }
-                    },
-                    {
-                        "key": 4,
-                        "selectable": true,
-                        "cells": {
-                            "title": {
-                                "state": "Delta"
-                            },
-                            "author.name": [],
-                            "rating": [],
-                            "status": {
-                                "state": "archived"
+                                "state": "published"
                             }
                         }
                     }
@@ -4094,7 +4093,7 @@
                     ]
                 },
                 "sort": {
-                    "column": "rating",
+                    "column": "title",
                     "direction": "desc"
                 },
                 "searchPlaceholder": "Search",
@@ -4115,7 +4114,7 @@
                     "bindings": []
                 },
                 {
-                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"rating\" desc, \"posts\".\"id\" desc limit 10 offset 0",
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"title\" desc, \"posts\".\"id\" desc limit 10 offset 0",
                     "bindings": []
                 },
                 {
@@ -5726,7 +5725,21 @@
                         "threshold": 50
                     }
                 }
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"title\" asc, \"posts\".\"id\" asc limit 3",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where (\"posts\".\"title\" > ? or (\"posts\".\"title\" = ? and (\"posts\".\"id\" > ?))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"title\" asc, \"posts\".\"id\" asc limit 3",
+                    "bindings": [
+                        "Beta",
+                        "Beta",
+                        2
+                    ]
+                }
+            ]
         },
         {
             "name": "pagination: mode cursor with relationship sort (aliased sub-select)",
@@ -8831,7 +8844,19 @@
                     3,
                     1
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1, 2, 6)",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" desc",
+                    "bindings": [
+                        "%a%"
+                    ]
+                }
+            ]
         },
         {
             "name": "selection: maxSelectableRecords exceeded (422)",
@@ -8840,7 +8865,13 @@
                 "class": "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
                 "message": "You can select up to 1 record.",
                 "status": 422
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1, 2)",
+                    "bindings": []
+                }
+            ]
         },
         {
             "name": "appearance: striped, stackedOnMobile, poll, loadingSkeleton",
@@ -9751,7 +9782,43 @@
                         "sort": 1
                     }
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"comments\" where \"post_id\" = ? and \"comments\".\"id\" in (3, 1, 2)",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"comments\".\"id\" = ?",
+                    "bindings": [
+                        1,
+                        "2026-01-15 12:00:00",
+                        3
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"comments\".\"id\" = ?",
+                    "bindings": [
+                        2,
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"comments\".\"id\" = ?",
+                    "bindings": [
+                        3,
+                        "2026-01-15 12:00:00",
+                        2
+                    ]
+                },
+                {
+                    "sql": "select \"id\", \"post_id\", \"sort\" from \"comments\" order by \"id\" asc",
+                    "bindings": []
+                }
+            ]
         },
         {
             "name": "reorderRecords: tied positions renumber the list (server)",
@@ -9777,6 +9844,56 @@
                     "post_id": 2,
                     "sort": 0
                 }
+            ],
+            "sql": [
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ?",
+                    "bindings": [
+                        0,
+                        "2026-01-15 12:00:00"
+                    ]
+                },
+                {
+                    "sql": "select * from \"comments\" where \"post_id\" = ? and \"comments\".\"id\" in (3, 1)",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select \"id\" from \"comments\" where \"post_id\" = ? order by \"comments\".\"sort\" desc, \"comments\".\"id\" asc",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"comments\".\"id\" = ?",
+                    "bindings": [
+                        3,
+                        "2026-01-15 12:00:00",
+                        3
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"post_id\" = ? and \"comments\".\"id\" = ?",
+                    "bindings": [
+                        2,
+                        "2026-01-15 12:00:00",
+                        1,
+                        "2"
+                    ]
+                },
+                {
+                    "sql": "update \"comments\" set \"sort\" = ?, \"updated_at\" = ? where \"comments\".\"id\" = ?",
+                    "bindings": [
+                        1,
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select \"id\", \"post_id\", \"sort\" from \"comments\" order by \"id\" asc",
+                    "bindings": []
+                }
             ]
         },
         {
@@ -9786,7 +9903,15 @@
                 "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
                 "message": "",
                 "status": 404
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"comments\" where \"post_id\" = ? and \"comments\".\"id\" in (1, 4)",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
         },
         {
             "name": "reorderableColumns: no stored order",
@@ -9851,7 +9976,17 @@
                     "status",
                     "rating"
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                }
+            ]
         },
         {
             "name": "persistInSession: request state is stored",
@@ -9889,7 +10024,23 @@
                     "columns",
                     "group"
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"is_published\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1,
+                        "%a%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"is_published\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null order by \"posts\".\"title\" desc, \"posts\".\"id\" desc limit 5 offset 0",
+                    "bindings": [
+                        1,
+                        "%a%"
+                    ]
+                }
+            ]
         },
         {
             "name": "persist*InSession: stored state restores absent keys",
@@ -10025,7 +10176,23 @@
                         "title": "Status: draft"
                     }
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"is_published\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1,
+                        "%gam%"
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"is_published\" = ? and (\"posts\".\"title\" like ? escape '!') and \"posts\".\"deleted_at\" is null order by \"posts\".\"status\" desc, \"posts\".\"title\" desc, \"posts\".\"id\" desc limit 5 offset 0",
+                    "bindings": [
+                        1,
+                        "%gam%"
+                    ]
+                }
+            ]
         },
         {
             "name": "groups: available, none active",
@@ -11268,7 +11435,25 @@
                         }
                     }
                 }
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 2",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select sum(\"rating\") as \"aggregate\" from (select * from \"posts\" where \"posts\".\"id\" in (3, 4) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\"",
+                    "bindings": []
+                }
+            ]
         },
         {
             "name": "deferTotals: off while polling",
@@ -11719,7 +11904,41 @@
                         "rating": 3
                     }
                 ]
-            }
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (99, 1) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "update \"posts\" set \"rating\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        "7",
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select \"id\", \"title\", \"rating\" from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                }
+            ]
         },
         {
             "name": "spreadsheet: non-atomic saves the valid cells (server)",
@@ -11748,6 +11967,24 @@
                     "Alpha 2",
                     "Beta"
                 ]
+            ],
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "update \"posts\" set \"title\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        "Alpha 2",
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select \"title\" from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                }
             ]
         },
         {
@@ -12622,9 +12859,11 @@
         }
     ],
     "normalised": [
-        "selectionScope: substr(md5(json_encode([filters, search, columnSearches, activeTab])), 0, 12) (Table.php:1799-1810); with selectGroupsOnly md5 of [grouping, fingerprint] (Table.php:1783-1797). PHP json_encode of the state arrays; reproduce exactly or treat as opaque.",
-        "deferredTotals.key: xxh3 of json_encode([request path, context class (PHP FQCN), identifier, model FQCN, ksorted query]) (CanDeferTotals.php). Contains PHP class names: opaque, compare only presence.",
-        "pagination.nextCursor/previousCursor: Laravel Cursor::encode() = base64url(json_encode([column => value, ..., \"_pointsToNextItems\" => bool])) without padding.",
-        "Saved views: SavedTableView ids/slugs/created_at come from the seeded rows; getTableViewsKey() = sha1(context class|identifier|model FQCN)."
+        "Every case: the generator calls ->state(TableState::fromRequest(<request for \"/admin/posts?\" + state>, identifier)) then ->toSchema(). Custom (server) cases return their own value.",
+        "selectionScope: substr(md5(json_encode([filters, search, columnSearches, activeTab])), 0, 12) (Table.php:1799-1810); under selectGroupsOnly md5 of [[groupId, direction], fingerprint] (Table.php:1783-1797). Depends on PHP json_encode of the state arrays (escaped slashes, unicode escapes).",
+        "deferredTotals.key: hash(\"xxh3\", json_encode([request path, context FQCN|null, identifier, model FQCN, ksorted query without page/cursor/sort/direction unless a page summary])) (Concerns/CanDeferTotals.php:64-104). Embeds PHP class names: treat as opaque.",
+        "pagination.nextCursor/previousCursor: Laravel Cursor::encode() = base64url(json_encode([orderColumn => value, ..., \"_pointsToNextItems\" => bool])) without padding; the cursor case shows it decoded.",
+        "Saved views: getTableViewsKey() = sha1(context FQCN|\"\" , identifier, model FQCN) (Concerns/HasSavedViews.php:192-197); user preference key \"table-view:\".sha1(viewsKey|tenant).",
+        "Session keys: getPersistenceSessionKey() = \"alfakit.tables.{panel}.\".sha1(tenant|user|owner|identifier); getColumnOrderSessionKey() = \"alfakit.tables.\".sha1(panel|context|identifier|model).\".columns\"."
     ]
 }

@@ -1,0 +1,84 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Layout\\Grid",
+    "type": "Grid",
+    "extends": "LayoutComponent",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "make",
+            "signature": "static make(Closure|array|int $columns = 2): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Grid.php:27"
+        },
+        {
+            "name": "columns",
+            "signature": "columns(Closure|array|int $columns): static",
+            "source": "packages/alfakit/src/Tables/Columns/Layout/Grid.php:45"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "make(int) and columns(array)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([Grid::make(3)->schema([TextColumn::make('title')]), Grid::make()->columns(['sm' => 1, 'lg' => 4])->schema([TextColumn::make('status')])]);",
+            "json": {
+                "contentLayout": [
+                    {
+                        "type": "Grid",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "title"
+                            }
+                        ],
+                        "columns": {
+                            "default": 1,
+                            "lg": 3
+                        }
+                    },
+                    {
+                        "type": "Grid",
+                        "schema": [
+                            {
+                                "type": "Column",
+                                "name": "status"
+                            }
+                        ],
+                        "columns": {
+                            "sm": 1,
+                            "lg": 4
+                        }
+                    }
+                ],
+                "contentGrid": null,
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status"
+                    }
+                ],
+                "visibleColumns": [
+                    "title",
+                    "status"
+                ],
+                "reorderableColumns": null
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

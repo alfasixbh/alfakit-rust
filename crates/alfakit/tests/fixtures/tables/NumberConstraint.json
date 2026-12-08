@@ -1,0 +1,967 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\QueryBuilder\\Constraints\\NumberConstraint",
+    "type": "number",
+    "extends": "Constraint",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "integer",
+            "signature": "integer(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/QueryBuilder/Constraints/NumberConstraint.php:18"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "operator equals",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=equals&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "equals",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating equals “3”"
+                    }
+                ],
+                "recordKeys": [
+                    2
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" = ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" = ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator not_equals",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=not_equals&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "not_equals",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating does not equal “3”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where (((\"posts\".\"rating\" != ? or \"posts\".\"rating\" is null))) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where (((\"posts\".\"rating\" != ? or \"posts\".\"rating\" is null))) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator gt",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=gt&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "gt",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is greater than “3”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator gte",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=gte&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "gte",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is at least “3”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" >= ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator lt",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=lt&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "lt",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is less than “3”"
+                    }
+                ],
+                "recordKeys": [
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" < ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" < ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator lte",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=lte&filters[queryBuilder][query][rules][0][value]=3",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "lte",
+                            "value": 3.0
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is at most “3”"
+                    }
+                ],
+                "recordKeys": [
+                    2,
+                    3
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" <= ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        3.0
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" <= ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "operator is_filled",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=is_filled",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "is_filled",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is filled"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" is not null)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" is not null)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "operator is_blank",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=is_blank",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "is_blank",
+                            "value": null
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is blank"
+                    }
+                ],
+                "recordKeys": [
+                    4
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" is null)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" is null)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "integer() rejects decimals",
+            "php": "return NumberConstraint::make('rating')->integer();",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=gt&filters[queryBuilder][query][rules][0][value]=2.5",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ],
+                    "step": 1
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": []
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "decimal value without integer()",
+            "php": "return NumberConstraint::make('rating');",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=gt&filters[queryBuilder][query][rules][0][value]=2.5",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        },
+                        {
+                            "name": "is_filled",
+                            "label": "is filled",
+                            "input": "none"
+                        },
+                        {
+                            "name": "is_blank",
+                            "label": "is blank",
+                            "input": "none"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": [
+                        {
+                            "type": "constraint",
+                            "constraint": "rating",
+                            "operator": "gt",
+                            "value": 2.5
+                        }
+                    ]
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "queryBuilder",
+                        "label": "Rating is greater than “2.5”"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    2,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        2.5
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where ((\"posts\".\"rating\" > ?)) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        2.5
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "nullable(false) removes is_filled/is_blank",
+            "php": "return NumberConstraint::make('rating')->nullable(false);",
+            "state": "filters[queryBuilder][query][rules][0][constraint]=rating&filters[queryBuilder][query][rules][0][operator]=is_blank",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([QueryBuilder::make()->constraints([<object>])])->defaultSort('id')",
+            "json": {
+                "constraint": {
+                    "name": "rating",
+                    "label": "Rating",
+                    "type": "number",
+                    "operators": [
+                        {
+                            "name": "equals",
+                            "label": "equals",
+                            "input": "number"
+                        },
+                        {
+                            "name": "not_equals",
+                            "label": "does not equal",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gt",
+                            "label": "is greater than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "gte",
+                            "label": "is at least",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lt",
+                            "label": "is less than",
+                            "input": "number"
+                        },
+                        {
+                            "name": "lte",
+                            "label": "is at most",
+                            "input": "number"
+                        }
+                    ]
+                },
+                "ruleTree": {
+                    "combinator": "and",
+                    "rules": []
+                },
+                "filterIndicators": null,
+                "recordKeys": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

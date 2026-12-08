@@ -1,0 +1,105 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Filters\\Indicator",
+    "type": "(table key filterIndicators[])",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "make",
+            "signature": "static make(string $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/Indicator.php:30"
+        },
+        {
+            "name": "label",
+            "signature": "label(string $label): static",
+            "source": "packages/alfakit/src/Tables/Filters/Indicator.php:35"
+        },
+        {
+            "name": "removeField",
+            "signature": "removeField(?string $field): static",
+            "source": "packages/alfakit/src/Tables/Filters/Indicator.php:51"
+        },
+        {
+            "name": "removable",
+            "signature": "removable(bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Filters/Indicator.php:63"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "label() override, removeField, removable(false)",
+            "php": "return TernaryFilter::make('is_published')->indicateUsing(fn () => [Indicator::make('x')->label('Published only')->removeField('value'), Indicator::make('Locked')->removable(false), 'plain string']);",
+            "state": "filters[is_published][value]=1",
+            "wrapper": "Table::make()->query(Post::query())->columns([TextColumn::make('title')])->filters([<object>])->defaultSort('id')",
+            "json": {
+                "filter": {
+                    "type": "TernaryFilter",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "schema": [
+                        {
+                            "type": "Select",
+                            "key": "is_published.value",
+                            "label": "Is published",
+                            "options": [
+                                {
+                                    "value": "1",
+                                    "label": "Yes"
+                                },
+                                {
+                                    "value": "0",
+                                    "label": "No"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "value",
+                            "statePath": "is_published.value",
+                            "placeholder": "All"
+                        }
+                    ]
+                },
+                "filterState": {
+                    "is_published": {
+                        "value": "1"
+                    }
+                },
+                "filterIndicators": [
+                    {
+                        "filter": "is_published",
+                        "label": "Published only",
+                        "removeField": "value"
+                    },
+                    {
+                        "filter": "is_published",
+                        "label": "Locked",
+                        "removable": false
+                    },
+                    {
+                        "filter": "is_published",
+                        "label": "plain string"
+                    }
+                ],
+                "recordKeys": [
+                    1,
+                    3,
+                    5
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"is_published\" = ? and \"posts\".\"deleted_at\" is null",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"is_published\" = ? and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

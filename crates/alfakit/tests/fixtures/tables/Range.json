@@ -1,0 +1,303 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\Summarizers\\Range",
+    "extends": "Summarizer",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "minimalDateTimeDifference",
+            "signature": "minimalDateTimeDifference(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Range.php:28"
+        },
+        {
+            "name": "minimalTextualDifference",
+            "signature": "minimalTextualDifference(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Range.php:39"
+        },
+        {
+            "name": "excludeNull",
+            "signature": "excludeNull(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Summarizers/Range.php:50"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "numeric range",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(Range::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Range",
+                                    "value": "3 – 5"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Range",
+                                    "value": "1 – 5"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"rating\") as alfakit_min, max(\"rating\") as alfakit_max from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"rating\") as alfakit_min, max(\"rating\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "excludeNull(false) with a null gives no range",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('rating')->summarize(Range::make()->excludeNull(false))]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Range",
+                                    "value": "3 – 5"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "rating": [
+                                {
+                                    "label": "Range",
+                                    "value": null
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select exists(select * from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" where \"rating\" is null) as \"exists\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select exists(select * from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" where \"rating\" is null) as \"exists\"",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"rating\") as alfakit_min, max(\"rating\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "minimalDateTimeDifference",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('published_at')->summarize(Range::make()->minimalDateTimeDifference())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "published_at": [
+                                {
+                                    "label": "Range",
+                                    "value": "January 5, 2026 10:00 AM"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "published_at": [
+                                {
+                                    "label": "Range",
+                                    "value": "January 5, 2026 – February 1, 2026"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"published_at\") as alfakit_min, max(\"published_at\") as alfakit_max from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"published_at\") as alfakit_min, max(\"published_at\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "minimalDateTimeDifference same day",
+            "php": "return Table::make()->query(Post::query()->whereKey([1]))->columns([TextColumn::make('published_at')->summarize(Range::make()->minimalDateTimeDifference())])->paginationPageOptions([2]);",
+            "json": {
+                "summaries": {
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "published_at": [
+                                {
+                                    "label": "Range",
+                                    "value": "January 5, 2026 10:00 AM"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"id\" in (1) and \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" in (1) and \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" desc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"published_at\") as alfakit_min, max(\"published_at\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "minimalTextualDifference",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->summarize(Range::make()->minimalTextualDifference())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Range",
+                                    "value": "A – B"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Range",
+                                    "value": "A – G"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"title\") as alfakit_min, max(\"title\") as alfakit_max from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"title\") as alfakit_min, max(\"title\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "text range without minimal difference",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->summarize(Range::make())]);",
+            "json": {
+                "summaries": {
+                    "page": {
+                        "label": "This page",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Range",
+                                    "value": "Alpha – Beta"
+                                }
+                            ]
+                        }
+                    },
+                    "all": {
+                        "label": "All posts",
+                        "values": {
+                            "title": [
+                                {
+                                    "label": "Range",
+                                    "value": "Alpha – Gamma"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"title\") as alfakit_min, max(\"title\") as alfakit_max from (select * from \"posts\" where \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                },
+                {
+                    "sql": "select min(\"title\") as alfakit_min, max(\"title\") as alfakit_max from (select * from \"posts\" where \"posts\".\"id\" in (1, 2) and \"posts\".\"deleted_at\" is null) as \"alfakit_summary\" limit 1",
+                    "bindings": []
+                }
+            ]
+        }
+    ],
+    "normalised": []
+}

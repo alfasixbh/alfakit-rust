@@ -1,0 +1,2342 @@
+{
+    "class": "AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn",
+    "type": "TextColumn",
+    "extends": "Column",
+    "generatedBy": "generate.php (alfakit 13fa800c, PHP 8.4.27, Laravel 13.45.0, sqlite)",
+    "methods": [
+        {
+            "name": "color",
+            "signature": "color(Color|Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasColor.php:14"
+        },
+        {
+            "name": "icon",
+            "signature": "icon(BackedEnum|Htmlable|Closure|string|null $icon): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasIcon.php:22"
+        },
+        {
+            "name": "iconPosition",
+            "signature": "iconPosition(IconPosition|Closure|null $position): static",
+            "source": "packages/alfakit/src/Schemas/Components/Concerns/HasIcon.php:29"
+        },
+        {
+            "name": "timezone",
+            "signature": "timezone(Closure|string|null $timezone): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:111"
+        },
+        {
+            "name": "dateTime",
+            "signature": "dateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:118"
+        },
+        {
+            "name": "time",
+            "signature": "time(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:123"
+        },
+        {
+            "name": "since",
+            "signature": "since(Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:128"
+        },
+        {
+            "name": "money",
+            "signature": "money(Closure|string|null $currency = null, Closure|int|null $divideBy = null, BackedEnum|Closure|string|null $locale = null, Closure|int|bool $inMinorUnits = false, Closure|int|null $decimalPlaces = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:148"
+        },
+        {
+            "name": "numeric",
+            "signature": "numeric(Closure|int|null $decimalPlaces = null, Closure|string|null $decimalSeparator = null, Closure|string|null $thousandsSeparator = null, Closure|int|null $maxDecimalPlaces = null, BackedEnum|Closure|string|null $locale = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:177"
+        },
+        {
+            "name": "limit",
+            "signature": "limit(Closure|int|null $length = 100, Closure|string $end = '…'): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:194"
+        },
+        {
+            "name": "words",
+            "signature": "words(Closure|int|null $words = 100, Closure|string $end = '…'): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:202"
+        },
+        {
+            "name": "prefix",
+            "signature": "prefix(Closure|string|null $prefix): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:210"
+        },
+        {
+            "name": "suffix",
+            "signature": "suffix(Closure|string|null $suffix): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:217"
+        },
+        {
+            "name": "markdown",
+            "signature": "markdown(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:227"
+        },
+        {
+            "name": "html",
+            "signature": "html(Closure|bool $condition = true, Closure|bool $sanitize = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:240"
+        },
+        {
+            "name": "listWithLineBreaks",
+            "signature": "listWithLineBreaks(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:248"
+        },
+        {
+            "name": "bulleted",
+            "signature": "bulleted(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:255"
+        },
+        {
+            "name": "separator",
+            "signature": "separator(Closure|string|null $separator = ','): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:262"
+        },
+        {
+            "name": "limitList",
+            "signature": "limitList(Closure|int|null $limit = 3): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:269"
+        },
+        {
+            "name": "placeholder",
+            "signature": "placeholder(Closure|string|null $placeholder): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:276"
+        },
+        {
+            "name": "boolean",
+            "signature": "boolean(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:283"
+        },
+        {
+            "name": "formatStateUsing",
+            "signature": "formatStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:88"
+        },
+        {
+            "name": "date",
+            "signature": "date(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/CanFormatState.php:95"
+        },
+        {
+            "name": "expandableLimitedList",
+            "signature": "expandableLimitedList(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:149"
+        },
+        {
+            "name": "isoDate",
+            "signature": "isoDate(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:34"
+        },
+        {
+            "name": "isoDateTime",
+            "signature": "isoDateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:43"
+        },
+        {
+            "name": "isoTime",
+            "signature": "isoTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:48"
+        },
+        {
+            "name": "dateTooltip",
+            "signature": "dateTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:53"
+        },
+        {
+            "name": "dateTimeTooltip",
+            "signature": "dateTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:58"
+        },
+        {
+            "name": "timeTooltip",
+            "signature": "timeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:63"
+        },
+        {
+            "name": "isoDateTooltip",
+            "signature": "isoDateTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:68"
+        },
+        {
+            "name": "isoDateTimeTooltip",
+            "signature": "isoDateTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:73"
+        },
+        {
+            "name": "isoTimeTooltip",
+            "signature": "isoTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:78"
+        },
+        {
+            "name": "sinceTooltip",
+            "signature": "sinceTooltip(Closure|string|null $timezone = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasDateTooltipsAndIsoFormats.php:86"
+        },
+        {
+            "name": "enum",
+            "signature": "enum(Closure|string|null $enum): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasEnumState.php:26"
+        },
+        {
+            "name": "size",
+            "signature": "size(Closure|string|null $size): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:29"
+        },
+        {
+            "name": "weight",
+            "signature": "weight(Closure|string|null $weight): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:36"
+        },
+        {
+            "name": "fontFamily",
+            "signature": "fontFamily(Closure|string|null $family): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:43"
+        },
+        {
+            "name": "lineClamp",
+            "signature": "lineClamp(Closure|int|null $lines): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:50"
+        },
+        {
+            "name": "badge",
+            "signature": "badge(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:57"
+        },
+        {
+            "name": "copyable",
+            "signature": "copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:64"
+        },
+        {
+            "name": "copyMessage",
+            "signature": "copyMessage(Closure|string|null $message): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:82"
+        },
+        {
+            "name": "copyMessageDuration",
+            "signature": "copyMessageDuration(Closure|int|null $milliseconds): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:92"
+        },
+        {
+            "name": "wrap",
+            "signature": "wrap(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Support/Concerns/HasTextStyles.php:99"
+        },
+        {
+            "name": "updateStateUsing",
+            "signature": "updateStateUsing(?Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:33"
+        },
+        {
+            "name": "rules",
+            "signature": "rules(Closure|array $rules): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:43"
+        },
+        {
+            "name": "beforeStateUpdated",
+            "signature": "beforeStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:50"
+        },
+        {
+            "name": "afterStateUpdated",
+            "signature": "afterStateUpdated(Closure $callback): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:57"
+        },
+        {
+            "name": "disabled",
+            "signature": "disabled(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:64"
+        },
+        {
+            "name": "editable",
+            "signature": "editable(Closure|bool $condition = true): static",
+            "source": "packages/alfakit/src/Tables/Columns/Concerns/CanUpdateState.php:98"
+        },
+        {
+            "name": "description",
+            "signature": "description(Closure|string|null $description, Closure|string $position = 'below'): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextColumn.php:40"
+        },
+        {
+            "name": "iconColor",
+            "signature": "iconColor(Closure|string|null $color): static",
+            "source": "packages/alfakit/src/Tables/Columns/TextColumn.php:48"
+        }
+    ],
+    "uncovered": [],
+    "cases": [
+        {
+            "name": "plain",
+            "php": "return TextColumn::make('title');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "title",
+                    "label": "Title"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "null state with placeholder",
+            "php": "return TextColumn::make('rating')->placeholder('n/a');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating",
+                    "placeholder": "n/a"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "5"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "3"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "1"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "4"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "badge, color closure, icon, iconPosition, iconColor",
+            "php": "return TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) { 'draft' => 'gray', 'published' => 'success', default => null })->icon('circle')->iconPosition(\\AlfaSix\\Alfakit\\Support\\Enums\\IconPosition::After)->iconColor('primary');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "published",
+                            "color": "success",
+                            "icon": "circle",
+                            "iconPosition": "after",
+                            "iconColor": "primary"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "draft",
+                            "color": "gray",
+                            "icon": "circle",
+                            "iconPosition": "after",
+                            "iconColor": "primary"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "draft",
+                            "color": "gray",
+                            "icon": "circle",
+                            "iconPosition": "after",
+                            "iconColor": "primary"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "archived",
+                            "icon": "circle",
+                            "iconPosition": "after",
+                            "iconColor": "primary"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "published",
+                            "color": "success",
+                            "icon": "circle",
+                            "iconPosition": "after",
+                            "iconColor": "primary"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "size, weight, fontFamily, lineClamp, wrap",
+            "php": "return TextColumn::make('content')->size('lg')->weight('bold')->fontFamily('mono')->lineClamp(2)->wrap();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "content",
+                    "label": "Content",
+                    "size": "lg",
+                    "weight": "bold",
+                    "fontFamily": "mono",
+                    "lineClamp": 2,
+                    "wrap": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "First **post**"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Third"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "copyable with message and duration",
+            "php": "return TextColumn::make('slug')->copyable()->copyMessage('Copied!')->copyMessageDuration(1500);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "slug",
+                    "label": "Slug",
+                    "copyable": true,
+                    "copyMessage": "Copied!",
+                    "copyMessageDuration": 1500
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "epsilon"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "copyable(message:, duration:)",
+            "php": "return TextColumn::make('slug')->copyable(message: 'Done', duration: 800);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "slug",
+                    "label": "Slug",
+                    "copyable": true,
+                    "copyMessage": "Done",
+                    "copyMessageDuration": 800
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "epsilon"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "description below / above",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('title')->description(fn (Post $record) => $record->slug), TextColumn::make('status')->description('Status', 'above')]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title",
+                        "descriptionPosition": "below"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "status",
+                        "label": "Status",
+                        "descriptionPosition": "above"
+                    }
+                ],
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Alpha",
+                                "description": "alpha"
+                            },
+                            "status": {
+                                "state": "published",
+                                "description": "Status"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Beta",
+                                "description": "beta"
+                            },
+                            "status": {
+                                "state": "draft",
+                                "description": "Status"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "date()",
+            "php": "return TextColumn::make('published_at')->date();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Jan 5, 2026"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Feb 1, 2026"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Jan 10, 2026"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "date(format, timezone)",
+            "php": "return TextColumn::make('published_at')->date('d/m/Y H:i', 'Asia/Karachi');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "05/01/2026 15:00"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "01/02/2026 14:00"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "10/01/2026 13:30"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "dateTime()",
+            "php": "return TextColumn::make('published_at')->dateTime();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Jan 5, 2026 10:00"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Feb 1, 2026 09:00"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Jan 10, 2026 08:30"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "time()",
+            "php": "return TextColumn::make('published_at')->time();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "10:00"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "09:00"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "08:30"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "timezone()",
+            "php": "return TextColumn::make('published_at')->dateTime()->timezone('America/New_York');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Jan 5, 2026 05:00"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Feb 1, 2026 04:00"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Jan 10, 2026 03:30"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "since()",
+            "php": "return TextColumn::make('published_at')->since();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "published_at",
+                    "label": "Published at"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "1 week ago"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "2 weeks from now"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "5 days ago"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "isoDate / isoDateTime / isoTime",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([2])->columns([TextColumn::make('a')->getStateUsing(fn (Post $record) => $record->published_at)->isoDate(), TextColumn::make('b')->getStateUsing(fn (Post $record) => $record->published_at)->isoDateTime('LLLL'), TextColumn::make('c')->getStateUsing(fn (Post $record) => $record->published_at)->isoTime()]);",
+            "json": {
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "a": {
+                                "state": "01/05/2026"
+                            },
+                            "b": {
+                                "state": "Monday, January 5, 2026 10:00 AM"
+                            },
+                            "c": {
+                                "state": "10:00 AM"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "selectable": true,
+                        "cells": {
+                            "a": [],
+                            "b": [],
+                            "c": []
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 2 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "date tooltips",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('a')->getStateUsing(fn (Post $record) => $record->published_at)->since()->dateTooltip(), TextColumn::make('b')->getStateUsing(fn (Post $record) => $record->published_at)->date()->dateTimeTooltip(), TextColumn::make('c')->getStateUsing(fn (Post $record) => $record->published_at)->date()->timeTooltip('H:i'), TextColumn::make('d')->getStateUsing(fn (Post $record) => $record->published_at)->date()->isoDateTooltip(), TextColumn::make('e')->getStateUsing(fn (Post $record) => $record->published_at)->date()->isoDateTimeTooltip(), TextColumn::make('f')->getStateUsing(fn (Post $record) => $record->published_at)->date()->isoTimeTooltip(), TextColumn::make('g')->getStateUsing(fn (Post $record) => $record->published_at)->dateTime()->sinceTooltip(), TextColumn::make('h')->getStateUsing(fn (Post $record) => $record->published_at)->date()->dateTooltip()->tooltip('explicit wins')]);",
+            "json": {
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "a": {
+                                "state": "1 week ago",
+                                "tooltip": "Jan 5, 2026"
+                            },
+                            "b": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "Jan 5, 2026 10:00"
+                            },
+                            "c": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "10:00"
+                            },
+                            "d": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "01/05/2026"
+                            },
+                            "e": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "January 5, 2026 10:00 AM"
+                            },
+                            "f": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "10:00 AM"
+                            },
+                            "g": {
+                                "state": "Jan 5, 2026 10:00",
+                                "tooltip": "1 week ago"
+                            },
+                            "h": {
+                                "state": "Jan 5, 2026",
+                                "tooltip": "explicit wins"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "money()",
+            "php": "return TextColumn::make('rating')->money('USD');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "$5.00"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "$3.00"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "$1.00"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "$4.00"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "money(divideBy, locale, decimals)",
+            "php": "return TextColumn::make('rating')->money('EUR', divideBy: 100, locale: 'de', decimalPlaces: 3);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "0,050 €"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "0,030 €"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "0,010 €"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "0,040 €"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "money(inMinorUnits)",
+            "php": "return TextColumn::make('rating')->money('JPY', inMinorUnits: true);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "¥5"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "¥3"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "¥1"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "¥4"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "numeric()",
+            "php": "return TextColumn::make('rating')->getStateUsing(fn (Post $record) => $record->rating === null ? null : $record->rating * 1234.5678)->numeric();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "6,172.839"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "3,703.703"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "1,234.568"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "4,938.271"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "numeric(decimals, separators, max, locale)",
+            "php": "return TextColumn::make('rating')->getStateUsing(fn (Post $record) => $record->rating === null ? null : $record->rating * 1234.5678)->numeric(2, ',', '.', 3, 'de');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "6.172,84"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "3.703,70"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "1.234,57"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "4.938,27"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "limit / words",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('content')->limit(5), TextColumn::make('slug')->limit(3, '...'), TextColumn::make('w')->state('one two three four')->words(2), TextColumn::make('v')->state('one two three')->words(1, ' [more]')]);",
+            "json": {
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "content": {
+                                "state": "First…"
+                            },
+                            "slug": {
+                                "state": "alp..."
+                            },
+                            "w": {
+                                "state": "one two…"
+                            },
+                            "v": {
+                                "state": "one [more]"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "prefix / suffix",
+            "php": "return TextColumn::make('rating')->prefix('#')->suffix(' pts');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "rating",
+                    "label": "Rating"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "#5 pts"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "#3 pts"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "#1 pts"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "#4 pts"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "markdown",
+            "php": "return TextColumn::make('content')->markdown();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "content",
+                    "label": "Content",
+                    "html": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "<p>First <strong>post</strong></p>\n"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "<p>Third</p>\n"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "html (sanitised) and html(sanitize: false)",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('a')->state('<b>bold</b><script>x()</script>')->html(), TextColumn::make('b')->state('<b>raw</b><script>x()</script>')->html(sanitize: false)]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "a",
+                        "label": "A",
+                        "html": true
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "b",
+                        "label": "B",
+                        "html": true
+                    }
+                ],
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "a": {
+                                "state": "<b>bold</b>"
+                            },
+                            "b": {
+                                "state": "<b>raw</b><script>x()</script>"
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "list state with separator",
+            "php": "return TextColumn::make('tags_list')->separator(' | ');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "tags_list",
+                    "label": "Tags list"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": [
+                                "php",
+                                "laravel"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": [
+                                "rust"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": []
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "list state: bulleted, listWithLineBreaks, limitList, expandableLimitedList",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([1])->columns([TextColumn::make('tags_list')->bulleted(), TextColumn::make('t2')->getStateUsing(fn (Post $record) => $record->tags_list)->listWithLineBreaks()->limitList(1)->expandableLimitedList(), TextColumn::make('t3')->getStateUsing(fn (Post $record) => $record->tags_list)->badge()->limitList(1)]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "tags_list",
+                        "label": "Tags list",
+                        "listWithLineBreaks": true,
+                        "bulleted": true
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "t2",
+                        "label": "T2",
+                        "listWithLineBreaks": true,
+                        "expandableLimitedList": true,
+                        "listLimit": 1
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "t3",
+                        "label": "T3",
+                        "badge": true
+                    }
+                ],
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "tags_list": {
+                                "state": [
+                                    "php",
+                                    "laravel"
+                                ]
+                            },
+                            "t2": {
+                                "state": [
+                                    "php",
+                                    "laravel"
+                                ]
+                            },
+                            "t3": {
+                                "state": [
+                                    "php",
+                                    "and 1 more"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 1 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "comma-separated string with separator()",
+            "php": "return TextColumn::make('csv')->state('a,b,c')->separator(',')->badge();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "csv",
+                    "label": "CSV",
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": [
+                                "a",
+                                "b",
+                                "c"
+                            ]
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "boolean()",
+            "php": "return TextColumn::make('is_published')->boolean();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "is_published",
+                    "label": "Is published",
+                    "boolean": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": true
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": false
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": true
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "formatStateUsing",
+            "php": "return TextColumn::make('title')->formatStateUsing(fn (string $state, Post $record) => $state.' ('.$record->status.')');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "title",
+                    "label": "Title"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha (published)"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta (draft)"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma (draft)"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta (archived)"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off (published)"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "enum(): label, color, icon from the enum",
+            "php": "return TextColumn::make('status')->enum(PostStatus::class)->badge();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "status",
+                    "label": "Status",
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Live",
+                            "color": "success",
+                            "icon": "circle-check",
+                            "iconPosition": "before"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Draft copy",
+                            "color": "gray",
+                            "icon": "pencil",
+                            "iconPosition": "before"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Draft copy",
+                            "color": "gray",
+                            "icon": "pencil",
+                            "iconPosition": "before"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Archived"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Live",
+                            "color": "success",
+                            "icon": "circle-check",
+                            "iconPosition": "before"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "nested json path",
+            "php": "return TextColumn::make('meta.color');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "meta.color",
+                    "label": "Meta color"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "red"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": []
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "blue"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": []
+                    },
+                    {
+                        "key": 5,
+                        "cell": []
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship list: tags.name with per-item color/icon/url",
+            "php": "return TextColumn::make('tags.name')->badge()->color(fn (Tag $relatedRecord) => $relatedRecord->name === 'Art' ? 'warning' : 'info')->icon(fn (string $state) => $state === 'News' ? 'newspaper' : null)->url(fn (Tag $relatedRecord) => '/tags/'.$relatedRecord->id);",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "tags.name",
+                    "label": "Tags",
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": [
+                                "News",
+                                "Art"
+                            ],
+                            "iconPosition": "before",
+                            "itemColors": [
+                                "info",
+                                "warning"
+                            ],
+                            "itemIcons": [
+                                "newspaper",
+                                null
+                            ],
+                            "itemUrls": [
+                                "/tags/1",
+                                "/tags/2"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": [
+                                "Art"
+                            ],
+                            "color": "warning",
+                            "itemUrls": [
+                                "/tags/2"
+                            ]
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": [],
+                            "itemUrls": []
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": [],
+                            "itemUrls": []
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": [],
+                            "itemUrls": []
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"tags\".*, \"post_tag\".\"post_id\" as \"pivot_post_id\", \"post_tag\".\"tag_id\" as \"pivot_tag_id\" from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"post_tag\".\"post_id\" in (1, 2, 3, 4, 5)",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "relationship list with a plain color",
+            "php": "return TextColumn::make('tags.name')->badge()->color('primary')->url('/tags');",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "tags.name",
+                    "label": "Tags",
+                    "badge": true
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": [
+                                "News",
+                                "Art"
+                            ],
+                            "url": "/tags",
+                            "color": "primary"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": [
+                                "Art"
+                            ],
+                            "url": "/tags",
+                            "color": "primary"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": [],
+                            "url": "/tags",
+                            "color": "primary"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": [],
+                            "url": "/tags",
+                            "color": "primary"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": [],
+                            "url": "/tags",
+                            "color": "primary"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select \"tags\".*, \"post_tag\".\"post_id\" as \"pivot_post_id\", \"post_tag\".\"tag_id\" as \"pivot_tag_id\" from \"tags\" inner join \"post_tag\" on \"tags\".\"id\" = \"post_tag\".\"tag_id\" where \"post_tag\".\"post_id\" in (1, 2, 3, 4, 5)",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "editable without spreadsheet: no editState",
+            "php": "return TextColumn::make('title')->editable();",
+            "wrapper": "Table::make()->query(Post::query())->columns([<object>])->defaultSort('id')",
+            "json": {
+                "column": {
+                    "type": "TextColumn",
+                    "name": "title",
+                    "label": "Title"
+                },
+                "cells": [
+                    {
+                        "key": 1,
+                        "cell": {
+                            "state": "Alpha"
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "cell": {
+                            "state": "Beta"
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "cell": {
+                            "state": "Gamma"
+                        }
+                    },
+                    {
+                        "key": 4,
+                        "cell": {
+                            "state": "Delta"
+                        }
+                    },
+                    {
+                        "key": 5,
+                        "cell": {
+                            "state": "Epsilon 50%_off"
+                        }
+                    }
+                ]
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 10 offset 0",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "editable in spreadsheet: editState and disabled",
+            "php": "return Table::make()->query(Post::query())->defaultSort('id')->paginationPageOptions([3])->spreadsheet()->columns([TextColumn::make('title')->editable()->disabled(fn (Post $record) => $record->id === 2), TextColumn::make('published_at')->dateTime()->editable(), TextColumn::make('author.name')->editable(), TextColumn::make('author.email')->editable()->updateStateUsing(fn () => null)]);",
+            "json": {
+                "columns": [
+                    {
+                        "type": "TextColumn",
+                        "name": "title",
+                        "label": "Title"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "published_at",
+                        "label": "Published at"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "author.name",
+                        "label": "Author"
+                    },
+                    {
+                        "type": "TextColumn",
+                        "name": "author.email",
+                        "label": "Author email"
+                    }
+                ],
+                "records": [
+                    {
+                        "key": 1,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Alpha",
+                                "editState": "Alpha"
+                            },
+                            "published_at": {
+                                "state": "Jan 5, 2026 10:00",
+                                "editState": "2026-01-05 10:00:00"
+                            },
+                            "author.name": {
+                                "state": "Ada"
+                            },
+                            "author.email": {
+                                "state": "ada@example.com",
+                                "editState": "ada@example.com"
+                            }
+                        }
+                    },
+                    {
+                        "key": 2,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Beta",
+                                "editState": "Beta",
+                                "disabled": true
+                            },
+                            "published_at": [],
+                            "author.name": {
+                                "state": "Bob"
+                            },
+                            "author.email": {
+                                "state": "bob@example.com",
+                                "editState": "bob@example.com"
+                            }
+                        }
+                    },
+                    {
+                        "key": 3,
+                        "selectable": true,
+                        "cells": {
+                            "title": {
+                                "state": "Gamma",
+                                "editState": "Gamma"
+                            },
+                            "published_at": {
+                                "state": "Feb 1, 2026 09:00",
+                                "editState": "2026-02-01 09:00:00"
+                            },
+                            "author.name": {
+                                "state": "Ada"
+                            },
+                            "author.email": {
+                                "state": "ada@example.com",
+                                "editState": "ada@example.com"
+                            }
+                        }
+                    }
+                ],
+                "spreadsheet": {
+                    "columns": [
+                        "title",
+                        "published_at",
+                        "author.email"
+                    ],
+                    "maxChanges": 1000
+                }
+            },
+            "sql": [
+                {
+                    "sql": "select count(*) as \"aggregate\" from \"posts\" where \"posts\".\"deleted_at\" is null",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"deleted_at\" is null order by \"posts\".\"id\" asc limit 3 offset 0",
+                    "bindings": []
+                },
+                {
+                    "sql": "select * from \"users\" where \"users\".\"id\" in (1, 2)",
+                    "bindings": []
+                }
+            ]
+        },
+        {
+            "name": "updateState: rules, before/after hooks (server)",
+            "php": "$log = [];\n$column = TextColumn::make('title')->editable()->rules(['required', 'min:3'])\n    ->beforeStateUpdated(function ($state) use (&$log) { $log[] = 'before '.$state; })\n    ->afterStateUpdated(function ($state) use (&$log) { $log[] = 'after '.$state; })\n    ->table(Table::make()->query(Post::query()));\n$result = $column->updateState(Post::query()->find(1), 'Renamed');\ntry { $column->updateState(Post::query()->find(1), 'x'); } catch (\\Illuminate\\Validation\\ValidationException $e) { $log[] = $e->errors(); }\n\nreturn ['returned' => $result, 'log' => $log, 'title' => Post::query()->find(1)->title];",
+            "json": {
+                "returned": "Renamed",
+                "log": [
+                    "before Renamed",
+                    "after Renamed",
+                    {
+                        "state": [
+                            "The title field must be at least 3 characters."
+                        ]
+                    }
+                ],
+                "title": "Renamed"
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"title\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        "Renamed",
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "updateStateUsing replaces the save (server)",
+            "php": "$column = TextColumn::make('title')->editable()->updateStateUsing(fn (Post $record, $state) => $record->update(['slug' => $state]))->table(Table::make()->query(Post::query()));\n$column->updateState(Post::query()->find(1), 'new-slug');\n\nreturn Post::query()->find(1)->only(['title', 'slug']);",
+            "json": {
+                "title": "Alpha",
+                "slug": "new-slug"
+            },
+            "sql": [
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                },
+                {
+                    "sql": "update \"posts\" set \"slug\" = ?, \"updated_at\" = ? where \"id\" = ?",
+                    "bindings": [
+                        "new-slug",
+                        "2026-01-15 12:00:00",
+                        1
+                    ]
+                },
+                {
+                    "sql": "select * from \"posts\" where \"posts\".\"id\" = ? and \"posts\".\"deleted_at\" is null limit 1",
+                    "bindings": [
+                        1
+                    ]
+                }
+            ]
+        }
+    ],
+    "normalised": [
+        "Cells: Column::serializeCell() keys state,url,openUrlInNewTab,action,disabledClick,tooltip,hidden,extraAttributes then getCellProps(); null values are dropped (Serializable::compact).",
+        "CanUpdateState (TextColumn/CheckboxColumn/ToggleColumn/TextInputColumn/SelectColumn): validateState() then mutateStateForUpdate(), beforeStateUpdated hooks, updateStateUsing or setAttribute+save, afterStateUpdated hooks (Columns/Concerns/CanUpdateState.php:145-180).",
+        "since()/sinceTooltip(): relative to the frozen now 2026-01-15 12:00:00 UTC."
+    ]
+}
