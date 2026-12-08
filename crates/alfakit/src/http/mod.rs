@@ -245,8 +245,11 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
 
 async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, key: String) -> laravel::Result<Response> {
     let resource = panel.find(slug).or_abort(404)?.clone();
-    let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
-    let scope = scope_for(panel, user.clone()).with_operation(Operation::View).with_record(record.clone());
+    let bare = scope_for(panel, user.clone()).with_operation(Operation::View);
+    // The relationships the entries read (`category.name`) are loaded with the record.
+    let with = resource.infolist(&bare).or_abort(404)?.relations(&bare);
+    let record = resource.source().find(json!(key), with).await?.or_abort(404)?;
+    let scope = bare.with_record(record.clone());
 
     authorize(resource.as_ref(), Ability::View, &scope).await?;
 

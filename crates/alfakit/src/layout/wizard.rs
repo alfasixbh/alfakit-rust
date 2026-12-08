@@ -43,6 +43,7 @@ const NEXT: &str = "Next";
 const PREVIOUS: &str = "Back";
 
 impl Wizard {
+    /// A new component (PHP's `make()`).
     pub fn make(steps: Vec<Step>) -> Self {
         Self {
             base: LayoutBase { column_span: Some(json!("full")), ..LayoutBase::hidden_label() },
@@ -60,6 +61,7 @@ impl Wizard {
         }
     }
 
+    /// PHP's `steps()`.
     #[must_use]
     pub fn steps(mut self, steps: Vec<Step>) -> Self {
         self.steps = steps;
@@ -80,18 +82,21 @@ impl Wizard {
         self
     }
 
+    /// PHP's `submitActionLabel()`.
     #[must_use]
     pub fn submit_action_label(mut self, label: impl Into<String>) -> Self {
         self.submit_action_label = Some(label.into());
         self
     }
 
+    /// PHP's `nextActionLabel()`.
     #[must_use]
     pub fn next_action_label(mut self, label: impl Into<String>) -> Self {
         self.next_action_label = Some(label.into());
         self
     }
 
+    /// PHP's `previousActionLabel()`.
     #[must_use]
     pub fn previous_action_label(mut self, label: impl Into<String>) -> Self {
         self.previous_action_label = Some(label.into());
@@ -133,6 +138,7 @@ impl Wizard {
         self
     }
 
+    /// PHP's `completedIcon()`.
     #[must_use]
     pub fn completed_icon(mut self, icon: impl Into<String>) -> Self {
         self.completed_icon = Some(icon.into());
@@ -252,6 +258,7 @@ layout_methods!(Step);
 state_path_methods!(Step);
 
 impl Step {
+    /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
         Self {
             base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), ..LayoutBase::default() },
@@ -268,18 +275,21 @@ impl Step {
         self
     }
 
+    /// PHP's `description()`.
     #[must_use]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// PHP's `completedIcon()`.
     #[must_use]
     pub fn completed_icon(mut self, icon: impl Into<String>) -> Self {
         self.completed_icon = Some(icon.into());

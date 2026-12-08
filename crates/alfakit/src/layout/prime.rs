@@ -46,6 +46,7 @@ layout_methods!(Text);
 layout_component!(Text);
 
 impl Text {
+    /// A new component (PHP's `make()`).
     pub fn make(content: impl Into<String>) -> Self {
         Self {
             base: LayoutBase::hidden_label(),
@@ -63,12 +64,14 @@ impl Text {
         }
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -89,6 +92,7 @@ impl Text {
         self
     }
 
+    /// PHP's `badge()`.
     #[must_use]
     pub fn badge(mut self) -> Self {
         self.badge = true;
@@ -102,6 +106,7 @@ impl Text {
         self
     }
 
+    /// PHP's `tooltip()`.
     #[must_use]
     pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.tooltip = Some(tooltip.into());
@@ -150,6 +155,7 @@ layout_methods!(Html);
 layout_component!(Html);
 
 impl Html {
+    /// A new component (PHP's `make()`).
     pub fn make(content: impl Into<Content>) -> Self {
         Self { base: LayoutBase { column_span: Some(json!("full")), ..LayoutBase::hidden_label() }, content: content.into(), sanitize: None }
     }
@@ -184,10 +190,12 @@ layout_methods!(Icon);
 layout_component!(Icon);
 
 impl Icon {
+    /// A new component (PHP's `make()`).
     pub fn make(icon: impl Into<String>) -> Self {
         Self { base: LayoutBase::hidden_label(), icon: icon.into(), color: None, size: None, tooltip: None }
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
@@ -201,6 +209,7 @@ impl Icon {
         self
     }
 
+    /// PHP's `tooltip()`.
     #[must_use]
     pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.tooltip = Some(tooltip.into());
@@ -237,6 +246,7 @@ layout_methods!(Image);
 layout_component!(Image);
 
 impl Image {
+    /// A new component (PHP's `make()`).
     pub fn make(url: impl Into<String>, alt: impl Into<String>) -> Self {
         Self { base: LayoutBase::hidden_label(), url: url.into(), alt: alt.into(), width: None, height: None, alignment: None, circular: false, tooltip: None }
     }
@@ -248,6 +258,7 @@ impl Image {
         self
     }
 
+    /// PHP's `imageHeight()`.
     #[must_use]
     pub fn image_height(mut self, height: impl Into<Value>) -> Self {
         self.height = Some(height.into());
@@ -268,27 +279,32 @@ impl Image {
         self
     }
 
+    /// PHP's `alignStart()`.
     #[must_use]
     pub fn align_start(self) -> Self {
         self.alignment("start")
     }
 
+    /// PHP's `alignCenter()`.
     #[must_use]
     pub fn align_center(self) -> Self {
         self.alignment("center")
     }
 
+    /// PHP's `alignEnd()`.
     #[must_use]
     pub fn align_end(self) -> Self {
         self.alignment("end")
     }
 
+    /// PHP's `circular()`.
     #[must_use]
     pub fn circular(mut self) -> Self {
         self.circular = true;
         self
     }
 
+    /// PHP's `tooltip()`.
     #[must_use]
     pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.tooltip = Some(tooltip.into());
@@ -334,6 +350,7 @@ layout_methods!(Callout);
 layout_component!(Callout);
 
 impl Callout {
+    /// A new component (PHP's `make()`).
     pub fn make(heading: impl Into<String>) -> Self {
         Self {
             base: LayoutBase { column_span: Some(json!("full")), ..LayoutBase::hidden_label() },
@@ -359,12 +376,14 @@ impl Callout {
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
@@ -386,32 +405,38 @@ impl Callout {
         self
     }
 
+    /// PHP's `info()`.
     #[must_use]
     pub fn info(self) -> Self {
         self.status("info")
     }
 
+    /// PHP's `success()`.
     #[must_use]
     pub fn success(self) -> Self {
         self.status("success")
     }
 
+    /// PHP's `warning()`.
     #[must_use]
     pub fn warning(self) -> Self {
         self.status("warning")
     }
 
+    /// PHP's `danger()`.
     #[must_use]
     pub fn danger(self) -> Self {
         self.status("danger")
     }
 
+    /// PHP's `iconColor()`.
     #[must_use]
     pub fn icon_color(mut self, color: impl Into<String>) -> Self {
         self.icon_color = Some(color.into());
         self
     }
 
+    /// PHP's `iconSize()`.
     #[must_use]
     pub fn icon_size(mut self, size: impl Into<String>) -> Self {
         self.icon_size = Some(size.into());
@@ -425,6 +450,7 @@ impl Callout {
         self
     }
 
+    /// PHP's `footerActionsAlignment()`.
     #[must_use]
     pub fn footer_actions_alignment(mut self, alignment: impl Into<String>) -> Self {
         self.footer_actions_alignment = Some(alignment.into());
@@ -445,6 +471,7 @@ impl Callout {
         self
     }
 
+    /// PHP's `footer()`.
     #[must_use]
     pub fn footer(mut self, content: impl Into<Slot>) -> Self {
         self.footer = content.into();
@@ -517,6 +544,7 @@ layout_methods!(EmptyState);
 layout_component!(EmptyState);
 
 impl EmptyState {
+    /// A new component (PHP's `make()`).
     pub fn make(heading: impl Into<String>) -> Self {
         Self {
             base: LayoutBase { column_span: Some(json!("full")), ..LayoutBase::hidden_label() },
@@ -537,12 +565,14 @@ impl EmptyState {
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = icon.into();
         self
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
@@ -556,12 +586,14 @@ impl EmptyState {
         self
     }
 
+    /// PHP's `actions()`.
     #[must_use]
     pub fn actions(mut self, actions: Vec<Action>) -> Self {
         self.actions = actions;
         self
     }
 
+    /// PHP's `footer()`.
     #[must_use]
     pub fn footer(mut self, content: impl Into<Slot>) -> Self {
         self.footer = content.into();
@@ -598,6 +630,7 @@ layout_methods!(UnorderedList);
 layout_component!(UnorderedList);
 
 impl UnorderedList {
+    /// A new component (PHP's `make()`).
     pub fn make(items: Vec<Box<dyn Component>>) -> Self {
         Self { base: LayoutBase { components: items, ..LayoutBase::hidden_label() }, size: None }
     }
@@ -632,6 +665,7 @@ layout_methods!(Placeholder);
 layout_component!(Placeholder);
 
 impl Placeholder {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         let name = name.into();
         let label = crate::support::label_from_name(&name, false);
@@ -646,6 +680,7 @@ impl Placeholder {
         self
     }
 
+    /// PHP's `helperText()`.
     #[must_use]
     pub fn helper_text(mut self, text: impl Into<String>) -> Self {
         self.helper_text = Some(text.into());
@@ -682,6 +717,7 @@ impl View {
         Self { base: LayoutBase { meta, ..LayoutBase::hidden_label() }, component, props: None }
     }
 
+    /// PHP's `props()`.
     #[must_use]
     pub fn props(mut self, props: Value) -> Self {
         self.props = Some(props);
@@ -710,6 +746,7 @@ layout_methods!(Actions);
 layout_component!(Actions);
 
 impl Actions {
+    /// A new component (PHP's `make()`).
     pub fn make(actions: Vec<Action>) -> Self {
         Self { base: LayoutBase::hidden_label(), actions, alignment: None, vertical_alignment: None, full_width: false }
     }
@@ -721,26 +758,31 @@ impl Actions {
         self
     }
 
+    /// PHP's `alignStart()`.
     #[must_use]
     pub fn align_start(self) -> Self {
         self.alignment("start")
     }
 
+    /// PHP's `alignCenter()`.
     #[must_use]
     pub fn align_center(self) -> Self {
         self.alignment("center")
     }
 
+    /// PHP's `alignEnd()`.
     #[must_use]
     pub fn align_end(self) -> Self {
         self.alignment("end")
     }
 
+    /// PHP's `alignBetween()`.
     #[must_use]
     pub fn align_between(self) -> Self {
         self.alignment("between")
     }
 
+    /// PHP's `alignJustify()`.
     #[must_use]
     pub fn align_justify(self) -> Self {
         self.alignment("justify")
@@ -753,6 +795,7 @@ impl Actions {
         self
     }
 
+    /// PHP's `fullWidth()`.
     #[must_use]
     pub fn full_width(mut self) -> Self {
         self.full_width = true;
@@ -825,16 +868,19 @@ macro_rules! flex_methods {
                 self
             }
 
+            /// PHP's `verticallyAlignStart()`.
             #[must_use]
             pub fn vertically_align_start(self) -> Self {
                 self.vertical_alignment("start")
             }
 
+            /// PHP's `verticallyAlignCenter()`.
             #[must_use]
             pub fn vertically_align_center(self) -> Self {
                 self.vertical_alignment("center")
             }
 
+            /// PHP's `verticallyAlignEnd()`.
             #[must_use]
             pub fn vertically_align_end(self) -> Self {
                 self.vertical_alignment("end")
@@ -847,36 +893,43 @@ macro_rules! flex_methods {
                 self
             }
 
+            /// PHP's `alignStart()`.
             #[must_use]
             pub fn align_start(self) -> Self {
                 self.alignment("start")
             }
 
+            /// PHP's `alignCenter()`.
             #[must_use]
             pub fn align_center(self) -> Self {
                 self.alignment("center")
             }
 
+            /// PHP's `alignEnd()`.
             #[must_use]
             pub fn align_end(self) -> Self {
                 self.alignment("end")
             }
 
+            /// PHP's `alignBetween()`.
             #[must_use]
             pub fn align_between(self) -> Self {
                 self.alignment("between")
             }
 
+            /// PHP's `alignJustify()`.
             #[must_use]
             pub fn align_justify(self) -> Self {
                 self.alignment("justify")
             }
 
+            /// PHP's `alignLeft()`.
             #[must_use]
             pub fn align_left(self) -> Self {
                 self.alignment("start")
             }
 
+            /// PHP's `alignRight()`.
             #[must_use]
             pub fn align_right(self) -> Self {
                 self.alignment("end")
@@ -892,6 +945,7 @@ macro_rules! flex_methods {
 flex_methods!(Flex);
 
 impl Flex {
+    /// A new component (PHP's `make()`).
     pub fn make(components: Vec<Box<dyn Component>>) -> Self {
         Self { base: LayoutBase { components, column_span: Some(json!("full")), ..LayoutBase::hidden_label() }, from: "default".into(), vertical_alignment: None, alignment: None }
     }
@@ -915,6 +969,7 @@ layout_component!(Split);
 flex_methods!(Split);
 
 impl Split {
+    /// A new component (PHP's `make()`).
     pub fn make(components: Vec<Box<dyn Component>>) -> Self {
         Self { base: LayoutBase { components, column_span: Some(json!("full")), ..LayoutBase::hidden_label() }, from: "default".into(), vertical_alignment: None, alignment: None }
     }
@@ -943,6 +998,7 @@ impl EmbeddedSchema {
         Self { base: LayoutBase { label: Some(crate::support::label_from_name(&name, false)), ..LayoutBase::default() }, name }
     }
 
+    /// PHP's `name()`.
     pub fn name(&self) -> &str {
         &self.name
     }
@@ -961,6 +1017,7 @@ layout_methods!(EmbeddedTable);
 layout_component!(EmbeddedTable);
 
 impl EmbeddedTable {
+    /// A new component (PHP's `make()`).
     pub fn make() -> Self {
         Self { base: LayoutBase::default() }
     }
@@ -979,6 +1036,7 @@ layout_methods!(EmbeddedRelationManagers);
 layout_component!(EmbeddedRelationManagers);
 
 impl EmbeddedRelationManagers {
+    /// A new component (PHP's `make()`).
     pub fn make() -> Self {
         Self { base: LayoutBase::default() }
     }

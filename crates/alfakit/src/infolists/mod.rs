@@ -22,11 +22,14 @@ use crate::scope::Scope;
 /// A record's infolist: entries (and layout) in a grid, shown on its view page.
 #[derive(Default)]
 pub struct Infolist {
+    /// `components`.
     pub components: Vec<Box<dyn Component>>,
+    /// `columns`.
     pub columns: Option<Value>,
 }
 
 impl Infolist {
+    /// An empty one.
     pub fn new() -> Self {
         Self::default()
     }
@@ -43,6 +46,42 @@ impl Infolist {
     pub fn columns(mut self, columns: impl Into<Value>) -> Self {
         self.columns = Some(columns.into());
         self
+    }
+
+    /// The relationships the entries read (`category` for `category.name`, and repeatable
+    /// entries' names), for the data source to load with the record.
+    pub fn relations(&self, scope: &Scope) -> Vec<String> {
+        fn collect(node: &Value, found: &mut Vec<String>) {
+            let name = node.get("name").and_then(Value::as_str);
+            let repeatable = node.get("type").and_then(Value::as_str) == Some("RepeatableEntry");
+
+            if let Some(name) = name {
+                let relation = match name.split_once('.') {
+                    Some((relation, _)) => Some(relation),
+                    None if repeatable => Some(name),
+                    None => None,
+                };
+
+                if let Some(relation) = relation.filter(|relation| !found.iter().any(|existing| existing == relation)) {
+                    found.push(relation.to_owned());
+                }
+            }
+
+            for child in node.get("schema").and_then(Value::as_array).into_iter().flatten() {
+                collect(child, found);
+            }
+        }
+
+        let mut bare = scope.clone();
+        bare.record = None;
+
+        let mut found = Vec::new();
+
+        for node in component::schemas(&self.components, &bare) {
+            collect(&node, &mut found);
+        }
+
+        found
     }
 
     /// The infolist block of a page (`InfolistBlock` in the schema contract).

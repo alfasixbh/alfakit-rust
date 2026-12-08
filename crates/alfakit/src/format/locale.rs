@@ -4,9 +4,13 @@
 
 /// A locale's number, money and date conventions.
 pub struct LocaleData {
+    /// The locale code.
     pub name: &'static str,
+    /// The decimal separator.
     pub decimal: &'static str,
+    /// The thousands separator.
     pub group: &'static str,
+    /// The minus sign.
     pub minus: &'static str,
     /// Groups of 2 after the first 3 (`12,34,567`).
     pub indian_grouping: bool,
@@ -18,8 +22,9 @@ pub struct LocaleData {
     pub symbols: &'static [(&'static str, &'static str)],
     /// "and :count more" for limited lists.
     pub more: &'static str,
-    /// `key_value.key` / `key_value.value`.
+    /// The key column's default heading (`forms.key_value.key`).
     pub key_label: &'static str,
+    /// The value column's default heading.
     pub value_label: &'static str,
 }
 

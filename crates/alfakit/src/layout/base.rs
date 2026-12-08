@@ -12,27 +12,49 @@ use crate::scope::{Operation, Scope};
 /// The shared options of a schema component.
 #[derive(Default)]
 pub struct LayoutBase {
+    /// `key`.
     pub key: Option<String>,
+    /// `id`.
     pub id: Option<String>,
+    /// `label`.
     pub label: Option<String>,
+    /// `labelHidden`.
     pub label_hidden: bool,
+    /// `typeOverride`.
     pub type_override: Option<String>,
+    /// `disabled`.
     pub disabled: Flag,
+    /// `disabledOn`.
     pub disabled_on: Vec<Operation>,
+    /// `hidden`.
     pub hidden: Flag,
+    /// `visibleOn`.
     pub visible_on: Option<Vec<Operation>>,
+    /// `hiddenOn`.
     pub hidden_on: Vec<Operation>,
+    /// `columns`.
     pub columns: Option<Value>,
+    /// `columnSpan`.
     pub column_span: Option<Value>,
+    /// `columnStart`.
     pub column_start: Option<Value>,
+    /// `columnOrder`.
     pub column_order: Option<Value>,
+    /// `grow`.
     pub grow: Option<bool>,
+    /// `extraAttributes`.
     pub extra_attributes: Map<String, Value>,
+    /// `meta`.
     pub meta: Map<String, Value>,
+    /// `dense`.
     pub dense: bool,
+    /// `noGap`.
     pub no_gap: bool,
+    /// `inlineLabel`.
     pub inline_label: Option<bool>,
+    /// `exposeContext`.
     pub expose_context: Option<(Vec<String>, Option<Value>)>,
+    /// `components`.
     pub components: Vec<Box<dyn Component>>,
     /// `statePath()` (or a `relationship()` name): children nest their state under it.
     pub state_path: Option<String>,
@@ -275,12 +297,14 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `label()`.
             #[must_use]
             pub fn label(mut self, label: impl Into<String>) -> Self {
                 self.base.label = Some(label.into());
                 self
             }
 
+            /// PHP's `hiddenLabel()`.
             #[must_use]
             pub fn hidden_label(mut self) -> Self {
                 self.base.label_hidden = true;
@@ -294,36 +318,42 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `disabled()`.
             #[must_use]
             pub fn disabled(mut self) -> Self {
                 self.base.disabled = true.into();
                 self
             }
 
+            /// PHP's `disabledWhen()`.
             #[must_use]
             pub fn disabled_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.disabled = condition.into();
                 self
             }
 
+            /// PHP's `disabledOn()`.
             #[must_use]
             pub fn disabled_on(mut self, operations: impl IntoIterator<Item = $crate::Operation>) -> Self {
                 self.base.disabled_on = operations.into_iter().collect();
                 self
             }
 
+            /// PHP's `hidden()`.
             #[must_use]
             pub fn hidden(mut self) -> Self {
                 self.base.hidden = true.into();
                 self
             }
 
+            /// PHP's `hiddenWhen()`.
             #[must_use]
             pub fn hidden_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.hidden = condition.into();
                 self
             }
 
+            /// PHP's `visibleWhen()`.
             #[must_use]
             pub fn visible_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.hidden = (move |scope: &$crate::Scope| !condition(scope)).into();
@@ -337,6 +367,7 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `hiddenOn()`.
             #[must_use]
             pub fn hidden_on(mut self, operations: impl IntoIterator<Item = $crate::Operation>) -> Self {
                 self.base.hidden_on = operations.into_iter().collect();
@@ -358,11 +389,13 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `columnSpanFull()`.
             #[must_use]
             pub fn column_span_full(self) -> Self {
                 self.column_span("full")
             }
 
+            /// PHP's `columnStart()`.
             #[must_use]
             pub fn column_start(mut self, start: impl Into<serde_json::Value>) -> Self {
                 self.base.column_start = Some(start.into());
@@ -392,6 +425,7 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `meta()`.
             #[must_use]
             pub fn meta(mut self, meta: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(meta) = meta {
@@ -400,6 +434,7 @@ macro_rules! layout_methods {
                 self
             }
 
+            /// PHP's `dense()`.
             #[must_use]
             pub fn dense(mut self) -> Self {
                 self.base.dense = true;

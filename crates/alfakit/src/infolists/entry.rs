@@ -24,6 +24,7 @@ pub struct Item<'a> {
     pub record: Option<&'a Record>,
     /// For a relationship list (`tags.name`): the related record this item comes from.
     pub related: Option<&'a Value>,
+    /// `scope`.
     pub scope: &'a Scope,
 }
 
@@ -33,11 +34,14 @@ pub type ItemFn = Arc<dyn Fn(&Item<'_>) -> Option<String> + Send + Sync>;
 /// A string option: fixed, or per item.
 #[derive(Clone)]
 pub enum Dynamic {
+    /// The same value for every item.
     Fixed(String),
+    /// Computed per item (or once for the whole state).
     Using(ItemFn),
 }
 
 impl Dynamic {
+    /// PHP's `using()`.
     pub fn using(callback: impl Fn(&Item<'_>) -> Option<String> + Send + Sync + 'static) -> Self {
         Self::Using(Arc::new(callback))
     }
@@ -63,27 +67,45 @@ pub(crate) enum StateSource {
 
 /// The shared options of an entry.
 pub struct EntryBase {
+    /// `base`.
     pub base: LayoutBase,
+    /// `name`.
     pub name: String,
     pub(crate) state: Option<StateSource>,
+    /// `default`.
     pub default: Option<Value>,
+    /// `url`.
     pub url: Option<Dynamic>,
+    /// `openUrlInNewTab`.
     pub open_url_in_new_tab: bool,
+    /// `tooltip`.
     pub tooltip: Option<String>,
+    /// `helperText`.
     pub helper_text: Option<Content>,
+    /// `hint`.
     pub hint: Option<Content>,
+    /// `hintIcon`.
     pub hint_icon: Option<String>,
+    /// `hintColor`.
     pub hint_color: Option<String>,
+    /// `placeholder`.
     pub placeholder: Option<String>,
+    /// `extraEntryWrapperAttributes`.
     pub extra_entry_wrapper_attributes: Map<String, Value>,
+    /// `alignment`.
     pub alignment: Option<String>,
+    /// `slots`.
     pub slots: Vec<(&'static str, Slot, Option<String>)>,
+    /// `hintActions`.
     pub hint_actions: Vec<Action>,
+    /// `prefixActions`.
     pub prefix_actions: Vec<Action>,
+    /// `suffixActions`.
     pub suffix_actions: Vec<Action>,
 }
 
 impl EntryBase {
+    /// An empty one.
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             base: LayoutBase::default(),
@@ -373,12 +395,14 @@ pub(crate) fn related_items(record: &Record, name: &str) -> Option<Vec<(Value, O
 macro_rules! entry_methods {
     ($type:ty) => {
         impl $type {
+            /// PHP's `label()`.
             #[must_use]
             pub fn label(mut self, label: impl Into<String>) -> Self {
                 self.entry.base.label = Some(label.into());
                 self
             }
 
+            /// PHP's `hiddenLabel()`.
             #[must_use]
             pub fn hidden_label(mut self) -> Self {
                 self.entry.base.label_hidden = true;
@@ -392,12 +416,14 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `id()`.
             #[must_use]
             pub fn id(mut self, id: impl Into<String>) -> Self {
                 self.entry.base.id = Some(id.into());
                 self
             }
 
+            /// PHP's `meta()`.
             #[must_use]
             pub fn meta(mut self, meta: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(meta) = meta {
@@ -413,36 +439,42 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `hidden()`.
             #[must_use]
             pub fn hidden(mut self) -> Self {
                 self.entry.base.hidden = true.into();
                 self
             }
 
+            /// PHP's `hiddenWhen()`.
             #[must_use]
             pub fn hidden_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.entry.base.hidden = condition.into();
                 self
             }
 
+            /// PHP's `visibleWhen()`.
             #[must_use]
             pub fn visible_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.entry.base.hidden = (move |scope: &$crate::Scope| !condition(scope)).into();
                 self
             }
 
+            /// PHP's `visibleOn()`.
             #[must_use]
             pub fn visible_on(mut self, operations: impl IntoIterator<Item = $crate::Operation>) -> Self {
                 self.entry.base.visible_on = Some(operations.into_iter().collect());
                 self
             }
 
+            /// PHP's `hiddenOn()`.
             #[must_use]
             pub fn hidden_on(mut self, operations: impl IntoIterator<Item = $crate::Operation>) -> Self {
                 self.entry.base.hidden_on = operations.into_iter().collect();
                 self
             }
 
+            /// PHP's `disabled()`.
             #[must_use]
             pub fn disabled(mut self) -> Self {
                 self.entry.base.disabled = true.into();
@@ -456,23 +488,27 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `columnSpanFull()`.
             #[must_use]
             pub fn column_span_full(self) -> Self {
                 self.column_span("full")
             }
 
+            /// PHP's `columnStart()`.
             #[must_use]
             pub fn column_start(mut self, start: impl Into<serde_json::Value>) -> Self {
                 self.entry.base.column_start = Some(start.into());
                 self
             }
 
+            /// PHP's `columnOrder()`.
             #[must_use]
             pub fn column_order(mut self, order: impl Into<serde_json::Value>) -> Self {
                 self.entry.base.column_order = Some(order.into());
                 self
             }
 
+            /// PHP's `extraAttributes()`.
             #[must_use]
             pub fn extra_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
@@ -530,12 +566,14 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `openUrlInNewTab()`.
             #[must_use]
             pub fn open_url_in_new_tab(mut self) -> Self {
                 self.entry.open_url_in_new_tab = true;
                 self
             }
 
+            /// PHP's `tooltip()`.
             #[must_use]
             pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
                 self.entry.tooltip = Some(tooltip.into());
@@ -549,36 +587,42 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `hint()`.
             #[must_use]
             pub fn hint(mut self, hint: impl Into<$crate::html::Content>) -> Self {
                 self.entry.hint = Some(hint.into());
                 self
             }
 
+            /// PHP's `hintIcon()`.
             #[must_use]
             pub fn hint_icon(mut self, icon: impl Into<String>) -> Self {
                 self.entry.hint_icon = Some(icon.into());
                 self
             }
 
+            /// PHP's `hintColor()`.
             #[must_use]
             pub fn hint_color(mut self, color: impl Into<String>) -> Self {
                 self.entry.hint_color = Some(color.into());
                 self
             }
 
+            /// PHP's `hintAction()`.
             #[must_use]
             pub fn hint_action(mut self, action: $crate::actions::Action) -> Self {
                 self.entry.hint_actions.push(action);
                 self
             }
 
+            /// PHP's `prefixAction()`.
             #[must_use]
             pub fn prefix_action(mut self, action: $crate::actions::Action) -> Self {
                 self.entry.prefix_actions.push(action);
                 self
             }
 
+            /// PHP's `suffixAction()`.
             #[must_use]
             pub fn suffix_action(mut self, action: $crate::actions::Action) -> Self {
                 self.entry.suffix_actions.push(action);
@@ -610,21 +654,25 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `alignStart()`.
             #[must_use]
             pub fn align_start(self) -> Self {
                 self.alignment("start")
             }
 
+            /// PHP's `alignCenter()`.
             #[must_use]
             pub fn align_center(self) -> Self {
                 self.alignment("center")
             }
 
+            /// PHP's `alignEnd()`.
             #[must_use]
             pub fn align_end(self) -> Self {
                 self.alignment("end")
             }
 
+            /// PHP's `alignJustify()`.
             #[must_use]
             pub fn align_justify(self) -> Self {
                 self.alignment("justify")
@@ -641,41 +689,49 @@ macro_rules! entry_methods {
                 self
             }
 
+            /// PHP's `aboveLabel()`.
             #[must_use]
             pub fn above_label(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("aboveLabel", content, None)
             }
 
+            /// PHP's `beforeLabel()`.
             #[must_use]
             pub fn before_label(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("beforeLabel", content, None)
             }
 
+            /// PHP's `afterLabel()`.
             #[must_use]
             pub fn after_label(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("afterLabel", content, None)
             }
 
+            /// PHP's `belowLabel()`.
             #[must_use]
             pub fn below_label(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("belowLabel", content, None)
             }
 
+            /// PHP's `aboveContent()`.
             #[must_use]
             pub fn above_content(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("aboveContent", content, None)
             }
 
+            /// PHP's `beforeContent()`.
             #[must_use]
             pub fn before_content(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("beforeContent", content, None)
             }
 
+            /// PHP's `afterContent()`.
             #[must_use]
             pub fn after_content(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("afterContent", content, None)
             }
 
+            /// PHP's `belowContent()`.
             #[must_use]
             pub fn below_content(self, content: impl Into<$crate::layout::Slot>) -> Self {
                 self.slot("belowContent", content, None)

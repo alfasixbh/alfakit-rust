@@ -14,10 +14,12 @@ use std::fmt;
 pub struct HtmlString(pub String);
 
 impl HtmlString {
+    /// An empty one.
     pub fn new(html: impl Into<String>) -> Self {
         Self(html.into())
     }
 
+    /// PHP's `asStr()`.
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -32,7 +34,9 @@ impl fmt::Display for HtmlString {
 /// Text or trusted markup, for options that accept both (`string|Htmlable` in PHP).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Content {
+    /// Text: escaped where PHP uses `Html::from()`.
     Text(String),
+    /// Trusted markup.
     Html(HtmlString),
 }
 
@@ -55,6 +59,7 @@ impl Content {
         }
     }
 
+    /// PHP's `isHtml()`.
     pub fn is_html(&self) -> bool {
         matches!(self, Self::Html(_))
     }
@@ -252,7 +257,9 @@ fn is_safe_url(url: &str, schemes: &[&str]) -> bool {
 
     let probe: String = probe.chars().filter(|character| !is_ignored_in_scheme(*character)).collect();
 
-    if probe.len() >= 2 && probe[..2].chars().all(|character| character == '/' || character == '\\') {
+    let mut leading = probe.chars();
+
+    if matches!(leading.next(), Some('/' | '\\')) && matches!(leading.next(), Some('/' | '\\')) {
         return schemes.contains(&"https") || schemes.contains(&"http");
     }
 
@@ -762,5 +769,7 @@ mod tests {
         assert_eq!(sanitize_url("data:text/html,<b>x</b>"), None);
         assert_eq!(sanitize_url("x?y:z").as_deref(), Some("x?y:z"));
         assert_eq!(sanitize_url("   "), None);
+        assert_eq!(sanitize_url("日本/ページ").as_deref(), Some("日本/ページ"));
+        assert_eq!(sanitize_url("😀:x"), None);
     }
 }

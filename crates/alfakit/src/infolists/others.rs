@@ -35,6 +35,7 @@ pub struct IconEntry {
 entry_methods!(IconEntry);
 
 impl IconEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), boolean: false, true_icon: None, false_icon: None, true_color: None, false_color: None, icon: None, color: None, size: None, enum_cases: None }
     }
@@ -46,36 +47,42 @@ impl IconEntry {
         self
     }
 
+    /// PHP's `trueIcon()`.
     #[must_use]
     pub fn true_icon(mut self, icon: impl Into<String>) -> Self {
         self.true_icon = Some(icon.into());
         self
     }
 
+    /// PHP's `falseIcon()`.
     #[must_use]
     pub fn false_icon(mut self, icon: impl Into<String>) -> Self {
         self.false_icon = Some(icon.into());
         self
     }
 
+    /// PHP's `trueColor()`.
     #[must_use]
     pub fn true_color(mut self, color: impl Into<String>) -> Self {
         self.true_color = Some(color.into());
         self
     }
 
+    /// PHP's `falseColor()`.
     #[must_use]
     pub fn false_color(mut self, color: impl Into<String>) -> Self {
         self.false_color = Some(color.into());
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<Dynamic>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<Dynamic>) -> Self {
         self.color = Some(color.into());
@@ -156,6 +163,7 @@ pub struct ImageEntry {
 entry_methods!(ImageEntry);
 
 impl ImageEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             entry: EntryBase::new(name),
@@ -193,12 +201,14 @@ impl ImageEntry {
         self
     }
 
+    /// PHP's `circular()`.
     #[must_use]
     pub fn circular(mut self) -> Self {
         self.circular = true;
         self
     }
 
+    /// PHP's `square()`.
     #[must_use]
     pub fn square(mut self) -> Self {
         self.square = true;
@@ -212,12 +222,14 @@ impl ImageEntry {
         self
     }
 
+    /// PHP's `imageHeight()`.
     #[must_use]
     pub fn image_height(mut self, height: impl Into<Value>) -> Self {
         self.height = Some(height.into());
         self
     }
 
+    /// PHP's `imageWidth()`.
     #[must_use]
     pub fn image_width(mut self, width: impl Into<Value>) -> Self {
         self.width = Some(width.into());
@@ -267,6 +279,7 @@ impl ImageEntry {
         self
     }
 
+    /// PHP's `alt()`.
     #[must_use]
     pub fn alt(mut self, alt: impl Into<String>) -> Self {
         self.alt = Some(alt.into());
@@ -416,28 +429,33 @@ pub fn sanitize_css_color(color: &Value) -> Option<String> {
 }
 
 impl ColorEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), size: None, copyable: false, copy_message: None, copy_message_duration: None }
     }
 
+    /// PHP's `size()`.
     #[must_use]
     pub fn size(mut self, size: impl Into<String>) -> Self {
         self.size = Some(size.into());
         self
     }
 
+    /// PHP's `copyable()`.
     #[must_use]
     pub fn copyable(mut self) -> Self {
         self.copyable = true;
         self
     }
 
+    /// PHP's `copyMessage()`.
     #[must_use]
     pub fn copy_message(mut self, message: impl Into<String>) -> Self {
         self.copy_message = Some(message.into());
         self
     }
 
+    /// PHP's `copyMessageDuration()`.
     #[must_use]
     pub fn copy_message_duration(mut self, milliseconds: u64) -> Self {
         self.copy_message_duration = Some(milliseconds);
@@ -478,16 +496,19 @@ pub struct KeyValueEntry {
 entry_methods!(KeyValueEntry);
 
 impl KeyValueEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), key_label: None, value_label: None }
     }
 
+    /// PHP's `keyLabel()`.
     #[must_use]
     pub fn key_label(mut self, label: impl Into<String>) -> Self {
         self.key_label = Some(label.into());
         self
     }
 
+    /// PHP's `valueLabel()`.
     #[must_use]
     pub fn value_label(mut self, label: impl Into<String>) -> Self {
         self.value_label = Some(label.into());
@@ -527,6 +548,7 @@ pub struct CodeEntry {
 entry_methods!(CodeEntry);
 
 impl CodeEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), grammar: None, light_theme: None, dark_theme: None, copyable: false, copy_message: None, copy_message_duration: None, pretty_json: true }
     }
@@ -538,30 +560,35 @@ impl CodeEntry {
         self
     }
 
+    /// PHP's `lightTheme()`.
     #[must_use]
     pub fn light_theme(mut self, theme: impl Into<String>) -> Self {
         self.light_theme = Some(theme.into());
         self
     }
 
+    /// PHP's `darkTheme()`.
     #[must_use]
     pub fn dark_theme(mut self, theme: impl Into<String>) -> Self {
         self.dark_theme = Some(theme.into());
         self
     }
 
+    /// PHP's `copyable()`.
     #[must_use]
     pub fn copyable(mut self) -> Self {
         self.copyable = true;
         self
     }
 
+    /// PHP's `copyMessage()`.
     #[must_use]
     pub fn copy_message(mut self, message: impl Into<String>) -> Self {
         self.copy_message = Some(message.into());
         self
     }
 
+    /// PHP's `copyMessageDuration()`.
     #[must_use]
     pub fn copy_message_duration(mut self, milliseconds: u64) -> Self {
         self.copy_message_duration = Some(milliseconds);
@@ -653,6 +680,7 @@ pub struct ViewEntry {
 entry_methods!(ViewEntry);
 
 impl ViewEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), component: None, props: None }
     }
@@ -664,6 +692,7 @@ impl ViewEntry {
         self
     }
 
+    /// PHP's `props()`.
     #[must_use]
     pub fn props(mut self, props: Value) -> Self {
         self.props = Some(props);

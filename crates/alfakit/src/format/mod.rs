@@ -33,10 +33,12 @@ impl Default for Formatting {
 }
 
 impl Formatting {
+    /// PHP's `now()`.
     pub fn now(&self) -> Timestamp {
         self.now.unwrap_or_else(Timestamp::now)
     }
 
+    /// PHP's `localeData()`.
     pub fn locale_data(&self) -> &'static LocaleData {
         LocaleData::get(&self.locale)
     }
@@ -46,6 +48,7 @@ impl Formatting {
         timezone(&self.timezone)
     }
 
+    /// PHP's `storageTimezone()`.
     pub fn storage_timezone(&self) -> TimeZone {
         timezone(&self.app_timezone)
     }

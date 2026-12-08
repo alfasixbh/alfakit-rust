@@ -11,7 +11,9 @@ use crate::scope::Scope;
 
 /// One item of a slot.
 pub enum SlotItem {
+    /// A component, keyed `{owner}::{slot}.{index}`.
     Component(Box<dyn Component>),
+    /// An action.
     Action(Action),
 }
 
@@ -38,6 +40,7 @@ impl Slot {
         Self(actions.into_iter().map(SlotItem::Action).collect())
     }
 
+    /// PHP's `isEmpty()`.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }

@@ -19,6 +19,7 @@ pub struct TableColumn {
 }
 
 impl TableColumn {
+    /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
         Self { label: label.into(), width: None, alignment: None }
     }
@@ -49,6 +50,7 @@ pub struct RepeatableEntry {
 entry_methods!(RepeatableEntry);
 
 impl RepeatableEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self { entry: EntryBase::new(name), contained: true, grid: None, table: Vec::new() }
     }

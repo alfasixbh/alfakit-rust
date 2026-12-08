@@ -29,6 +29,7 @@ impl Tabs {
         tabs
     }
 
+    /// PHP's `untitled()`.
     pub fn untitled() -> Self {
         Self {
             base: LayoutBase { column_span: Some(json!("full")), ..LayoutBase::default() },
@@ -42,6 +43,7 @@ impl Tabs {
         }
     }
 
+    /// PHP's `tabs()`.
     #[must_use]
     pub fn tabs(mut self, tabs: Vec<Tab>) -> Self {
         self.tabs = tabs;
@@ -55,12 +57,14 @@ impl Tabs {
         self
     }
 
+    /// PHP's `contained()`.
     #[must_use]
     pub fn contained(mut self) -> Self {
         self.contained = true;
         self
     }
 
+    /// PHP's `vertical()`.
     #[must_use]
     pub fn vertical(mut self) -> Self {
         self.vertical = true;
@@ -173,6 +177,7 @@ container_methods!(Tab);
 state_path_methods!(Tab);
 
 impl Tab {
+    /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
         Self {
             base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), ..LayoutBase::default() },
@@ -184,6 +189,7 @@ impl Tab {
         }
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -204,12 +210,14 @@ impl Tab {
         self
     }
 
+    /// PHP's `badgeColor()`.
     #[must_use]
     pub fn badge_color(mut self, color: impl Into<String>) -> Self {
         self.badge_color = Some(color.into());
         self
     }
 
+    /// PHP's `badgeTooltip()`.
     #[must_use]
     pub fn badge_tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.badge_tooltip = Some(tooltip.into()).filter(|tooltip| !tooltip.is_empty());

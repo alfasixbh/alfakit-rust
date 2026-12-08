@@ -78,6 +78,7 @@ state_path_methods!(Group);
 layout_component!(Group);
 
 impl Group {
+    /// A new component (PHP's `make()`).
     pub fn make(components: Vec<Box<dyn Component>>) -> Self {
         Self { base: LayoutBase { components, ..LayoutBase::hidden_label() } }
     }
@@ -126,6 +127,7 @@ state_path_methods!(Fieldset);
 layout_component!(Fieldset);
 
 impl Fieldset {
+    /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
         Self {
             base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), column_span: Some(json!("full")), ..LayoutBase::default() },
@@ -159,6 +161,7 @@ container_methods!(FusedGroup);
 layout_component!(FusedGroup);
 
 impl FusedGroup {
+    /// A new component (PHP's `make()`).
     pub fn make(components: Vec<Box<dyn Component>>) -> Self {
         Self { base: LayoutBase { components, ..LayoutBase::default() } }
     }
@@ -225,6 +228,7 @@ impl Section {
         }
     }
 
+    /// PHP's `heading()`.
     #[must_use]
     pub fn heading(mut self, heading: impl Into<Content>) -> Self {
         self.base.label = Some(heading.into().raw());
@@ -232,6 +236,7 @@ impl Section {
         self
     }
 
+    /// PHP's `description()`.
     #[must_use]
     pub fn description(mut self, description: impl Into<Content>) -> Self {
         self.description = Some(description.into());
@@ -245,6 +250,7 @@ impl Section {
         self
     }
 
+    /// PHP's `collapsible()`.
     #[must_use]
     pub fn collapsible(mut self) -> Self {
         self.collapsible = true;
@@ -267,6 +273,7 @@ impl Section {
         self
     }
 
+    /// PHP's `compact()`.
     #[must_use]
     pub fn compact(mut self) -> Self {
         self.compact = true;
@@ -280,6 +287,7 @@ impl Section {
         self
     }
 
+    /// PHP's `secondary()`.
     #[must_use]
     pub fn secondary(mut self) -> Self {
         self.secondary = true;
@@ -293,12 +301,14 @@ impl Section {
         self
     }
 
+    /// PHP's `headerActions()`.
     #[must_use]
     pub fn header_actions(mut self, actions: Vec<Action>) -> Self {
         self.header_actions = actions;
         self
     }
 
+    /// PHP's `footerActions()`.
     #[must_use]
     pub fn footer_actions(mut self, actions: Vec<Action>) -> Self {
         self.footer_actions = actions;
@@ -319,6 +329,7 @@ impl Section {
         self
     }
 
+    /// PHP's `footer()`.
     #[must_use]
     pub fn footer(mut self, content: impl Into<Slot>) -> Self {
         self.footer = content.into();

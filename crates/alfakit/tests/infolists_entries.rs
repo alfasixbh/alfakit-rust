@@ -611,4 +611,5 @@ fn view_page_infolist_block_matches_php() {
     let infolist = Infolist::new().schema(schema![TextEntry::make("title"), TextEntry::make("category.name"), TextEntry::make("status").badge()]);
 
     assert_schema("ViewRecord infolist", expected, &infolist.block(&scope));
+    assert_eq!(infolist.relations(&scope), ["category"]);
 }

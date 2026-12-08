@@ -15,7 +15,9 @@ use crate::scope::Scope;
 
 /// What `format_state_using` returns: a value, or trusted markup.
 pub enum Formatted {
+    /// A value, formatted further (limits, prefix, sanitising).
     Value(Value),
+    /// Markup sent as is.
     Html(HtmlString),
 }
 
@@ -55,23 +57,30 @@ type FormatFn = Arc<dyn Fn(&Item<'_>) -> Formatted + Send + Sync>;
 /// `HasColor`, `HasIcon`): the stored value and how it is shown.
 #[derive(Clone, Debug)]
 pub struct EnumCase {
+    /// `value`.
     pub value: Value,
+    /// `label`.
     pub label: String,
+    /// `color`.
     pub color: Option<String>,
+    /// `icon`.
     pub icon: Option<String>,
 }
 
 impl EnumCase {
+    /// An empty one.
     pub fn new(value: impl Into<Value>, label: impl Into<String>) -> Self {
         Self { value: value.into(), label: label.into(), color: None, icon: None }
     }
 
+    /// PHP's `color()`.
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -157,6 +166,7 @@ pub struct TextEntry {
 entry_methods!(TextEntry);
 
 impl TextEntry {
+    /// A new component (PHP's `make()`).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             entry: EntryBase::new(name),
@@ -275,31 +285,37 @@ impl TextEntry {
         self.set_tooltip("date", Some(format.unwrap_or("M j, Y")))
     }
 
+    /// PHP's `dateTimeTooltip()`.
     #[must_use]
     pub fn date_time_tooltip(self, format: Option<&str>) -> Self {
         self.set_tooltip("date", Some(format.unwrap_or("M j, Y H:i")))
     }
 
+    /// PHP's `timeTooltip()`.
     #[must_use]
     pub fn time_tooltip(self, format: Option<&str>) -> Self {
         self.set_tooltip("date", Some(format.unwrap_or("H:i")))
     }
 
+    /// PHP's `isoDateTooltip()`.
     #[must_use]
     pub fn iso_date_tooltip(self, format: Option<&str>) -> Self {
         self.set_tooltip("iso", Some(format.unwrap_or("L")))
     }
 
+    /// PHP's `isoDateTimeTooltip()`.
     #[must_use]
     pub fn iso_date_time_tooltip(self, format: Option<&str>) -> Self {
         self.set_tooltip("iso", Some(format.unwrap_or("LLL")))
     }
 
+    /// PHP's `isoTimeTooltip()`.
     #[must_use]
     pub fn iso_time_tooltip(self, format: Option<&str>) -> Self {
         self.set_tooltip("iso", Some(format.unwrap_or("LT")))
     }
 
+    /// PHP's `sinceTooltip()`.
     #[must_use]
     pub fn since_tooltip(self) -> Self {
         self.set_tooltip("since", None)
@@ -384,12 +400,14 @@ impl TextEntry {
         self
     }
 
+    /// PHP's `prefix()`.
     #[must_use]
     pub fn prefix(mut self, prefix: impl Into<Dynamic>) -> Self {
         self.prefix = Some(prefix.into());
         self
     }
 
+    /// PHP's `suffix()`.
     #[must_use]
     pub fn suffix(mut self, suffix: impl Into<Dynamic>) -> Self {
         self.suffix = Some(suffix.into());
@@ -462,6 +480,7 @@ impl TextEntry {
         self
     }
 
+    /// PHP's `icon()`.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<Dynamic>) -> Self {
         self.icon = Some(icon.into());
@@ -475,36 +494,42 @@ impl TextEntry {
         self
     }
 
+    /// PHP's `iconColor()`.
     #[must_use]
     pub fn icon_color(mut self, color: impl Into<String>) -> Self {
         self.icon_color = Some(color.into());
         self
     }
 
+    /// PHP's `size()`.
     #[must_use]
     pub fn size(mut self, size: impl Into<String>) -> Self {
         self.size = Some(size.into());
         self
     }
 
+    /// PHP's `weight()`.
     #[must_use]
     pub fn weight(mut self, weight: impl Into<String>) -> Self {
         self.weight = Some(weight.into());
         self
     }
 
+    /// PHP's `fontFamily()`.
     #[must_use]
     pub fn font_family(mut self, family: impl Into<String>) -> Self {
         self.font_family = Some(family.into());
         self
     }
 
+    /// PHP's `lineClamp()`.
     #[must_use]
     pub fn line_clamp(mut self, lines: u32) -> Self {
         self.line_clamp = Some(lines);
         self
     }
 
+    /// PHP's `badge()`.
     #[must_use]
     pub fn badge(mut self) -> Self {
         self.badge = true;
@@ -518,18 +543,21 @@ impl TextEntry {
         self
     }
 
+    /// PHP's `copyMessage()`.
     #[must_use]
     pub fn copy_message(mut self, message: impl Into<String>) -> Self {
         self.copy_message = Some(message.into());
         self
     }
 
+    /// PHP's `copyMessageDuration()`.
     #[must_use]
     pub fn copy_message_duration(mut self, milliseconds: u64) -> Self {
         self.copy_message_duration = Some(milliseconds);
         self
     }
 
+    /// PHP's `wrap()`.
     #[must_use]
     pub fn wrap(mut self) -> Self {
         self.wrap = true;
