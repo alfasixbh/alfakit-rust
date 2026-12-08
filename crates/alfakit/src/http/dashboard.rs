@@ -31,14 +31,16 @@ pub(super) fn wants(headers: &HeaderMap, prop: &str) -> bool {
     }
 }
 
-/// The deferred `alfakitLazy` prop (on a first visit with lazy widgets) and the optional
+/// The deferred `alfakitLazy` prop (when a widget is lazy) and the optional
 /// `alfakitPoll` prop of a page's widget lists.
-fn widget_props(lists: Vec<Vec<Arc<dyn Widget>>>, ctx: &WidgetContext, headers: &HeaderMap, render: Render) -> Extra {
+fn widget_props(lists: Vec<Vec<Arc<dyn Widget>>>, ctx: &WidgetContext, headers: &HeaderMap) -> Extra {
     let mut extra = Extra::new();
     let lists = Arc::new(lists);
     let borrowed: Vec<&[Arc<dyn Widget>]> = lists.iter().map(Vec::as_slice).collect();
 
-    if render == Render::Placeholders && widgets::has_lazy(&borrowed, &ctx.scope) {
+    // Also on partial reloads: the one that loads the lazy widgets asks for this prop (a
+    // deferred prop is only resolved when asked for).
+    if widgets::has_lazy(&borrowed, &ctx.scope) {
         let (lists, ctx) = (lists.clone(), ctx.clone());
 
         extra.push((
@@ -144,7 +146,7 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
     page["token"] = json!(Context::new(&panel.id, None, PAGE, None, user.key.clone()).seal()?);
 
     let lists = board.lists().iter().map(|list| list.to_vec()).collect();
-    let extra = widget_props(lists, &ctx, headers, render);
+    let extra = widget_props(lists, &ctx, headers);
 
     super::render_with(panel, &session, &user, &super::request_url(&panel.url(""), &query), page, extra)
 }
@@ -170,7 +172,7 @@ pub(super) async fn list_widgets(scope: &Scope, headers: &HeaderMap, query: Hash
         content.push(grid);
     }
 
-    Ok((content, widget_props(vec![header, footer], &ctx, headers, render)))
+    Ok((content, widget_props(vec![header, footer], &ctx, headers)))
 }
 
 /// `POST _alfakit/actions` on the dashboard: apply or reset its filters.

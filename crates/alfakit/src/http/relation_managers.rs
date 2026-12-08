@@ -61,7 +61,8 @@ pub(super) async fn blocks(resource: &Arc<dyn Resource>, scope: &Scope, record: 
     let managers = Arc::new(managers);
     let query = Arc::new(query);
 
-    if render == Render::Placeholders && managers.iter().any(RelationManager::is_lazy) {
+    // Also on partial reloads: the one that loads the lazy managers asks for this prop.
+    if managers.iter().any(RelationManager::is_lazy) {
         let (managers, resource, scope, record, query) = (managers.clone(), resource.clone(), scope.clone(), record.clone(), query.clone());
 
         extra.push((
