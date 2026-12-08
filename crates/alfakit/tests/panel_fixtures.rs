@@ -156,10 +156,7 @@ fn login_page_matches_php() {
 
     // Guests: no navigation, user, menu, search or shortcuts.
     let shared = shared(&panel, &visit(None, "/admin/login"));
-    let mut php = expected["alfakit"].clone();
-    // The fixture panel has custom pages and resources the guest doesn't see; only their
-    // endpoints differ (global search is on there).
-    php["endpoints"] = shared["endpoints"].clone();
+    let php = expected["alfakit"].clone();
     assert_same(&shared, &php, "alfakit");
 }
 
@@ -231,4 +228,153 @@ fn panels_keep_their_own_urls() {
     assert_eq!(shared["endpoints"]["action"], "/team/_alfakit/actions");
     assert_eq!(shared["auth"]["login"], "/team/login");
     assert_eq!(shared["navigationState"], json!({ "active": ["0.0"] }));
+}
+
+/// A resource of the FxPages panel, as far as the navigation and global search see it.
+struct Stub {
+    slug: &'static str,
+    plural: &'static str,
+    label: Option<&'static str>,
+    icon: &'static str,
+    group: Option<&'static str>,
+    title: Option<&'static str>,
+}
+
+impl Resource for Stub {
+    fn slug(&self) -> &str {
+        self.slug
+    }
+
+    fn model_label(&self) -> &str {
+        self.plural
+    }
+
+    fn plural_model_label(&self) -> &str {
+        self.plural
+    }
+
+    fn navigation_label(&self) -> String {
+        self.label.map_or_else(|| alfakit::support::headline(self.plural), str::to_owned)
+    }
+
+    fn navigation_icon(&self) -> &str {
+        self.icon
+    }
+
+    fn navigation_group(&self) -> Option<&str> {
+        self.group
+    }
+
+    fn record_title_attribute(&self) -> Option<&str> {
+        self.title
+    }
+
+    fn source(&self) -> std::sync::Arc<dyn DataSource> {
+        std::sync::Arc::new(TableSource::new(self.slug))
+    }
+
+    fn form(&self, _scope: &Scope) -> Form {
+        Form::new()
+    }
+
+    fn table(&self, _scope: &Scope) -> Table {
+        Table::new()
+    }
+}
+
+struct Reports;
+
+impl Page for Reports {
+    fn slug(&self) -> &str {
+        "reports"
+    }
+
+    fn title(&self, _scope: &Scope) -> String {
+        "Reports".into()
+    }
+
+    fn navigation_icon(&self) -> Option<&str> {
+        Some("chart-bar")
+    }
+
+    fn navigation_group(&self) -> Option<&str> {
+        Some("Content")
+    }
+
+    fn navigation_sort(&self) -> i32 {
+        3
+    }
+
+    fn navigation_badge(&self, _scope: &Scope) -> Option<Value> {
+        Some(json!(4))
+    }
+}
+
+/// The signed-in `alfakit` prop of the FxPages panel (groups, sort, a page badge, the user menu
+/// with the profile link, global search and the command palette) on its profile page.
+#[test]
+fn signed_in_navigation_matches_php() {
+    let Some(fixture) = fixture("pages", "EditProfile.json") else { return };
+    let expected = case_props(&fixture, "profile page");
+    let panel = auth_panel()
+        .navigation_groups(["Content", "Settings"])
+        .navigation_items([NavigationItem::make("Settings").icon("settings").url("/admin/settings").sort(9)])
+        .page(Reports)
+        .resource(Stub { slug: "posts", plural: "posts", label: None, icon: "file-text", group: Some("Content"), title: Some("title") })
+        .resource(Stub { slug: "categories", plural: "categories", label: None, icon: "folder", group: Some("Content"), title: Some("name") })
+        .resource(Stub { slug: "tag-settings", plural: "tags", label: Some("Tag settings"), icon: "", group: Some("Settings"), title: None });
+
+    assert_same(&shared(&panel, &visit(Some(ada()), "/admin/profile")), &expected["alfakit"], "alfakit");
+}
+
+/// `panel-options/`: look, layout, languages, menus and the guest prop (generated for this port).
+#[test]
+fn panel_options_match_php() {
+    let Some(fixture) = fixture("panel-options", "PanelOptions.json") else { return };
+    let base = || Panel::<User>::new("admin").login();
+    let signed_in = visit(Some(ada()), "/admin");
+
+    let look = base()
+        .theme("alfakit")
+        .colors([("primary", "#4f46e5"), ("brand", "#0f766e")])
+        .font("Inter", FontProvider::Bunny, None)
+        .radius("0.5rem")
+        .density("compact")
+        .sidebar_variant("floating")
+        .dark_mode(true, false)
+        .default_theme_mode("dark")
+        .theme_switcher(false);
+    assert_same(&shared(&look, &signed_in), &case_props(&fixture, "look")["alfakit"], "look");
+
+    let layout = base()
+        .top_navigation(true)
+        .topbar(false)
+        .sidebar_fully_collapsible_on_desktop(true)
+        .max_content_width("7xl")
+        .simple_page_max_content_width("md")
+        .breadcrumbs(false)
+        .unsaved_changes_alerts(true)
+        .request_timeout(30)
+        .collapsible_navigation_groups(false)
+        .sidebar_width("18rem")
+        .collapsed_sidebar_width("4rem")
+        .spa(false)
+        .toast_position(ToastPosition::BottomEnd)
+        .credit(false);
+    assert_same(&shared(&layout, &signed_in), &case_props(&fixture, "layout")["alfakit"], "layout");
+
+    let locales = base().locales(["en", "ar"]).currency("EUR").timezone("Asia/Bahrain");
+    assert_same(&shared(&locales, &signed_in), &case_props(&fixture, "locales")["alfakit"], "locales");
+
+    let menu = base()
+        .user_menu_items([MenuItem::make("Docs").icon("book").url("https://alfakit.dev").open_url_in_new_tab(true)])
+        .navigation_items([NavigationItem::make("Site").icon("globe").url("https://example.com").group("Links").sort(2)])
+        .navigation_groups([NavigationGroup::make("Links").icon("link").collapsed(true)])
+        .keyboard_shortcuts(false, true);
+    let mut php = case_props(&fixture, "menu")["alfakit"].clone();
+    // PHP's `MenuItem::make()` takes a name, not a label: its schema has none.
+    php["userMenu"]["items"][0]["label"] = json!("Docs");
+    assert_same(&shared(&menu, &signed_in), &php, "menu");
+
+    assert_same(&shared(&base(), &visit(None, "/admin/login")), &case_props(&fixture, "guest")["alfakit"], "guest");
 }

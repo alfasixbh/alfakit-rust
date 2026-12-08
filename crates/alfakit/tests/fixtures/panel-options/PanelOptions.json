@@ -1,0 +1,1211 @@
+{
+    "class": "AlfaSix\\Alfakit\\Panel",
+    "cases": [
+        {
+            "name": "look",
+            "php": "$panel = fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->theme(\"alfakit\")->colors([\"primary\" => \"#4f46e5\", \"brand\" => \"#0f766e\"])->font(\"Inter\")->radius(\"0.5rem\")->density(\"compact\")->sidebarVariant(\"floating\")->darkMode(true, false)->defaultThemeMode(AlfaSix\\Alfakit\\Theming\\ThemeMode::Dark)->themeSwitcher(false)->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class]));\n$app->actingAs(fx_user());\nreturn ['request' => ['method' => 'GET', 'url' => '/admin', 'headers' => ['X-Inertia' => 'true']], 'response' => fx_capture($app->fxRequest('GET', '/admin'))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Laravel",
+                            "colors": {
+                                "primary": "#4f46e5",
+                                "primary-foreground": "oklch(0.985 0 0)",
+                                "brand": "#0f766e",
+                                "brand-foreground": "oklch(0.985 0 0)"
+                            },
+                            "colorCss": ".alfakit-color-brand{--alfakit-c:var(--alfakit-brand);--alfakit-c-foreground:var(--alfakit-brand-foreground,oklch(0.985 0 0))}",
+                            "theme": {
+                                "name": "alfakit",
+                                "attribute": "alfakit",
+                                "sidebar": "floating",
+                                "density": "compact",
+                                "radius": "0.5rem",
+                                "font": "Inter",
+                                "fontCss": "'Inter'",
+                                "headingFontCss": "'Montserrat'",
+                                "fontUrl": "https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap",
+                                    "https://fonts.bunny.net/css?family=montserrat:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "sidebar",
+                                    "nav": "pill",
+                                    "header": "banner",
+                                    "surfaces": "elevated",
+                                    "inputs": "filled",
+                                    "buttons": "pill",
+                                    "tables": "minimal",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "slots": {
+                                "footer": [
+                                    {
+                                        "type": "html",
+                                        "html": "<footer data-slot=\"credit\"><a href=\"https://alfasixbh.com\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 453\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" ><g id=\"simplified-emblem\" transform=\"translate(64 64) scale(1)\"><path d=\"M402 0 H460 L358 105 C429 101 478 145 478 208 C478 274 431 321 377 323 C357 325 343 322 335 314 C328 306 323 294 316 281 L259 174 C244 145 226 110 204 94 C185 80 162 75 140 78 C118 80 99 89 83 103 C59 122 46 148 44 176 C40 211 56 246 90 265 C126 286 171 283 205 257 C225 240 245 217 260 196 L284 239 C265 259 244 283 223 298 C180 329 113 331 65 305 C24 282 2 239 0 199 C-2 155 17 116 47 85 C87 43 132 25 174 34 C233 45 268 85 294 135 L371 277 C409 272 433 245 431 214 C430 177 405 149 369 150 C351 149 338 155 325 166 L294 111 L381 12 C387 4 392 0 402 0 Z\"/></g></g></svg><span>Developed by <strong>Alfa Six</strong></span></a></footer>"
+                                    }
+                                ]
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false,
+                                "default": "dark",
+                                "switcher": false
+                            },
+                            "sidebarCollapsibleOnDesktop": true,
+                            "breadcrumbs": true,
+                            "navigation": [
+                                {
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Dashboard",
+                                            "icon": "layout-dashboard",
+                                            "url": "http://localhost/admin"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "user": {
+                                "id": 1,
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "avatar": null
+                            },
+                            "userMenu": {
+                                "items": [],
+                                "logoutUrl": "http://localhost/admin/logout"
+                            },
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": null,
+                                "passwordReset": null
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "keyboardShortcuts": {
+                                "customizable": true
+                            },
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "USD",
+                                "timezone": "UTC",
+                                "switcher": false,
+                                "switcherPosition": "user-menu",
+                                "locales": []
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>",
+                            "navigationState": {
+                                "active": [
+                                    "0.0"
+                                ]
+                            }
+                        },
+                        "alfakitAppearance": "dark",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                            "layout": "app",
+                            "title": "Dashboard",
+                            "heading": "Dashboard",
+                            "content": [],
+                            "token": "<token#1>"
+                        }
+                    },
+                    "url": "/admin",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "onceProps": {
+                        "alfakit.theme:756dac966949659f": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:09a9cc33f1c15803": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:cfcf7afc8240476c": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "layout",
+            "php": "$panel = fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->topNavigation()->topbar(false)->sidebarFullyCollapsibleOnDesktop()->maxContentWidth(\"7xl\")->simplePageMaxContentWidth(\"md\")->breadcrumbs(false)->unsavedChangesAlerts()->requestTimeout(30)->collapsibleNavigationGroups(false)->sidebarWidth(\"18rem\")->collapsedSidebarWidth(\"4rem\")->spa(false)->toastPosition(AlfaSix\\Alfakit\\Support\\Enums\\ToastPosition::BottomEnd)->credit(false)->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class]));\n$app->actingAs(fx_user());\nreturn ['request' => ['method' => 'GET', 'url' => '/admin', 'headers' => ['X-Inertia' => 'true']], 'response' => fx_capture($app->fxRequest('GET', '/admin'))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Laravel",
+                            "theme": {
+                                "name": "neutral",
+                                "attribute": "neutral",
+                                "sidebar": "inset",
+                                "density": "comfortable",
+                                "radius": "0.625rem",
+                                "font": "Instrument Sans",
+                                "fontCss": "'Instrument Sans'",
+                                "headingFontCss": null,
+                                "fontUrl": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "topbar",
+                                    "nav": "soft",
+                                    "header": "plain",
+                                    "surfaces": "bordered",
+                                    "inputs": "outline",
+                                    "buttons": "rounded",
+                                    "tables": "lined",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false
+                            },
+                            "topbar": false,
+                            "sidebarCollapsibleOnDesktop": true,
+                            "sidebarFullyCollapsibleOnDesktop": true,
+                            "topNavigation": true,
+                            "maxContentWidth": "7xl",
+                            "breadcrumbs": false,
+                            "unsavedChangesAlerts": true,
+                            "requestTimeout": 30,
+                            "navigation": [
+                                {
+                                    "collapsible": false,
+                                    "items": [
+                                        {
+                                            "label": "Dashboard",
+                                            "icon": "layout-dashboard",
+                                            "url": "http://localhost/admin"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "user": {
+                                "id": 1,
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "avatar": null
+                            },
+                            "userMenu": {
+                                "items": [],
+                                "logoutUrl": "http://localhost/admin/logout"
+                            },
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": null,
+                                "passwordReset": null
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "toastPosition": "bottom-end",
+                            "keyboardShortcuts": {
+                                "customizable": true
+                            },
+                            "collapsibleNavigationGroups": false,
+                            "sidebarWidth": "18rem",
+                            "collapsedSidebarWidth": "4rem",
+                            "simplePageMaxContentWidth": "md",
+                            "spa": false,
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "USD",
+                                "timezone": "UTC",
+                                "switcher": false,
+                                "switcherPosition": "user-menu",
+                                "locales": []
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>",
+                            "navigationState": {
+                                "active": [
+                                    "0.0"
+                                ]
+                            }
+                        },
+                        "alfakitAppearance": "system",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                            "layout": "app",
+                            "title": "Dashboard",
+                            "heading": "Dashboard",
+                            "content": [],
+                            "token": "<token#1>"
+                        }
+                    },
+                    "url": "/admin",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "onceProps": {
+                        "alfakit.theme:544fe84b0c413c76": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:5b02c5928218397d": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:cfcf7afc8240476c": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "locales",
+            "php": "$panel = fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->locales([\"en\", \"ar\"])->currency(\"EUR\")->timezone(\"Asia/Bahrain\")->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class]));\n$app->actingAs(fx_user());\nreturn ['request' => ['method' => 'GET', 'url' => '/admin', 'headers' => ['X-Inertia' => 'true']], 'response' => fx_capture($app->fxRequest('GET', '/admin'))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Laravel",
+                            "theme": {
+                                "name": "neutral",
+                                "attribute": "neutral",
+                                "sidebar": "inset",
+                                "density": "comfortable",
+                                "radius": "0.625rem",
+                                "font": "Instrument Sans",
+                                "fontCss": "'Instrument Sans'",
+                                "headingFontCss": null,
+                                "fontUrl": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "sidebar",
+                                    "nav": "soft",
+                                    "header": "plain",
+                                    "surfaces": "bordered",
+                                    "inputs": "outline",
+                                    "buttons": "rounded",
+                                    "tables": "lined",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "slots": {
+                                "footer": [
+                                    {
+                                        "type": "html",
+                                        "html": "<footer data-slot=\"credit\"><a href=\"https://alfasixbh.com\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 453\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" ><g id=\"simplified-emblem\" transform=\"translate(64 64) scale(1)\"><path d=\"M402 0 H460 L358 105 C429 101 478 145 478 208 C478 274 431 321 377 323 C357 325 343 322 335 314 C328 306 323 294 316 281 L259 174 C244 145 226 110 204 94 C185 80 162 75 140 78 C118 80 99 89 83 103 C59 122 46 148 44 176 C40 211 56 246 90 265 C126 286 171 283 205 257 C225 240 245 217 260 196 L284 239 C265 259 244 283 223 298 C180 329 113 331 65 305 C24 282 2 239 0 199 C-2 155 17 116 47 85 C87 43 132 25 174 34 C233 45 268 85 294 135 L371 277 C409 272 433 245 431 214 C430 177 405 149 369 150 C351 149 338 155 325 166 L294 111 L381 12 C387 4 392 0 402 0 Z\"/></g></g></svg><span>Developed by <strong>Alfa Six</strong></span></a></footer>"
+                                    }
+                                ]
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false
+                            },
+                            "sidebarCollapsibleOnDesktop": true,
+                            "breadcrumbs": true,
+                            "navigation": [
+                                {
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Dashboard",
+                                            "icon": "layout-dashboard",
+                                            "url": "http://localhost/admin"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "user": {
+                                "id": 1,
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "avatar": null
+                            },
+                            "userMenu": {
+                                "items": [],
+                                "logoutUrl": "http://localhost/admin/logout"
+                            },
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": null,
+                                "passwordReset": null
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "keyboardShortcuts": {
+                                "customizable": true
+                            },
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "EUR",
+                                "timezone": "Asia/Bahrain",
+                                "switcher": true,
+                                "switcherPosition": "user-menu",
+                                "locales": [
+                                    {
+                                        "code": "en",
+                                        "tag": "en",
+                                        "label": "English",
+                                        "direction": "ltr"
+                                    },
+                                    {
+                                        "code": "ar",
+                                        "tag": "ar",
+                                        "label": "العربية",
+                                        "direction": "rtl"
+                                    }
+                                ]
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>",
+                            "navigationState": {
+                                "active": [
+                                    "0.0"
+                                ]
+                            }
+                        },
+                        "alfakitAppearance": "system",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                            "layout": "app",
+                            "title": "Dashboard",
+                            "heading": "Dashboard",
+                            "content": [],
+                            "token": "<token#1>"
+                        }
+                    },
+                    "url": "/admin",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "onceProps": {
+                        "alfakit.theme:eced334111aa3465": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:09a9cc33f1c15803": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:41195244a727d7a4": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "menu",
+            "php": "$panel = fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->userMenuItems([AlfaSix\\Alfakit\\Navigation\\MenuItem::make(\"Docs\")->icon(\"book\")->url(\"https://alfakit.dev\", true)])->navigationItems([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make(\"Site\")->icon(\"globe\")->url(\"https://example.com\")->group(\"Links\")->sort(2)])->navigationGroups([AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make(\"Links\")->icon(\"link\")->collapsed()])->keyboardShortcuts(false)->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class]));\n$app->actingAs(fx_user());\nreturn ['request' => ['method' => 'GET', 'url' => '/admin', 'headers' => ['X-Inertia' => 'true']], 'response' => fx_capture($app->fxRequest('GET', '/admin'))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Laravel",
+                            "theme": {
+                                "name": "neutral",
+                                "attribute": "neutral",
+                                "sidebar": "inset",
+                                "density": "comfortable",
+                                "radius": "0.625rem",
+                                "font": "Instrument Sans",
+                                "fontCss": "'Instrument Sans'",
+                                "headingFontCss": null,
+                                "fontUrl": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "sidebar",
+                                    "nav": "soft",
+                                    "header": "plain",
+                                    "surfaces": "bordered",
+                                    "inputs": "outline",
+                                    "buttons": "rounded",
+                                    "tables": "lined",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "slots": {
+                                "footer": [
+                                    {
+                                        "type": "html",
+                                        "html": "<footer data-slot=\"credit\"><a href=\"https://alfasixbh.com\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 453\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" ><g id=\"simplified-emblem\" transform=\"translate(64 64) scale(1)\"><path d=\"M402 0 H460 L358 105 C429 101 478 145 478 208 C478 274 431 321 377 323 C357 325 343 322 335 314 C328 306 323 294 316 281 L259 174 C244 145 226 110 204 94 C185 80 162 75 140 78 C118 80 99 89 83 103 C59 122 46 148 44 176 C40 211 56 246 90 265 C126 286 171 283 205 257 C225 240 245 217 260 196 L284 239 C265 259 244 283 223 298 C180 329 113 331 65 305 C24 282 2 239 0 199 C-2 155 17 116 47 85 C87 43 132 25 174 34 C233 45 268 85 294 135 L371 277 C409 272 433 245 431 214 C430 177 405 149 369 150 C351 149 338 155 325 166 L294 111 L381 12 C387 4 392 0 402 0 Z\"/></g></g></svg><span>Developed by <strong>Alfa Six</strong></span></a></footer>"
+                                    }
+                                ]
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false
+                            },
+                            "sidebarCollapsibleOnDesktop": true,
+                            "breadcrumbs": true,
+                            "navigation": [
+                                {
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Dashboard",
+                                            "icon": "layout-dashboard",
+                                            "url": "http://localhost/admin"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "label": "Links",
+                                    "icon": "link",
+                                    "collapsible": true,
+                                    "collapsed": true,
+                                    "items": [
+                                        {
+                                            "label": "Site",
+                                            "icon": "globe",
+                                            "url": "https://example.com"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "user": {
+                                "id": 1,
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "avatar": null
+                            },
+                            "userMenu": {
+                                "items": [
+                                    {
+                                        "icon": "book",
+                                        "url": "https://alfakit.dev",
+                                        "openInNewTab": true
+                                    }
+                                ],
+                                "logoutUrl": "http://localhost/admin/logout"
+                            },
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": null,
+                                "passwordReset": null
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "keyboardShortcuts": false,
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "USD",
+                                "timezone": "UTC",
+                                "switcher": false,
+                                "switcherPosition": "user-menu",
+                                "locales": []
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>",
+                            "navigationState": {
+                                "active": [
+                                    "0.0"
+                                ]
+                            }
+                        },
+                        "alfakitAppearance": "system",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                            "layout": "app",
+                            "title": "Dashboard",
+                            "heading": "Dashboard",
+                            "content": [],
+                            "token": "<token#1>"
+                        }
+                    },
+                    "url": "/admin",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "onceProps": {
+                        "alfakit.theme:eced334111aa3465": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:970c1b4f0eaf8923": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:cfcf7afc8240476c": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "guest",
+            "php": "$panel = fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class]));\nreturn ['request' => ['method' => 'GET', 'url' => '/admin/login', 'headers' => ['X-Inertia' => 'true']], 'response' => fx_capture($app->fxRequest('GET', '/admin/login'))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin/login",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Laravel",
+                            "theme": {
+                                "name": "neutral",
+                                "attribute": "neutral",
+                                "sidebar": "inset",
+                                "density": "comfortable",
+                                "radius": "0.625rem",
+                                "font": "Instrument Sans",
+                                "fontCss": "'Instrument Sans'",
+                                "headingFontCss": null,
+                                "fontUrl": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "sidebar",
+                                    "nav": "soft",
+                                    "header": "plain",
+                                    "surfaces": "bordered",
+                                    "inputs": "outline",
+                                    "buttons": "rounded",
+                                    "tables": "lined",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "slots": {
+                                "footer": [
+                                    {
+                                        "type": "html",
+                                        "html": "<footer data-slot=\"credit\"><a href=\"https://alfasixbh.com\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 453\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" ><g id=\"simplified-emblem\" transform=\"translate(64 64) scale(1)\"><path d=\"M402 0 H460 L358 105 C429 101 478 145 478 208 C478 274 431 321 377 323 C357 325 343 322 335 314 C328 306 323 294 316 281 L259 174 C244 145 226 110 204 94 C185 80 162 75 140 78 C118 80 99 89 83 103 C59 122 46 148 44 176 C40 211 56 246 90 265 C126 286 171 283 205 257 C225 240 245 217 260 196 L284 239 C265 259 244 283 223 298 C180 329 113 331 65 305 C24 282 2 239 0 199 C-2 155 17 116 47 85 C87 43 132 25 174 34 C233 45 268 85 294 135 L371 277 C409 272 433 245 431 214 C430 177 405 149 369 150 C351 149 338 155 325 166 L294 111 L381 12 C387 4 392 0 402 0 Z\"/></g></g></svg><span>Developed by <strong>Alfa Six</strong></span></a></footer>"
+                                    }
+                                ]
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false
+                            },
+                            "sidebarCollapsibleOnDesktop": true,
+                            "breadcrumbs": true,
+                            "navigation": [],
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": null,
+                                "passwordReset": null
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "USD",
+                                "timezone": "UTC",
+                                "switcher": false,
+                                "switcherPosition": "user-menu",
+                                "locales": []
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>"
+                        },
+                        "alfakitAppearance": "system",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                            "layout": "auth",
+                            "title": "Sign in",
+                            "heading": "Sign in to your account",
+                            "content": [
+                                {
+                                    "type": "Form",
+                                    "key": "form",
+                                    "component": "form",
+                                    "components": [
+                                        {
+                                            "type": "TextInput",
+                                            "key": "email",
+                                            "label": "Email address",
+                                            "inputType": "email",
+                                            "autocomplete": "email",
+                                            "name": "email",
+                                            "statePath": "email",
+                                            "required": true,
+                                            "autofocus": true,
+                                            "extraInputAttributes": {
+                                                "tabindex": 1
+                                            }
+                                        },
+                                        {
+                                            "type": "TextInput",
+                                            "key": "password",
+                                            "label": "Password",
+                                            "meta": {
+                                                "hintUrl": null
+                                            },
+                                            "inputType": "password",
+                                            "revealable": true,
+                                            "autocomplete": "current-password",
+                                            "name": "password",
+                                            "statePath": "password",
+                                            "required": true,
+                                            "extraInputAttributes": {
+                                                "tabindex": 2
+                                            }
+                                        },
+                                        {
+                                            "type": "Checkbox",
+                                            "key": "remember",
+                                            "label": "Remember me",
+                                            "inline": true,
+                                            "name": "remember",
+                                            "statePath": "remember"
+                                        }
+                                    ],
+                                    "state": {
+                                        "email": null,
+                                        "password": null,
+                                        "remember": false
+                                    },
+                                    "columns": {
+                                        "default": 1,
+                                        "lg": 1
+                                    },
+                                    "actions": [
+                                        {
+                                            "type": "Action",
+                                            "name": "authenticate",
+                                            "label": "Sign in",
+                                            "color": "primary",
+                                            "variant": "button",
+                                            "hasModal": true,
+                                            "hasAction": true,
+                                            "extraAttributes": {
+                                                "class": "w-full"
+                                            }
+                                        }
+                                    ],
+                                    "operation": "create"
+                                }
+                            ],
+                            "token": "<token#1>"
+                        }
+                    },
+                    "url": "/admin/login",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "onceProps": {
+                        "alfakit.theme:eced334111aa3465": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:831154110e30ac6a": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:cfcf7afc8240476c": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": [
+        "alfakit.csrf: session CSRF token replaced by \"<csrf>\"",
+        "props.alfakit.translations: the full ui.php bundle (see panel/translations.json) replaced by \"<translations>\"",
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}
