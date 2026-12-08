@@ -1,3 +1,5 @@
+pub mod admin;
+pub mod alfakit;
 mod app;
 pub mod config;
 mod console;

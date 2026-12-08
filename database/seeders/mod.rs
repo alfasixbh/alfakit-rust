@@ -1,17 +1,32 @@
-use laravel::db::seeder;
+use laravel::db::{self, Values, seeder};
 use laravel::model::create;
 
 use crate::models::User;
 
+/// The panel's sign-in for local testing: admin@example.com / password.
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    // User::factory().count(10).create().await?;
-
     create!(User::factory() {
-        name: "Test User",
-        email: "test@example.com",
+        name: "Ada Admin",
+        email: "admin@example.com",
     })
     .await?;
+
+    let statuses = ["draft", "review", "published"];
+
+    for number in 1..=12_i64 {
+        db::table("posts")
+            .insert(
+                Values::new()
+                    .set("title", format!("Post {number}"))
+                    .set("body", format!("Body of post {number}."))
+                    .set("status", statuses[(number as usize) % 3])
+                    .set("is_featured", number % 4 == 0)
+                    .set("created_at", laravel::now())
+                    .set("updated_at", laravel::now()),
+            )
+            .await?;
+    }
 
     Ok(())
 }

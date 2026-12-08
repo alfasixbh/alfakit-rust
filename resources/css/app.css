@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@alfakit/react/styles.css';
+
+@source '../../node_modules/@alfakit/react/dist';
 
 @source '../js';
 
