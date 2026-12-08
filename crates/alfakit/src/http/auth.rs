@@ -142,10 +142,24 @@ pub(super) async fn action<U: HasPanelUser>(
             }
 
             let email = text(&data, "email");
+            // Five failed attempts a minute per panel and email, as in PHP.
+            let throttle = format!("alfakit:{}:login:{}", panel.id, email.to_lowercase());
+            let limit = laravel::rate_limit::Limit::per_minute(5);
+
+            if let Err(too_many) = laravel::rate_limit::check(&throttle, limit).await? {
+                let seconds = std::time::Duration::from(too_many.retry_after()).as_millis().div_ceil(1000).max(1).to_string();
+
+                return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.throttled", &[("seconds", &seconds)]))));
+            }
+
             let password = Password::from(data.get("password").and_then(Value::as_str).unwrap_or_default().to_owned());
             let Some(user) = auth.validate(&email, &password).await? else {
+                laravel::rate_limit::hit(&throttle, limit).await?;
+
                 return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.failed", &[]))));
             };
+
+            laravel::rate_limit::clear(&throttle).await?;
             let remember = data.get("remember").and_then(Value::as_bool).unwrap_or(false);
 
             auth.login(&user).remember(remember).await?;
@@ -184,7 +198,10 @@ pub(super) async fn action<U: HasPanelUser>(
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
-            send(passwords?, text(&data, "email"), panel.url("password-reset/reset")).await?;
+            // The email needs an absolute link: the application's URL (`APP_URL`) and the page.
+            let reset_url = format!("{}{}", laravel::config().app.url.trim_end_matches('/'), panel.url("password-reset/reset"));
+
+            send(passwords?, text(&data, "email"), reset_url).await?;
 
             Ok(finish(inertia, name, ActionOutcome::notify(t.t("auth.password_reset.request.sent", &[]))))
         }
