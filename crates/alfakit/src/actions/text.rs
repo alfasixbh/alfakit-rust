@@ -117,14 +117,7 @@ fn decode_entities(text: &str) -> String {
     let mut decoded = text.to_owned();
 
     for _ in 0..3 {
-        let next = decoded
-            .replace("&colon;", ":")
-            .replace("&#58;", ":")
-            .replace("&#x3a;", ":")
-            .replace("&#x3A;", ":")
-            .replace("&Tab;", "")
-            .replace("&NewLine;", "")
-            .replace("&amp;", "&");
+        let next = decode_once(&decoded);
 
         if next == decoded {
             break;
@@ -134,6 +127,37 @@ fn decode_entities(text: &str) -> String {
     }
 
     decoded
+}
+
+/// Decodes numeric entities (`&#58;`, `&#x3a;`, with or without `;`) and the named ones that
+/// can hide a scheme.
+fn decode_once(text: &str) -> String {
+    let named = text.replace("&colon;", ":").replace("&Tab;", "").replace("&NewLine;", "").replace("&amp;", "&");
+    let mut output = String::with_capacity(named.len());
+    let mut rest = named.as_str();
+
+    while let Some(start) = rest.find("&#") {
+        output.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        let (hex, digits_start) = if after.starts_with(['x', 'X']) { (true, 1) } else { (false, 0) };
+        let digits: String = after[digits_start..].chars().take_while(|character| if hex { character.is_ascii_hexdigit() } else { character.is_ascii_digit() }).collect();
+        let code = if hex { u32::from_str_radix(&digits, 16).ok() } else { digits.parse::<u32>().ok() };
+
+        match code.and_then(char::from_u32).filter(|_| !digits.is_empty()) {
+            Some(character) => {
+                output.push(character);
+                let consumed = digits_start + digits.len();
+                rest = after[consumed..].strip_prefix(';').unwrap_or(&after[consumed..]);
+            }
+            None => {
+                output.push_str("&#");
+                rest = after;
+            }
+        }
+    }
+
+    output.push_str(rest);
+    output
 }
 
 /// `e()`: text made safe to show as HTML.
@@ -240,5 +264,8 @@ mod tests {
         assert_eq!(sanitize_url("/fx/posts").as_deref(), Some("/fx/posts"));
         assert_eq!(sanitize_url("https://example.com").as_deref(), Some("https://example.com"));
         assert_eq!(sanitize_url(" java\tscript:x"), None);
+        assert_eq!(sanitize_url("java&#115;cript:alert(1)"), None);
+        assert_eq!(sanitize_url("javascript&#x3A;alert(1)"), None);
+        assert_eq!(sanitize_url("javascript&#0000058alert(1)"), None);
     }
 }

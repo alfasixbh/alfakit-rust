@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::action::{Action, CreateAnother, Prebuilt};
 use super::context::{ActionContext, RelationshipKind};
+use super::lang::prebuilt::*;
 use super::run::{ActionCall, ActionOutcome, Interrupt};
 use crate::forms::{Form, Select};
 use crate::record::Record;
@@ -41,14 +42,15 @@ pub struct CreateAction;
 
 impl CreateAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("create")
-            .label(|context: &ActionContext| format!("New {}", owner_label(context)))
+            .label(|context: &ActionContext| with_label(CREATE_LABEL, &owner_label(context)))
             .color("primary")
             .button()
-            .modal_heading(|context: &ActionContext| Some(format!("Create {}", owner_label(context))))
-            .modal_submit_action_label("Create")
-            .success_notification_title("Created")
+            .modal_heading(|context: &ActionContext| Some(with_label(CREATE_HEADING, &owner_label(context))))
+            .modal_submit_action_label(CREATE_SUBMIT)
+            .success_notification_title(CREATED)
             .authorize_ability(Ability::Create)
             .action(|call| {
                 Box::pin(async move {
@@ -96,14 +98,15 @@ pub struct EditAction;
 
 impl EditAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("edit")
-            .label("Edit")
+            .label(EDIT_LABEL)
             .icon("alfakit::actions.edit")
             .color("primary")
-            .modal_heading(|context: &ActionContext| Some(format!("Edit {}", title_of(context))))
-            .modal_submit_action_label("Save")
-            .success_notification_title("Saved")
+            .modal_heading(|context: &ActionContext| Some(with_label(EDIT_HEADING, &title_of(context))))
+            .modal_submit_action_label(EDIT_SUBMIT)
+            .success_notification_title(SAVED)
             .authorize_ability(Ability::Update)
             .action(|call| {
                 Box::pin(async move {
@@ -124,14 +127,15 @@ pub struct ViewAction;
 
 impl ViewAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("view")
-            .label("View")
+            .label(VIEW_LABEL)
             .icon("alfakit::actions.view")
             .color("gray")
-            .modal_heading(|context: &ActionContext| Some(format!("View {}", title_of(context))))
+            .modal_heading(|context: &ActionContext| Some(with_label(VIEW_HEADING, &title_of(context))))
             .modal_submit_action(false)
-            .modal_cancel_action_label("Close")
+            .modal_cancel_action_label(super::lang::CLOSE)
             .authorize_ability(Ability::View)
             .disabled_form();
 
@@ -145,15 +149,16 @@ pub struct DeleteAction;
 
 impl DeleteAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("delete")
-            .label("Delete")
+            .label(DELETE_LABEL)
             .icon("alfakit::actions.delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Delete {}", title_of(context))))
-            .modal_submit_action_label("Delete")
-            .success_notification_title("Deleted")
+            .modal_heading(|context: &ActionContext| Some(with_label(DELETE_HEADING, &title_of(context))))
+            .modal_submit_action_label(DELETE_SUBMIT)
+            .success_notification_title(DELETED)
             .authorize_ability(Ability::Delete)
             .success_redirect_url(leave_deleted_page)
             .action(|call| {
@@ -175,16 +180,17 @@ pub struct ForceDeleteAction;
 
 impl ForceDeleteAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("forceDelete")
-            .label("Force delete")
+            .label(FORCE_DELETE_LABEL)
             .icon("alfakit::actions.force-delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Permanently delete {}", title_of(context))))
-            .modal_description("This cannot be undone.")
-            .modal_submit_action_label("Delete")
-            .success_notification_title("Deleted permanently")
+            .modal_heading(|context: &ActionContext| Some(with_label(FORCE_DELETE_HEADING, &title_of(context))))
+            .modal_description(FORCE_DELETE_DESCRIPTION)
+            .modal_submit_action_label(DELETE_SUBMIT)
+            .success_notification_title(FORCE_DELETED)
             .authorize_ability(Ability::ForceDelete)
             .success_redirect_url(leave_deleted_page)
             .action(|call| {
@@ -206,15 +212,16 @@ pub struct RestoreAction;
 
 impl RestoreAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("restore")
-            .label("Restore")
+            .label(RESTORE_LABEL)
             .icon("alfakit::actions.restore")
             .color("gray")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Restore {}", title_of(context))))
-            .modal_submit_action_label("Restore")
-            .success_notification_title("Restored")
+            .modal_heading(|context: &ActionContext| Some(with_label(RESTORE_HEADING, &title_of(context))))
+            .modal_submit_action_label(RESTORE_LABEL)
+            .success_notification_title(RESTORED)
             .authorize_ability(Ability::Restore)
             .action(|call| {
                 Box::pin(async move {
@@ -236,6 +243,7 @@ pub struct ReplicateAction;
 
 impl ReplicateAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Self::excluding(Vec::<String>::new())
     }
@@ -245,13 +253,13 @@ impl ReplicateAction {
         let excluded: Arc<Vec<String>> = Arc::new(attributes.into_iter().map(Into::into).collect());
 
         Action::make("replicate")
-            .label("Replicate")
+            .label(REPLICATE_LABEL)
             .icon("alfakit::actions.replicate")
             .color("gray")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Replicate {}", title_of(context))))
-            .modal_submit_action_label("Replicate")
-            .success_notification_title("Replicated")
+            .modal_heading(|context: &ActionContext| Some(with_label(REPLICATE_HEADING, &title_of(context))))
+            .modal_submit_action_label(REPLICATE_LABEL)
+            .success_notification_title(REPLICATED)
             .authorize_ability(Ability::Replicate)
             .action(move |call| {
                 let excluded = excluded.clone();
@@ -289,15 +297,16 @@ pub struct DeleteBulkAction;
 
 impl DeleteBulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("delete", |source, key| Box::pin(async move { source.delete(key).await }))
-            .label("Delete")
+            .label(DELETE_LABEL)
             .icon("alfakit::actions.delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading("Delete selected records")
-            .modal_submit_action_label("Delete")
-            .success_notification_title("Deleted")
+            .modal_heading(DELETE_BULK_HEADING)
+            .modal_submit_action_label(DELETE_SUBMIT)
+            .success_notification_title(DELETED)
             .authorize_ability(Ability::Delete)
     }
 }
@@ -307,16 +316,17 @@ pub struct ForceDeleteBulkAction;
 
 impl ForceDeleteBulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("forceDelete", |source, key| Box::pin(async move { source.force_delete(key).await }))
-            .label("Force delete")
+            .label(FORCE_DELETE_LABEL)
             .icon("alfakit::actions.force-delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading("Permanently delete selected records")
-            .modal_description("This cannot be undone.")
-            .modal_submit_action_label("Delete")
-            .success_notification_title("Deleted permanently")
+            .modal_heading(FORCE_DELETE_BULK_HEADING)
+            .modal_description(FORCE_DELETE_DESCRIPTION)
+            .modal_submit_action_label(DELETE_SUBMIT)
+            .success_notification_title(FORCE_DELETED)
             .authorize_ability(Ability::ForceDelete)
     }
 }
@@ -326,15 +336,16 @@ pub struct RestoreBulkAction;
 
 impl RestoreBulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("restore", |source, key| Box::pin(async move { source.restore(key).await }))
-            .label("Restore")
+            .label(RESTORE_LABEL)
             .icon("alfakit::actions.restore")
             .color("gray")
             .requires_confirmation()
-            .modal_heading("Restore selected records")
-            .modal_submit_action_label("Restore")
-            .success_notification_title("Restored")
+            .modal_heading(RESTORE_BULK_HEADING)
+            .modal_submit_action_label(RESTORE_LABEL)
+            .success_notification_title(RESTORED)
             .authorize_ability(Ability::Restore)
     }
 }
@@ -394,6 +405,7 @@ pub struct AssociateAction;
 
 impl AssociateAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Self::configured(false)
     }
@@ -405,13 +417,13 @@ impl AssociateAction {
 
     fn configured(multiple: bool) -> Action {
         Action::make("associate")
-            .label("Associate")
+            .label(ASSOCIATE_LABEL)
             .color("gray")
             .icon("alfakit::actions.associate")
             .button()
-            .modal_heading(|context: &ActionContext| Some(format!("Associate {}", owner_label(context))))
-            .modal_submit_action_label("Associate")
-            .success_notification_title("Associated")
+            .modal_heading(|context: &ActionContext| Some(with_label(ASSOCIATE_HEADING, &owner_label(context))))
+            .modal_submit_action_label(ASSOCIATE_LABEL)
+            .success_notification_title(ASSOCIATED)
             .form_using(move |context| Form::new().schema(crate::schema![record_select(context, multiple)]))
             .action(|call| {
                 Box::pin(async move {
@@ -431,15 +443,16 @@ pub struct DissociateAction;
 
 impl DissociateAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("dissociate")
-            .label("Dissociate")
+            .label(DISSOCIATE_LABEL)
             .icon("alfakit::actions.dissociate")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Dissociate {}", title_of(context))))
-            .modal_submit_action_label("Dissociate")
-            .success_notification_title("Dissociated")
+            .modal_heading(|context: &ActionContext| Some(with_label(DISSOCIATE_HEADING, &title_of(context))))
+            .modal_submit_action_label(DISSOCIATE_LABEL)
+            .success_notification_title(DISSOCIATED)
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::HasMany)?;
@@ -457,16 +470,17 @@ pub struct DissociateBulkAction;
 
 impl DissociateBulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("dissociate")
             .bulk()
-            .label("Dissociate")
+            .label(DISSOCIATE_LABEL)
             .icon("alfakit::actions.dissociate")
             .color("danger")
             .requires_confirmation()
-            .modal_heading("Dissociate selected records")
-            .modal_submit_action_label("Dissociate")
-            .success_notification_title("Dissociated")
+            .modal_heading(DISSOCIATE_BULK_HEADING)
+            .modal_submit_action_label(DISSOCIATE_LABEL)
+            .success_notification_title(DISSOCIATED)
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::HasMany)?;
@@ -485,6 +499,7 @@ pub struct AttachAction;
 
 impl AttachAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Self::with_pivot_form(false, Vec::new)
     }
@@ -497,13 +512,13 @@ impl AttachAction {
     /// The record select followed by pivot fields: `with_pivot_form(false, || schema![TextInput::make("note")])`.
     pub fn with_pivot_form(multiple: bool, pivot: impl Fn() -> Vec<Box<dyn crate::Component>> + Send + Sync + 'static) -> Action {
         Action::make("attach")
-            .label("Attach")
+            .label(ATTACH_LABEL)
             .color("gray")
             .icon("alfakit::actions.attach")
             .button()
-            .modal_heading(|context: &ActionContext| Some(format!("Attach {}", owner_label(context))))
-            .modal_submit_action_label("Attach")
-            .success_notification_title("Attached")
+            .modal_heading(|context: &ActionContext| Some(with_label(ATTACH_HEADING, &owner_label(context))))
+            .modal_submit_action_label(ATTACH_LABEL)
+            .success_notification_title(ATTACHED)
             .form_using(move |context| {
                 let mut components: Vec<Box<dyn crate::Component>> = crate::schema![record_select(context, multiple)];
                 components.extend(pivot());
@@ -529,15 +544,16 @@ pub struct DetachAction;
 
 impl DetachAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("detach")
-            .label("Detach")
+            .label(DETACH_LABEL)
             .icon("alfakit::actions.detach")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(format!("Detach {}", title_of(context))))
-            .modal_submit_action_label("Detach")
-            .success_notification_title("Detached")
+            .modal_heading(|context: &ActionContext| Some(with_label(DETACH_HEADING, &title_of(context))))
+            .modal_submit_action_label(DETACH_LABEL)
+            .success_notification_title(DETACHED)
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::BelongsToMany)?;
@@ -555,16 +571,17 @@ pub struct DetachBulkAction;
 
 impl DetachBulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("detach")
             .bulk()
-            .label("Detach")
+            .label(DETACH_LABEL)
             .icon("unlink")
             .color("danger")
             .requires_confirmation()
-            .modal_heading("Detach selected records")
-            .modal_submit_action_label("Detach")
-            .success_notification_title("Detached")
+            .modal_heading(DETACH_BULK_HEADING)
+            .modal_submit_action_label(DETACH_LABEL)
+            .success_notification_title(DETACHED)
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::BelongsToMany)?;

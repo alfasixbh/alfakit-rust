@@ -394,7 +394,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, cont
             other => other.to_string(),
         };
 
-        notifications.send(crate::notifications::Notification::make().success().title("Created"));
+        notifications.send(crate::notifications::Notification::make().success().title(crate::actions::lang::prebuilt::CREATED));
         Some(edit_url(panel, resource.as_ref(), &key))
     } else {
         let key = context.record.clone().or_abort(400)?;
@@ -409,7 +409,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, cont
         };
 
         resource.source().update(key, values).await?;
-        notifications.send(crate::notifications::Notification::make().success().title("Saved"));
+        notifications.send(crate::notifications::Notification::make().success().title(crate::actions::lang::prebuilt::SAVED));
         None
     };
 
@@ -437,8 +437,13 @@ pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUse
     arguments.extend(params.arguments.clone());
     let action_context = located.context.clone().with_arguments(arguments);
 
-    // Shown-but-unauthorised actions never open.
-    if !action.is_visible(&action_context) || !action.is_authorized(&action_context) {
+    // Shown-but-unauthorised actions never open, nor do actions inside one that can't.
+    let action_context = action.context_for(&action_context);
+    if !action.is_visible(&action_context)
+        || !action.is_authorized(&action_context)
+        || !actions::ancestors_allow(&located.chain, &action_context)
+        || !actions::abilities_allow(&located.chain, &action_context).await
+    {
         return Err(laravel::abort(403));
     }
 

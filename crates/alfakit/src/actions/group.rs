@@ -49,18 +49,21 @@ impl ActionGroup {
     }
 
     #[must_use]
+    /// The label.
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
         self
     }
 
     #[must_use]
+    /// An icon (a Lucide name or an alias).
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
     #[must_use]
+    /// The colour.
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
@@ -74,28 +77,33 @@ impl ActionGroup {
     }
 
     #[must_use]
+    /// Shown as a button.
     pub fn button(self) -> Self {
         self.variant("button")
     }
 
     #[must_use]
+    /// Shown as its icon only.
     pub fn icon_button(self) -> Self {
         self.variant("icon-button")
     }
 
     #[must_use]
+    /// `xs`, `sm`, `md`, `lg`, `xl`.
     pub fn size(mut self, size: impl Into<String>) -> Self {
         self.size = Some(size.into());
         self
     }
 
     #[must_use]
+    /// The tooltip, a text or per record.
     pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.tooltip = Some(tooltip.into());
         self
     }
 
     #[must_use]
+    /// Hides the group and its actions.
     pub fn hidden(mut self, condition: bool) -> Self {
         self.hidden = condition;
         self
@@ -130,6 +138,7 @@ impl ActionGroup {
     }
 
     #[must_use]
+    /// The dropdown's distance from its button, in pixels.
     pub fn dropdown_offset(mut self, offset: i64) -> Self {
         self.dropdown_offset = Some(offset);
         self
@@ -207,15 +216,18 @@ pub struct BulkActionGroup;
 
 impl BulkActionGroup {
     #[allow(clippy::new_ret_no_self)]
+    /// A bulk action group with the actions.
     pub fn make(actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> ActionGroup {
-        ActionGroup::make(actions).label("Bulk actions").variant("outline")
+        ActionGroup::make(actions).label(super::lang::BULK_ACTIONS).variant("outline")
     }
 }
 
 /// An action or a group, in a list of actions.
 #[derive(Clone)]
 pub enum ActionItem {
+    /// An action.
     Action(Box<Action>),
+    /// A group of actions.
     Group(ActionGroup),
 }
 
@@ -240,6 +252,16 @@ impl ActionItem {
         }
     }
 
+    /// The actions a request may name: those of hidden groups are left out.
+    pub fn resolvable_actions(&self) -> Vec<&Action> {
+        match self {
+            Self::Action(action) => vec![action],
+            Self::Group(group) if group.hidden => Vec::new(),
+            Self::Group(group) => group.actions.iter().flat_map(ActionItem::resolvable_actions).collect(),
+        }
+    }
+
+    /// Whether it is shown for a context.
     pub fn is_visible(&self, context: &ActionContext) -> bool {
         match self {
             Self::Action(action) => action.is_visible(&action.context_for(context)),
@@ -259,6 +281,7 @@ impl ActionItem {
         })
     }
 
+    /// The action, if the item is one.
     pub fn as_action(&self) -> Option<&Action> {
         match self {
             Self::Action(action) => Some(action),
@@ -278,7 +301,7 @@ pub fn schemas(items: &[ActionItem], context: &ActionContext) -> Vec<Value> {
 pub fn find(items: &[ActionItem], path: &str) -> Option<Vec<Action>> {
     let mut names = path.split(PATH_SEPARATOR);
     let root = names.next().filter(|name| !name.is_empty())?;
-    let mut chain = vec![items.iter().flat_map(ActionItem::flat_actions).find(|action| action.name == root)?.clone()];
+    let mut chain = vec![items.iter().flat_map(ActionItem::resolvable_actions).find(|action| action.name == root)?.clone()];
 
     for name in names {
         let next = chain.last()?.modal_action(name)?;

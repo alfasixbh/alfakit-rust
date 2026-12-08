@@ -218,13 +218,12 @@ const BUILDERS: &[(&str, Builder)] = &[
     ("closure injection: record, model, arguments on edit page", |_| {
         one(noop().label(|context: &ActionContext| format!("{} / Post", context.record.as_ref().and_then(|record| record.text("title")).unwrap_or_default())))
     }),
-    ("recordTitle", |_| one(noop().requires_confirmation().modal_heading(|_: &ActionContext| Some("Delete Hello".to_owned())))),
+    ("recordTitle", |_| one(noop().requires_confirmation().modal_heading(|context: &ActionContext| context.record_title().map(|title| format!("Delete {title}"))))),
     ("record action (table row) with record key", |_| one(noop().requires_confirmation())),
     ("recordKey only", |_| one(Action::make("go"))),
     ("record + recordKey on a custom page", |app| {
         one(noop().record(app.post(2)).requires_confirmation().modal_heading(|context: &ActionContext| context.record.as_ref().and_then(|record| record.text("title")).map(|title| format!("About {title}"))))
     }),
-    ("model() on custom page", |_| one(Action::make("go").label("Post"))),
     ("accessSelectedRecords on a header action", |_| one(noop().access_selected_records())),
     ("combined", |_| {
         one(noop()
@@ -263,6 +262,7 @@ const SKIPPED: &[(&str, &str)] = &[
     ("undoable schema skipConfirmationWhenUndoable", "undo is not ported"),
     ("run: undoStrategy snapshot + undoTrackedAttributes on edit page", "undo is not ported"),
     ("run: undoUsing + undoData", "undo is not ported"),
+    ("model() on custom page", "model(): a Rust action reads its owner's labels (ActionOwner)"),
     ("modal hooks beforeFormFilled/afterFormFilled + modifyFormUsing", "beforeFormFilled/afterFormFilled/modifyFormUsing are plain code in Rust (build the form per request)"),
 ];
 
@@ -300,4 +300,42 @@ async fn hooks_run_in_order() {
 
     assert_eq!(outcome.status, alfakit::actions::RunStatus::Success);
     assert_eq!(*order.lock().unwrap(), ["beforeFormValidated", "afterFormValidated", "before", "action", "after"]);
+}
+
+/// A nested action runs only while its parent may: a hidden or unauthorised parent refuses
+/// its modal actions too.
+#[tokio::test]
+async fn nested_actions_of_a_refused_parent_are_refused() {
+    use alfakit::actions::{ActionItem, find};
+
+    for parent in [noop().hidden(true), noop().authorize(false)] {
+        let items: Vec<ActionItem> = vec![parent.register_modal_actions([Action::make("child").action(|_| Box::pin(async { Ok(ActionOutcome::default()) }))]).into()];
+        let chain = find(&items, "go>child").unwrap();
+        let result = alfakit::actions::execute(&chain, ActionContext::new(common::scope()), Default::default(), &Default::default()).await;
+
+        assert!(result.is_err(), "the child of a refused parent ran");
+    }
+
+    // Actions of a hidden group can't be named.
+    let items: Vec<ActionItem> = vec![ActionGroup::make([noop()]).hidden(true).into()];
+    assert!(find(&items, "go").is_none());
+}
+
+/// A bulk action with an ability runs only on the records the owner allows, and says how
+/// many it skipped.
+#[tokio::test]
+async fn bulk_actions_authorise_each_record() {
+    use std::sync::Arc;
+
+    let app = App::new(false);
+    let mut owner = (*app.posts_owner(None)).clone();
+    owner.can = Some(Arc::new(|_ability, scope: Scope| Box::pin(async move { scope.record.as_ref().is_none_or(|record| record.key != json!(1)) })));
+    let context = ActionContext::new(common::scope()).with_owner(Some(Arc::new(owner)));
+    let request = alfakit::actions::RunRequest { records: app.posts.snapshot(), ..Default::default() };
+    let env = alfakit::actions::RunEnv::default();
+    let outcome = alfakit::actions::execute(&[DeleteBulkAction::make()], context, request, &env).await.unwrap();
+
+    assert_eq!(outcome.status, alfakit::actions::RunStatus::Success);
+    assert_eq!(app.posts.snapshot().iter().map(|record| record.get("deleted_at").is_some_and(|deleted| !deleted.is_null())).collect::<Vec<_>>(), [false, true]);
+    assert!(env.notifications.all().iter().any(|toast| toast["title"] == "1 selected record was skipped because you are not allowed to change it."));
 }

@@ -31,18 +31,21 @@ impl ActionContext {
     }
 
     #[must_use]
+    /// The context for a record.
     pub fn with_record(mut self, record: Option<Record>) -> Self {
         self.record = record;
         self
     }
 
     #[must_use]
+    /// The context in an owner (resource, table, relation manager).
     pub fn with_owner(mut self, owner: Option<Arc<ActionOwner>>) -> Self {
         self.owner = owner;
         self
     }
 
     #[must_use]
+    /// The context with arguments.
     pub fn with_arguments(mut self, arguments: Map<String, Value>) -> Self {
         self.arguments = arguments;
         self
@@ -88,7 +91,9 @@ pub struct Relationship {
 /// The kind of a relationship.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RelationshipKind {
+    /// Records whose foreign key points at the parent.
     HasMany,
+    /// Records linked to the parent through a pivot table.
     BelongsToMany,
 }
 

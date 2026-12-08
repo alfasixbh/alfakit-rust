@@ -19,6 +19,7 @@
 mod action;
 mod context;
 mod group;
+pub mod lang;
 mod modal;
 mod prebuilt;
 mod prop;
@@ -36,7 +37,7 @@ pub use prebuilt::{
 };
 pub use prop::Prop;
 pub use run::{
-    ActionCall, ActionOutcome, Download, Hook, Interrupt, PASSWORD_CONFIRMED_AT, RunEnv, RunOutcome, RunRequest, RunStatus, execute,
+    ActionCall, ActionOutcome, Download, Hook, Interrupt, PASSWORD_CONFIRMED_AT, RunEnv, RunOutcome, RunRequest, RunStatus, abilities_allow, ancestors_allow, execute,
     is_password_confirmation_required,
 };
 
@@ -45,6 +46,7 @@ pub struct BulkAction;
 
 impl BulkAction {
     #[allow(clippy::new_ret_no_self)]
+    /// A bulk action named `name`.
     pub fn make(name: impl Into<String>) -> Action {
         Action::make(name).bulk()
     }

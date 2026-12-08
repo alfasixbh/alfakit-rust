@@ -7,7 +7,9 @@ use super::ActionContext;
 
 /// A setting: a value, or a callback on the action's context.
 pub enum Prop<T> {
+    /// A value.
     Value(T),
+    /// Computed from the context.
     Using(Arc<dyn Fn(&ActionContext) -> T + Send + Sync>),
 }
 

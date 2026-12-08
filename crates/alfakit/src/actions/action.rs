@@ -288,6 +288,7 @@ impl Action {
         }
     }
 
+    /// The name the endpoint finds the action by.
     pub fn name(&self) -> &str {
         &self.name
     }
@@ -352,16 +353,19 @@ impl Action {
     }
 
     #[must_use]
+    /// Shown as a link.
     pub fn link(self) -> Self {
         self.variant("link")
     }
 
     #[must_use]
+    /// Shown as a button without a background.
     pub fn ghost(self) -> Self {
         self.variant("ghost")
     }
 
     #[must_use]
+    /// Shown as its icon only.
     pub fn icon_button(self) -> Self {
         self.variant("icon-button")
     }
@@ -402,6 +406,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The badge's colour.
     pub fn badge_color(mut self, color: impl Into<String>) -> Self {
         self.badge_color = Some(BadgeColor::Fixed(color.into()));
         self
@@ -415,6 +420,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The tooltip, a text or per record.
     pub fn tooltip(mut self, tooltip: impl Into<Prop<Option<String>>>) -> Self {
         self.tooltip = Some(tooltip.into());
         self
@@ -495,6 +501,7 @@ impl Action {
     }
 
     #[must_use]
+    /// Shown but not clickable, always or per record.
     pub fn disabled(mut self, condition: impl Into<Prop<bool>>) -> Self {
         self.disabled = condition.into();
         self
@@ -529,6 +536,7 @@ impl Action {
     }
 
     #[must_use]
+    /// Why the user may not use the action (the tooltip or notification).
     pub fn authorization_message(mut self, message: impl Into<String>) -> Self {
         self.authorization_message = Some(message.into());
         self
@@ -550,6 +558,7 @@ impl Action {
     }
 
     #[must_use]
+    /// Opens the URL in a new tab.
     pub fn open_url_in_new_tab(mut self) -> Self {
         self.open_url_in_new_tab = true;
         self
@@ -605,6 +614,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The modal's heading (default: the label), a text or per record.
     pub fn modal_heading(mut self, heading: impl Into<Prop<Option<String>>>) -> Self {
         self.modal_heading = Some(heading.into());
         self
@@ -618,24 +628,28 @@ impl Action {
     }
 
     #[must_use]
+    /// The submit button's label.
     pub fn modal_submit_action_label(mut self, label: impl Into<String>) -> Self {
         self.modal_submit_label = Some(label.into());
         self
     }
 
     #[must_use]
+    /// The cancel button's label.
     pub fn modal_cancel_action_label(mut self, label: impl Into<String>) -> Self {
         self.modal_cancel_label = Some(label.into());
         self
     }
 
     #[must_use]
+    /// An icon above the modal's heading.
     pub fn modal_icon(mut self, icon: impl Into<String>) -> Self {
         self.modal_icon = Some(icon.into());
         self
     }
 
     #[must_use]
+    /// The modal icon's colour (default: the action's).
     pub fn modal_icon_color(mut self, color: impl Into<String>) -> Self {
         self.modal_icon_color = Some(color.into());
         self
@@ -677,12 +691,14 @@ impl Action {
     }
 
     #[must_use]
+    /// The heading stays visible while the modal scrolls.
     pub fn sticky_modal_header(mut self) -> Self {
         self.sticky_header = true;
         self
     }
 
     #[must_use]
+    /// The footer stays visible while the modal scrolls.
     pub fn sticky_modal_footer(mut self) -> Self {
         self.sticky_footer = true;
         self
@@ -696,6 +712,7 @@ impl Action {
     }
 
     #[must_use]
+    /// HTML attributes of the modal window (`class` is merged).
     pub fn extra_modal_window_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
             self.window_attributes.extend(attributes);
@@ -704,6 +721,7 @@ impl Action {
     }
 
     #[must_use]
+    /// HTML attributes of the backdrop.
     pub fn extra_modal_overlay_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
             self.overlay_attributes.extend(attributes);
@@ -712,24 +730,28 @@ impl Action {
     }
 
     #[must_use]
+    /// Whether the modal's first field gets the focus.
     pub fn modal_autofocus(mut self, autofocus: bool) -> Self {
         self.modal_autofocus = autofocus;
         self
     }
 
     #[must_use]
+    /// Whether clicking the backdrop closes the modal.
     pub fn close_modal_by_clicking_away(mut self, condition: bool) -> Self {
         self.close_by_clicking_away = condition;
         self
     }
 
     #[must_use]
+    /// Whether Escape closes the modal.
     pub fn close_modal_by_escaping(mut self, condition: bool) -> Self {
         self.close_by_escaping = condition;
         self
     }
 
     #[must_use]
+    /// Whether the modal has a close button.
     pub fn modal_close_button(mut self, condition: bool) -> Self {
         self.close_button = condition;
         self
@@ -757,6 +779,7 @@ impl Action {
     }
 
     #[must_use]
+    /// Changes the cancel button: `modal_cancel_action_using(|button| button.label("Close"))`.
     pub fn modal_cancel_action_using(mut self, modify: impl Fn(Action) -> Action + Send + Sync + 'static) -> Self {
         self.cancel_action = FooterButton::Modified(Arc::new(modify));
         self
@@ -944,6 +967,7 @@ impl Action {
         self
     }
 
+    /// The handler, if the action runs on the server.
     pub fn handler(&self) -> Option<&Handler> {
         self.handler.as_ref()
     }
@@ -1005,6 +1029,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The title of the success toast.
     pub fn success_notification_title(mut self, title: impl Into<String>) -> Self {
         self.success_notification_title = Some(title.into());
         self
@@ -1018,6 +1043,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The title of the failure toast.
     pub fn failure_notification_title(mut self, title: impl Into<String>) -> Self {
         self.failure_notification_title = Some(title.into());
         self
@@ -1031,6 +1057,7 @@ impl Action {
     }
 
     #[must_use]
+    /// The title of the toast shown when the rate limit refuses a run.
     pub fn rate_limited_notification_title(mut self, title: impl Into<String>) -> Self {
         self.rate_limited_notification_title = Some(title.into());
         self
@@ -1053,6 +1080,7 @@ impl Action {
         self
     }
 
+    /// Whether the action runs on selected table rows.
     pub fn is_bulk(&self) -> bool {
         self.bulk
     }
@@ -1108,10 +1136,12 @@ impl Action {
         }
     }
 
+    /// The colour.
     pub fn get_color(&self) -> Option<&str> {
         self.color.as_deref()
     }
 
+    /// The icon, with aliases resolved.
     pub fn get_icon(&self) -> Option<String> {
         self.icon.as_deref().map(resolve_icon)
     }
@@ -1124,6 +1154,7 @@ impl Action {
         }
     }
 
+    /// Whether the URL opens in a new tab.
     pub fn opens_url_in_new_tab(&self) -> bool {
         self.open_url_in_new_tab
     }
@@ -1281,6 +1312,7 @@ impl Action {
         }
     }
 
+    /// Whether it is shown for a context.
     pub fn is_visible(&self, context: &ActionContext) -> bool {
         !self.is_hidden(context)
     }
@@ -1442,8 +1474,12 @@ impl Action {
 /// cover these and more).
 #[derive(Clone, Default)]
 pub struct Modal {
+    /// The heading.
     pub heading: Option<String>,
+    /// The text under the heading.
     pub description: Option<String>,
+    /// The submit button's label.
     pub submit_label: Option<String>,
+    /// The modal's icon.
     pub icon: Option<String>,
 }

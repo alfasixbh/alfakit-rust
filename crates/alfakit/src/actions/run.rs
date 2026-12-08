@@ -9,9 +9,9 @@ use serde_json::{Map, Value, json};
 
 use super::action::{Action, Prebuilt};
 use super::context::{ActionContext, ActionOwner};
+use super::lang;
 use crate::notifications::{Notification, Notifications};
 use crate::record::Record;
-use crate::resource::Ability;
 use crate::scope::Scope;
 use crate::source::{BoxFuture, DataSource, ListQuery, Paginated};
 
@@ -41,8 +41,11 @@ impl From<laravel::Error> for Interrupt {
 /// requests get as `{result}`.
 #[derive(Default, Debug)]
 pub struct ActionOutcome {
+    /// The title of a success toast.
     pub notification: Option<String>,
+    /// Where to go next.
     pub redirect: Option<String>,
+    /// The value JSON requests get as `{result}`.
     pub result: Option<Value>,
 }
 
@@ -53,6 +56,7 @@ impl ActionOutcome {
     }
 
     #[must_use]
+    /// Goes to a URL after the action ran.
     pub fn redirect(mut self, url: impl Into<String>) -> Self {
         self.redirect = Some(url.into());
         self
@@ -67,8 +71,11 @@ impl ActionOutcome {
 /// A file a handler sends: the browser downloads it.
 #[derive(Clone, Debug)]
 pub struct Download {
+    /// The name.
     pub name: String,
+    /// Its MIME type.
     pub content_type: String,
+    /// Its content.
     pub bytes: Vec<u8>,
 }
 
@@ -236,10 +243,15 @@ pub(crate) fn success_notification(action: &Action) -> Option<Notification> {
 /// form state and the selected records.
 #[derive(Default)]
 pub struct RunRequest {
+    /// The modal form's state.
     pub data: Map<String, Value>,
+    /// Arguments for the handler.
     pub arguments: Map<String, Value>,
+    /// The password of a password confirmation.
     pub password: Option<String>,
+    /// The parents' modal form state, outermost first.
     pub mounted_data: Vec<Map<String, Value>>,
+    /// The selected records of a bulk action.
     pub records: Vec<Record>,
 }
 
@@ -247,18 +259,24 @@ pub struct RunRequest {
 /// user's password hash, a key for rate limits, and the toasts.
 #[derive(Clone, Default)]
 pub struct RunEnv {
+    /// The request's session (password confirmation).
     pub session: Option<laravel::session::Session>,
+    /// The user's password hash.
     pub password_hash: Option<String>,
     /// Identifies the user and the action's place (`panel|page|path|user`).
     pub rate_limit_key: String,
+    /// The toasts the run sends.
     pub notifications: Notifications,
 }
 
 /// How a run ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RunStatus {
+    /// It ran.
     Success,
+    /// `halt()`, the rate limit or authorisation stopped it; the modal stays open.
     Halted,
+    /// `cancel()` stopped it; the modal closes.
     Cancelled,
     /// The form (or the password) was invalid: `errors` says why.
     Invalid,
@@ -267,18 +285,27 @@ pub enum RunStatus {
 /// The result of running an action.
 #[derive(Debug)]
 pub struct RunOutcome {
+    /// The name.
     pub name: String,
+    /// How it ended.
     pub status: RunStatus,
+    /// Validation errors, keyed by field.
     pub errors: Map<String, Value>,
     /// Where to go (the handler's own redirect or the success URL); `None`: back.
     pub redirect: Option<String>,
     /// The handler redirected itself (the page it lands on still gets the result).
     pub redirects_itself: bool,
+    /// Whether the modal closes.
     pub close_modal: bool,
+    /// For bulk actions: whether the selection is cleared.
     pub deselect_records: Option<bool>,
+    /// For nested actions: which parent modals close (`true` or a name).
     pub cancel_parent_actions: Option<Value>,
+    /// `replace_mounted_action()`: the action that opens next and its arguments.
     pub replace: Option<(String, Map<String, Value>)>,
+    /// A file the handler sent.
     pub download: Option<Download>,
+    /// The value JSON requests get as `{result}`.
     pub result: Option<Value>,
 }
 
@@ -380,7 +407,7 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv) -
     if let Err(too_many) = laravel::rate_limit::check(&key, limit).await? {
         let seconds = too_many.retry_after().as_secs_f64().ceil() as u64;
 
-        return Ok(Some(password_error(&format!("Too many attempts. Try again in {seconds} seconds."))));
+        return Ok(Some(password_error(&lang::password_throttled(seconds))));
     }
 
     let matches = match (request.password.as_deref().filter(|password| !password.is_empty()), env.password_hash.as_deref()) {
@@ -391,7 +418,7 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv) -
     if !matches {
         laravel::rate_limit::hit(&key, limit).await?;
 
-        return Ok(Some(password_error("The password is incorrect.")));
+        return Ok(Some(password_error(lang::PASSWORD_INCORRECT)));
     }
 
     laravel::rate_limit::clear(&key).await?;
@@ -482,15 +509,29 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         return Err(laravel::abort(403));
     }
 
-    if let (Some(ability), Some(can)) = (prebuilt_ability(&action), context.owner.as_ref().and_then(|owner| owner.can.clone())) {
-        let mut scope = context.scope.clone();
-        if let Some(record) = &context.record {
-            scope = scope.with_record(record.clone());
+    // An action inside a modal is only usable while every action it was opened from is.
+    if !ancestors_allow(chain, &context) || !abilities_allow(chain, &context).await {
+        return Err(laravel::abort(403));
+    }
+
+    // A bulk action runs only on the selected records the user may change.
+    let mut request = request;
+    let mut skipped_records = 0;
+
+    if action.bulk
+        && let (Some(ability), Some(can)) = (action.ability, context.owner.as_ref().and_then(|owner| owner.can.clone()))
+    {
+        let mut allowed = Vec::with_capacity(request.records.len());
+
+        for record in std::mem::take(&mut request.records) {
+            if can(ability, context.scope.clone().with_record(record.clone())).await {
+                allowed.push(record);
+            } else {
+                skipped_records += 1;
+            }
         }
 
-        if !can(ability, scope).await {
-            return Err(laravel::abort(403));
-        }
+        request.records = allowed;
     }
 
     if let Some(errors) = confirm_password(&action, &request, env).await? {
@@ -504,8 +545,8 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         && let Err(too_many) = laravel::rate_limit::check(&limit_key, limit).await?
     {
         let seconds = (too_many.retry_after().as_secs_f64().ceil() as u64).max(1);
-        let title = action.rate_limited_notification_title.clone().unwrap_or_else(|| "Too many attempts".into());
-        let body = if seconds == 1 { "Please wait 1 second before trying again.".to_owned() } else { format!("Please wait {seconds} seconds before trying again.") };
+        let title = action.rate_limited_notification_title.clone().unwrap_or_else(|| lang::RATE_LIMITED.into());
+        let body = lang::rate_limited_body(seconds);
         env.notifications.send(Notification::make().danger().title(title).body(body));
 
         return Ok(RunOutcome::stopped(&name, RunStatus::Halted));
@@ -575,14 +616,14 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
 
     let failures = call.with_state(|state| std::mem::take(&mut state.failures)).unwrap_or_default();
 
+    if skipped_records > 0 {
+        env.notifications.send(Notification::make().warning().title(lang::unauthorized_records(skipped_records)));
+    }
+
     if !failures.is_empty() {
         let total = call.records.len().max(failures.len());
         let failed = failures.len();
-        let title = if failed == total {
-            if total == 1 { "The record could not be processed.".to_owned() } else { format!("None of the {total} records could be processed.") }
-        } else {
-            format!("{failed} of {total} records could not be processed.")
-        };
+        let title = lang::bulk_failed(failed, total);
         let mut notification = Notification::make().warning().title(title);
 
         if let Some(message) = failures.first() {
@@ -639,7 +680,35 @@ fn interrupted(name: &str, interrupt: Interrupt) -> laravel::Result<RunOutcome> 
     }
 }
 
-/// The resource ability a prebuilt action checks before running.
-fn prebuilt_ability(action: &Action) -> Option<Ability> {
-    action.ability
+/// Whether every action a nested action was opened from is visible and authorised (the
+/// last one is checked by the caller with its own errors).
+pub fn ancestors_allow(chain: &[Action], context: &ActionContext) -> bool {
+    chain[..chain.len().saturating_sub(1)].iter().all(|parent| {
+        let context = parent.context_for(context);
+
+        parent.is_visible(&context) && parent.is_authorized(&context)
+    })
+}
+
+/// The resource abilities of every action in the chain, checked with the owner (and the
+/// record, when there is one).
+pub async fn abilities_allow(chain: &[Action], context: &ActionContext) -> bool {
+    let Some(can) = context.owner.as_ref().and_then(|owner| owner.can.clone()) else { return true };
+
+    for action in chain {
+        // A bulk action's ability is checked per selected record.
+        let Some(ability) = action.ability.filter(|_| !action.bulk) else { continue };
+        let context = action.context_for(context);
+        let mut scope = context.scope.clone();
+
+        if let Some(record) = &context.record {
+            scope = scope.with_record(record.clone());
+        }
+
+        if !can(ability, scope).await {
+            return false;
+        }
+    }
+
+    true
 }
