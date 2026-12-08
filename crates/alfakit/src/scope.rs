@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
+use crate::format::Formatting;
 use crate::record::Record;
 
 /// The operation of a form page or modal.
@@ -45,11 +46,13 @@ pub struct Scope {
     pub record: Option<Record>,
     /// The form's current state (what the user typed), keyed by state path.
     pub state: Map<String, Value>,
+    /// The locale, currency and timezones values are shown in.
+    pub formatting: Arc<Formatting>,
 }
 
 impl Scope {
     pub fn new(panel: impl Into<Arc<str>>, user: PanelUser) -> Self {
-        Self { panel: panel.into(), user, operation: None, record: None, state: Map::new() }
+        Self { panel: panel.into(), user, operation: None, record: None, state: Map::new(), formatting: Arc::default() }
     }
 
     #[must_use]
@@ -61,6 +64,13 @@ impl Scope {
     #[must_use]
     pub fn with_record(mut self, record: Record) -> Self {
         self.record = Some(record);
+        self
+    }
+
+    /// Shows values in another locale, currency or timezone.
+    #[must_use]
+    pub fn with_formatting(mut self, formatting: Formatting) -> Self {
+        self.formatting = Arc::new(formatting);
         self
     }
 
