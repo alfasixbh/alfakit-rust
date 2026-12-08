@@ -600,3 +600,15 @@ fn infolist_entries_match_php() {
 
     assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n\n"));
 }
+
+/// The view page's infolist block (`pages/ViewRecord.json`): `Infolist::block()`.
+#[test]
+fn view_page_infolist_block_matches_php() {
+    let fixture = common::fixture("pages/ViewRecord.json");
+    let expected = &fixture["cases"][0]["response"]["body"]["props"]["page"]["content"][0];
+    let Value::Object(attributes) = json!({ "id": 1, "title": "Hello world", "status": "published", "category": { "id": 1, "name": "News" } }) else { unreachable!() };
+    let scope = scope(Operation::View).with_record(Record::new(json!(1), attributes));
+    let infolist = Infolist::new().schema(schema![TextEntry::make("title"), TextEntry::make("category.name"), TextEntry::make("status").badge()]);
+
+    assert_schema("ViewRecord infolist", expected, &infolist.block(&scope));
+}

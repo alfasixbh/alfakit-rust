@@ -1,5 +1,6 @@
-//! The panel's routes: the list, create and edit pages of every resource, and the internal
-//! endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`).
+//! The panel's routes: the list, create, view and edit pages of every resource, and the
+//! internal endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`,
+//! `_alfakit/schema/validate`).
 
 mod inertia;
 
@@ -58,6 +59,12 @@ impl<U: HasPanelUser> Panel<U> {
             });
 
             let p = panel.clone();
+            route.post("/_alfakit/schema/validate", move |Authenticated(user): Authenticated<U>, Json(body): Json<Value>| {
+                let p = p.clone();
+                async move { validate_step(&p, user.panel_user(), body).await }
+            });
+
+            let p = panel.clone();
             route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
                 async move { list(&p, session, user.panel_user(), &slug, query).await }
@@ -67,6 +74,12 @@ impl<U: HasPanelUser> Panel<U> {
             route.get("/{resource}/create", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>| {
                 let p = p.clone();
                 async move { create(&p, session, user.panel_user(), &slug).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}", move |Authenticated(user): Authenticated<U>, session: Session, Params((slug, record)): Params<(String, String)>| {
+                let p = p.clone();
+                async move { view(&p, session, user.panel_user(), &slug, record).await }
             });
 
             let p = panel.clone();
@@ -105,15 +118,28 @@ fn edit_url<U: HasPanelUser>(panel: &Panel<U>, resource: &dyn Resource, key: &st
     panel.url(&format!("{}/{key}/edit", resource.slug()))
 }
 
-/// The table's row actions: the resource's own, or Edit and Delete.
-fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, table: &crate::tables::Table) -> Vec<Action> {
+/// The table's row actions: the resource's own, or View (with an infolist), Edit and Delete.
+fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, table: &crate::tables::Table, scope: &Scope) -> Vec<Action> {
     if !table.record_actions.is_empty() {
         return table.record_actions.clone();
     }
 
     let base = panel.url(resource.slug());
+    let mut actions = Vec::new();
 
-    vec![edit_action(move |record| format!("{base}/{}/edit", record.key_string())), delete_action()]
+    if resource.infolist(scope).is_some() {
+        let base = base.clone();
+        actions.push(view_action(move |record| format!("{base}/{}", record.key_string())));
+    }
+
+    actions.push(edit_action(move |record| format!("{base}/{}/edit", record.key_string())));
+    actions.push(delete_action());
+    actions
+}
+
+/// Opens a record's view page (PHP's `ViewAction`).
+fn view_action(url: impl Fn(&Record) -> String + Send + Sync + 'static) -> Action {
+    Action::make("view").label("View").icon("eye").color("gray").record_url(move |record| record.map(&url))
 }
 
 async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, query: HashMap<String, String>) -> laravel::Result<Response> {
@@ -123,7 +149,7 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
 
     let mut table = resource.table(&scope);
-    table.record_actions = row_actions(panel, &resource, &table);
+    table.record_actions = row_actions(panel, &resource, &table, &scope);
 
     let state = TableState::from_query(&query);
     let list_query = table.query(&state);
@@ -194,9 +220,17 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let title = format!("Edit {name}");
     let list_url = panel.url(slug);
     let actions = form_actions("save", "Save changes", &list_url);
+    let view_scope = scope.clone().with_operation(Operation::View);
+    let header_actions: Vec<Value> = if resource.infolist(&view_scope).is_some() && resource.can(Ability::View, &view_scope).await {
+        let url = panel.url(&format!("{slug}/{key}"));
+        vec![view_action(move |_| url.clone()).schema_for(Some(&record), &scope)]
+    } else {
+        Vec::new()
+    };
 
     let page = json!({
         "class": format!("{slug}/edit"),
+        "headerActions": header_actions,
         "layout": "app",
         "title": title,
         "heading": title,
@@ -207,6 +241,38 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     });
 
     render(panel, &session, &user, &edit_url(panel, resource.as_ref(), &key), page)
+}
+
+async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, key: String) -> laravel::Result<Response> {
+    let resource = panel.find(slug).or_abort(404)?.clone();
+    let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
+    let scope = scope_for(panel, user.clone()).with_operation(Operation::View).with_record(record.clone());
+
+    authorize(resource.as_ref(), Ability::View, &scope).await?;
+
+    let infolist = resource.infolist(&scope).or_abort(404)?;
+    let name = record_title(resource.as_ref(), &record);
+    let list_url = panel.url(slug);
+    let mut header_actions = Vec::new();
+
+    if resource.can(Ability::Update, &scope).await {
+        let url = edit_url(panel, resource.as_ref(), &key);
+        header_actions.push(edit_action(move |_| url.clone()).schema_for(Some(&record), &scope));
+    }
+
+    let page = json!({
+        "class": format!("{slug}/view"),
+        "layout": "app",
+        "title": name,
+        "heading": name,
+        "breadcrumbs": [{ "label": headline(resource.plural_model_label()), "url": list_url }, { "label": name }],
+        "headerActions": header_actions,
+        "content": [infolist.block(&scope)],
+        "token": Context::new(&panel.id, Some(slug), "view", Some(record.key.clone()), user.key.clone()).seal()?,
+        "record": record.key,
+    });
+
+    render(panel, &session, &user, &panel.url(&format!("{slug}/{key}")), page)
 }
 
 fn form_actions(action: &str, label: &str, cancel_url: &str) -> Vec<Value> {
@@ -308,7 +374,7 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
             let record = resource.source().find(key, Vec::new()).await?.or_abort(404)?;
             let scope = scope_for(panel, user.clone()).with_record(record.clone());
             let mut table = resource.table(&scope);
-            table.record_actions = row_actions(panel, &resource, &table);
+            table.record_actions = row_actions(panel, &resource, &table, &scope);
             let action = table.record_actions.into_iter().find(|action| action.name() == name).or_abort(404)?;
 
             if !action.is_visible_for(Some(&record), &scope) {
@@ -367,7 +433,7 @@ async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, query: H
     let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
     let scope = scope_for(panel, user).with_record(record.clone());
     let mut table = resource.table(&scope);
-    table.record_actions = row_actions(panel, &resource, &table);
+    table.record_actions = row_actions(panel, &resource, &table, &scope);
     let name = query.get("action").cloned().unwrap_or_default();
     let action = table.record_actions.iter().find(|action| action.name() == name && action.modal_options().is_some()).or_abort(404)?;
 
@@ -376,6 +442,77 @@ async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, query: H
     }
 
     Ok(Json(action.modal_schema(Some(&record), Some(record_title(resource.as_ref(), &record)))).into_response())
+}
+
+/// `POST _alfakit/schema/validate`: validates the fields of one wizard step (`step` is the
+/// Step's key) with the browser's state. Answers 204, or 422 with that step's errors.
+async fn validate_step<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, body: Value) -> laravel::Result<Response> {
+    let context = Context::open(body["token"].as_str(), &panel.id, &user.key).map_err(rejected)?;
+    let resource = panel.find(context.resource.as_deref().unwrap_or_default()).or_abort(404)?.clone();
+    let state = body["state"].as_object().cloned().unwrap_or_default();
+    let step = body["step"].as_str().unwrap_or_default().to_owned();
+
+    let scope = match context.page.as_str() {
+        "create" => {
+            let scope = scope_for(panel, user).with_operation(Operation::Create).with_state(state.clone());
+            authorize(resource.as_ref(), Ability::Create, &scope).await?;
+            scope
+        }
+        "edit" => {
+            let key = context.record.clone().or_abort(400)?;
+            let record = resource.source().find(key, Vec::new()).await?.or_abort(404)?;
+            let scope = scope_for(panel, user).with_operation(Operation::Edit).with_record(record).with_state(state.clone());
+            authorize(resource.as_ref(), Ability::Update, &scope).await?;
+            scope
+        }
+        _ => return Err(laravel::abort(404)),
+    };
+
+    let form = resource.form(&scope);
+    let schemas = crate::component::schemas(&form.components, &scope);
+    let paths = step_state_paths(&schemas, &step).or_abort(404)?;
+    let rules = crate::component::fields(&form.components, &scope)
+        .into_iter()
+        .filter(|field| paths.iter().any(|path| path == field.state_path()))
+        .map(|field| (field.state_path().to_owned(), field.rules(&scope)))
+        .collect();
+
+    match crate::validation::validate(&state, rules).await? {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(errors) => {
+            let errors: Map<String, Value> = errors.into_iter().map(|(path, message)| (path, json!([message]))).collect();
+            let message = errors.values().next().and_then(|messages| messages[0].as_str()).unwrap_or("The given data was invalid.").to_owned();
+
+            Ok((StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "message": message, "errors": errors }))).into_response())
+        }
+    }
+}
+
+/// The state paths of the fields inside the `Step` with this key, in a rendered schema.
+fn step_state_paths(schemas: &[Value], step: &str) -> Option<Vec<String>> {
+    fn collect(node: &Value, paths: &mut Vec<String>) {
+        if let Some(path) = node.get("statePath").and_then(Value::as_str) {
+            paths.push(path.to_owned());
+        }
+
+        for child in node.get("schema").and_then(Value::as_array).into_iter().flatten() {
+            collect(child, paths);
+        }
+    }
+
+    for node in schemas {
+        if node.get("type").and_then(Value::as_str) == Some("Step") && node.get("key").and_then(Value::as_str) == Some(step) {
+            let mut paths = Vec::new();
+            collect(node, &mut paths);
+            return Some(paths);
+        }
+
+        if let Some(found) = node.get("schema").and_then(Value::as_array).and_then(|children| step_state_paths(children, step)) {
+            return Some(found);
+        }
+    }
+
+    None
 }
 
 async fn logout<U: HasPanelUser>(panel: &Panel<U>, auth: Auth<U>) -> laravel::Result<Response> {

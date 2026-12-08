@@ -1,9 +1,10 @@
 //! Resources: a table of records managed from the panel, with a list page (its table) and
-//! create and edit pages (its form).
+//! create and edit pages (its form) and, with an infolist, a view page.
 
 use std::sync::Arc;
 
 use crate::forms::Form;
+use crate::infolists::Infolist;
 use crate::scope::Scope;
 use crate::source::{BoxFuture, DataSource};
 use crate::tables::Table;
@@ -42,6 +43,13 @@ pub trait Resource: Send + Sync + 'static {
     fn form(&self, scope: &Scope) -> Form;
 
     fn table(&self, scope: &Scope) -> Table;
+
+    /// The record's infolist, shown on its view page (`/{slug}/{record}`). A resource without
+    /// one has no view page.
+    fn infolist(&self, scope: &Scope) -> Option<Infolist> {
+        let _ = scope;
+        None
+    }
 
     /// Authorisation, per ability: `view_any`, `create`, `update`, `delete`. Allowed by default;
     /// check the scope's user (and record) to refuse.
