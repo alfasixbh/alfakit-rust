@@ -18,6 +18,7 @@ pub mod component;
 pub mod forms;
 mod http;
 pub mod layout;
+pub mod notifications;
 pub mod panel;
 pub mod record;
 pub mod resource;
@@ -37,7 +38,12 @@ pub use source::{DataSource, TableSource};
 
 /// Everything a panel definition usually needs.
 pub mod prelude {
-    pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
+    pub use crate::actions::{
+        Action, ActionCall, ActionContext, ActionGroup, ActionItem, ActionOutcome, ActionOwner, AssociateAction, AttachAction, BulkAction, BulkActionGroup,
+        CreateAction, DeleteAction, DeleteBulkAction, DetachAction, DetachBulkAction, DissociateAction, DissociateBulkAction, EditAction, ForceDeleteAction,
+        ForceDeleteBulkAction, Interrupt, Modal, ReplicateAction, RestoreAction, RestoreBulkAction, ViewAction, create_action, delete_action, edit_action,
+    };
+    pub use crate::notifications::{Notification, NotificationAction};
     pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
     pub use crate::layout::{Grid, Section};
     pub use crate::tables::{Table, TextColumn};

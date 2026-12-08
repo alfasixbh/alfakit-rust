@@ -75,6 +75,45 @@ pub trait DataSource: Send + Sync + 'static {
         let _ = (relation, search, limit);
         Box::pin(async { Ok(Vec::new()) })
     }
+    /// Copies a record without its key, timestamps and the excluded attributes; `overrides`
+    /// replace attributes of the copy. Returns the copy's key.
+    fn replicate(&self, key: Value, excluded: Vec<String>, overrides: Map<String, Value>) -> BoxFuture<'_, laravel::Result<Value>> {
+        Box::pin(async move {
+            let record = self.find(key, Vec::new()).await?.ok_or_else(|| laravel::abort(404))?;
+            let mut attributes = record.attributes;
+
+            for column in ["id", "created_at", "updated_at", "deleted_at"].into_iter().map(str::to_owned).chain(excluded) {
+                attributes.remove(&column);
+            }
+
+            attributes.retain(|_, value| !value.is_object());
+            attributes.extend(overrides);
+
+            self.create(attributes).await
+        })
+    }
+    /// Links related records to a parent through a `has many` relationship (sets their
+    /// foreign key): AssociateAction, and records created in a relation manager.
+    fn associate(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = (relation, parent, related);
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Unlinks related records from a parent (clears their foreign key).
+    fn dissociate(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = (relation, parent, related);
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Attaches related records to a parent through a `belongs to many` relationship, with
+    /// pivot attributes.
+    fn attach(&self, relation: &str, parent: Value, related: Vec<Value>, pivot: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = (relation, parent, related, pivot);
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Detaches related records from a parent.
+    fn detach(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = (relation, parent, related);
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
 }
 
 /// A `belongs to` relationship of a table: `author` → `users` by `author_id`.
@@ -96,11 +135,32 @@ pub struct TableSource {
     pub soft_deletes: bool,
     pub timestamps: bool,
     pub belongs_to: Vec<BelongsTo>,
+    pub has_many: Vec<HasMany>,
+    pub belongs_to_many: Vec<BelongsToMany>,
+}
+
+/// A `has many` relationship of a table: `comments` → `comments` by `post_id`.
+#[derive(Clone, Debug)]
+pub struct HasMany {
+    pub name: String,
+    pub table: String,
+    pub foreign_key: String,
+    pub key: String,
+}
+
+/// A `belongs to many` relationship of a table: `tags` through `post_tag`
+/// (`post_id`, `tag_id`).
+#[derive(Clone, Debug)]
+pub struct BelongsToMany {
+    pub name: String,
+    pub pivot_table: String,
+    pub foreign_pivot_key: String,
+    pub related_pivot_key: String,
 }
 
 impl TableSource {
     pub fn new(table: impl Into<String>) -> Self {
-        Self { table: table.into(), key: "id".into(), soft_deletes: false, timestamps: true, belongs_to: Vec::new() }
+        Self { table: table.into(), key: "id".into(), soft_deletes: false, timestamps: true, belongs_to: Vec::new(), has_many: Vec::new(), belongs_to_many: Vec::new() }
     }
 
     #[must_use]
@@ -130,6 +190,25 @@ impl TableSource {
             foreign_key: foreign_key.into(),
             owner_key: "id".into(),
             title_column: title_column.into(),
+        });
+        self
+    }
+
+    /// `comments` → rows of `comments` whose `post_id` is this table's key.
+    #[must_use]
+    pub fn has_many(mut self, name: &str, table: &str, foreign_key: &str) -> Self {
+        self.has_many.push(HasMany { name: name.into(), table: table.into(), foreign_key: foreign_key.into(), key: "id".into() });
+        self
+    }
+
+    /// `tags` through the pivot table `post_tag` (`post_id` → this table, `tag_id` → related).
+    #[must_use]
+    pub fn belongs_to_many(mut self, name: &str, pivot_table: &str, foreign_pivot_key: &str, related_pivot_key: &str) -> Self {
+        self.belongs_to_many.push(BelongsToMany {
+            name: name.into(),
+            pivot_table: pivot_table.into(),
+            foreign_pivot_key: foreign_pivot_key.into(),
+            related_pivot_key: related_pivot_key.into(),
         });
         self
     }
@@ -351,6 +430,71 @@ impl DataSource for TableSource {
     fn force_delete(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
         Box::pin(async move {
             db::table(self.table.as_str()).filter(col(self.key.as_str()).eq(to_db(&key))).delete().await?;
+
+            Ok(())
+        })
+    }
+
+    fn associate(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let relation = self.has_many.iter().find(|candidate| candidate.name == relation).cloned();
+
+        Box::pin(async move {
+            let relation = relation.ok_or_else(|| laravel::abort(400))?;
+
+            db::table(relation.table.as_str())
+                .filter(col(relation.key.as_str()).is_in(related.iter().map(to_db).collect::<Vec<_>>()))
+                .update(Values::new().set(relation.foreign_key.as_str(), to_db(&parent)))
+                .await?;
+
+            Ok(())
+        })
+    }
+
+    fn dissociate(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let relation = self.has_many.iter().find(|candidate| candidate.name == relation).cloned();
+
+        Box::pin(async move {
+            let relation = relation.ok_or_else(|| laravel::abort(400))?;
+
+            db::table(relation.table.as_str())
+                .filter(col(relation.key.as_str()).is_in(related.iter().map(to_db).collect::<Vec<_>>()))
+                .filter(col(relation.foreign_key.as_str()).eq(to_db(&parent)))
+                .update(Values::new().set(relation.foreign_key.as_str(), db::Value::Text(None)))
+                .await?;
+
+            Ok(())
+        })
+    }
+
+    fn attach(&self, relation: &str, parent: Value, related: Vec<Value>, pivot: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let relation = self.belongs_to_many.iter().find(|candidate| candidate.name == relation).cloned();
+
+        Box::pin(async move {
+            let relation = relation.ok_or_else(|| laravel::abort(400))?;
+
+            for key in related {
+                let values = values_of(&pivot)
+                    .set(relation.foreign_pivot_key.as_str(), to_db(&parent))
+                    .set(relation.related_pivot_key.as_str(), to_db(&key));
+
+                db::table(relation.pivot_table.as_str()).insert(values).await?;
+            }
+
+            Ok(())
+        })
+    }
+
+    fn detach(&self, relation: &str, parent: Value, related: Vec<Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        let relation = self.belongs_to_many.iter().find(|candidate| candidate.name == relation).cloned();
+
+        Box::pin(async move {
+            let relation = relation.ok_or_else(|| laravel::abort(400))?;
+
+            db::table(relation.pivot_table.as_str())
+                .filter(col(relation.foreign_pivot_key.as_str()).eq(to_db(&parent)))
+                .filter(col(relation.related_pivot_key.as_str()).is_in(related.iter().map(to_db).collect::<Vec<_>>()))
+                .delete()
+                .await?;
 
             Ok(())
         })

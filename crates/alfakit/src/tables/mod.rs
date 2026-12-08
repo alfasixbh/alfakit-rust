@@ -8,7 +8,9 @@ pub use state::TableState;
 
 use serde_json::{Map, Value, json};
 
-use crate::actions::Action;
+use std::sync::Arc;
+
+use crate::actions::{ActionContext, ActionItem, ActionOwner, schemas};
 use crate::record::Record;
 use crate::scope::Scope;
 use crate::source::{Constraint, ListQuery, Paginated};
@@ -16,8 +18,11 @@ use crate::source::{Constraint, ListQuery, Paginated};
 /// A table: what a list page shows.
 pub struct Table {
     pub(crate) columns: Vec<Box<dyn Column>>,
-    pub(crate) record_actions: Vec<Action>,
-    pub(crate) header_actions: Vec<Action>,
+    pub(crate) record_actions: Vec<ActionItem>,
+    pub(crate) header_actions: Vec<ActionItem>,
+    pub(crate) bulk_actions: Vec<ActionItem>,
+    /// What the table's actions belong to (set by the page that shows the table).
+    pub(crate) action_owner: Option<Arc<ActionOwner>>,
     pub(crate) default_sort: Option<(String, bool)>,
     pub(crate) per_page: u64,
     pub(crate) page_options: Vec<u64>,
@@ -32,6 +37,8 @@ impl Default for Table {
             columns: Vec::new(),
             record_actions: Vec::new(),
             header_actions: Vec::new(),
+            bulk_actions: Vec::new(),
+            action_owner: None,
             default_sort: None,
             per_page: 10,
             page_options: vec![10, 25, 50],
@@ -54,14 +61,22 @@ impl Table {
     }
 
     #[must_use]
-    pub fn record_actions(mut self, actions: Vec<Action>) -> Self {
-        self.record_actions = actions;
+    pub fn record_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.record_actions = actions.into_iter().map(Into::into).collect();
         self
     }
 
+    /// Actions above the table (a toolbar).
     #[must_use]
-    pub fn header_actions(mut self, actions: Vec<Action>) -> Self {
-        self.header_actions = actions;
+    pub fn header_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.header_actions = actions.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Actions on the selected rows (`BulkAction`s, `BulkActionGroup`s): rows get checkboxes.
+    #[must_use]
+    pub fn bulk_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.bulk_actions = actions.into_iter().map(Into::into).collect();
         self
     }
 
@@ -126,6 +141,10 @@ impl Table {
 
     /// The table block of a list page (`TableSchema` in the contract).
     pub fn block(&self, scope: &Scope, state: &TableState, page: &Paginated, query: &ListQuery, model_label: &str, plural: &str, record_url: impl Fn(&Record) -> Option<String>) -> Value {
+        let table_context = ActionContext::new(scope.clone()).with_owner(self.action_owner.clone());
+        let bulk_actions = schemas(&self.bulk_actions, &table_context);
+        let header_actions = schemas(&self.header_actions, &table_context);
+        let selectable = !bulk_actions.is_empty();
         let records: Vec<Value> = page
             .records
             .iter()
@@ -143,12 +162,12 @@ impl Table {
                     row["url"] = json!(url);
                 }
 
-                let actions: Vec<Value> = self
-                    .record_actions
-                    .iter()
-                    .filter(|action| action.is_visible_for(Some(record), scope))
-                    .map(|action| action.schema_for(Some(record), scope))
-                    .collect();
+                let context = ActionContext::new(scope.clone()).with_record(Some(record.clone())).with_owner(self.action_owner.clone());
+                let actions: Vec<Value> = schemas(&self.record_actions, &context);
+
+                if selectable {
+                    row["selectable"] = json!(true);
+                }
 
                 if !actions.is_empty() {
                     row["actions"] = Value::Array(actions);
@@ -181,6 +200,15 @@ impl Table {
             "searchDebounce": 500,
             "emptyState": { "heading": self.empty_heading.clone().unwrap_or_else(|| format!("No {plural}")), "description": null, "icon": "inbox", "actions": null },
         });
+
+        if !header_actions.is_empty() {
+            table["headerActions"] = Value::Array(header_actions);
+        }
+
+        if selectable {
+            table["bulkActions"] = Value::Array(bulk_actions);
+            table["selectable"] = json!(true);
+        }
 
         // The renderer reads its own state back: without `search` the box would empty itself.
         if let Some(term) = &state.search {

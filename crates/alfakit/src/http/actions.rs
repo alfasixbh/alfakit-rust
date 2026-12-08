@@ -1,142 +1,449 @@
-//! The action endpoints: `POST _alfakit/actions` runs an action, `GET _alfakit/actions/modal`
-//! describes its modal.
+//! The action endpoints (PHP's `ActionController`):
+//!
+//! - `POST _alfakit/actions` runs an action: page header actions, table header, record and
+//!   bulk actions (`records` / `allRecords`), nested modal actions (`parent>child`, with the
+//!   parents' `mountedData`), with the modal form's `data` and `arguments`;
+//! - `GET|POST _alfakit/actions/modal` describes its modal;
+//! - `GET _alfakit/actions/download/{id}` serves a file a handler sent, once.
+//!
+//! The context token says which page the request comes from; the request only names the
+//! component (`table`), the action path and the records, which are looked up again.
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
-use laravel::http::{IntoResponse, Json, Redirect, Response};
+use laravel::axum::http::HeaderMap;
+use laravel::http::{IntoResponse, Json, Redirect, Response, StatusCode};
 use laravel::inertia::Inertia;
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
-use super::{authorize, edit_url, record_title, row_actions, scope_for};
-use crate::actions::{ActionCall, ActionOutcome};
+use super::{authorize, edit_url, row_actions, scope_for};
+use crate::actions::{self, Action, ActionContext, ActionItem, ActionOwner, Download, RunEnv, RunOutcome, RunRequest, RunStatus, text::sanitize_url};
+use crate::notifications::Notifications;
 use crate::panel::{HasPanelUser, Panel};
-use crate::resource::Ability;
-use crate::scope::{Operation, PanelUser};
+use crate::record::Record;
+use crate::resource::{Ability, Resource};
+use crate::scope::{Operation, PanelUser, Scope};
+use crate::source::{Constraint, ListQuery};
+use crate::tables::TableState;
 use crate::token::Context;
-
-// ---------------------------------------------------------------- internal endpoints
-
-fn rejected(rejection: crate::token::Rejection) -> laravel::Error {
-    laravel::abort(rejection.status())
-}
-
-/// `POST _alfakit/actions`: runs a form or row action, as an Inertia visit.
-pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
-    let context = Context::open(body["token"].as_str(), &panel.id, &user.key).map_err(rejected)?;
-    let slug = context.resource.clone().or_abort(404)?;
-    let resource = panel.find(&slug).or_abort(404)?.clone();
-    let name = body["action"].as_str().unwrap_or_default().to_owned();
-    let data = body["data"].as_object().cloned().unwrap_or_default();
-
-    let outcome = match (context.page.as_str(), name.as_str()) {
-        ("create", "create") => {
-            let scope = scope_for(panel, user.clone()).with_operation(Operation::Create).with_state(data.clone());
-
-            authorize(resource.as_ref(), Ability::Create, &scope).await?;
-
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
-                Ok(values) => values,
-                Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
-            };
-            let key = resource.source().create(values).await?;
-            let key = match key {
-                Value::String(text) => text,
-                other => other.to_string(),
-            };
-
-            ActionOutcome::notify("Created").redirect(edit_url(panel, resource.as_ref(), &key))
-        }
-        ("edit", "save") => {
-            let key = context.record.clone().or_abort(400)?;
-            let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
-            let scope = scope_for(panel, user.clone()).with_operation(Operation::Edit).with_record(record).with_state(data.clone());
-
-            authorize(resource.as_ref(), Ability::Update, &scope).await?;
-
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
-                Ok(values) => values,
-                Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
-            };
-
-            resource.source().update(key, values).await?;
-
-            ActionOutcome::notify("Saved")
-        }
-        ("list", _) => {
-            // A row action names its record; the token only says which list it came from.
-            let key = body.get("record").cloned().filter(|key| !key.is_null()).or_abort(400)?;
-            let record = resource.source().find(key, Vec::new()).await?.or_abort(404)?;
-            let scope = scope_for(panel, user.clone()).with_record(record.clone());
-            let mut table = resource.table(&scope);
-            table.record_actions = row_actions(panel, &resource, &table);
-            let action = table.record_actions.into_iter().find(|action| action.name() == name).or_abort(404)?;
-
-            if !action.is_visible_for(Some(&record), &scope) {
-                return Err(laravel::abort(403));
-            }
-
-            if action.name() == "delete" {
-                authorize(resource.as_ref(), Ability::Delete, &scope).await?;
-            }
-
-            let handler = action.handler().or_abort(404)?.clone();
-
-            handler(ActionCall { scope, record: Some(record), data, source: resource.source() }).await?
-        }
-        _ => return Err(laravel::abort(404)),
-    };
-
-    notify(&inertia, &name, &outcome);
-
-    Ok(match outcome.redirect {
-        Some(url) => Redirect::to(url).into_response(),
-        None => inertia.back().into_response(),
-    })
-}
 
 /// The session key the panel keeps a form's errors under for the next page. The panel's routes
 /// run inside the application's own Inertia middleware too, which would take Inertia's error
 /// bags first, so the panel hands its errors over itself and sends them in the page's props.
 pub(super) const ERRORS_KEY: &str = "alfakit.errors";
 
-fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map<String, Value>) -> Response {
+/// How long a download link works.
+const DOWNLOAD_SECONDS: i64 = 300;
+
+fn rejected(rejection: crate::token::Rejection) -> laravel::Error {
+    laravel::abort(rejection.status())
+}
+
+/// `1`, `"1"`, `true`, `"true"`, `"on"`, `"yes"`: Laravel's `$request->boolean()`.
+fn truthy(value: Option<&Value>) -> bool {
+    match value {
+        Some(Value::Bool(flag)) => *flag,
+        Some(Value::Number(number)) => number.as_i64() == Some(1),
+        Some(Value::String(text)) => ["1", "true", "on", "yes"].contains(&text.as_str()),
+        _ => false,
+    }
+}
+
+fn object(value: Option<&Value>) -> Map<String, Value> {
+    value.and_then(Value::as_object).cloned().unwrap_or_default()
+}
+
+fn scalar_keys(value: Option<&Value>) -> Vec<Value> {
+    match value {
+        Some(Value::Array(keys)) => keys.iter().filter(|key| key.is_string() || key.is_number()).cloned().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The request's parameters, from a JSON body or a query string.
+pub(super) struct Params {
+    token: Option<String>,
+    component: Option<String>,
+    action: String,
+    record: Option<Value>,
+    records: Vec<Value>,
+    all_records: bool,
+    bulk: bool,
+    data: Map<String, Value>,
+    arguments: Map<String, Value>,
+    mounted_data: Vec<Map<String, Value>>,
+    password: Option<String>,
+    table_query: Option<String>,
+}
+
+impl Params {
+    pub(super) fn from_json(body: &Value) -> Self {
+        Self {
+            token: body.get("token").and_then(Value::as_str).map(str::to_owned),
+            component: body.get("component").and_then(Value::as_str).filter(|component| !component.is_empty()).map(str::to_owned),
+            action: body.get("action").and_then(Value::as_str).unwrap_or_default().to_owned(),
+            record: body.get("record").filter(|record| record.is_string() || record.is_number()).cloned(),
+            bulk: truthy(body.get("bulk")) || body.get("records").is_some(),
+            records: scalar_keys(body.get("records")),
+            all_records: truthy(body.get("allRecords")),
+            data: object(body.get("data")),
+            arguments: object(body.get("arguments")),
+            mounted_data: body
+                .get("mountedData")
+                .and_then(Value::as_array)
+                .map(|parents| parents.iter().map(|state| object(Some(state))).collect())
+                .unwrap_or_default(),
+            password: body.get(actions::PASSWORD_CONFIRMATION_INPUT).and_then(Value::as_str).map(str::to_owned),
+            table_query: body.get("tableQuery").and_then(Value::as_str).map(str::to_owned),
+        }
+    }
+
+    /// The modal's parameters from a GET query string.
+    pub(super) fn from_query(raw: Option<&str>) -> Self {
+        Self::from_json(&super::query::parse(raw.unwrap_or_default()))
+    }
+}
+
+/// The action a request names, the context it runs in and the selected records.
+struct Located {
+    chain: Vec<Action>,
+    context: ActionContext,
+    records: Vec<Record>,
+    /// The list the root action came from (to find a `replaceMountedAction` sibling).
+    siblings: Vec<ActionItem>,
+}
+
+/// The owner of a resource's actions: its labels, form, page URLs and authorisation.
+pub(super) async fn resource_owner<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, scope: &Scope, page_record: Option<Value>) -> Arc<ActionOwner> {
+    let mut owner = ActionOwner::new(resource.model_label(), resource.plural_model_label(), resource.source());
+    let base = panel.url(resource.slug());
+    let form_resource = resource.clone();
+    let can_resource = resource.clone();
+
+    owner.record_title_attribute = resource.record_title_attribute().map(str::to_owned);
+    owner.form = Some(Arc::new(move |scope: &Scope| form_resource.form(scope)));
+    owner.url = Some(Arc::new(move |page: &str, record: Option<&Record>| match (page, record) {
+        ("index", _) => Some(base.clone()),
+        ("create", _) => Some(format!("{base}/create")),
+        ("edit", Some(record)) => Some(format!("{base}/{}/edit", record.key_string())),
+        _ => None,
+    }));
+    owner.can = Some(Arc::new(move |ability: Ability, scope: Scope| {
+        let resource = can_resource.clone();
+        Box::pin(async move { resource.can(ability, &scope).await })
+    }));
+
+    for ability in [Ability::ViewAny, Ability::Create, Ability::Delete, Ability::Restore, Ability::ForceDelete] {
+        owner.abilities.push((ability, resource.can(ability, scope).await));
+    }
+
+    owner.page_record = page_record;
+
+    Arc::new(owner)
+}
+
+fn unresolved(action: &str, component: &str) -> laravel::Error {
+    laravel::abort_with(404, format!("Action [{action}] could not be resolved for component [{component}]."))
+}
+
+/// Finds the action of a request on the token's page.
+async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, context: &Context, params: &Params) -> laravel::Result<Located> {
+    if params.action.is_empty() {
+        return Err(laravel::abort_with(400, "Missing action name."));
+    }
+
+    let slug = context.resource.clone().or_abort(404)?;
+    let resource = panel.find(&slug).or_abort(404)?.clone();
+    let mut scope = scope_for(panel, user.clone());
+    let mut page_record = None;
+
+    if let Some(key) = &context.record {
+        let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
+        scope = scope.with_record(record.clone());
+        page_record = Some(record);
+    }
+
+    match context.page.as_str() {
+        "create" => scope = scope.with_operation(Operation::Create),
+        "edit" => scope = scope.with_operation(Operation::Edit),
+        _ => {}
+    }
+
+    let owner = resource_owner(panel, &resource, &scope, page_record.as_ref().map(|record| record.key.clone())).await;
+    let component = params.component.as_deref().unwrap_or("page");
+    let action_context = ActionContext::new(scope.clone()).with_owner(Some(owner));
+
+    let (items, record, records) = match component {
+        "page" => (resource.header_actions(&context.page, &scope), page_record, Vec::new()),
+        "table" if context.page == "list" => {
+            let mut table = resource.table(&scope);
+            table.record_actions = row_actions(&table);
+
+            if params.bulk {
+                let records = selected_records(&resource, &table, params).await?;
+
+                (table.bulk_actions.clone(), None, records)
+            } else if let Some(key) = &params.record {
+                let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
+
+                (table.record_actions.clone(), Some(record), Vec::new())
+            } else {
+                (table.header_actions.clone(), None, Vec::new())
+            }
+        }
+        _ => return Err(unresolved(&params.action, component)),
+    };
+
+    let chain = actions::find(&items, &params.action)
+        .filter(|chain| component == "page" || chain.first().is_some_and(|action| action.is_bulk() == params.bulk))
+        .ok_or_else(|| unresolved(&params.action, component))?;
+
+    Ok(Located { chain, context: action_context.with_record(record), records, siblings: items })
+}
+
+/// The rows a bulk action runs on: the posted keys, or every row matching the table's search
+/// for "select all". Always looked up in the resource's own data source.
+async fn selected_records(resource: &Arc<dyn Resource>, table: &crate::tables::Table, params: &Params) -> laravel::Result<Vec<Record>> {
+    let source = resource.source();
+
+    if params.all_records {
+        let query: std::collections::HashMap<String, String> = params
+            .table_query
+            .as_deref()
+            .map(super::query::parse)
+            .and_then(|query| query.as_object().map(|query| query.iter().filter_map(|(key, value)| value.as_str().map(|value| (key.clone(), value.to_owned()))).collect()))
+            .unwrap_or_default();
+        let mut list = table.query(&TableState::from_query(&query));
+        list.page = 1;
+        list.per_page = 100_000;
+
+        return Ok(source.list(list).await?.records);
+    }
+
+    if params.records.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let mut list = ListQuery { page: 1, per_page: params.records.len() as u64, with_trashed: crate::source::Trashed::With, ..ListQuery::default() };
+    list.constraints.push(Constraint::In("id".into(), params.records.clone()));
+
+    Ok(source.list(list).await?.records)
+}
+
+/// Whether the request wants JSON rather than an Inertia visit.
+fn wants_json(headers: &HeaderMap) -> bool {
+    let inertia = headers.contains_key("x-inertia");
+    let accepts_json = headers.get("accept").and_then(|accept| accept.to_str().ok()).is_some_and(|accept| accept.contains("json"));
+
+    accepts_json && !inertia
+}
+
+fn json_errors(errors: &Map<String, Value>) -> Response {
+    let message = errors.values().next().and_then(Value::as_str).unwrap_or("The given data was invalid.").to_owned();
+    let errors: Map<String, Value> = errors.iter().map(|(key, value)| (key.clone(), json!([value]))).collect();
+
+    (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "message": message, "errors": errors }))).into_response()
+}
+
+/// `POST _alfakit/actions`: runs an action, as an Inertia visit (or JSON).
+pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
+    let panel_user = user.panel_user();
+    let params = Params::from_json(&body);
+    let context = Context::open(params.token.as_deref(), &panel.id, &panel_user.key).map_err(rejected)?;
+
+    // The create and edit pages' own form buttons.
+    if params.component.is_none() && matches!((context.page.as_str(), params.action.as_str()), ("create", "create") | ("edit", "save")) {
+        return page_form(panel, panel_user, &context, &params, &session, &inertia).await;
+    }
+
+    let located = locate(panel, &panel_user, &context, &params).await?;
+    let action = located.chain.last().or_abort(404)?.clone();
+
+    if action.is_link(&located.context) {
+        return Err(laravel::abort_with(400, format!("The [{}] action opens a URL and cannot be executed.", action.name())));
+    }
+
+    let notifications = Notifications::new();
+    let env = RunEnv {
+        session: Some(session.clone()),
+        password_hash: user.auth_password().map(|hash| hash.as_str().to_owned()),
+        rate_limit_key: format!("{}|{}|{}|user:{}", panel.id, context.resource.clone().unwrap_or_default(), context.page, panel_user.key),
+        notifications: notifications.clone(),
+    };
+    let request = RunRequest {
+        data: params.data.clone(),
+        arguments: params.arguments.clone(),
+        password: params.password.clone(),
+        mounted_data: params.mounted_data.clone(),
+        records: located.records.clone(),
+    };
+    let outcome = actions::execute(&located.chain, located.context.clone(), request, &env).await?;
+    let json = wants_json(&headers);
+
+    if outcome.status == RunStatus::Invalid {
+        return Ok(if json { json_errors(&outcome.errors) } else { back_with_errors(&session, &inertia, outcome.errors) });
+    }
+
+    if json {
+        notifications.flash(&inertia);
+
+        if let Some(download) = outcome.download {
+            return Ok(file_response(download));
+        }
+
+        return Ok(Json(json!({ "result": outcome.result })).into_response());
+    }
+
+    let download = match &outcome.download {
+        Some(download) => Some(store_download(panel, &panel_user, download).await?),
+        None => None,
+    };
+    let replace = if outcome.redirects_itself { None } else { replacement(&located, &outcome) };
+
+    notifications.flash(&inertia);
+
+    if let Some(flash) = outcome.action_flash(replace, download) {
+        inertia.flash("alfakitAction", flash);
+    }
+
+    Ok(match outcome.redirect.as_deref().and_then(sanitize_url) {
+        Some(url) => Redirect::to(url).into_response(),
+        None => inertia.back().into_response(),
+    })
+}
+
+/// `replaceMountedAction()`: the sibling that opens next, if the user may use it.
+fn replacement(located: &Located, outcome: &RunOutcome) -> Option<Value> {
+    let (name, arguments) = outcome.replace.clone()?;
+    let mut path: Vec<&str> = located.chain[..located.chain.len().saturating_sub(1)].iter().map(Action::name).collect();
+    path.push(&name);
+
+    let chain = actions::find(&located.siblings, &path.join(&actions::PATH_SEPARATOR.to_string()))?;
+    let next = chain.last()?;
+    let context = located.context.clone().with_arguments(arguments.clone());
+
+    if !next.is_visible(&context) || !next.is_authorized(&context) {
+        return None;
+    }
+
+    Some(json!({
+        "name": name,
+        "arguments": if arguments.is_empty() { Value::Null } else { Value::Object(arguments) },
+        "hasModal": next.has_modal(&context),
+    }))
+}
+
+/// A handler's file as a response.
+fn file_response(download: Download) -> Response {
+    let disposition = format!("attachment; filename={}", download.name.replace(['"', '\r', '\n'], ""));
+
+    (StatusCode::OK, [("content-type", download.content_type), ("content-disposition", disposition)], download.bytes).into_response()
+}
+
+/// Keeps a handler's file for a few minutes and returns its one-time link.
+async fn store_download<U: HasPanelUser>(panel: &Panel<U>, user: &PanelUser, download: &Download) -> laravel::Result<String> {
+    use laravel::time::ToSpan;
+
+    let id = laravel::str::uuid().simple().to_string();
+    let stored = json!({ "owner": user.key, "name": download.name, "type": download.content_type, "bytes": download.bytes });
+
+    laravel::cache::put(&format!("alfakit-download:{id}"), stored, DOWNLOAD_SECONDS.seconds()).await?;
+
+    Ok(panel.url(&format!("_alfakit/actions/download/{id}")))
+}
+
+/// `GET _alfakit/actions/download/{id}`: the file, once, to the user who ran the action.
+pub(super) async fn download(user: PanelUser, id: String) -> laravel::Result<Response> {
+    let key = format!("alfakit-download:{id}");
+    let stored: Value = laravel::cache::get(&key).await?.or_abort(404)?;
+
+    if stored["owner"] != user.key {
+        return Err(laravel::abort(403));
+    }
+
+    laravel::cache::forget(&key).await?;
+
+    let bytes: Vec<u8> = serde_json::from_value(stored["bytes"].clone()).unwrap_or_default();
+
+    Ok(file_response(Download {
+        name: stored["name"].as_str().unwrap_or("download").to_owned(),
+        content_type: stored["type"].as_str().unwrap_or("application/octet-stream").to_owned(),
+        bytes,
+    }))
+}
+
+/// The create and edit pages' form submit (`create`, `save`).
+async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, context: &Context, params: &Params, session: &Session, inertia: &Inertia) -> laravel::Result<Response> {
+    let slug = context.resource.clone().or_abort(404)?;
+    let resource = panel.find(&slug).or_abort(404)?.clone();
+    let data = params.data.clone();
+    let notifications = Notifications::new();
+
+    let redirect = if context.page == "create" {
+        let scope = scope_for(panel, user).with_operation(Operation::Create).with_state(data.clone());
+
+        authorize(resource.as_ref(), Ability::Create, &scope).await?;
+
+        let values = match resource.form(&scope).validated(&data, &scope).await? {
+            Ok(values) => values,
+            Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
+        };
+        let key = match resource.source().create(values).await? {
+            Value::String(text) => text,
+            other => other.to_string(),
+        };
+
+        notifications.send(crate::notifications::Notification::make().success().title("Created"));
+        Some(edit_url(panel, resource.as_ref(), &key))
+    } else {
+        let key = context.record.clone().or_abort(400)?;
+        let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
+        let scope = scope_for(panel, user).with_operation(Operation::Edit).with_record(record).with_state(data.clone());
+
+        authorize(resource.as_ref(), Ability::Update, &scope).await?;
+
+        let values = match resource.form(&scope).validated(&data, &scope).await? {
+            Ok(values) => values,
+            Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
+        };
+
+        resource.source().update(key, values).await?;
+        notifications.send(crate::notifications::Notification::make().success().title("Saved"));
+        None
+    };
+
+    notifications.flash(inertia);
+    inertia.flash("alfakitAction", json!({ "name": params.action, "status": "success", "closeModal": true }));
+
+    Ok(match redirect {
+        Some(url) => Redirect::to(url).into_response(),
+        None => inertia.back().into_response(),
+    })
+}
+
+pub(super) fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map<String, Value>) -> Response {
     session.flash(ERRORS_KEY, Value::Object(errors));
 
     inertia.back().into_response()
 }
 
-/// The toast and the action result the next page carries in its `flash`.
-fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
-    if let Some(title) = &outcome.notification {
-        let id = format!("{:x}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos()).unwrap_or_default());
+/// `GET|POST _alfakit/actions/modal`: the modal of an action.
+pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, params: Params) -> laravel::Result<Response> {
+    let context = Context::open(params.token.as_deref(), &panel.id, &user.key).map_err(rejected)?;
+    let located = locate(panel, &user, &context, &params).await?;
+    let action = located.chain.last().or_abort(404)?;
+    let mut arguments = action.arguments.clone();
+    arguments.extend(params.arguments.clone());
+    let action_context = located.context.clone().with_arguments(arguments);
 
-        inertia.flash(
-            "alfakitNotifications",
-            json!([{ "id": id, "title": title, "status": "success", "icon": "circle-check", "iconColor": "success", "duration": 6000, "format": "alfakit" }]),
-        );
+    // Shown-but-unauthorised actions never open.
+    if !action.is_visible(&action_context) || !action.is_authorized(&action_context) {
+        return Err(laravel::abort(403));
     }
 
-    inertia.flash("alfakitAction", json!({ "name": action, "status": "success", "closeModal": true }));
+    let notifications = Notifications::new();
+    let response = actions::modal_schema(&located.chain, &action_context, Some(&session), &notifications).await?;
+
+    Ok(Json(response.into_json()).into_response())
 }
-
-/// `GET _alfakit/actions/modal`: the modal of a row action.
-pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let context = Context::open(query.get("token").map(String::as_str), &panel.id, &user.key).map_err(rejected)?;
-    let resource = panel.find(context.resource.as_deref().unwrap_or_default()).or_abort(404)?.clone();
-    let key = query.get("record").cloned().or_abort(400)?;
-    let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
-    let scope = scope_for(panel, user).with_record(record.clone());
-    let mut table = resource.table(&scope);
-    table.record_actions = row_actions(panel, &resource, &table);
-    let name = query.get("action").cloned().unwrap_or_default();
-    let action = table.record_actions.iter().find(|action| action.name() == name && action.modal_options().is_some()).or_abort(404)?;
-
-    if context.page != "list" || !action.is_visible_for(Some(&record), &scope) {
-        return Err(laravel::abort(404));
-    }
-
-    Ok(Json(action.modal_schema(Some(&record), Some(record_title(resource.as_ref(), &record)))).into_response())
-}
-

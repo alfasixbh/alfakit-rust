@@ -13,6 +13,11 @@ use crate::scope::PanelUser;
 /// What a panel shows of a user: implement it for the application's user model.
 pub trait HasPanelUser: Authenticatable {
     fn panel_user(&self) -> PanelUser;
+
+    /// The `notifiable_type` of the user's database notifications (Laravel's morph class).
+    fn notifiable_type() -> String {
+        crate::notifications::database::DEFAULT_NOTIFIABLE_TYPE.to_owned()
+    }
 }
 
 pub struct Panel<U> {
@@ -22,6 +27,8 @@ pub struct Panel<U> {
     pub(crate) resources: Vec<Arc<dyn Resource>>,
     pub(crate) root_view: String,
     pub(crate) login_url: Option<String>,
+    /// The bell's polling interval when database notifications are on.
+    pub(crate) database_notifications: Option<String>,
     user: PhantomData<fn() -> U>,
 }
 
@@ -36,6 +43,7 @@ impl<U: HasPanelUser> Panel<U> {
             resources: Vec::new(),
             root_view: "app".into(),
             login_url: None,
+            database_notifications: None,
             user: PhantomData,
         }
     }
@@ -73,6 +81,20 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Shows the bell with the user's database notifications, refreshed every 30 seconds
+    /// (create the table with [`notifications::database::create_table`](crate::notifications::database::create_table)).
+    #[must_use]
+    pub fn database_notifications(self) -> Self {
+        self.database_notifications_polling("30s")
+    }
+
+    /// The bell, refreshed at an interval (`30s`, `2m`).
+    #[must_use]
+    pub fn database_notifications_polling(mut self, interval: impl Into<String>) -> Self {
+        self.database_notifications = Some(interval.into());
+        self
+    }
+
     pub fn id(&self) -> &str {
         &self.id
     }
@@ -89,7 +111,7 @@ impl<U: HasPanelUser> Panel<U> {
     }
 
     /// The `alfakit` prop: the panel as the renderers read it (`PanelSchema`).
-    pub(crate) fn shared(&self, current_url: &str, user: &PanelUser) -> Value {
+    pub(crate) fn shared(&self, current_url: &str, user: &PanelUser, unread_notifications: Option<u64>) -> Value {
         let current_path = current_url.split('?').next().unwrap_or(current_url);
         let mut groups: Vec<(Option<String>, Vec<Value>)> = Vec::new();
         let mut resources: Vec<&Arc<dyn Resource>> = self.resources.iter().collect();
@@ -146,10 +168,13 @@ impl<U: HasPanelUser> Panel<U> {
                 "action": self.url("_alfakit/actions"),
                 "modal": self.url("_alfakit/actions/modal"),
                 "logout": self.url("logout"),
-                // Not served yet: @alfakit/react before 0.2.13 re-renders forever without them.
                 "notifications": self.url("_alfakit/notifications"),
                 "notificationsReadAll": self.url("_alfakit/notifications/read-all"),
-                "notificationsDestroyAll": self.url("_alfakit/notifications/destroy-all"),
+                "notificationsDestroyAll": self.url("_alfakit/notifications"),
+            },
+            "databaseNotifications": match (&self.database_notifications, unread_notifications) {
+                (Some(interval), Some(unread)) => json!({ "pollingInterval": interval, "unreadCount": unread }),
+                _ => Value::Null,
             },
             "auth": { "login": self.login_url.clone().unwrap_or_else(|| self.url("login")), "register": null, "passwordReset": null },
             "flashKey": "alfakitNotifications",
