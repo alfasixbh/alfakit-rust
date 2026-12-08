@@ -27,30 +27,46 @@
             "from": "Toggle",
             "affects": [
                 "inline"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "offColor": {
             "from": "Toggle",
             "affects": [
                 "offColor"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "offIcon": {
             "from": "Toggle",
             "affects": [
                 "offIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "onColor": {
             "from": "Toggle",
             "affects": [
                 "onColor"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "onIcon": {
             "from": "Toggle",
             "affects": [
                 "onIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

@@ -23,18 +23,27 @@
             "from": "Textarea",
             "affects": [
                 "autosize"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "cols": {
             "from": "Textarea",
             "affects": [
                 "cols"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "disableGrammarly": {
             "from": "Textarea",
             "affects": [
                 "extraInputAttributes"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "length": {
@@ -42,29 +51,45 @@
             "affects": [
                 "maxLength",
                 "minLength"
+            ],
+            "seenInCases": [
+                "length"
             ]
         },
         "maxLength": {
             "from": "Textarea",
             "affects": [
                 "maxLength"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minLength": {
             "from": "Textarea",
             "affects": [
                 "minLength"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "rows": {
             "from": "Textarea",
             "affects": [
                 "rows"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "translatable": {
             "from": "Textarea (CanBeTranslatable)",
             "affects": [
+                "translatable"
+            ],
+            "seenInCases": [
                 "translatable"
             ]
         }

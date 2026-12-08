@@ -22,30 +22,45 @@
             "affects": [
                 "actions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "color": {
             "from": "EmptyState (HasColor)",
             "affects": [
                 "color"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "contained": {
             "from": "EmptyState",
             "affects": [
                 "contained"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "description": {
             "from": "EmptyState",
             "affects": [
                 "description"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "footer": {
             "from": "EmptyState",
             "affects": [
                 "footer"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "heading": {
@@ -58,6 +73,9 @@
             "from": "EmptyState (HasIcon)",
             "affects": [
                 "icon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

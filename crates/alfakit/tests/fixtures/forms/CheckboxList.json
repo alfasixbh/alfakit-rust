@@ -38,12 +38,19 @@
             "from": "CheckboxList (CanAllowHtmlOptions)",
             "affects": [
                 "allowHtml"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "bulkToggleable": {
             "from": "CheckboxList",
             "affects": [
                 "bulkToggleable"
+            ],
+            "seenInCases": [
+                "all_options",
+                "custom_bulk_actions"
             ]
         },
         "colors": {
@@ -62,6 +69,9 @@
             "from": "CheckboxList (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deselectAllAction": {
@@ -69,33 +79,48 @@
             "affects": [
                 "deselectAllAction"
             ],
-            "when": "bulkToggleable(); closure receiving the Action"
+            "when": "bulkToggleable(); closure receiving the Action",
+            "seenInCases": [
+                "custom_bulk_actions"
+            ]
         },
         "disableOptionWhen": {
             "from": "CheckboxList (HasOptions)",
             "affects": [
-                "options.*.disabled"
+                "options"
             ],
-            "when": "options"
+            "when": "options",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "getOptionDescriptionFromRecordUsing": {
             "from": "CheckboxList",
             "affects": [
-                "options.*.description"
+                "options"
             ],
-            "when": "relationship()"
+            "when": "relationship()",
+            "seenInCases": [
+                "relationship"
+            ]
         },
         "getOptionLabelFromRecordUsing": {
             "from": "CheckboxList",
             "affects": [
                 "options"
             ],
-            "when": "relationship()"
+            "when": "relationship()",
+            "seenInCases": [
+                "relationship"
+            ]
         },
         "gridColumns": {
             "from": "CheckboxList (HasOptionsGrid)",
             "affects": [
                 "gridColumns"
+            ],
+            "seenInCases": [
+                "grid_columns"
             ]
         },
         "gridDirection": {
@@ -103,7 +128,10 @@
             "affects": [
                 "gridDirection"
             ],
-            "when": "columns()/gridColumns()"
+            "when": "columns()/gridColumns()",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "icons": {
             "from": "CheckboxList (HasOptions)",
@@ -114,6 +142,9 @@
         "inline": {
             "from": "CheckboxList",
             "affects": [
+                "inline"
+            ],
+            "seenInCases": [
                 "inline"
             ]
         },
@@ -127,12 +158,23 @@
             "from": "CheckboxList",
             "affects": [
                 "noSearchResultsMessage"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "options": {
             "from": "CheckboxList (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options",
+                "all_options",
+                "inline",
+                "grid_columns",
+                "custom_bulk_actions",
+                "enum_like_options_closure"
             ]
         },
         "panelLocales": {
@@ -144,30 +186,37 @@
         "relationship": {
             "from": "CheckboxList",
             "affects": [
-                "schema",
-                "items",
-                "options",
-                "selectedLabels",
-                "key"
+                "options"
             ],
-            "when": "a record/model with that relationship"
+            "seenInCases": [
+                "relationship"
+            ]
         },
         "searchDebounce": {
             "from": "CheckboxList",
             "affects": [
                 "searchDebounce"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "searchPrompt": {
             "from": "CheckboxList",
             "affects": [
                 "searchPrompt"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "searchable": {
             "from": "CheckboxList",
             "affects": [
                 "searchable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "selectAllAction": {
@@ -175,12 +224,18 @@
             "affects": [
                 "selectAllAction"
             ],
-            "when": "bulkToggleable(); closure receiving the Action"
+            "when": "bulkToggleable(); closure receiving the Action",
+            "seenInCases": [
+                "custom_bulk_actions"
+            ]
         },
         "timezones": {
             "from": "CheckboxList (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "timezones_subset"
             ]
         }
     },
@@ -404,7 +459,7 @@
         },
         {
             "name": "relationship",
-            "php": "CheckboxList::make('tags')->relationship('tags', 'name')",
+            "php": "CheckboxList::make('tags')->relationship('tags', 'name')->getOptionLabelFromRecordUsing(fn (Tag $record): string => '#'.$record->name)->getOptionDescriptionFromRecordUsing(fn (Tag $record): string => 'Tag '.$record->id)",
             "context": {
                 "operation": "edit",
                 "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
@@ -417,11 +472,13 @@
                 "options": [
                     {
                         "value": "1",
-                        "label": "Laravel"
+                        "label": "#Laravel",
+                        "description": "Tag 1"
                     },
                     {
                         "value": "2",
-                        "label": "Rust"
+                        "label": "#Rust",
+                        "description": "Tag 2"
                     }
                 ],
                 "name": "tags",

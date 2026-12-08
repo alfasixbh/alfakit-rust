@@ -27,12 +27,19 @@
             "from": "Radio",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "boolean",
+                "boolean_labels"
             ]
         },
         "colors": {
             "from": "Radio (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options_with_descriptions_icons_colors"
             ]
         },
         "currencies": {
@@ -45,14 +52,20 @@
             "from": "Radio (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options_with_descriptions_icons_colors"
             ]
         },
         "disableOptionWhen": {
             "from": "Radio (HasOptions)",
             "affects": [
-                "options.*.disabled"
+                "options"
             ],
-            "when": "options"
+            "when": "options",
+            "seenInCases": [
+                "options_with_descriptions_icons_colors"
+            ]
         },
         "fixIndistinctState": {
             "from": "Radio (CanFixIndistinctState)",
@@ -64,12 +77,18 @@
             "from": "Radio (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options_with_descriptions_icons_colors"
             ]
         },
         "inline": {
             "from": "Radio",
             "affects": [
                 "inline"
+            ],
+            "seenInCases": [
+                "options_with_descriptions_icons_colors"
             ]
         },
         "languages": {
@@ -82,6 +101,10 @@
             "from": "Radio (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options_with_descriptions_icons_colors",
+                "with_record"
             ]
         },
         "panelLocales": {

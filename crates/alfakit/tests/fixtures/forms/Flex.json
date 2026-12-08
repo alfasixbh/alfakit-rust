@@ -27,6 +27,9 @@
             "from": "Flex",
             "affects": [
                 "alignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "alignCenter": {
@@ -51,6 +54,9 @@
             "from": "Flex",
             "affects": [
                 "alignment"
+            ],
+            "seenInCases": [
+                "align_left_right"
             ]
         },
         "alignRight": {
@@ -69,6 +75,9 @@
             "from": "Flex",
             "affects": [
                 "alignment"
+            ],
+            "seenInCases": [
+                "alignment_enums"
             ]
         },
         "from": {
@@ -76,18 +85,27 @@
             "affects": [
                 "from"
             ],
-            "when": "a breakpoint name ('sm'..'2xl')"
+            "when": "a breakpoint name ('sm'..'2xl')",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "verticalAlignment": {
             "from": "Flex",
             "affects": [
                 "verticalAlignment"
+            ],
+            "seenInCases": [
+                "alignment_enums"
             ]
         },
         "verticallyAlignCenter": {
             "from": "Flex",
             "affects": [
                 "verticalAlignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "verticallyAlignEnd": {

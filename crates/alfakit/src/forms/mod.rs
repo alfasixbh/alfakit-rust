@@ -1,15 +1,37 @@
 //! Forms: fields in a layout, filled from a record and saved back through a data source.
+//!
+//! Each field type mirrors one class of the PHP package's `Forms/Components` and sends the same
+//! JSON (`tests/fixtures/forms`). The form state is a JSON object nested by state path.
 
+mod affixes;
 mod base;
-mod fields;
+mod choices;
+pub mod dates;
+mod hidden;
+pub mod options;
+pub mod rules;
+mod select;
+pub mod state;
+mod text;
+mod toggle;
+mod translatable;
 
-pub use base::{FieldBase, Flag};
-pub use fields::{Select, TextInput, Textarea, Toggle};
+pub use affixes::Affixes;
+pub use base::{ExtraRule, FieldBase, Flag, SlotItem, StateCallback, breakpoints, label_from_name, number};
+pub use choices::{CheckboxList, Radio, ToggleButtons};
+pub use hidden::Hidden;
+pub use options::{OptionEntry, Options, OptionsSearch};
+pub use select::Select;
+pub use state::StateUpdate;
+pub use text::{TextInput, Textarea};
+pub use toggle::{Checkbox, Toggle};
+pub use translatable::Translatable;
 
 use serde_json::{Map, Value, json};
 
-use crate::component::{self, Component};
+use crate::component::{self, Component, Field};
 use crate::scope::Scope;
+use crate::source::DataSource;
 
 /// A form: its components and how many grid columns they share.
 #[derive(Default)]
@@ -36,20 +58,78 @@ impl Form {
         self
     }
 
+    /// The form's visible fields.
+    pub fn fields(&self, scope: &Scope) -> Vec<&dyn Field> {
+        component::fields(&self.components, scope)
+    }
+
+    /// The field whose state path is `path`, or that holds it (a repeater for `items.0.name`).
+    pub fn field_at(&self, path: &str, scope: &Scope) -> Option<&dyn Field> {
+        let fields = self.fields(scope);
+
+        fields
+            .iter()
+            .find(|field| field.state_path() == path)
+            .or_else(|| fields.iter().filter(|field| path.starts_with(&format!("{}.", field.state_path()))).max_by_key(|field| field.state_path().len()))
+            .copied()
+    }
+
+    /// Loads the options of relationship fields (`Select::relationship`) from the data source.
+    pub async fn load_options(&self, source: &dyn DataSource, scope: &Scope) -> laravel::Result<()> {
+        for field in component::fields(&self.components, scope) {
+            if let Some(relation) = field.options_relationship() {
+                let options = source.options(relation, None, 1000).await?;
+                field.options_loaded(options);
+            }
+        }
+
+        Ok(())
+    }
+
     /// The state of a new record: each field's default.
     pub fn default_state(&self, scope: &Scope) -> Map<String, Value> {
-        component::fields(&self.components, scope)
-            .into_iter()
-            .map(|field| (field.state_path().to_owned(), field.default_state(scope)))
-            .collect()
+        let mut state = Map::new();
+
+        for field in self.fields(scope) {
+            state::set_path(&mut state, field.state_path(), field.default_state(scope));
+        }
+
+        state
     }
 
     /// The state of a record's form.
     pub fn state_of(&self, record: &crate::record::Record, scope: &Scope) -> Map<String, Value> {
-        component::fields(&self.components, scope)
-            .into_iter()
-            .map(|field| (field.state_path().to_owned(), field.hydrate(record)))
-            .collect()
+        let mut state = Map::new();
+
+        for field in self.fields(scope) {
+            state::set_path(&mut state, field.state_path(), field.hydrate(record));
+        }
+
+        state
+    }
+
+    /// The server's own state for the scope: the record's, or the defaults.
+    pub fn server_state(&self, scope: &Scope) -> Map<String, Value> {
+        match &scope.record {
+            Some(record) => self.state_of(record, scope),
+            None => self.default_state(scope),
+        }
+    }
+
+    /// The state the browser sent, limited to the visible fields' paths, with read-only and
+    /// disabled fields reset to the server's value.
+    pub fn client_state(&self, data: &Map<String, Value>, scope: &Scope) -> Map<String, Value> {
+        let server = self.server_state(scope);
+        let mut state = Map::new();
+
+        for field in self.fields(scope) {
+            let path = field.state_path();
+            let value = if field.is_read_only(scope) || field.is_disabled(scope) { state::get_path(&server, path) } else { state::get_path(data, path) };
+
+            state::set_path(&mut state, path, value.cloned().unwrap_or(Value::Null));
+        }
+
+        state
     }
 
     /// The form block of a page (`FormBlock` in the schema contract).
@@ -66,26 +146,60 @@ impl Form {
         })
     }
 
-    /// Validates submitted data with every visible field's rules and returns what is saved.
-    pub async fn validated(&self, data: &Map<String, Value>, scope: &Scope) -> laravel::Result<Result<Map<String, Value>, Map<String, Value>>> {
-        let fields = component::fields(&self.components, scope);
-        let rules = fields.iter().map(|field| (field.state_path().to_owned(), field.rules(scope))).collect();
+    /// The payload of a refresh (`FormPayload`): components and state for the scope.
+    pub fn payload(&self, scope: &Scope) -> Value {
+        json!({
+            "components": component::schemas(&self.components, scope),
+            "state": self.visible_state(&scope.state, scope),
+            "columns": self.columns.clone().unwrap_or(json!({ "default": 1, "lg": 2 })),
+        })
+    }
 
-        if let Err(errors) = crate::validation::validate(data, rules).await? {
-            return Ok(Err(errors));
+    /// The state without the values of hidden fields (they never reach the browser).
+    pub fn visible_state(&self, state: &Map<String, Value>, scope: &Scope) -> Map<String, Value> {
+        let mut visible = Map::new();
+
+        for field in self.fields(scope) {
+            let path = field.state_path();
+            state::set_path(&mut visible, path, state::get_path(state, path).cloned().unwrap_or(Value::Null));
         }
 
+        visible
+    }
+
+    /// The validation rules of every visible, enabled field, keyed by state path.
+    pub fn rules(&self, scope: &Scope) -> Vec<(String, crate::validation::FieldRules)> {
+        self.fields(scope).iter().filter(|field| !field.is_disabled(scope)).map(|field| (field.state_path().to_owned(), field.rules(scope))).collect()
+    }
+
+    /// The values a save receives: each enabled field's dehydrated value, nested by path.
+    pub fn dehydrated(&self, data: &Map<String, Value>, scope: &Scope) -> Map<String, Value> {
         let mut values = Map::new();
 
-        for field in fields {
-            let value = data.get(field.state_path()).cloned().unwrap_or(Value::Null);
+        for field in self.fields(scope) {
+            if field.is_disabled(scope) {
+                continue;
+            }
+
+            let value = state::get_path(data, field.state_path()).cloned().unwrap_or(Value::Null);
 
             if let Some(value) = field.dehydrate(value, scope) {
-                values.insert(field.state_path().to_owned(), value);
+                state::set_path(&mut values, field.state_path(), value);
             }
         }
 
-        Ok(Ok(values))
+        values
+    }
+
+    /// Validates submitted data with every visible field's rules and returns what is saved.
+    pub async fn validated(&self, data: &Map<String, Value>, scope: &Scope) -> laravel::Result<Result<Map<String, Value>, Map<String, Value>>> {
+        let data = self.client_state(data, scope);
+
+        if let Err(errors) = crate::validation::validate(&data, self.rules(scope)).await? {
+            return Ok(Err(errors));
+        }
+
+        Ok(Ok(self.dehydrated(&data, scope)))
     }
 }
 

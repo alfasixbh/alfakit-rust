@@ -20,7 +20,10 @@
                 "deferred",
                 "deferredPaths"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "relationship": {
             "from": "Group (EntanglesStateWithSingularRelationship)",
@@ -28,6 +31,9 @@
                 "key",
                 "schema.0.0",
                 "schema.1.0"
+            ],
+            "seenInCases": [
+                "relationship"
             ]
         },
         "statePath": {
@@ -36,6 +42,9 @@
                 "key",
                 "schema.0.0",
                 "schema.1.0"
+            ],
+            "seenInCases": [
+                "state_path"
             ]
         }
     },
@@ -155,6 +164,35 @@
                 "meta": {
                     "seo": "yes"
                 }
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Group::make([TextInput::make('a')])->deferLoading()",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [],
+                "deferred": true,
+                "deferredPaths": [
+                    "a"
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
             }
         },
         {

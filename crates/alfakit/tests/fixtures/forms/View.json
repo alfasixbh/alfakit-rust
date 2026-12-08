@@ -15,6 +15,10 @@
             "from": "View",
             "affects": [
                 "props"
+            ],
+            "seenInCases": [
+                "props",
+                "props_closure"
             ]
         }
     },

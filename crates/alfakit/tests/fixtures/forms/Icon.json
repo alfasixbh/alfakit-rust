@@ -18,6 +18,9 @@
             "from": "Icon (HasColor)",
             "affects": [
                 "color"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "icon": {
@@ -30,12 +33,18 @@
             "from": "Icon",
             "affects": [
                 "size"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tooltip": {
             "from": "Icon",
             "affects": [
                 "tooltip"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

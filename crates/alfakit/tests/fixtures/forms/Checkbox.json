@@ -17,12 +17,18 @@
             "from": "Checkbox (CanFixIndistinctState)",
             "affects": [
                 "live"
+            ],
+            "seenInCases": [
+                "fix_indistinct_state"
             ]
         },
         "inline": {
             "from": "Checkbox",
             "affects": [
                 "inline"
+            ],
+            "seenInCases": [
+                "inline_false"
             ]
         }
     },

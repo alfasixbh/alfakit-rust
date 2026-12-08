@@ -11,6 +11,7 @@
     "methods": [
         "closeOnDateSelection(Closure|bool $condition = true)",
         "datalist(Closure|array|null $options)",
+        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
         "disabledDates(Closure|array $dates)",
         "displayFormat(Closure|string|null $format)",
         "firstDayOfWeek(Closure|int|null $day)",
@@ -40,18 +41,36 @@
             "from": "DatePicker",
             "affects": [
                 "datalist"
+            ],
+            "seenInCases": [
+                "all_options"
+            ]
+        },
+        "defaultFocusedDate": {
+            "from": "DatePicker",
+            "affects": [
+                "defaultFocusedDate"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "disabledDates": {
             "from": "DatePicker",
             "affects": [
                 "disabledDates"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "displayFormat": {
             "from": "DatePicker",
             "affects": [
                 "displayFormat"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "firstDayOfWeek": {
@@ -71,30 +90,46 @@
             "affects": [
                 "firstDayOfWeek",
                 "locale"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxDate": {
             "from": "DatePicker",
             "affects": [
                 "maxDate"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minDate": {
             "from": "DatePicker",
             "affects": [
                 "minDate"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "native": {
             "from": "DatePicker",
             "affects": [
                 "native"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefix": {
             "from": "DatePicker (HasAffixes)",
             "affects": [
                 "prefix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefixIcon": {
@@ -125,6 +160,9 @@
             "from": "DatePicker (HasAffixes)",
             "affects": [
                 "suffixIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffixIconColor": {
@@ -137,17 +175,22 @@
             "from": "DatePicker",
             "affects": [
                 "timezone"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "weekStartsOnMonday": {
             "from": "DatePicker",
             "affects": [
                 "firstDayOfWeek"
+            ],
+            "seenInCases": [
+                "week_starts_on_monday"
             ]
         }
     },
     "methodsWithoutObservedJsonEffect": [
-        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
         "hoursStep(Closure|int|null $step)",
         "minutesStep(Closure|int|null $step)",
         "secondsStep(Closure|int|null $step)",

@@ -28,6 +28,9 @@
             "from": "KeyValue",
             "affects": [
                 "itemActions"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "addActionLabel": {
@@ -40,67 +43,102 @@
             "from": "KeyValue",
             "affects": [
                 "addable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deletable": {
             "from": "KeyValue",
             "affects": [
                 "deletable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deleteAction": {
             "from": "KeyValue",
             "affects": [
                 "itemActions"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "editableKeys": {
             "from": "KeyValue",
             "affects": [
                 "editableKeys"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "editableValues": {
             "from": "KeyValue",
             "affects": [
                 "editableValues"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "keyLabel": {
             "from": "KeyValue",
             "affects": [
                 "keyLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "keyPlaceholder": {
             "from": "KeyValue",
             "affects": [
                 "keyPlaceholder"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "reorderAction": {
             "from": "KeyValue",
             "affects": [
-                "itemActions.reorder"
+                "itemActions"
             ],
-            "when": "reorderable()"
+            "when": "reorderable()",
+            "seenInCases": [
+                "custom_item_actions"
+            ]
         },
         "reorderable": {
             "from": "KeyValue",
             "affects": [
-                "reorderable"
+                "reorderable",
+                "itemActions"
+            ],
+            "seenInCases": [
+                "all_options",
+                "custom_item_actions"
             ]
         },
         "valueLabel": {
             "from": "KeyValue",
             "affects": [
                 "valueLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "valuePlaceholder": {
             "from": "KeyValue",
             "affects": [
                 "valuePlaceholder"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },
@@ -170,7 +208,7 @@
                 "meta": [
                     "nullable",
                     "array",
-                    "InvokableValidationRule.php:71$2c0"
+                    "InvokableValidationRule.php:71$2c3"
                 ]
             },
             "dehydratedState": {

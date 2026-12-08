@@ -9,6 +9,7 @@
         "_Field"
     ],
     "methods": [
+        "activePanel(Closure|string|null $panel)",
         "customBlocks(Closure|array $blocks)",
         "customBlocksGrid(Closure|bool $condition = true)",
         "customTextColors(Closure|bool $condition = true)",
@@ -29,6 +30,7 @@
         "plugins(Closure|array $plugins)",
         "resizableImages(Closure|bool $condition = true)",
         "searchableCustomBlocks(Closure|bool $condition = true)",
+        "stickyOffset(Closure|string|null $offset)",
         "stickyPanels(Closure|bool $condition = true)",
         "stickyToolbar(Closure|bool $condition = true)",
         "textColors(Closure|array|null $colors)",
@@ -36,18 +38,32 @@
         "translatable(Closure|bool $condition = true, Closure|array|null $locales = null)"
     ],
     "methodDetails": {
+        "activePanel": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "activePanel"
+            ],
+            "seenInCases": [
+                "merge_tags"
+            ]
+        },
         "customBlocks": {
             "from": "RichEditor (HasRichContentExtensions)",
             "affects": [
-                "customBlocks",
-                "toolbarButtons"
+                "customBlocks"
             ],
-            "when": "RichContentCustomBlock classes"
+            "when": "RichContentCustomBlock classes",
+            "seenInCases": [
+                "custom_blocks_mentions_plugins"
+            ]
         },
         "customBlocksGrid": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
                 "customBlocksGrid"
+            ],
+            "seenInCases": [
+                "editor_layout"
             ]
         },
         "customTextColors": {
@@ -55,31 +71,47 @@
             "affects": [
                 "customTextColors"
             ],
-            "when": "a 'textColor' toolbar button"
+            "when": "a 'textColor' toolbar button",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "disableAllToolbarButtons": {
             "from": "RichEditor",
             "affects": [
                 "toolbarButtons"
+            ],
+            "seenInCases": [
+                "disable_all_toolbar_buttons"
             ]
         },
         "disableToolbarButtons": {
             "from": "RichEditor",
             "affects": [
-                "toolbarButtons"
+                "toolbarButtons",
+                "floatingToolbars"
             ],
-            "when": "button names"
+            "when": "button names",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "fileAttachmentsAcceptedFileTypes": {
             "from": "RichEditor",
             "affects": [
                 "fileAttachments"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "fileAttachmentsDirectory": {
             "from": "RichEditor",
             "affects": [
                 "fileAttachments"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "fileAttachmentsDisk": {
@@ -92,25 +124,39 @@
             "from": "RichEditor",
             "affects": [
                 "fileAttachments"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "floatingToolbars": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
-                "floatingToolbars"
+                "floatingToolbars",
+                "toolbarButtonGroups"
             ],
-            "when": "['node' => [buttons]]"
+            "when": "['node' => [buttons]]",
+            "seenInCases": [
+                "all_options",
+                "toolbar_button_groups"
+            ]
         },
         "linkProtocols": {
             "from": "RichEditor",
             "affects": [
                 "linkProtocols"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxHeight": {
             "from": "RichEditor",
             "affects": [
                 "maxHeight"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "mentions": {
@@ -118,63 +164,104 @@
             "affects": [
                 "mentions"
             ],
-            "when": "MentionProvider list"
+            "when": "MentionProvider list",
+            "seenInCases": [
+                "custom_blocks_mentions_plugins"
+            ]
         },
         "mergeTagLabels": {
             "from": "RichEditor (HasRichContentExtensions)",
             "affects": [
                 "mergeTags"
             ],
-            "when": "mergeTags()"
+            "when": "mergeTags()",
+            "seenInCases": [
+                "merge_tags"
+            ]
         },
         "mergeTags": {
             "from": "RichEditor (HasRichContentExtensions)",
             "affects": [
                 "mergeTags",
                 "toolbarButtons"
+            ],
+            "seenInCases": [
+                "merge_tags"
             ]
         },
         "minHeight": {
             "from": "RichEditor",
             "affects": [
                 "minHeight"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minimalCustomBlockControls": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
                 "minimalCustomBlockControls"
+            ],
+            "seenInCases": [
+                "editor_layout"
             ]
         },
         "plugins": {
             "from": "RichEditor (HasRichContentExtensions)",
             "affects": [
-                "toolbarButtons"
+                "editorTools",
+                "extensions"
             ],
-            "when": "RichContentPlugin list"
+            "when": "RichContentPlugin list",
+            "seenInCases": [
+                "custom_blocks_mentions_plugins"
+            ]
         },
         "resizableImages": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
                 "resizableImages"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "searchableCustomBlocks": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
                 "searchableCustomBlocks"
+            ],
+            "seenInCases": [
+                "editor_layout"
+            ]
+        },
+        "stickyOffset": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "stickyOffset"
+            ],
+            "seenInCases": [
+                "editor_layout"
             ]
         },
         "stickyPanels": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
-                "stickyPanels"
+                "stickyPanels",
+                "stickyOffset"
+            ],
+            "seenInCases": [
+                "editor_layout"
             ]
         },
         "stickyToolbar": {
             "from": "RichEditor (HasEditorLayout)",
             "affects": [
                 "stickyToolbar"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "textColors": {
@@ -182,28 +269,41 @@
             "affects": [
                 "textColors"
             ],
-            "when": "a 'textColor' toolbar button"
+            "when": "a 'textColor' toolbar button",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "toolbarButtons": {
             "from": "RichEditor",
             "affects": [
-                "toolbarButtons"
+                "toolbarButtons",
+                "floatingToolbars",
+                "textColors",
+                "customTextColors",
+                "toolbarButtonGroups"
+            ],
+            "seenInCases": [
+                "all_options",
+                "toolbar_button_groups",
+                "custom_blocks_mentions_plugins"
             ]
         },
         "translatable": {
             "from": "RichEditor (CanBeTranslatable)",
             "affects": [
                 "translatable"
+            ],
+            "seenInCases": [
+                "translatable"
             ]
         }
     },
     "methodsWithoutObservedJsonEffect": [
-        "activePanel(Closure|string|null $panel)",
         "fileAttachmentProvider(FileAttachmentProvider|Closure|null $provider)",
         "fileAttachmentsVisibility(Closure|string|null $visibility)",
         "preventFileAttachmentTampering(Closure|bool $condition = true, ?Closure $allowFilePathUsing = null)",
         "requiredLocales(Closure|array|null $locales)",
-        "stickyOffset(Closure|string|null $offset)",
         "temporaryUrlExpiry(Closure|int|null $minutes)"
     ],
     "normalised": [
@@ -715,6 +815,126 @@
                     "ClosureValidationRule"
                 ],
                 "content.ar": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "custom_blocks_mentions_plugins",
+            "php": "RichEditor::make('content')->toolbarButtons(['bold', 'customBlocks', 'highlightColor', 'shout'])->customBlocks(['Marketing' => [HeroBlock::class]])->mentions([MentionProvider::make('@')->items(['1' => 'Jane', '2' => 'John'])])->plugins([HighlightPlugin::make()])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "customBlocks",
+                    "highlightColor",
+                    "shout"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "customBlocks": [
+                    {
+                        "id": "hero",
+                        "label": "Hero",
+                        "group": "Marketing",
+                        "icon": "image",
+                        "action": {
+                            "type": "Action",
+                            "name": "customBlock:hero",
+                            "label": "Hero",
+                            "icon": "image",
+                            "iconPosition": "before",
+                            "hasModal": true,
+                            "hasAction": true
+                        }
+                    }
+                ],
+                "mentions": [
+                    {
+                        "trigger": "@",
+                        "items": [
+                            {
+                                "id": "1",
+                                "label": "Jane"
+                            },
+                            {
+                                "id": "2",
+                                "label": "John"
+                            }
+                        ]
+                    }
+                ],
+                "editorTools": [
+                    {
+                        "name": "shout",
+                        "label": "Shout",
+                        "icon": "megaphone",
+                        "commands": [
+                            [
+                                "toggleMark",
+                                "shout"
+                            ]
+                        ],
+                        "active": {
+                            "name": "shout"
+                        }
+                    },
+                    {
+                        "name": "highlightColor",
+                        "label": "Highlight colour",
+                        "action": {
+                            "type": "Action",
+                            "name": "highlightColor",
+                            "label": "Highlight color",
+                            "hasModal": true,
+                            "hasAction": true
+                        },
+                        "active": {
+                            "name": "highlight"
+                        }
+                    }
+                ],
+                "extensions": [
+                    "highlight-color"
+                ],
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
                     "nullable",
                     "string",
                     "ClosureValidationRule"

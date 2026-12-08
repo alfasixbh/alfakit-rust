@@ -16,12 +16,20 @@
             "from": "Placeholder",
             "affects": [
                 "content"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record",
+                "html_content"
             ]
         },
         "helperText": {
             "from": "Placeholder",
             "affects": [
                 "helperText"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

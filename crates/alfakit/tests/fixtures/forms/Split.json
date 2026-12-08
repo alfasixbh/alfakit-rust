@@ -33,6 +33,9 @@
             "from": "Flex",
             "affects": [
                 "alignment"
+            ],
+            "seenInCases": [
+                "from"
             ]
         },
         "alignEnd": {
@@ -76,7 +79,10 @@
             "affects": [
                 "from"
             ],
-            "when": "a breakpoint name ('sm'..'2xl')"
+            "when": "a breakpoint name ('sm'..'2xl')",
+            "seenInCases": [
+                "from"
+            ]
         },
         "verticalAlignment": {
             "from": "Flex",
@@ -94,6 +100,9 @@
             "from": "Flex",
             "affects": [
                 "verticalAlignment"
+            ],
+            "seenInCases": [
+                "from"
             ]
         },
         "verticallyAlignStart": {

@@ -44,102 +44,155 @@
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "aboveErrorMessage": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "aboveLabel": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "afterContent": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "afterLabel": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "afterStateUpdated": {
             "from": "Field",
             "affects": [
                 "live"
+            ],
+            "seenInCases": [
+                "after_state_updated_makes_live"
             ]
         },
         "allowHtmlValidationMessages": {
             "from": "Field",
             "affects": [
                 "allowHtmlValidationMessages"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "autofocus": {
             "from": "Field",
             "affects": [
                 "autofocus"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "beforeContent": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "beforeLabel": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "belowContent": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "belowErrorMessage": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "belowLabel": {
             "from": "Field",
             "affects": [
                 "slots"
+            ],
+            "seenInCases": [
+                "content_slots"
             ]
         },
         "extraFieldWrapperAttributes": {
             "from": "Field",
             "affects": [
                 "extraFieldWrapperAttributes"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "extraInputAttributes": {
             "from": "Field",
             "affects": [
                 "extraInputAttributes"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "helperText": {
             "from": "Field",
             "affects": [
                 "helperText"
+            ],
+            "seenInCases": [
+                "all_field_options",
+                "closures_against_record_and_state"
             ]
         },
         "hint": {
             "from": "Field",
             "affects": [
                 "hint"
+            ],
+            "seenInCases": [
+                "all_field_options",
+                "closures_against_record_and_state"
             ]
         },
         "hintAction": {
@@ -147,31 +200,46 @@
             "affects": [
                 "hintActions"
             ],
-            "when": "an Action"
+            "when": "an Action",
+            "seenInCases": [
+                "field_actions"
+            ]
         },
         "hintActions": {
             "from": "Field",
             "affects": [
                 "hintActions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "unverified": true
         },
         "hintColor": {
             "from": "Field",
             "affects": [
                 "hintColor"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "hintIcon": {
             "from": "Field",
             "affects": [
                 "hintIcon"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "live": {
             "from": "Field",
             "affects": [
                 "live"
+            ],
+            "seenInCases": [
+                "live_default",
+                "live_on_blur",
+                "live_debounce"
             ]
         },
         "markAsRequired": {
@@ -179,7 +247,10 @@
             "affects": [
                 "required"
             ],
-            "when": "marks required without adding the rule"
+            "when": "markAsRequired(false) on a required() field drops `required` (the asterisk); default true",
+            "seenInCases": [
+                "required_not_marked"
+            ]
         },
         "name": {
             "from": "Field",
@@ -194,6 +265,10 @@
             "from": "Field",
             "affects": [
                 "placeholder"
+            ],
+            "seenInCases": [
+                "all_field_options",
+                "closures_against_record_and_state"
             ]
         },
         "prefixAction": {
@@ -201,25 +276,36 @@
             "affects": [
                 "prefixActions"
             ],
-            "when": "an Action"
+            "when": "an Action",
+            "seenInCases": [
+                "field_actions"
+            ]
         },
         "prefixActions": {
             "from": "Field",
             "affects": [
                 "prefixActions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "unverified": true
         },
         "readOnly": {
             "from": "Field",
             "affects": [
                 "readOnly"
+            ],
+            "seenInCases": [
+                "all_field_options"
             ]
         },
         "required": {
             "from": "Field",
             "affects": [
                 "required"
+            ],
+            "seenInCases": [
+                "all_field_options",
+                "required_closure"
             ]
         },
         "statePath": {
@@ -227,6 +313,9 @@
             "affects": [
                 "key",
                 "statePath"
+            ],
+            "seenInCases": [
+                "state_path_override"
             ]
         },
         "suffixAction": {
@@ -234,14 +323,18 @@
             "affects": [
                 "suffixActions"
             ],
-            "when": "an Action"
+            "when": "an Action",
+            "unverified": true
         },
         "suffixActions": {
             "from": "Field",
             "affects": [
                 "suffixActions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "seenInCases": [
+                "field_actions"
+            ]
         }
     },
     "methodsWithoutObservedJsonEffect": [
@@ -607,11 +700,12 @@
             }
         },
         {
-            "name": "mark_as_required_without_rule",
-            "php": "TextInput::make('title')->markAsRequired()",
+            "name": "required_not_marked",
+            "php": "TextInput::make('title')->required()->markAsRequired(false)",
             "context": {
                 "operation": "create"
             },
+            "note": "markAsRequired() defaults to true; false hides the asterisk but keeps the rule",
             "json": {
                 "type": "TextInput",
                 "key": "title",
@@ -622,7 +716,7 @@
             },
             "validationRules": {
                 "title": [
-                    "nullable",
+                    "required",
                     "string"
                 ]
             },

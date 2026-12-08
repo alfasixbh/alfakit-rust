@@ -17,6 +17,7 @@ pub mod actions;
 pub mod component;
 pub mod forms;
 mod http;
+pub mod icons;
 pub mod layout;
 pub mod panel;
 pub mod record;
@@ -38,7 +39,7 @@ pub use source::{DataSource, TableSource};
 /// Everything a panel definition usually needs.
 pub mod prelude {
     pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
-    pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
+    pub use crate::forms::{Checkbox, CheckboxList, Form, Hidden, Radio, Select, StateUpdate, TextInput, Textarea, Toggle, ToggleButtons};
     pub use crate::layout::{Grid, Section};
     pub use crate::tables::{Table, TextColumn};
     pub use crate::{Ability, Component, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, columns, schema};

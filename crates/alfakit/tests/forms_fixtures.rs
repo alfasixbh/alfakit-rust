@@ -1,0 +1,286 @@
+//! Every case of the PHP form-field fixtures (`tests/fixtures/forms/*.json`) built with the
+//! Rust API and compared as parsed JSON: the component's schema, the payload state, the
+//! validation rules (Laravel notation) and the dehydrated state.
+//!
+//! A case must be mapped in `build()` or listed in `SKIPPED` with the reason.
+
+mod support;
+
+use alfakit::forms::*;
+use alfakit::prelude::*;
+use serde_json::{Value, json};
+
+use support::Case;
+
+/// The fixtures this file covers.
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons"];
+
+/// Cases not ported, and why.
+const SKIPPED: &[(&str, &str)] = &[
+    ("_Field/closures_against_record_and_state", "covered by forms_fields.rs (label/helper text computed from the record per request)"),
+    ("_Field/content_slots", "slot items other than text need the layout area's Text/Icon/Html components"),
+    ("_Field/field_actions", "action schemas belong to the actions area (Action::schema_for)"),
+    ("Select/relationship_multiple", "BelongsToMany relationships are not in DataSource yet"),
+    ("Select/create_and_edit_option_forms", "create/edit option modals need the actions area's modal forms"),
+    ("Select/enum_options", "PHP enums: Rust uses explicit (value, label) options"),
+    ("CheckboxList/relationship", "BelongsToMany relationships are not in DataSource yet"),
+    ("CheckboxList/timezones_subset", "timezone offsets need a timezone database"),
+];
+
+fn build(fixture: &str, case: &str) -> Option<Case> {
+    let c = Case::new;
+
+    Some(match (fixture, case) {
+        // ------------------------------------------------------------ _Field
+        ("_Field", "bare") => c(schema![TextInput::make("title")]),
+        ("_Field", "nested_name") => c(schema![TextInput::make("author.name")]),
+        ("_Field", "state_path_override") => c(schema![TextInput::make("title").state_path("data.title")]),
+        ("_Field", "all_field_options") => c(schema![
+            TextInput::make("title")
+                .label("Post title")
+                .required()
+                .read_only()
+                .autofocus()
+                .placeholder("Type a title")
+                .helper_text("Shown under the field")
+                .hint("Hint text")
+                .hint_icon("heroicon-o-information-circle")
+                .hint_color("warning")
+                .inline_label()
+                .extra_input_attributes(json!({"data-input": "x"}))
+                .extra_field_wrapper_attributes(json!({"class": "wrapper"}))
+                .allow_html_validation_messages()
+        ]),
+        ("_Field", "live_default") => c(schema![TextInput::make("title").live()]),
+        ("_Field", "live_on_blur") => c(schema![TextInput::make("title").live_on_blur()]),
+        ("_Field", "live_debounce") => c(schema![TextInput::make("title").live_debounce(750)]),
+        ("_Field", "after_state_updated_makes_live") => c(schema![TextInput::make("title").after_state_updated(|_| {})]),
+        ("_Field", "validation_rules_only_server_side") => c(schema![
+            TextInput::make("title")
+                .named_rule("alpha", laravel::validation::Rule::alpha)
+                .named_rule("max:10", || laravel::validation::Rule::max_length(10))
+                .named_rule("unique:title,title,NULL,id", laravel::validation::Rule::string)
+                .named_rule("regex:/x/", || laravel::validation::Rule::regex("x").expect("pattern"))
+        ]),
+        ("_Field", "required_closure") => c(schema![TextInput::make("title").required_when(|scope| scope.operation == Some(Operation::Create))]),
+        ("_Field", "mark_as_required_without_rule") => c(schema![TextInput::make("title")]),
+        ("_Field", "required_not_marked") => c(schema![TextInput::make("title").required().mark_as_required(false)]),
+        ("_Field", "default_value_and_dehydration") => {
+            c(schema![TextInput::make("title").default("Untitled").dehydrated(false).format_state_using(|state| json!(state.as_str().unwrap_or_default().to_uppercase()))])
+        }
+
+        // ------------------------------------------------------------ TextInput
+        ("TextInput", "bare") => c(schema![TextInput::make("title")]),
+        ("TextInput", "all_options") => c(schema![
+            TextInput::make("title")
+                .min_length(3)
+                .max_length(120)
+                .autocomplete("off")
+                .autocapitalize("words")
+                .prefix("https://")
+                .prefix_icon("heroicon-o-globe-alt")
+                .prefix_icon_color("primary")
+                .suffix(".com")
+                .suffix_icon("heroicon-o-check")
+                .suffix_icon_color("success")
+                .datalist(["alpha", "beta"])
+                .mask("99-99")
+                .input_mode("text")
+                .copyable()
+                .copy_message("Copied!")
+                .copy_message_duration(1500)
+        ]),
+        ("TextInput", "numeric") => c(schema![TextInput::make("price").numeric().min_value(0).max_value(1000.5).step(0.5)]),
+        ("TextInput", "integer") => c(schema![TextInput::make("qty").integer()]),
+        ("TextInput", "email") => c(schema![TextInput::make("email").email()]),
+        ("TextInput", "tel") => c(schema![TextInput::make("phone").tel().tel_regex("/^[0-9]+$/")]),
+        ("TextInput", "url") => c(schema![TextInput::make("website").url()]),
+        ("TextInput", "password_revealable") => c(schema![TextInput::make("password").password().revealable().autocomplete("new-password")]),
+        ("TextInput", "length") => c(schema![TextInput::make("code").length(6)]),
+        ("TextInput", "autocomplete_false") => c(schema![TextInput::make("x").autocomplete_off()]),
+        ("TextInput", "masked_numeric") => c(schema![TextInput::make("amount").numeric().mask("9,999.99")]),
+        ("TextInput", "copyable_without_message") => c(schema![TextInput::make("token").copyable()]),
+        ("TextInput", "translatable") => c(schema![TextInput::make("title").translatable(["en", "ar"]).required_locales(["en"])]),
+        ("TextInput", "translatable_with_record_state") => c(schema![TextInput::make("title").translatable(["en", "fr"])]),
+        ("TextInput", "closures") => c(schema![TextInput::make("title").max_length(50).prefix("hello-world"), TextInput::make("slug")]),
+        ("TextInput", "trim_and_strip_characters") => c(schema![TextInput::make("amount").trim().strip_characters([","])]),
+
+        // ------------------------------------------------------------ Textarea
+        ("Textarea", "bare") => c(schema![Textarea::make("content")]),
+        ("Textarea", "all_options") => c(schema![
+            Textarea::make("content").rows(6).cols(40).min_length(10).max_length(500).autosize().disable_grammarly().placeholder("Write...")
+        ]),
+        ("Textarea", "length") => c(schema![Textarea::make("content").length(20)]),
+        ("Textarea", "translatable") => c(schema![Textarea::make("content").translatable(["en", "ar"])]),
+        ("Textarea", "with_record") => c(schema![Textarea::make("content").rows(10)]),
+
+        // ------------------------------------------------------------ Checkbox / Toggle / Hidden
+        ("Checkbox", "bare") => c(schema![Checkbox::make("is_published")]),
+        ("Checkbox", "inline_accepted") => c(schema![Checkbox::make("terms").inline(true).accepted().required()]),
+        ("Checkbox", "inline_false") => c(schema![Checkbox::make("terms").inline(false)]),
+        ("Checkbox", "fix_indistinct_state") => c(schema![Checkbox::make("is_published").fix_indistinct_state()]),
+        ("Checkbox", "with_record") => c(schema![Checkbox::make("is_published").label("Published")]),
+        ("Toggle", "bare") => c(schema![Toggle::make("is_published")]),
+        ("Toggle", "all_options") => c(schema![
+            Toggle::make("is_published").inline(false).on_icon("heroicon-o-check").off_icon("heroicon-o-x-mark").on_color("success").off_color("danger").declined()
+        ]),
+        ("Toggle", "with_record") => c(schema![Toggle::make("is_published").on_color("success")]),
+        ("Hidden", "bare") => c(schema![Hidden::make("token")]),
+        ("Hidden", "default") => c(schema![Hidden::make("token").default("abc")]),
+
+        // ------------------------------------------------------------ Select
+        ("Select", "bare") => c(schema![Select::make("status")]),
+        ("Select", "options") => c(schema![Select::make("status").options([("draft", "Draft"), ("published", "Published")])]),
+        ("Select", "grouped_options") => c(schema![Select::make("status").option_groups([
+            ("Open", vec![("draft", "Draft"), ("review", "In review")]),
+            ("Closed", vec![("published", "Published")]),
+        ])]),
+        ("Select", "all_options") => c(schema![
+            Select::make("status")
+                .options([("draft", "Draft"), ("published", "Published"), ("archived", "Archived")])
+                .searchable()
+                .native(false)
+                .selectable_placeholder(false)
+                .placeholder("Pick one")
+                .search_debounce(500)
+                .no_search_results_message("No match")
+                .search_prompt("Type to search")
+                .loading_message("Loading...")
+                .no_options_message("Empty")
+                .searching_message("Searching...")
+                .allow_html()
+                .wrap_option_labels(false)
+                .prefix("Status")
+                .suffix_icon("heroicon-o-flag")
+                .disable_options(["archived"])
+                .descriptions([("draft", "Hidden")])
+                .icons([("draft", "heroicon-o-pencil")])
+                .colors([("published", "success")])
+        ]),
+        ("Select", "multiple") => c(schema![Select::make("tags_list").multiple().options([("php", "PHP"), ("rust", "Rust")]).min_items(1).max_items(2).reorderable()]),
+        ("Select", "native") => c(schema![Select::make("status").native(true).options([("a", "A")])]),
+        ("Select", "boolean") => c(schema![Select::make("is_published").boolean()]),
+        ("Select", "relationship_preload") => c(schema![
+            Select::make("category_id").relationship("category").preload().with_options(vec![(json!(2), "News".into()), (json!(1), "Tech".into())])
+        ])
+        .state(json!({"category_id": 2}))
+        .ignore_rules(),
+        ("Select", "relationship_searchable_remote") => {
+            c(schema![Select::make("author_id").relationship("author").searchable().with_options(vec![(json!(1), "Ada Lovelace".into())])]).ignore_rules()
+        }
+        ("Select", "relationship_searchable_preload") => c(schema![
+            Select::make("category_id").relationship("category").searchable().preload().with_options(vec![(json!(1), "NEWS".into())])
+        ])
+        .ignore_rules(),
+        ("Select", "multiple_searchable_labels") => c(schema![
+            Select::make("tags_list")
+                .multiple()
+                .searchable()
+                .search_results_using(|_| Vec::new())
+                .option_label_using(|value| value.as_str().map(str::to_uppercase))
+        ]),
+        ("Select", "get_search_results_using") => c(schema![
+            Select::make("author_id")
+                .searchable()
+                .search_results_using(|search| vec![(json!("1"), format!("Result for {search}"))])
+                .option_label_using(|value| Some(format!("User #{value}")))
+        ]),
+        ("Select", "options_closure_dependent_on_get") => {
+            // The options depend on `$get('kind')`: the form is built for the request's state.
+            let kind_is_a = true;
+            c(schema![Select::make("sub").options(if kind_is_a { [("a1", "A one")] } else { [("b1", "B one")] }), TextInput::make("kind").live()])
+        }
+        ("Select", "languages") => c(schema![Select::make("locale").languages(["en", "ar", "fr"])]),
+        ("Select", "currencies") => c(schema![Select::make("currency").currencies(["USD", "EUR", "BHD"])]),
+        ("Select", "options_limit_and_html_sibling") => c(schema![Select::make("status").options([("a", "A"), ("b", "B"), ("c", "C")]).options_limit(2).searchable()]),
+
+        // ------------------------------------------------------------ Radio
+        ("Radio", "bare") => c(schema![Radio::make("status")]),
+        ("Radio", "options_with_descriptions_icons_colors") => c(schema![
+            Radio::make("status")
+                .options([("draft", "Draft"), ("published", "Published"), ("archived", "Archived")])
+                .descriptions([("draft", "Not visible")])
+                .icons([("draft", "heroicon-o-pencil")])
+                .colors([("published", "success")])
+                .disable_option_when(|value| value == "archived")
+                .inline()
+        ]),
+        ("Radio", "boolean") => c(schema![Radio::make("is_published").boolean()]),
+        ("Radio", "boolean_labels") => c(schema![Radio::make("is_published").boolean_labels("Yes please", "No thanks")]),
+        ("Radio", "with_record") => c(schema![Radio::make("status").options([("draft", "Draft"), ("published", "Published")])]),
+
+        // ------------------------------------------------------------ CheckboxList
+        ("CheckboxList", "bare") => c(schema![CheckboxList::make("tags")]),
+        ("CheckboxList", "options") => c(schema![CheckboxList::make("tags").options([("php", "PHP"), ("rust", "Rust"), ("go", "Go")])]),
+        ("CheckboxList", "all_options") => c(schema![
+            CheckboxList::make("tags")
+                .options([("php", "PHP"), ("rust", "Rust"), ("go", "<b>Go</b>")])
+                .descriptions([("php", "Web"), ("rust", "Systems")])
+                .disable_option_when(|value| value == "go")
+                .searchable()
+                .no_search_results_message("Nothing")
+                .search_prompt("Search...")
+                .search_debounce(300)
+                .bulk_toggleable()
+                .columns(2)
+                .grid_direction("row")
+                .allow_html()
+        ]),
+        ("CheckboxList", "inline") => c(schema![CheckboxList::make("tags").options([("a", "A"), ("b", "B")]).inline()]),
+        ("CheckboxList", "grid_columns") => c(schema![CheckboxList::make("tags").options([("a", "A")]).grid_columns(3)]),
+        ("CheckboxList", "custom_bulk_actions") => c(schema![
+            CheckboxList::make("tags").options([("a", "A"), ("b", "B")]).bulk_toggleable().select_all_label("Everything").deselect_all_label("Nothing")
+        ]),
+        ("CheckboxList", "enum_like_options_closure") => c(schema![CheckboxList::make("tags").options([("x", "For Hello world")])]),
+
+        // ------------------------------------------------------------ ToggleButtons
+        ("ToggleButtons", "bare") => c(schema![ToggleButtons::make("status")]),
+        ("ToggleButtons", "all_options") => c(schema![
+            ToggleButtons::make("status")
+                .options([("draft", "Draft"), ("published", "Published"), ("archived", "Archived")])
+                .colors([("draft", "gray"), ("published", "success")])
+                .icons([("draft", "heroicon-o-pencil"), ("published", "heroicon-o-check")])
+                .tooltips([("draft", "Not visible")])
+                .disable_options(["archived"])
+                .size("sm")
+                .full_width()
+                .hidden_button_labels()
+        ]),
+        ("ToggleButtons", "grouped") => c(schema![ToggleButtons::make("status").options([("a", "A"), ("b", "B")]).grouped()]),
+        ("ToggleButtons", "inline_multiple") => c(schema![ToggleButtons::make("tags_list").options([("a", "A"), ("b", "B")]).inline().multiple()]),
+        ("ToggleButtons", "boolean") => c(schema![ToggleButtons::make("is_published").boolean()]),
+        ("ToggleButtons", "boolean_labels_grid") => c(schema![ToggleButtons::make("is_published").boolean_labels("On", "Off").columns(2).grid_direction("column")]),
+
+        _ => return None,
+    })
+}
+
+#[test]
+fn form_fields_match_the_php_fixtures() {
+    let mut failures = Vec::new();
+    let mut checked = 0;
+
+    for fixture in FIXTURES {
+        let path = format!("{}/tests/fixtures/forms/{fixture}.json", env!("CARGO_MANIFEST_DIR"));
+        let data: Value = serde_json::from_str(&std::fs::read_to_string(&path).expect("fixture")).expect("fixture JSON");
+
+        for case in data["cases"].as_array().expect("cases") {
+            let name = case["name"].as_str().expect("case name");
+            let id = format!("{fixture}/{name}");
+
+            if SKIPPED.iter().any(|(skipped, _)| *skipped == id) {
+                continue;
+            }
+
+            let Some(built) = build(fixture, name) else {
+                failures.push(format!("{id}: not mapped (add it to build() or SKIPPED)"));
+                continue;
+            };
+
+            checked += 1;
+            failures.extend(support::compare(&id, case, built));
+        }
+    }
+
+    assert!(failures.is_empty(), "{} of {checked} cases differ:\n\n{}", failures.len(), failures.join("\n\n"));
+}

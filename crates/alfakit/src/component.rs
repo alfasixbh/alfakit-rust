@@ -59,6 +59,48 @@ pub trait Field: Component {
     fn is_live(&self) -> bool {
         false
     }
+
+    /// Disabled fields are neither validated nor saved.
+    fn is_disabled(&self, scope: &Scope) -> bool {
+        let _ = scope;
+        false
+    }
+
+    /// Read-only fields save the server's value (record or default), not the browser's.
+    fn is_read_only(&self, scope: &Scope) -> bool {
+        let _ = scope;
+        false
+    }
+
+    /// Runs the field's `afterStateUpdated` callbacks after its value changed in the browser
+    /// (`POST _alfakit/schema/refresh`). Fields holding other fields (repeaters) pass the update
+    /// on when `update.path` is under their own path.
+    fn after_state_updated(&self, update: &mut crate::forms::StateUpdate<'_>) {
+        let _ = update;
+    }
+
+    /// The relationship whose options the field shows (`Select::relationship`), loaded through
+    /// the resource's data source before the form is built (see `Form::load_options`).
+    fn options_relationship(&self) -> Option<&str> {
+        None
+    }
+
+    /// Receives the options loaded for [`Field::options_relationship`].
+    fn options_loaded(&self, options: Vec<(Value, String)>) {
+        let _ = options;
+    }
+
+    /// Search results for `GET _alfakit/schema/options` (searchable selects).
+    fn search_options(&self, search: &str) -> crate::forms::OptionsSearch {
+        let _ = search;
+        crate::forms::OptionsSearch::Unsupported
+    }
+
+    /// The labels of chosen values (`GET _alfakit/schema/options?values[]=…`).
+    fn option_labels(&self, values: &[Value]) -> Map<String, Value> {
+        let _ = values;
+        Map::new()
+    }
 }
 
 /// Every field of a list of components, in order, including those inside layout.

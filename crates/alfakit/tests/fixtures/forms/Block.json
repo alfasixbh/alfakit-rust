@@ -22,12 +22,18 @@
             "from": "Block",
             "affects": [
                 "blocks.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "group": {
             "from": "Block",
             "affects": [
                 "blocks.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "icon": {
@@ -35,34 +41,49 @@
             "affects": [
                 "blocks.0.0",
                 "items.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxItems": {
             "from": "Block",
             "affects": [
                 "blocks.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "preview": {
             "from": "Block",
             "affects": [
-                "items.*.preview"
+                "items.0.0"
             ],
-            "when": "Builder::blockPreviews() and an item of this block"
+            "when": "Builder::blockPreviews() and an item of this block",
+            "seenInCases": [
+                "preview_html"
+            ]
         },
         "previewComponent": {
             "from": "Block",
             "affects": [
-                "blocks.*.previewComponent",
-                "items.*.previewComponent"
+                "items.0.0",
+                "blocks.0.0"
             ],
-            "when": "Builder::blockPreviews()"
+            "when": "Builder::blockPreviews()",
+            "seenInCases": [
+                "preview_component"
+            ]
         },
         "summary": {
             "from": "Block",
             "affects": [
                 "blocks.0.0",
                 "items.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

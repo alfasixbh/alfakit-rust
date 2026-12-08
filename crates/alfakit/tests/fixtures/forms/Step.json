@@ -21,33 +21,47 @@
             "from": "Step",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deferLoading": {
             "from": "Group (CanDeferLoading)",
             "affects": [
-                "schema",
-                "deferred",
-                "deferredPaths"
+                "schema.1.0"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "deferred_step_placeholder"
+            ]
         },
         "description": {
             "from": "Step",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "icon": {
             "from": "Step (HasIcon)",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "relationship": {
             "from": "Group (EntanglesStateWithSingularRelationship)",
             "affects": [
-                "schema.0.0"
+                "schema.0.0",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "statePath": {
@@ -67,6 +81,76 @@
     ],
     "normalised": [],
     "cases": [
+        {
+            "name": "deferred_step_placeholder",
+            "php": "Wizard::make([Step::make('A')->schema([TextInput::make('a')]), Step::make('B')->deferLoading()->schema([TextInput::make('b')])])",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Wizard",
+                "key": "wizard-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Step",
+                        "key": "wizard-0.step-0",
+                        "label": "A",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Step",
+                        "key": "wizard-0.step-1",
+                        "label": "B",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [],
+                        "deferred": true,
+                        "deferredPaths": [
+                            "b"
+                        ]
+                    }
+                ],
+                "startStep": 1,
+                "nextActionLabel": "Next",
+                "previousActionLabel": "Back"
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "b": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null,
+                "b": null
+            }
+        },
         {
             "name": "bare",
             "php": "Wizard::make([Step::make('Account')->schema([TextInput::make('email')])])",

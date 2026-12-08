@@ -43,12 +43,20 @@
             "from": "TextInput",
             "affects": [
                 "autocapitalize"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "autocomplete": {
             "from": "TextInput",
             "affects": [
                 "autocomplete"
+            ],
+            "seenInCases": [
+                "all_options",
+                "password_revealable",
+                "autocomplete_false"
             ]
         },
         "copyMessage": {
@@ -66,31 +74,49 @@
         "copyable": {
             "from": "TextInput",
             "affects": [
-                "copyable"
+                "copyable",
+                "copyMessage",
+                "copyMessageDuration"
+            ],
+            "seenInCases": [
+                "all_options",
+                "copyable_without_message"
             ]
         },
         "datalist": {
             "from": "TextInput",
             "affects": [
                 "datalist"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "email": {
             "from": "TextInput",
             "affects": [
                 "inputType"
+            ],
+            "seenInCases": [
+                "email"
             ]
         },
         "inputMode": {
             "from": "TextInput",
             "affects": [
                 "inputMode"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "integer": {
             "from": "TextInput",
             "affects": [
                 "inputType"
+            ],
+            "seenInCases": [
+                "integer"
             ]
         },
         "length": {
@@ -98,114 +124,179 @@
             "affects": [
                 "maxLength",
                 "minLength"
+            ],
+            "seenInCases": [
+                "length"
             ]
         },
         "mask": {
             "from": "TextInput",
             "affects": [
-                "mask"
+                "mask",
+                "inputType",
+                "inputMode"
+            ],
+            "seenInCases": [
+                "all_options",
+                "masked_numeric"
             ]
         },
         "maxLength": {
             "from": "TextInput",
             "affects": [
                 "maxLength"
+            ],
+            "seenInCases": [
+                "all_options",
+                "closures"
             ]
         },
         "maxValue": {
             "from": "TextInput",
             "affects": [
                 "max"
+            ],
+            "seenInCases": [
+                "numeric"
             ]
         },
         "minLength": {
             "from": "TextInput",
             "affects": [
                 "minLength"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minValue": {
             "from": "TextInput",
             "affects": [
                 "min"
+            ],
+            "seenInCases": [
+                "numeric"
             ]
         },
         "numeric": {
             "from": "TextInput",
             "affects": [
-                "inputType"
+                "inputType",
+                "inputMode"
+            ],
+            "seenInCases": [
+                "numeric",
+                "masked_numeric"
             ]
         },
         "password": {
             "from": "TextInput",
             "affects": [
                 "inputType"
+            ],
+            "seenInCases": [
+                "password_revealable"
             ]
         },
         "prefix": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "prefix"
+            ],
+            "seenInCases": [
+                "all_options",
+                "closures"
             ]
         },
         "prefixIcon": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "prefixIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefixIconColor": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "prefixIconColor"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "revealable": {
             "from": "TextInput",
             "affects": [
                 "revealable"
+            ],
+            "seenInCases": [
+                "password_revealable"
             ]
         },
         "step": {
             "from": "TextInput",
             "affects": [
                 "step"
+            ],
+            "seenInCases": [
+                "numeric"
             ]
         },
         "suffix": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "suffix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffixIcon": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "suffixIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffixIconColor": {
             "from": "TextInput (HasAffixes)",
             "affects": [
                 "suffixIconColor"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tel": {
             "from": "TextInput",
             "affects": [
                 "inputType"
+            ],
+            "seenInCases": [
+                "tel"
             ]
         },
         "translatable": {
             "from": "TextInput (CanBeTranslatable)",
             "affects": [
                 "translatable"
+            ],
+            "seenInCases": [
+                "translatable",
+                "translatable_with_record_state"
             ]
         },
         "url": {
             "from": "TextInput",
             "affects": [
                 "inputType"
+            ],
+            "seenInCases": [
+                "url"
             ]
         }
     },

@@ -36,6 +36,10 @@
             "from": "Slider",
             "affects": [
                 "behavior"
+            ],
+            "seenInCases": [
+                "all_options",
+                "non_linear"
             ]
         },
         "decimalPlaces": {
@@ -44,18 +48,28 @@
                 "decimalPlaces",
                 "pipList",
                 "step"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "fillTrack": {
             "from": "Slider",
             "affects": [
                 "fillTrack"
+            ],
+            "seenInCases": [
+                "all_options",
+                "multiple_range"
             ]
         },
         "maxDifference": {
             "from": "Slider",
             "affects": [
                 "maxDifference"
+            ],
+            "seenInCases": [
+                "multiple_range"
             ]
         },
         "maxValue": {
@@ -69,6 +83,9 @@
             "from": "Slider",
             "affects": [
                 "minDifference"
+            ],
+            "seenInCases": [
+                "multiple_range"
             ]
         },
         "minValue": {
@@ -89,13 +106,23 @@
             "affects": [
                 "nonLinearPoints"
             ],
-            "when": "['50%' => value]"
+            "when": "['50%' => value]",
+            "seenInCases": [
+                "non_linear"
+            ]
         },
         "pips": {
             "from": "Slider",
             "affects": [
                 "pipList",
-                "pips"
+                "pips",
+                "pipsDensity"
+            ],
+            "seenInCases": [
+                "all_options",
+                "pips_values",
+                "pips_count_stepped",
+                "pips_positions_filter"
             ]
         },
         "pipsDensity": {
@@ -103,12 +130,18 @@
             "affects": [
                 "pipList",
                 "pipsDensity"
+            ],
+            "seenInCases": [
+                "pips_values"
             ]
         },
         "pipsFilter": {
             "from": "Slider",
             "affects": [
                 "pipList"
+            ],
+            "seenInCases": [
+                "pips_positions_filter"
             ]
         },
         "pipsMode": {
@@ -122,26 +155,42 @@
             "affects": [
                 "pipList"
             ],
-            "when": "pips()"
+            "when": "pips()",
+            "seenInCases": [
+                "pips_values",
+                "pips_count_stepped",
+                "pips_positions_filter"
+            ]
         },
         "range": {
             "from": "Slider",
             "affects": [
-                "min",
-                "max"
+                "max",
+                "pipList"
             ],
-            "when": "min < max"
+            "when": "min < max",
+            "seenInCases": [
+                "all_options",
+                "non_linear"
+            ]
         },
         "rangePadding": {
             "from": "Slider",
             "affects": [
                 "rangePadding"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "rtl": {
             "from": "Slider",
             "affects": [
                 "rtl"
+            ],
+            "seenInCases": [
+                "all_options",
+                "non_linear"
             ]
         },
         "step": {
@@ -149,6 +198,10 @@
             "affects": [
                 "pipList",
                 "step"
+            ],
+            "seenInCases": [
+                "all_options",
+                "pips_count_stepped"
             ]
         },
         "steppedPips": {
@@ -156,18 +209,29 @@
             "affects": [
                 "pipList"
             ],
-            "when": "pips()"
+            "when": "pips()",
+            "seenInCases": [
+                "pips_count_stepped"
+            ]
         },
         "tooltips": {
             "from": "Slider",
             "affects": [
                 "tooltips"
+            ],
+            "seenInCases": [
+                "all_options",
+                "multiple_range"
             ]
         },
         "vertical": {
             "from": "Slider",
             "affects": [
-                "vertical"
+                "vertical",
+                "topToBottom"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

@@ -59,6 +59,9 @@
             "from": "Select (CanAllowHtmlOptions)",
             "affects": [
                 "allowHtml"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "boolean": {
@@ -66,53 +69,75 @@
             "affects": [
                 "options",
                 "placeholder"
+            ],
+            "seenInCases": [
+                "boolean"
             ]
         },
         "colors": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "createOptionAction": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
-                "suffixActions.*"
+                "suffixActions"
             ],
-            "when": "createOptionForm()"
+            "when": "createOptionForm()",
+            "seenInCases": [
+                "create_and_edit_option_forms"
+            ]
         },
         "createOptionForm": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
                 "suffixActions"
             ],
-            "when": "adds the createOption action"
+            "when": "adds the createOption action",
+            "seenInCases": [
+                "create_and_edit_option_forms"
+            ]
         },
         "createOptionModalHeading": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
                 "suffixActions.*"
             ],
-            "when": "createOptionForm() (modal content is fetched)"
+            "when": "createOptionForm() (modal content is fetched)",
+            "unverified": true
         },
         "currencies": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "currencies"
             ]
         },
         "descriptions": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "disableOptionWhen": {
             "from": "Select (HasOptions)",
             "affects": [
-                "options.*.disabled"
+                "options"
             ],
-            "when": "options"
+            "when": "options",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "disableOptionsWhenSelectedInSiblingRepeaterItems": {
             "from": "Select",
@@ -123,23 +148,30 @@
         "editOptionAction": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
-                "suffixActions.*"
+                "suffixActions"
             ],
-            "when": "editOptionForm()"
+            "when": "editOptionForm()",
+            "seenInCases": [
+                "create_and_edit_option_forms"
+            ]
         },
         "editOptionForm": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
                 "suffixActions"
             ],
-            "when": "adds the editOption action (with a selected record)"
+            "when": "adds the editOption action (with a selected record)",
+            "seenInCases": [
+                "create_and_edit_option_forms"
+            ]
         },
         "editOptionModalHeading": {
             "from": "Select (CanCreateAndEditOptions)",
             "affects": [
                 "suffixActions.*"
             ],
-            "when": "editOptionForm()"
+            "when": "editOptionForm()",
+            "unverified": true
         },
         "getOptionLabelFromRecordUsing": {
             "from": "Select",
@@ -147,21 +179,30 @@
                 "options",
                 "selectedLabels"
             ],
-            "when": "relationship()"
+            "when": "relationship()",
+            "seenInCases": [
+                "relationship_searchable_preload"
+            ]
         },
         "getOptionLabelUsing": {
             "from": "Select",
             "affects": [
                 "selectedLabels"
             ],
-            "when": "searchable() with a value"
+            "when": "searchable() with a value",
+            "seenInCases": [
+                "get_search_results_using"
+            ]
         },
         "getOptionLabelsUsing": {
             "from": "Select",
             "affects": [
                 "selectedLabels"
             ],
-            "when": "multiple() searchable() with values"
+            "when": "multiple() searchable() with values",
+            "seenInCases": [
+                "multiple_searchable_labels"
+            ]
         },
         "getSearchResultsUsing": {
             "from": "Select",
@@ -169,47 +210,71 @@
                 "options",
                 "searchable"
             ],
-            "when": "makes the select remote-searchable"
+            "when": "makes the select remote-searchable",
+            "unverified": true
         },
         "icons": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "languages": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "languages"
             ]
         },
         "loadingMessage": {
             "from": "Select",
             "affects": [
                 "loadingMessage"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxItems": {
             "from": "Select",
             "affects": [
                 "maxItems"
+            ],
+            "seenInCases": [
+                "multiple"
             ]
         },
         "minItems": {
             "from": "Select",
             "affects": [
                 "minItems"
+            ],
+            "seenInCases": [
+                "multiple"
             ]
         },
         "multiple": {
             "from": "Select",
             "affects": [
-                "multiple"
+                "multiple",
+                "reorderable"
+            ],
+            "seenInCases": [
+                "multiple",
+                "relationship_multiple"
             ]
         },
         "native": {
             "from": "Select",
             "affects": [
+                "native"
+            ],
+            "seenInCases": [
                 "native"
             ]
         },
@@ -217,18 +282,34 @@
             "from": "Select",
             "affects": [
                 "noOptionsMessage"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "noSearchResultsMessage": {
             "from": "Select",
             "affects": [
                 "noSearchResultsMessage"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "options": {
             "from": "Select (HasOptions)",
             "affects": [
                 "options"
+            ],
+            "seenInCases": [
+                "options",
+                "grouped_options",
+                "all_options",
+                "multiple",
+                "native",
+                "options_closure_dependent_on_get",
+                "options_limit_and_html_sibling",
+                "enum_options"
             ]
         },
         "panelLocales": {
@@ -241,6 +322,9 @@
             "from": "Select (HasAffixes)",
             "affects": [
                 "prefix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefixIcon": {
@@ -260,37 +344,53 @@
             "affects": [
                 "options"
             ],
-            "when": "relationship() + searchable()"
+            "when": "relationship() + searchable()",
+            "seenInCases": [
+                "relationship_searchable_preload"
+            ]
         },
         "relationship": {
             "from": "Select",
             "affects": [
-                "schema",
-                "items",
                 "options",
                 "selectedLabels",
-                "key"
+                "suffixActions"
             ],
-            "when": "a record/model with that relationship"
+            "seenInCases": [
+                "relationship_preload",
+                "relationship_searchable_remote",
+                "relationship_searchable_preload",
+                "relationship_multiple",
+                "create_and_edit_option_forms"
+            ]
         },
         "reorderable": {
             "from": "Select",
             "affects": [
                 "reorderable"
             ],
-            "when": "multiple()"
+            "when": "multiple()",
+            "seenInCases": [
+                "multiple"
+            ]
         },
         "searchDebounce": {
             "from": "Select",
             "affects": [
                 "searchDebounce"
             ],
-            "when": "searchable()"
+            "when": "searchable()",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "searchPrompt": {
             "from": "Select",
             "affects": [
                 "searchPrompt"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "searchable": {
@@ -298,19 +398,34 @@
             "affects": [
                 "searchDebounce",
                 "searchable",
-                "selectedLabels"
+                "selectedLabels",
+                "options"
+            ],
+            "seenInCases": [
+                "all_options",
+                "relationship_searchable_remote",
+                "relationship_searchable_preload",
+                "multiple_searchable_labels",
+                "get_search_results_using",
+                "options_limit_and_html_sibling"
             ]
         },
         "searchingMessage": {
             "from": "Select",
             "affects": [
                 "searchingMessage"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "selectablePlaceholder": {
             "from": "Select",
             "affects": [
                 "selectablePlaceholder"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffix": {
@@ -323,6 +438,9 @@
             "from": "Select (HasAffixes)",
             "affects": [
                 "suffixIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffixIconColor": {
@@ -341,6 +459,9 @@
             "from": "Select",
             "affects": [
                 "wrapOptionLabels"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },
@@ -693,6 +814,98 @@
             }
         },
         {
+            "name": "relationship_searchable_preload",
+            "php": "Select::make('category_id')->relationship('category', 'name')->searchable()->preload()->getOptionLabelFromRecordUsing(fn (Category $record): string => strtoupper($record->name))",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Select",
+                "key": "category_id",
+                "label": "Category",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "NEWS"
+                    }
+                ],
+                "selectedLabels": {
+                    "1": "NEWS"
+                },
+                "searchable": true,
+                "selectablePlaceholder": true,
+                "searchDebounce": 300,
+                "name": "category_id",
+                "statePath": "category_id"
+            },
+            "payloadState": {
+                "category_id": 1
+            },
+            "validationRules": {
+                "category_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "category_id": 1
+            }
+        },
+        {
+            "name": "multiple_searchable_labels",
+            "php": "Select::make('tags_list')->multiple()->searchable()->getSearchResultsUsing(fn (string $search): array => [])->getOptionLabelsUsing(fn (array $values): array => array_combine($values, array_map('strtoupper', $values)))",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "tags_list": [
+                        "php",
+                        "rust"
+                    ]
+                }
+            },
+            "json": {
+                "type": "Select",
+                "key": "tags_list",
+                "label": "Tags list",
+                "options": [],
+                "selectedLabels": {
+                    "php": "PHP",
+                    "rust": "RUST"
+                },
+                "multiple": true,
+                "searchable": true,
+                "selectablePlaceholder": true,
+                "searchDebounce": 300,
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "payloadState": {
+                "tags_list": [
+                    "php",
+                    "rust"
+                ]
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array"
+                ],
+                "tags_list.0": [
+                    "ClosureValidationRule"
+                ],
+                "tags_list.1": [
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": [
+                    "php",
+                    "rust"
+                ]
+            }
+        },
+        {
             "name": "relationship_multiple",
             "php": "Select::make('tags')->relationship('tags', 'name')->multiple()->preload()",
             "context": {
@@ -772,7 +985,7 @@
         },
         {
             "name": "create_and_edit_option_forms",
-            "php": "Select::make('category_id')->relationship('category', 'name')\n    ->createOptionForm([TextInput::make('name')->required(), TextInput::make('slug')])\n    ->editOptionForm([TextInput::make('name')])->createOptionModalHeading('New category')",
+            "php": "Select::make('category_id')->relationship('category', 'name')\n    ->createOptionForm([TextInput::make('name')->required(), TextInput::make('slug')])\n    ->editOptionForm([TextInput::make('name')])->createOptionModalHeading('New category')->editOptionModalHeading('Edit category')\n    ->createOptionAction(fn (Action $action): Action => $action->label('New')->icon('heroicon-o-plus-circle'))\n    ->editOptionAction(fn (Action $action): Action => $action->tooltip('Change'))",
             "context": {
                 "operation": "edit",
                 "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
@@ -794,7 +1007,7 @@
                     {
                         "type": "Action",
                         "name": "createOption",
-                        "icon": "plus",
+                        "icon": "circle-plus",
                         "iconPosition": "before",
                         "variant": "icon-button",
                         "tooltip": "Create",
@@ -807,7 +1020,7 @@
                         "icon": "pencil",
                         "iconPosition": "before",
                         "variant": "icon-button",
-                        "tooltip": "Edit",
+                        "tooltip": "Change",
                         "hasModal": true,
                         "hasAction": true,
                         "record": 1

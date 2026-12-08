@@ -44,7 +44,9 @@ use AlfaSix\Alfakit\Forms\Components\Builder\Block;
 use AlfaSix\Alfakit\Forms\Components\CodeEditor\Enums\Language;
 use AlfaSix\Alfakit\Forms\Components\MorphToSelect\Type;
 use AlfaSix\Alfakit\Forms\Components\Repeater\TableColumn;
-use AlfaSix\Alfakit\Forms\Components\RichEditor\ToolbarButtonGroup;
+use AlfaSix\Alfakit\Forms\Components\RichEditor\{MentionProvider, ToolbarButtonGroup};
+use AlfaSix\Alfakit\Tests\Fixtures\FormsB\Blocks\HeroBlock;
+use AlfaSix\Alfakit\Tests\Fixtures\RichContent\HighlightPlugin;
 use AlfaSix\Alfakit\Forms\Components\Slider\Enums\{Behavior, PipsMode};
 use AlfaSix\Alfakit\Schemas\Components\{Actions, Callout, EmbeddedRelationManagers, EmbeddedSchema, EmbeddedTable, EmptyState, Fieldset, Flex, FusedGroup, Grid, Group, Html, Icon, Image, Placeholder, Section, Split, Tabs, Text, UnorderedList, View, Wizard};
 use AlfaSix\Alfakit\Schemas\Components\Tabs\Tab;
@@ -76,17 +78,15 @@ const CONDITIONAL = [
         'hintAction' => [['hintActions'], 'an Action'], 'hintActions' => [['hintActions'], 'Actions'],
         'prefixAction' => [['prefixActions'], 'an Action'], 'prefixActions' => [['prefixActions'], 'Actions'],
         'suffixAction' => [['suffixActions'], 'an Action'], 'suffixActions' => [['suffixActions'], 'Actions'],
-        'markAsRequired' => [['required'], 'marks required without adding the rule'],
+        'markAsRequired' => [['required'], 'markAsRequired(false) on a required() field drops `required` (the asterisk); default true'],
         'deferLoading' => [['schema', 'deferred', 'deferredPaths'], 'only while DeferredLoading renders placeholders (first page render)'],
         'rootHeadingLevel' => [['schema.*.headingLevel'], 'heading level of nested Sections'],
-        'relationship' => [['schema', 'items', 'options', 'selectedLabels', 'key'], 'a record/model with that relationship'],
     ],
     'Block' => [
         'preview' => [['items.*.preview'], 'Builder::blockPreviews() and an item of this block'],
         'previewComponent' => [['blocks.*.previewComponent', 'items.*.previewComponent'], 'Builder::blockPreviews()'],
     ],
     'Builder' => [
-        'defaultItems' => [['items'], 'create operation, no state'],
         'blockSearchDebounce' => [['blockSearchDebounce'], 'searchable()'], 'searchDebounce' => [['blockSearchDebounce'], 'searchable()'],
         'searchPrompt' => [['blockSearchPrompt'], 'searchable()'], 'noSearchResultsMessage' => [['blockNoSearchResultsMessage'], 'searchable()'],
         'extraItemActions' => [['items.*.actions'], 'items'],
@@ -129,7 +129,7 @@ const CONDITIONAL = [
         'loadingIndicatorPosition' => [['positions'], "'left'|'right'|..."], 'uploadButtonPosition' => [['positions'], "'left'|'center'|'right'|..."],
         'imageEditorViewportWidth' => [['imageEditor'], 'imageEditor()'], 'imageEditorViewportHeight' => [['imageEditor'], 'imageEditor()'],
         'getOpenableFileUrlUsing' => [['files.*.openUrl'], 'stored files'], 'getDownloadableFileUrlUsing' => [['files.*.downloadUrl'], 'stored files'],
-        'storeFileNamesIn' => [['files.*.name'], 'stored files'], 'disk' => [['files.*.url'], 'stored files'], 'directory' => [['files.*.url'], 'stored files'],
+        'storeFileNamesIn' => [['files.*.name'], 'stored files'], 'disk' => [['files.*.url'], 'stored files'],
         'visibility' => [['files.*.url'], 'stored files (temporary URLs on private disks)'], 'fetchFileInformation' => [['files.*.size', 'files.*.missing'], 'stored files'],
         'orientImagesFromExif' => [['orientImagesFromExif'], 'only when the server cannot orient (no GD/exif)'],
     ],
@@ -225,7 +225,7 @@ function normalise(mixed $value, string $path, array &$found): mixed
         }
         // Upload policies carry the uploader (session or user) and an absolute expiry.
         if (is_array($payload) && isset($payload['exp']) && is_int($payload['exp'])) {
-            $payload['exp'] = '<unix time + '.($payload['exp'] - time()).'>';
+            $payload['exp'] = abs($payload['exp'] - time() - 43200) <= 60 ? '<unix time + 43200>' : '<unix time + '.($payload['exp'] - time()).'>';
         }
 
         if (is_array($payload) && is_string($payload['owner'] ?? null)) {
@@ -542,6 +542,85 @@ function changedKeys(mixed $before, mixed $after, string $prefix = '', int $dept
     return $keys;
 }
 
+/**
+ * Every `->method(...)` call of a case's PHP with the class of the `X::make()` chain it
+ * belongs to (null for calls on variables): [start, end, method, class].
+ *
+ * @return list<array{0: int, 1: int, 2: string, 3: ?string}>
+ */
+function chainCalls(string $php): array
+{
+    $calls = [];
+    $heads = [0 => null];
+    $depth = 0;
+    $length = strlen($php);
+
+    for ($i = 0; $i < $length; $i++) {
+        $char = $php[$i];
+
+        if ($char === "'" || $char === '"') {
+            for ($i++; $i < $length && $php[$i] !== $char; $i++) {
+                if ($php[$i] === '\\') {
+                    $i++;
+                }
+            }
+
+            continue;
+        }
+
+        if ($char === '(' || $char === '[') {
+            $heads[++$depth] = null;
+        } elseif ($char === ')' || $char === ']') {
+            $depth--;
+        } elseif ($char === ',') {
+            $heads[$depth] = null;
+        } elseif ($char === '$' && preg_match('/\G\$\w+/', $php, $m, 0, $i)) {
+            $heads[$depth] = '$';
+            $i += strlen($m[0]) - 1;
+        } elseif (preg_match('/\G([A-Z]\w*)::make\(/', $php, $m, 0, $i)) {
+            $heads[$depth] = $m[1];
+            $i += strlen($m[0]) - 2;
+        } elseif (preg_match('/\G->(\w+)\(/', $php, $m, 0, $i)) {
+            $end = matchingParen($php, $i + strlen($m[0]) - 1);
+
+            if ($end !== null && $heads[$depth] !== '$') {
+                $calls[] = [$i, $end + 1, $m[1], $heads[$depth]];
+            }
+
+            $i += strlen($m[0]) - 2;
+        }
+    }
+
+    return $calls;
+}
+
+function matchingParen(string $php, int $open): ?int
+{
+    $depth = 0;
+
+    for ($i = $open, $length = strlen($php); $i < $length; $i++) {
+        $char = $php[$i];
+
+        if ($char === "'" || $char === '"') {
+            for ($i++; $i < $length && $php[$i] !== $char; $i++) {
+                if ($php[$i] === '\\') {
+                    $i++;
+                }
+            }
+
+            continue;
+        }
+
+        if ($char === '(' || $char === '[') {
+            $depth++;
+        } elseif (($char === ')' || $char === ']') && --$depth === 0) {
+            return $i;
+        }
+    }
+
+    return null;
+}
+
 // ------------------------------------------------------------------ static checks
 
 /**
@@ -701,20 +780,8 @@ foreach ($cases as $name => $definition) {
         $methods = array_filter($methods, static fn (array $m): bool => ! in_array($m['origin'], ['Component', 'Field'], true));
     }
 
-    // Effects the probe cannot reach (they need options, children, actions, a record or a
-    // valid value), confirmed by reading getSchemaProps() and by the cases below.
-    foreach ([...CONDITIONAL['*'], ...(CONDITIONAL[$name] ?? [])] as $method => $effect) {
-        if (isset($methods[$method]) && $methods[$method]['keys'] === [] && ! ($methods[$method]['runtime'] ?? false)) {
-            $methods[$method]['keys'] = $effect[0];
-            $methods[$method]['condition'] = $effect[1];
-        }
-    }
-
-    $affecting = array_filter($methods, static fn (array $m): bool => $m['keys'] !== []);
-    $runtime = array_filter($methods, static fn (array $m): bool => $m['runtime'] ?? false);
-    $other = array_filter($methods, static fn (array $m): bool => $m['keys'] === [] && ! ($m['runtime'] ?? false));
-
     $fixtureCases = [];
+    $evidence = [];
     $normalised = [];
     $types = [];
     $seenKeys = [];
@@ -736,6 +803,7 @@ foreach ($cases as $name => $definition) {
             'afterRecord' => $case['after'] ?? null,
             'state' => $case['state'] ?? null,
             'siblings' => isset($case['extra']) ? [$case['extra']] : null,
+            'deferredLoadingPlaceholders' => ($case['deferred'] ?? false) ?: null,
         ], static fn (mixed $v): bool => $v !== null);
 
         $entry = ['name' => $case['name'], 'php' => $case['php'], 'context' => $context];
@@ -769,10 +837,54 @@ foreach ($cases as $name => $definition) {
         $fixtureCases[] = $entry;
         $seenKeys = [...$seenKeys, ...jsonKeys($json)];
 
+        foreach (chainCalls($case['php']) as [$start, $end, $method, $owner]) {
+            try {
+                [$without] = runCase(['php' => substr($case['php'], 0, $start).substr($case['php'], $end)] + $case);
+            } catch (Throwable) {
+                continue;
+            }
+
+            if (($keys = changedKeys([$without], [$json])) !== []) {
+                $evidence[] = [$owner, $method, $keys, $case['name']];
+            }
+        }
+
         if (is_array($json) && isset($json['type'])) {
             $types[] = $json['type'];
         }
     }
+
+    // Ablation evidence: removing a call from a case changed the JSON.
+    $prefixOrigin = isset($probe['only']) ? $probe['only'] : null;
+    $receiver = class_basename($class);
+
+    foreach ($evidence as [$owner, $method, $keys, $caseName]) {
+        if (! isset($methods[$method]) || ($prefixOrigin === null && $owner !== $receiver && ! ($name === 'Split' && $owner === 'Split'))) {
+            continue;
+        }
+
+        $methods[$method]['keys'] = array_values(array_unique([...$methods[$method]['keys'], ...$keys]));
+        $methods[$method]['cases'] = array_values(array_unique([...($methods[$method]['cases'] ?? []), $caseName]));
+    }
+
+    // Effects neither the probe nor a case shows (they need options, children, actions, a
+    // record or a valid value), from reading getSchemaProps(); marked unverified.
+    foreach ([...CONDITIONAL['*'], ...(CONDITIONAL[$name] ?? [])] as $method => $effect) {
+        if (! isset($methods[$method]) || ($methods[$method]['runtime'] ?? false)) {
+            continue;
+        }
+
+        $methods[$method]['condition'] = $effect[1];
+
+        if ($methods[$method]['keys'] === []) {
+            $methods[$method]['keys'] = $effect[0];
+            $methods[$method]['unverified'] = true;
+        }
+    }
+
+    $affecting = array_filter($methods, static fn (array $m): bool => $m['keys'] !== []);
+    $runtime = array_filter($methods, static fn (array $m): bool => $m['runtime'] ?? false);
+    $other = array_filter($methods, static fn (array $m): bool => $m['keys'] === [] && ! ($m['runtime'] ?? false));
 
     $normalisedKeys = array_values(array_unique(array_map(static fn (string $path): string => preg_replace('/^(\d+\.)?/', '', preg_replace('/\.\d+\./', '.*.', $path) ?? $path) ?? $path, $normalised)));
     $uncovered = array_values(array_diff(emittedKeys($definition['class'] ?? $class), $seenKeys));
@@ -784,7 +896,13 @@ foreach ($cases as $name => $definition) {
         'note' => $definition['note'] ?? null,
         'inheritsMethodsFrom' => $inherits ?: null,
         'methods' => array_values(array_map(static fn (array $m): string => $m['signature'], $affecting)),
-        'methodDetails' => array_map(static fn (array $m): array => array_filter(['from' => $m['origin'], 'affects' => $m['keys'], 'when' => $m['condition'] ?? null]), $affecting),
+        'methodDetails' => array_map(static fn (array $m): array => array_filter([
+            'from' => $m['origin'],
+            'affects' => $m['keys'],
+            'when' => $m['condition'] ?? null,
+            'seenInCases' => $m['cases'] ?? null,
+            'unverified' => $m['unverified'] ?? null,
+        ]), $affecting) ?: null,
         'methodsWithoutObservedJsonEffect' => array_values(array_map(static fn (array $m): string => $m['signature'], $other)),
         'runtimeStateMethods' => array_values(array_map(static fn (array $m): string => $m['signature'], $runtime)) ?: null,
         'normalised' => $normalisedKeys,

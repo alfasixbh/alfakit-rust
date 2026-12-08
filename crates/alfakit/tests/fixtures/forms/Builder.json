@@ -28,7 +28,6 @@
         "collapseAllAction(?Closure $callback)",
         "collapsed(Closure|bool $condition = true)",
         "collapsible(Closure|bool $condition = true)",
-        "defaultItems(Closure|int $count)",
         "deferLoading(Closure|bool $condition = true)",
         "deletable(Closure|bool $condition = true)",
         "deleteAction(?Closure $callback)",
@@ -41,7 +40,6 @@
         "moveDownAction(?Closure $callback)",
         "moveUpAction(?Closure $callback)",
         "noSearchResultsMessage(Htmlable|Closure|string|null $message)",
-        "relationship(Closure|string|null $name = null, ?Closure $modifyQueryUsing = null, ?Closure $modifyRecordsUsing = null)",
         "reorderAction(?Closure $callback)",
         "reorderable(Closure|bool $condition = true)",
         "reorderableWithButtons(Closure|bool $condition = true)",
@@ -70,6 +68,9 @@
             "from": "Repeater",
             "affects": [
                 "addActionLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "addable": {
@@ -82,42 +83,66 @@
             "from": "Builder",
             "affects": [
                 "blockActionsMenu"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockIcons": {
             "from": "Builder",
             "affects": [
                 "blockIcons"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockLabels": {
             "from": "Builder",
             "affects": [
                 "blockLabels"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockNumbers": {
             "from": "Builder",
             "affects": [
                 "blockNumbers"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockPickerColumns": {
             "from": "Builder",
             "affects": [
                 "blockPickerColumns"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockPickerWidth": {
             "from": "Builder",
             "affects": [
                 "blockPickerWidth"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "blockPreviews": {
             "from": "Builder",
             "affects": [
-                "blockPreviews"
+                "blockPreviews",
+                "items.0.0",
+                "blocks.0.0",
+                "interactivePreviews"
+            ],
+            "seenInCases": [
+                "block_previews"
             ]
         },
         "blockSearchDebounce": {
@@ -125,7 +150,10 @@
             "affects": [
                 "blockSearchDebounce"
             ],
-            "when": "searchable()"
+            "when": "searchable()",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "blocks": {
             "from": "Builder",
@@ -133,35 +161,60 @@
                 "blocks",
                 "columns",
                 "items"
+            ],
+            "seenInCases": [
+                "bare",
+                "with_items",
+                "all_options",
+                "default_items_and_search",
+                "customised_item_actions",
+                "defer_loading_placeholder",
+                "block_previews"
             ]
         },
         "cloneAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
-                "itemActions.clone",
-                "items.*.itemActions"
+                "items.0.0",
+                "itemActions"
             ],
-            "when": "cloneable()"
+            "when": "cloneable()",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "cloneable": {
             "from": "Repeater",
             "affects": [
-                "cloneable"
+                "cloneable",
+                "items.0.0",
+                "itemActions"
+            ],
+            "seenInCases": [
+                "all_options",
+                "customised_item_actions"
             ]
         },
         "collapseAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
+                "items.0.0",
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "collapseAllAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "collapsed": {
             "from": "Repeater",
@@ -173,24 +226,29 @@
         "collapsible": {
             "from": "Repeater",
             "affects": [
-                "collapsible"
-            ]
-        },
-        "defaultItems": {
-            "from": "Repeater",
-            "affects": [
-                "items"
+                "collapsible",
+                "items.0.0",
+                "itemActions"
             ],
-            "when": "create operation, no state"
+            "seenInCases": [
+                "all_options",
+                "customised_item_actions"
+            ]
         },
         "deferLoading": {
             "from": "Repeater (CanDeferLoading)",
             "affects": [
-                "schema",
+                "blocks",
+                "virtualize",
                 "deferred",
-                "deferredPaths"
+                "deferredPaths",
+                "template",
+                "templateState"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "deletable": {
             "from": "Repeater",
@@ -208,23 +266,34 @@
         "expandAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
+                "items.0.0",
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "expandAllAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "extraItemActions": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
-                "items.*.actions"
+                "items.0.0",
+                "extraItemActions"
             ],
-            "when": "items"
+            "when": "items",
+            "seenInCases": [
+                "customised_item_actions"
+            ]
         },
         "itemNumbers": {
             "from": "Repeater (HasRepeaterItemActions)",
@@ -236,12 +305,18 @@
             "from": "Repeater",
             "affects": [
                 "maxItems"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minItems": {
             "from": "Repeater",
             "affects": [
                 "minItems"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "moveDownAction": {
@@ -263,18 +338,10 @@
             "affects": [
                 "blockNoSearchResultsMessage"
             ],
-            "when": "searchable()"
-        },
-        "relationship": {
-            "from": "Repeater",
-            "affects": [
-                "schema",
-                "items",
-                "options",
-                "selectedLabels",
-                "key"
-            ],
-            "when": "a record/model with that relationship"
+            "when": "searchable()",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "reorderAction": {
             "from": "Repeater (HasRepeaterItemActions)",
@@ -307,19 +374,32 @@
             "affects": [
                 "blockSearchDebounce"
             ],
-            "when": "searchable()"
+            "when": "searchable()",
+            "seenInCases": [
+                "default_items_and_search"
+            ]
         },
         "searchPrompt": {
             "from": "Builder",
             "affects": [
                 "blockSearchPrompt"
             ],
-            "when": "searchable()"
+            "when": "searchable()",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "searchable": {
             "from": "Builder",
             "affects": [
-                "blockSearch"
+                "blockSearch",
+                "blockSearchDebounce",
+                "blockSearchPrompt",
+                "blockNoSearchResultsMessage"
+            ],
+            "seenInCases": [
+                "all_options",
+                "default_items_and_search"
             ]
         },
         "virtualize": {
@@ -346,12 +426,14 @@
         "afterDelete(?Closure $callback)",
         "afterUpdate(?Closure $callback)",
         "compact(Closure|bool $condition = true)",
+        "defaultItems(Closure|int $count)",
         "grid(Closure|array|int|null $columns = 2)",
         "itemLabel(Closure|string|null $label)",
         "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
         "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
         "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)",
         "orderColumn(Closure|string|null $column = 'sort')",
+        "relationship(Closure|string|null $name = null, ?Closure $modifyQueryUsing = null, ?Closure $modifyRecordsUsing = null)",
         "simple(Field $field)",
         "table(Closure|array|null $columns)"
     ],
@@ -721,10 +803,303 @@
             }
         },
         {
+            "name": "default_items_and_search",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->defaultItems(1)->searchable()->searchDebounce(400)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    }
+                ],
+                "blockSearch": true,
+                "blockSearchDebounce": 400,
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": []
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": []
+            }
+        },
+        {
+            "name": "customised_item_actions",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->cloneable()->collapsible()\n    ->cloneAction(fn (Action $action): Action => $action->label('Copy'))->collapseAction(fn (Action $action): Action => $action->label('Fold'))\n    ->expandAction(fn (Action $action): Action => $action->label('Unfold'))->collapseAllAction(fn (Action $action): Action => $action->label('Fold all'))\n    ->expandAllAction(fn (Action $action): Action => $action->label('Unfold all'))->extraItemActions([Action::make('preview')->icon('heroicon-o-eye')])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "heading",
+                            "data": {
+                                "text": "Hi"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text"
+                            }
+                        ],
+                        "itemActions": {
+                            "clone": {
+                                "type": "Action",
+                                "name": "clone",
+                                "label": "Copy",
+                                "icon": "copy",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "collapse": {
+                                "type": "Action",
+                                "name": "collapse",
+                                "label": "Fold",
+                                "icon": "chevron-up",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button"
+                            },
+                            "expand": {
+                                "type": "Action",
+                                "name": "expand",
+                                "label": "Unfold",
+                                "icon": "chevron-down",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button"
+                            }
+                        },
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "preview",
+                                "label": "Preview",
+                                "icon": "eye",
+                                "iconPosition": "before"
+                            }
+                        ]
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "cloneable": true,
+                "collapsible": true,
+                "addActionLabel": "Add to content",
+                "itemActions": {
+                    "collapseAll": {
+                        "type": "Action",
+                        "name": "collapseAll",
+                        "label": "Fold all",
+                        "icon": "chevrons-down-up",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "link"
+                    },
+                    "expandAll": {
+                        "type": "Action",
+                        "name": "expandAll",
+                        "label": "Unfold all",
+                        "icon": "chevrons-up-down",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "link"
+                    },
+                    "clone": {
+                        "type": "Action",
+                        "name": "clone",
+                        "label": "Copy",
+                        "icon": "copy",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "collapse": {
+                        "type": "Action",
+                        "name": "collapse",
+                        "label": "Fold",
+                        "icon": "chevron-up",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button"
+                    },
+                    "expand": {
+                        "type": "Action",
+                        "name": "expand",
+                        "label": "Unfold",
+                        "icon": "chevron-down",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button"
+                    }
+                },
+                "extraItemActions": [
+                    {
+                        "type": "Action",
+                        "name": "preview",
+                        "label": "Preview",
+                        "icon": "eye",
+                        "iconPosition": "before"
+                    }
+                ],
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.0.data.text": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    }
+                ]
+            }
+        },
+        {
             "name": "defer_loading_placeholder",
             "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->deferLoading()",
             "context": {
-                "operation": "create"
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
             },
             "json": {
                 "type": "Builder",
