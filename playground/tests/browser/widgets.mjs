@@ -32,6 +32,25 @@ const waitFor = async (condition, what) => {
   throw new Error(`timed out: ${what}`)
 }
 const tableRows = (scope) => scope.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => tr.cells[0]?.innerText.trim()))
+const pageProps = () => page.evaluate(() => window.history.state?.page?.props)
+// The chart's data: in the page once rendered in place, else from the lazy load.
+const chartData = async () => {
+  const props = await pageProps()
+  const grid = (props?.page?.content ?? []).find((block) => block.type === 'Widgets')
+  const chart = grid?.widgets.find((widget) => widget.id === 'posts-by-status')
+
+  return JSON.stringify(chart?.data ?? props?.alfakitLazy?.['widget:posts-by-status']?.data ?? null)
+}
+// An Inertia partial reload of `only`, with extra headers; returns the response's props.
+const partial = (url, only, headers = {}) =>
+  page.evaluate(
+    async ({ url, only, headers }) => {
+      const version = window.history.state?.page?.version ?? ''
+      const response = await fetch(url, { headers: { 'X-Inertia': 'true', 'X-Inertia-Version': version, 'X-Inertia-Partial-Component': 'Alfakit/Page', 'X-Inertia-Partial-Data': only, Accept: 'text/html, application/xhtml+xml', ...headers } })
+      return (await response.json()).props
+    },
+    { url, only, headers },
+  )
 const pageToken = () => page.evaluate(() => window.history.state?.page?.props?.page?.token)
 const post = (body) =>
   page.evaluate(async (body) => {
@@ -61,11 +80,21 @@ await check('chart renders', async () => {
 })
 
 await check('chart filter reloads the chart', async () => {
+  await waitFor(async () => (await chartData()) !== 'null', 'chart data after the lazy load')
+  const before = await chartData()
   const select = page.locator('select').filter({ has: page.locator('option', { hasText: 'Featured only' }) })
   await select.selectOption('featured')
   await page.waitForURL(/widgetFilters/)
   await waitFor(async () => (await select.inputValue()) === 'featured', 'filter kept')
   await page.locator('canvas').first().waitFor()
+  await waitFor(async () => (await chartData()) !== before, `new data (was ${before})`)
+})
+
+await check('poll refreshes only the named widgets', async () => {
+  const props = await partial('/admin', 'alfakitPoll', { 'X-Alfakit-Poll': 'widget:post-stats, widget:unknown' })
+  const keys = Object.keys(props.alfakitPoll ?? {})
+  if (keys.join() !== 'widget:post-stats' || props.page) throw new Error(JSON.stringify(Object.keys(props)) + keys.join())
+  if (!props.alfakitPoll['widget:post-stats'].stats?.length) throw new Error('no stats')
 })
 
 await check('table widget pages apart from the page', async () => {
@@ -142,6 +171,13 @@ await check('delete comment', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await toast('Deleted')
   await waitFor(async () => !(await tableRows(page)).includes('Edited in Chrome'), 'deleted')
+})
+
+await check('poll refreshes a relation manager', async () => {
+  const props = await partial('/admin/posts/1/edit', 'alfakitPoll', { 'X-Alfakit-Poll': 'relationManager:comments' })
+  const keys = Object.keys(props.alfakitPoll ?? {})
+  if (keys.join() !== 'relationManager:comments') throw new Error(keys.join())
+  if (!props.alfakitPoll['relationManager:comments'].table?.records?.length) throw new Error('no rows')
 })
 
 await check('another post comment is refused', async () => {
