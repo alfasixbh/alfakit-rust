@@ -147,6 +147,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -543,6 +544,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -685,6 +687,7 @@
                 "status": 404,
                 "headers": {
                     "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": "<error page html>",
@@ -692,30 +695,7 @@
             }
         }
     ],
-    "uncovered": [
-        "associateRecordWithParent",
-        "associateRecordWithTenant",
-        "associateRecordWithUser",
-        "attachRecordToParent",
-        "authorizes",
-        "buildNavigationItems",
-        "form",
-        "infolist",
-        "navigationGroup",
-        "navigationIcon",
-        "navigationLabel",
-        "navigationParentItem",
-        "navigationSort",
-        "registerRoutes",
-        "scopeEloquentQueryToParent",
-        "scopeEloquentQueryToTenant",
-        "scopeEloquentQueryToUser",
-        "scopeToTenant",
-        "scopeToUser",
-        "setConfiguration",
-        "table",
-        "withConfiguration"
-    ],
+    "uncovered": [],
     "normalised": [
         "alfakit.csrf: session CSRF token replaced by \"<csrf>\"",
         "props.alfakit.translations: the full ui.php bundle (see panel/translations.json) replaced by \"<translations>\"",

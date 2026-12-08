@@ -1,0 +1,201 @@
+{
+    "class": "AlfaSix\\Alfakit\\Navigation\\NavigationItem",
+    "methods": [
+        "function __construct(Htmlable|Closure|string|null $label = null)  // Navigation/NavigationItem.php:63",
+        "function activeIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Navigation/NavigationItem.php:112",
+        "function badge(Closure|string|int|null $badge, Closure|string|null $color = null): static  // Navigation/NavigationItem.php:144",
+        "function badgeColor(Closure|string|null $color): static  // Navigation/NavigationItem.php:165",
+        "function badgeTooltip(Closure|string|null $tooltip): static  // Navigation/NavigationItem.php:172",
+        "function childItems(Closure|array $items): static  // Navigation/NavigationItem.php:221",
+        "static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "function configure(): static  // Support/Concerns/Configurable.php:48",
+        "static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "function extraAttributes(Closure|array $attributes, bool $merge = false): static  // Support/Concerns/HasExtraAttributes.php:19",
+        "function getBadge(): string|int|null  // Navigation/NavigationItem.php:248",
+        "function getBadgeColor(string|int|null $badge = null): ?string  // Navigation/NavigationItem.php:258",
+        "function getBadgeTooltip(string|int|null $badge = null): ?string  // Navigation/NavigationItem.php:265",
+        "function getChildItems(): array  // Navigation/NavigationItem.php:347",
+        "function getExtraAttributes(): array  // Support/Concerns/HasExtraAttributes.php:33",
+        "function getGroup(): ?string  // Navigation/NavigationItem.php:296",
+        "function getGroupSource(): UnitEnum|string|null  // Navigation/NavigationItem.php:306",
+        "function getIcon(): ?string  // Navigation/NavigationItem.php:283",
+        "function getKey(): string  // Navigation/NavigationItem.php:98",
+        "function getLabel(): string  // Navigation/NavigationItem.php:231",
+        "function getLabelHtml(): ?string  // Navigation/NavigationItem.php:241",
+        "function getParentItem(): ?string  // Navigation/NavigationItem.php:313",
+        "function getSanitizedExtraAttributes(): array  // Navigation/NavigationItem.php:278",
+        "function getSort(): int  // Navigation/NavigationItem.php:318",
+        "function getUrl(): ?string  // Navigation/NavigationItem.php:288",
+        "function group(UnitEnum|Closure|string|null $group): static  // Navigation/NavigationItem.php:183",
+        "function hidden(Closure|bool $condition = true): static  // Navigation/NavigationItem.php:204",
+        "function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Navigation/NavigationItem.php:105",
+        "function isActive(): bool  // Navigation/NavigationItem.php:323",
+        "function isActiveWhen(Closure $callback): static  // Navigation/NavigationItem.php:137",
+        "function isHidden(): bool  // Navigation/NavigationItem.php:334",
+        "function isVisible(): bool  // Navigation/NavigationItem.php:339",
+        "function key(Closure|string|null $key): static  // Navigation/NavigationItem.php:91",
+        "function label(Htmlable|Closure|string|null $label): static  // Navigation/NavigationItem.php:80",
+        "static function make(Htmlable|Closure|string|null $label = null): static  // Navigation/NavigationItem.php:68",
+        "function markBadgeDeferred(bool $condition = true): static  // Navigation/NavigationItem.php:158",
+        "static function nest(array $items): array  // Navigation/NavigationItem.php:360",
+        "function openUrlInNewTab(Closure|bool $condition = true): static  // Navigation/NavigationItem.php:127",
+        "function parentItem(Closure|string|null $parent): static  // Navigation/NavigationItem.php:190",
+        "function sort(Closure|int|null $sort): static  // Navigation/NavigationItem.php:197",
+        "function toSchema(): array  // Navigation/NavigationItem.php:412",
+        "function url(Closure|string|null $url, Closure|bool $shouldOpenInNewTab = false): static  // Navigation/NavigationItem.php:119",
+        "function visible(Closure|bool $condition = true): static  // Navigation/NavigationItem.php:211"
+    ],
+    "cases": [
+        {
+            "name": "label-only",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Docs');",
+            "json": {
+                "label": "Docs"
+            }
+        },
+        {
+            "name": "url-icon",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Docs')->url('https://alfakit.dev')->icon('book');",
+            "json": {
+                "label": "Docs",
+                "icon": "book",
+                "url": "https://alfakit.dev"
+            }
+        },
+        {
+            "name": "url-new-tab",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Docs')->url('https://alfakit.dev', true);",
+            "json": {
+                "label": "Docs",
+                "url": "https://alfakit.dev",
+                "openInNewTab": true
+            }
+        },
+        {
+            "name": "open-url-in-new-tab",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Docs')->url('https://alfakit.dev')->openUrlInNewTab();",
+            "json": {
+                "label": "Docs",
+                "url": "https://alfakit.dev",
+                "openInNewTab": true
+            }
+        },
+        {
+            "name": "badge",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Inbox')->url('/inbox')->badge(3);",
+            "json": {
+                "label": "Inbox",
+                "url": "/inbox",
+                "badge": 3
+            }
+        },
+        {
+            "name": "badge-color-tooltip",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Inbox')->url('/inbox')->badge('new', 'danger')->badgeTooltip('Unread');",
+            "json": {
+                "label": "Inbox",
+                "url": "/inbox",
+                "badge": "new",
+                "badgeColor": "danger",
+                "badgeTooltip": "Unread"
+            }
+        },
+        {
+            "name": "badge-color-setter",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Inbox')->url('/inbox')->badge(9)->badgeColor('success');",
+            "json": {
+                "label": "Inbox",
+                "url": "/inbox",
+                "badge": 9,
+                "badgeColor": "success"
+            }
+        },
+        {
+            "name": "badge-closure",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Inbox')->url('/inbox')->badge(fn () => 42);",
+            "json": {
+                "label": "Inbox",
+                "url": "/inbox",
+                "badge": 42
+            }
+        },
+        {
+            "name": "active-when",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Home')->url('/admin')->isActiveWhen(fn () => true);",
+            "json": {
+                "label": "Home",
+                "url": "/admin",
+                "active": true
+            }
+        },
+        {
+            "name": "group-sort",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Docs')->url('/docs')->group('Help')->sort(5);",
+            "json": {
+                "label": "Docs",
+                "url": "/docs"
+            }
+        },
+        {
+            "name": "parent-item",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Child')->url('/c')->parentItem('Parent');",
+            "json": {
+                "label": "Child",
+                "url": "/c"
+            }
+        },
+        {
+            "name": "child-items",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Parent')->url('/p')->childItems([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('A')->url('/p/a'), AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('B')->url('/p/b')->badge(1)]);",
+            "json": {
+                "label": "Parent",
+                "url": "/p",
+                "children": [
+                    {
+                        "label": "A",
+                        "url": "/p/a"
+                    },
+                    {
+                        "label": "B",
+                        "url": "/p/b",
+                        "badge": 1
+                    }
+                ]
+            }
+        },
+        {
+            "name": "hidden",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Hidden')->url('/h')->hidden();",
+            "json": {
+                "label": "Hidden",
+                "url": "/h"
+            }
+        },
+        {
+            "name": "visible-false",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Invisible')->url('/h')->visible(false);",
+            "json": {
+                "label": "Invisible",
+                "url": "/h"
+            }
+        },
+        {
+            "name": "label-closure",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationItem::make(fn () => 'Closure label')->url('/c');",
+            "json": {
+                "label": "Closure label",
+                "url": "/c"
+            }
+        }
+    ],
+    "uncovered": [
+        "activeIcon",
+        "configure",
+        "extraAttributes",
+        "key",
+        "label",
+        "markBadgeDeferred"
+    ],
+    "normalised": []
+}

@@ -1,0 +1,80 @@
+{
+    "class": "AlfaSix\\Alfakit\\Navigation\\MenuItem",
+    "methods": [
+        "function __construct()  // Navigation/MenuItem.php:41",
+        "static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "function color(Closure|string|null $color): static  // Navigation/MenuItem.php:81",
+        "function configure(): static  // Support/Concerns/Configurable.php:48",
+        "static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "function getColor(): ?string  // Navigation/MenuItem.php:132",
+        "function getIcon(): ?string  // Navigation/MenuItem.php:113",
+        "function getLabel(): ?string  // Navigation/MenuItem.php:120",
+        "function getSort(): int  // Navigation/MenuItem.php:154",
+        "function getUrl(): ?string  // Navigation/MenuItem.php:127",
+        "function hidden(Closure|bool $condition = true): static  // Navigation/MenuItem.php:88",
+        "function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Navigation/MenuItem.php:58",
+        "function isVisible(): bool  // Navigation/MenuItem.php:149",
+        "function label(Closure|string|null $label): static  // Navigation/MenuItem.php:51",
+        "static function make(): static  // Navigation/MenuItem.php:43",
+        "function postToUrl(Closure|string|null $url): static  // Navigation/MenuItem.php:73",
+        "function shouldOpenUrlInNewTab(): bool  // Navigation/MenuItem.php:139",
+        "function shouldPostToUrl(): bool  // Navigation/MenuItem.php:144",
+        "function sort(Closure|int|null $sort): static  // Navigation/MenuItem.php:102",
+        "function toSchema(): array  // Navigation/MenuItem.php:162",
+        "function url(Closure|string|null $url, Closure|bool $shouldOpenInNewTab = false): static  // Navigation/MenuItem.php:65",
+        "function visible(Closure|bool $condition = true): static  // Navigation/MenuItem.php:95"
+    ],
+    "cases": [
+        {
+            "name": "label-url-icon",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\MenuItem::make()->label('Docs')->url('https://alfakit.dev')->icon('book');",
+            "json": {
+                "label": "Docs",
+                "icon": "book",
+                "url": "https://alfakit.dev"
+            }
+        },
+        {
+            "name": "new-tab",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\MenuItem::make()->label('Docs')->url('https://alfakit.dev', true);",
+            "json": {
+                "label": "Docs",
+                "url": "https://alfakit.dev",
+                "openInNewTab": true
+            }
+        },
+        {
+            "name": "post-to-url",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\MenuItem::make()->label('Sign out')->postToUrl('/admin/logout')->color('danger');",
+            "json": {
+                "label": "Sign out",
+                "url": "/admin/logout",
+                "color": "danger",
+                "method": "post"
+            }
+        },
+        {
+            "name": "sort",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\MenuItem::make()->label('Second')->url('/2')->sort(2);",
+            "json": {
+                "label": "Second",
+                "url": "/2"
+            }
+        },
+        {
+            "name": "closure-label",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\MenuItem::make()->label(fn () => 'Closure')->url('/c');",
+            "json": {
+                "label": "Closure",
+                "url": "/c"
+            }
+        }
+    ],
+    "uncovered": [
+        "configure",
+        "hidden",
+        "visible"
+    ],
+    "normalised": []
+}

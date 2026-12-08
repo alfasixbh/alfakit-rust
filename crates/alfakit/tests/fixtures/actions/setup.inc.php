@@ -169,7 +169,9 @@ class TagsRelationManager extends \AlfaSix\Alfakit\Resources\RelationManagers\Re
 /** For ImpersonateAction: users listed with Slot::$record actions. */
 class UserResource extends Resource
 {
-    protected static ?string $model = \Fx\User::class;
+    protected static ?string $model = AdminUser::class;
+
+    protected static ?string $slug = 'users';
 
     public static function table(Table $table): Table
     {
@@ -223,4 +225,13 @@ class PostImporter extends \AlfaSix\Alfakit\Actions\Imports\Importer
 class VersionedPost extends \Fx\Post
 {
     use \AlfaSix\Alfakit\Versions\HasRecordVersions;
+}
+
+/** For ImpersonateAction: a user who may impersonate others. */
+class AdminUser extends \Fx\User implements \AlfaSix\Alfakit\Contracts\CanImpersonate
+{
+    public function canImpersonate(): bool
+    {
+        return true;
+    }
 }

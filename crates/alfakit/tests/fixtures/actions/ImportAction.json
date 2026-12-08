@@ -269,8 +269,8 @@
         "function variant(ActionVariant|Closure|null $variant): static  // Actions/Action.php:220",
         "function visible(Closure|bool $condition = true): static  // Actions/Action.php:333"
     ],
-    "setup": "<?php\n// Throwaway panel classes used by the action fixtures (included verbatim as \"setup\" in each file).\nnamespace FxActions;\n\nuse AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\nuse AlfaSix\\Alfakit\\Pages\\Page;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord;\nuse AlfaSix\\Alfakit\\Resources\\Resource;\nuse AlfaSix\\Alfakit\\Schemas\\Schema;\nuse AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\nuse AlfaSix\\Alfakit\\Tables\\Table;\n\n/** What the current case puts on the pages (closures returning actions). */\nfinal class Slot\n{\n    public static ?\\Closure $header = null;\n    public static ?\\Closure $record = null;\n    public static ?\\Closure $bulk = null;\n    public static ?\\Closure $toolbar = null;\n    /** Relation manager tables: comments (HasMany), tags (BelongsToMany). */\n    public static ?\\Closure $commentsHeader = null;\n    public static ?\\Closure $commentsRecord = null;\n    public static ?\\Closure $commentsBulk = null;\n    public static ?\\Closure $tagsHeader = null;\n    public static ?\\Closure $tagsRecord = null;\n    public static ?\\Closure $tagsBulk = null;\n\n    public static function reset(): void\n    {\n        self::$header = self::$record = self::$bulk = self::$toolbar = self::$commentsHeader = self::$commentsRecord = self::$commentsBulk = self::$tagsHeader = self::$tagsRecord = self::$tagsBulk = null;\n    }\n}\n\n/** A custom page: header actions = Slot::$header. */\nclass ActionsPage extends Page\n{\n    protected static ?string $slug = 'actions';\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass PostResource extends Resource\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    protected static ?string $recordTitleAttribute = 'title';\n\n    public static function form(Schema $schema): Schema\n    {\n        return $schema->components([\n            TextInput::make('title')->required()->maxLength(100),\n            TextInput::make('slug'),\n        ]);\n    }\n\n    public static function infolist(Schema $schema): Schema\n    {\n        return $schema->components([\\AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry::make('title')]);\n    }\n\n    public static function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('title')])\n            ->recordActions(Slot::$record ? (Slot::$record)() : [])\n            ->toolbarActions(Slot::$toolbar ? (Slot::$toolbar)() : [])\n            ->bulkActions(Slot::$bulk ? (Slot::$bulk)() : []);\n    }\n\n    public static function getRelations(): array\n    {\n        return [CommentsRelationManager::class, TagsRelationManager::class];\n    }\n\n    public static function getPages(): array\n    {\n        return [\n            'index' => ListPosts::route('/'),\n            'create' => CreatePost::route('/create'),\n            'view' => ViewPost::route('/{record}'),\n            'edit' => EditPost::route('/{record}/edit'),\n        ];\n    }\n}\n\nclass ListPosts extends ListRecords\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CreatePost extends CreateRecord\n{\n    protected static string $resource = PostResource::class;\n}\n\nclass EditPost extends EditRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass ViewPost extends ViewRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CommentsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'comments';\n\n    protected static ?string $recordTitleAttribute = 'body';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('body')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('body')])\n            ->headerActions(Slot::$commentsHeader ? (Slot::$commentsHeader)() : [])\n            ->recordActions(Slot::$commentsRecord ? (Slot::$commentsRecord)() : [])\n            ->bulkActions(Slot::$commentsBulk ? (Slot::$commentsBulk)() : []);\n    }\n}\n\nclass TagsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'tags';\n\n    protected static ?string $recordTitleAttribute = 'name';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('name')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('name')])\n            ->headerActions(Slot::$tagsHeader ? (Slot::$tagsHeader)() : [])\n            ->recordActions(Slot::$tagsRecord ? (Slot::$tagsRecord)() : [])\n            ->bulkActions(Slot::$tagsBulk ? (Slot::$tagsBulk)() : []);\n    }\n}\n\n/** For ImpersonateAction: users listed with Slot::$record actions. */\nclass UserResource extends Resource\n{\n    protected static ?string $model = \\Fx\\User::class;\n\n    public static function table(Table $table): Table\n    {\n        return $table->columns([TextColumn::make('name')])->recordActions(Slot::$record ? (Slot::$record)() : []);\n    }\n\n    public static function getPages(): array\n    {\n        return ['index' => ListUsers::route('/')];\n    }\n}\n\nclass ListUsers extends ListRecords\n{\n    protected static string $resource = UserResource::class;\n}\n\nclass PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('slug')->enabledByDefault(false),\n        ];\n    }\n}\n\nclass PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('slug')->guess(['permalink'])->example('hello-world'),\n        ];\n    }\n\n    public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n    {\n        return new \\Fx\\Post;\n    }\n}\n\n/** For HistoryAction: a post with record versions. */\nclass VersionedPost extends \\Fx\\Post\n{\n    use \\AlfaSix\\Alfakit\\Versions\\HasRecordVersions;\n}\n",
-    "helpers": "function fxa(FixtureApp $app, string $slot, string $name, array $o = []): array\n{\n    $configure = $o['panel'] ?? null;\n    // A second fxa() call in the same case reuses the panel, user and records.\n    $fresh = Fx\\User::query()->doesntExist();\n    if ($fresh) {\n    fx_panel('fx', static function (AlfaSix\\Alfakit\\Panel $p) use ($configure) {\n        $p = $p->login()->pages([FxActions\\ActionsPage::class])->resources([FxActions\\PostResource::class, FxActions\\UserResource::class]);\n\n        return $configure ? $configure($p) : $p;\n    });\n    $user = fx_user();\n    if (! ($o['guest'] ?? false)) {\n        $app->actingAs($user);\n    }\n    $hello = Fx\\Post::query()->create(['title' => 'Hello', 'slug' => 'hello', 'author_id' => 1]);\n    Fx\\Post::query()->create(['title' => 'World', 'slug' => 'world', 'author_id' => 1]);\n    $hello->comments()->create(['body' => 'First comment']);\n    $tag = Fx\\Tag::query()->create(['name' => 'news']);\n    Fx\\Tag::query()->create(['name' => 'tips']);\n    $hello->tags()->attach($tag->id, ['note' => 'pinned']);\n    if (isset($o['seed'])) {\n        ($o['seed'])();\n    }\n    } elseif (! ($o['guest'] ?? false)) {\n        $app->actingAs(Fx\\User::query()->findOrFail(1));\n    }\n\n    [$url, $component] = match (true) {\n        $slot === 'page' => ['/fx/actions', null],\n        $slot === 'list', $slot === 'toolbar', $slot === 'record', $slot === 'bulk' => ['/fx/posts', in_array($slot, ['list'], true) ? null : 'table'],\n        $slot === 'edit' => ['/fx/posts/1/edit', null],\n        $slot === 'view' => ['/fx/posts/1', null],\n        str_starts_with($slot, 'comments-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\CommentsRelationManager'],\n        str_starts_with($slot, 'tags-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\TagsRelationManager'],\n        $slot === 'users-record' => ['/fx/users', 'table'],\n    };\n\n    $page = json_decode($app->fxRequest('GET', $url)->getContent(), true);\n    $props = $page['props'] ?? [];\n    $token = $props['page']['token'] ?? null;\n    $table = null;\n    if (str_starts_with((string) $component, 'relationManager:')) {\n        $lazy = json_decode($app->fxRequest('GET', $url, [], ['X-Inertia-Partial-Data' => 'alfakitLazy', 'X-Inertia-Partial-Component' => 'Alfakit/Page'])->getContent(), true);\n        $table = $lazy['props']['alfakitLazy'][$component]['table'] ?? null;\n    } elseif ($component === 'table') {\n        foreach ($props['page']['content'] ?? [] as $block) {\n            if (($block['type'] ?? null) === 'Table') {\n                $table = $block;\n            }\n        }\n    }\n    $kind = preg_replace('/^(comments|tags|users)-/', '', $slot);\n    $list = match (true) {\n        $table !== null && $kind === 'header', $kind === 'toolbar' => $table['headerActions'] ?? [],\n        $table !== null && $kind === 'record' => $table['records'][0]['actions'] ?? [],\n        $table !== null && $kind === 'bulk' => $table['bulkActions'] ?? [],\n        default => $props['page']['headerActions'] ?? [],\n    };\n\n    $out = [];\n    $schema = fxa_find($list, $name);\n    $out['schema'] = $schema ?? ['<not rendered>' => $list];\n\n    $record = $o['record'] ?? (in_array($kind, ['record'], true) ? ($table['records'][0]['key'] ?? null) : null);\n    $bulk = $kind === 'bulk';\n    $base = array_filter([\n        'token' => $token,\n        'action' => $o['action'] ?? $name,\n        'component' => $component,\n        'record' => $record,\n        'bulk' => $bulk ? 1 : null,\n    ], static fn ($v) => $v !== null);\n\n    $wantsModal = $o['modal'] ?? (is_array($schema) && ! empty($schema['hasModal']));\n    if ($wantsModal) {\n        $query = [...$base, ...($bulk ? ['records' => $o['run']['records'] ?? [1]] : []), ...($o['modalQuery'] ?? [])];\n        $out['modalRequest'] = ['method' => 'GET', 'url' => '/fx/_alfakit/actions/modal', 'query' => $query, 'headers' => ['Accept' => 'application/json']];\n        $res = $app->fxRequest('GET', '/fx/_alfakit/actions/modal?'.http_build_query($query), [], [], inertia: false, json: true);\n        $out['modal'] = fxa_capture($res);\n    }\n\n    if (array_key_exists('run', $o)) {\n        $run = (array) $o['run'];\n        $body = [...$base, 'data' => $run['data'] ?? [], 'arguments' => $run['arguments'] ?? []];\n        if ($bulk) {\n            $body['records'] = $run['records'] ?? [1];\n            if (! empty($run['allRecords'])) {\n                $body['allRecords'] = 1;\n            }\n        }\n        if (isset($run['password'])) {\n            $body[AlfaSix\\Alfakit\\Actions\\Action::PASSWORD_CONFIRMATION_INPUT] = $run['password'];\n        }\n        if (isset($run['mountedData'])) {\n            $body['mountedData'] = $run['mountedData'];\n        }\n        $times = $run['times'] ?? 1;\n        $out['runRequest'] = ['method' => 'POST', 'url' => '/fx/_alfakit/actions', 'headers' => ['X-Inertia' => 'true', 'Referer' => 'http://localhost'.$url], 'body' => $body];\n        $runs = [];\n        for ($i = 0; $i < $times; $i++) {\n            $runs[] = fxa_capture($app->fxRequest('POST', '/fx/_alfakit/actions', $body, ['Referer' => 'http://localhost'.$url]));\n        }\n        $out['run'] = $times === 1 ? $runs[0] : $runs;\n        // What the page the browser lands on carries (flashed notifications, alfakitAction).\n        $last = end($runs);\n        $location = $last['headers']['Location'] ?? null;\n        $nextUrl = is_string($location) && str_starts_with($location, 'http://localhost/') ? substr($location, strlen('http://localhost')) : $url;\n        $next = json_decode($app->fxRequest('GET', $nextUrl)->getContent(), true);\n        $out['nextPage'] = $nextUrl;\n        $out['nextPageFlash'] = $next['flash'] ?? null;\n    }\n\n    if (isset($o['after'])) {\n        $out['after'] = ($o['after'])();\n    }\n\n    return $out;\n}\n\n/**\n * fx_capture() without the HTML bodies Symfony writes for redirects and error pages: a\n * redirect keeps its Location, an error keeps the exception message.\n *\n * @return array<string, mixed>\n */\nfunction fxa_capture(Illuminate\\Testing\\TestResponse $response): array\n{\n    $out = fx_capture($response);\n    if (isset($out['body']) && is_string($out['body']) && str_contains($out['body'], '<html')) {\n        if ($out['status'] >= 300 && $out['status'] < 400) {\n            unset($out['body']);\n        } else {\n            $e = $response->exception;\n            $out['body'] = '<html error page>';\n            if ($e !== null) {\n                $out['exception'] = get_class($e).': '.$e->getMessage();\n            }\n        }\n        unset($out['headers']['Content-Type']);\n    }\n\n    return $out;\n}\n\n/** @param array<int, array<string, mixed>> $list */\nfunction fxa_find(array $list, string $name): ?array\n{\n    if ($name === '*') {\n        return $list;\n    }\n    foreach ($list as $item) {\n        if (($item['type'] ?? null) === 'Action' && ($item['name'] ?? null) === $name) {\n            return $item;\n        }\n        if (($item['type'] ?? null) === 'ActionGroup' && ($item['label'] ?? null) === $name) {\n            return $item;\n        }\n        if (isset($item['actions']) && is_array($item['actions']) && ($found = fxa_find($item['actions'], $name)) !== null) {\n            return $found;\n        }\n    }\n\n    return null;\n}\n\n/** Posts left in the database (for `after`). */\nfunction fxa_posts(): array\n{\n    return Fx\\Post::withTrashed()->orderBy('id')->get(['id', 'title', 'slug', 'deleted_at'])->map(static fn ($p) => [$p->id, $p->title, $p->slug, $p->deleted_at?->toIso8601String()])->all();\n}\n\n",
+    "setup": "<?php\n// Throwaway panel classes used by the action fixtures (included verbatim as \"setup\" in each file).\nnamespace FxActions;\n\nuse AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\nuse AlfaSix\\Alfakit\\Pages\\Page;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord;\nuse AlfaSix\\Alfakit\\Resources\\Resource;\nuse AlfaSix\\Alfakit\\Schemas\\Schema;\nuse AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\nuse AlfaSix\\Alfakit\\Tables\\Table;\n\n/** What the current case puts on the pages (closures returning actions). */\nfinal class Slot\n{\n    public static ?\\Closure $header = null;\n    public static ?\\Closure $record = null;\n    public static ?\\Closure $bulk = null;\n    public static ?\\Closure $toolbar = null;\n    /** Relation manager tables: comments (HasMany), tags (BelongsToMany). */\n    public static ?\\Closure $commentsHeader = null;\n    public static ?\\Closure $commentsRecord = null;\n    public static ?\\Closure $commentsBulk = null;\n    public static ?\\Closure $tagsHeader = null;\n    public static ?\\Closure $tagsRecord = null;\n    public static ?\\Closure $tagsBulk = null;\n\n    public static function reset(): void\n    {\n        self::$header = self::$record = self::$bulk = self::$toolbar = self::$commentsHeader = self::$commentsRecord = self::$commentsBulk = self::$tagsHeader = self::$tagsRecord = self::$tagsBulk = null;\n    }\n}\n\n/** A custom page: header actions = Slot::$header. */\nclass ActionsPage extends Page\n{\n    protected static ?string $slug = 'actions';\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass PostResource extends Resource\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    protected static ?string $recordTitleAttribute = 'title';\n\n    public static function form(Schema $schema): Schema\n    {\n        return $schema->components([\n            TextInput::make('title')->required()->maxLength(100),\n            TextInput::make('slug'),\n        ]);\n    }\n\n    public static function infolist(Schema $schema): Schema\n    {\n        return $schema->components([\\AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry::make('title')]);\n    }\n\n    public static function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('title')])\n            ->recordActions(Slot::$record ? (Slot::$record)() : [])\n            ->toolbarActions(Slot::$toolbar ? (Slot::$toolbar)() : [])\n            ->bulkActions(Slot::$bulk ? (Slot::$bulk)() : []);\n    }\n\n    public static function getRelations(): array\n    {\n        return [CommentsRelationManager::class, TagsRelationManager::class];\n    }\n\n    public static function getPages(): array\n    {\n        return [\n            'index' => ListPosts::route('/'),\n            'create' => CreatePost::route('/create'),\n            'view' => ViewPost::route('/{record}'),\n            'edit' => EditPost::route('/{record}/edit'),\n        ];\n    }\n}\n\nclass ListPosts extends ListRecords\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CreatePost extends CreateRecord\n{\n    protected static string $resource = PostResource::class;\n}\n\nclass EditPost extends EditRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass ViewPost extends ViewRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CommentsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'comments';\n\n    protected static ?string $recordTitleAttribute = 'body';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('body')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('body')])\n            ->headerActions(Slot::$commentsHeader ? (Slot::$commentsHeader)() : [])\n            ->recordActions(Slot::$commentsRecord ? (Slot::$commentsRecord)() : [])\n            ->bulkActions(Slot::$commentsBulk ? (Slot::$commentsBulk)() : []);\n    }\n}\n\nclass TagsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'tags';\n\n    protected static ?string $recordTitleAttribute = 'name';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('name')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('name')])\n            ->headerActions(Slot::$tagsHeader ? (Slot::$tagsHeader)() : [])\n            ->recordActions(Slot::$tagsRecord ? (Slot::$tagsRecord)() : [])\n            ->bulkActions(Slot::$tagsBulk ? (Slot::$tagsBulk)() : []);\n    }\n}\n\n/** For ImpersonateAction: users listed with Slot::$record actions. */\nclass UserResource extends Resource\n{\n    protected static ?string $model = AdminUser::class;\n\n    protected static ?string $slug = 'users';\n\n    public static function table(Table $table): Table\n    {\n        return $table->columns([TextColumn::make('name')])->recordActions(Slot::$record ? (Slot::$record)() : []);\n    }\n\n    public static function getPages(): array\n    {\n        return ['index' => ListUsers::route('/')];\n    }\n}\n\nclass ListUsers extends ListRecords\n{\n    protected static string $resource = UserResource::class;\n}\n\nclass PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('slug')->enabledByDefault(false),\n        ];\n    }\n}\n\nclass PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('slug')->guess(['permalink'])->example('hello-world'),\n        ];\n    }\n\n    public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n    {\n        return new \\Fx\\Post;\n    }\n}\n\n/** For HistoryAction: a post with record versions. */\nclass VersionedPost extends \\Fx\\Post\n{\n    use \\AlfaSix\\Alfakit\\Versions\\HasRecordVersions;\n}\n\n/** For ImpersonateAction: a user who may impersonate others. */\nclass AdminUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\CanImpersonate\n{\n    public function canImpersonate(): bool\n    {\n        return true;\n    }\n}\n",
+    "helpers": "function fxa(FixtureApp $app, string $slot, string $name, array $o = []): array\n{\n    $configure = $o['panel'] ?? null;\n    // A second fxa() call in the same case reuses the panel, user and records.\n    $fresh = Fx\\User::query()->doesntExist();\n    if ($fresh) {\n    fx_panel('fx', static function (AlfaSix\\Alfakit\\Panel $p) use ($configure) {\n        $p = $p->login()->pages([FxActions\\ActionsPage::class])->resources([FxActions\\PostResource::class, FxActions\\UserResource::class]);\n\n        return $configure ? $configure($p) : $p;\n    });\n    $user = fx_user();\n    if (! ($o['guest'] ?? false)) {\n        $app->actingAs(isset($o['actingAs']) ? ($o['actingAs'])() : $user);\n    }\n    $hello = Fx\\Post::query()->create(['title' => 'Hello', 'slug' => 'hello', 'author_id' => 1]);\n    Fx\\Post::query()->create(['title' => 'World', 'slug' => 'world', 'author_id' => 1]);\n    $hello->comments()->create(['body' => 'First comment']);\n    $tag = Fx\\Tag::query()->create(['name' => 'news']);\n    Fx\\Tag::query()->create(['name' => 'tips']);\n    $hello->tags()->attach($tag->id, ['note' => 'pinned']);\n    if (isset($o['seed'])) {\n        ($o['seed'])();\n    }\n    } elseif (! ($o['guest'] ?? false)) {\n        $app->actingAs(Fx\\User::query()->findOrFail(1));\n    }\n\n    [$url, $component] = match (true) {\n        $slot === 'page' => ['/fx/actions', null],\n        $slot === 'list', $slot === 'toolbar', $slot === 'record', $slot === 'bulk' => ['/fx/posts', in_array($slot, ['list'], true) ? null : 'table'],\n        $slot === 'edit' => ['/fx/posts/1/edit', null],\n        $slot === 'view' => ['/fx/posts/1', null],\n        str_starts_with($slot, 'comments-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\CommentsRelationManager'],\n        str_starts_with($slot, 'tags-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\TagsRelationManager'],\n        $slot === 'users-record' => ['/fx/users', 'table'],\n    };\n\n    $page = json_decode($app->fxRequest('GET', $url)->getContent(), true);\n    $props = $page['props'] ?? [];\n    $token = $props['page']['token'] ?? null;\n    $table = null;\n    if (str_starts_with((string) $component, 'relationManager:')) {\n        $lazy = json_decode($app->fxRequest('GET', $url, [], ['X-Inertia-Partial-Data' => 'alfakitLazy', 'X-Inertia-Partial-Component' => 'Alfakit/Page'])->getContent(), true);\n        $table = $lazy['props']['alfakitLazy'][$component]['table'] ?? null;\n    } elseif ($component === 'table') {\n        foreach ($props['page']['content'] ?? [] as $block) {\n            if (($block['type'] ?? null) === 'Table') {\n                $table = $block;\n            }\n        }\n    }\n    $kind = preg_replace('/^(comments|tags|users)-/', '', $slot);\n    $list = match (true) {\n        $table !== null && $kind === 'header', $kind === 'toolbar' => $table['headerActions'] ?? [],\n        $table !== null && $kind === 'record' => $table['records'][0]['actions'] ?? [],\n        $table !== null && $kind === 'bulk' => $table['bulkActions'] ?? [],\n        default => $props['page']['headerActions'] ?? [],\n    };\n\n    $out = [];\n    $schema = fxa_find($list, $name);\n    $out['schema'] = $schema ?? ['<not rendered>' => $list];\n\n    $record = $o['record'] ?? (in_array($kind, ['record'], true) ? ($table['records'][0]['key'] ?? null) : null);\n    $bulk = $kind === 'bulk';\n    $base = array_filter([\n        'token' => $token,\n        'action' => $o['action'] ?? $name,\n        'component' => $component,\n        'record' => $record,\n        'bulk' => $bulk ? 1 : null,\n    ], static fn ($v) => $v !== null);\n\n    $wantsModal = $o['modal'] ?? (is_array($schema) && ! empty($schema['hasModal']));\n    if ($wantsModal) {\n        $query = [...$base, ...($bulk ? ['records' => $o['run']['records'] ?? [1]] : []), ...($o['modalQuery'] ?? [])];\n        $out['modalRequest'] = ['method' => 'GET', 'url' => '/fx/_alfakit/actions/modal', 'query' => $query, 'headers' => ['Accept' => 'application/json']];\n        $res = $app->fxRequest('GET', '/fx/_alfakit/actions/modal?'.http_build_query($query), [], [], inertia: false, json: true);\n        $out['modal'] = fxa_capture($res);\n    }\n\n    if (array_key_exists('run', $o)) {\n        $run = (array) $o['run'];\n        $body = [...$base, 'data' => $run['data'] ?? [], 'arguments' => $run['arguments'] ?? []];\n        if ($bulk) {\n            $body['records'] = $run['records'] ?? [1];\n            if (! empty($run['allRecords'])) {\n                $body['allRecords'] = 1;\n            }\n        }\n        if (isset($run['password'])) {\n            $body[AlfaSix\\Alfakit\\Actions\\Action::PASSWORD_CONFIRMATION_INPUT] = $run['password'];\n        }\n        if (isset($run['mountedData'])) {\n            $body['mountedData'] = $run['mountedData'];\n        }\n        $times = $run['times'] ?? 1;\n        $out['runRequest'] = ['method' => 'POST', 'url' => '/fx/_alfakit/actions', 'headers' => ['X-Inertia' => 'true', 'Referer' => 'http://localhost'.$url], 'body' => $body];\n        $runs = [];\n        for ($i = 0; $i < $times; $i++) {\n            $runs[] = fxa_capture($app->fxRequest('POST', '/fx/_alfakit/actions', $body, ['Referer' => 'http://localhost'.$url]));\n        }\n        $out['run'] = $times === 1 ? $runs[0] : $runs;\n        // What the page the browser lands on carries (flashed notifications, alfakitAction).\n        $last = end($runs);\n        $location = $last['headers']['Location'] ?? null;\n        $nextUrl = is_string($location) && str_starts_with($location, 'http://localhost/') ? substr($location, strlen('http://localhost')) : $url;\n        $next = json_decode($app->fxRequest('GET', $nextUrl)->getContent(), true);\n        $out['nextPage'] = $nextUrl;\n        $out['nextPageFlash'] = $next['flash'] ?? null;\n    }\n\n    if (isset($o['after'])) {\n        $out['after'] = ($o['after'])();\n    }\n\n    return $out;\n}\n\n/**\n * fx_capture() without the HTML bodies Symfony writes for redirects and error pages: a\n * redirect keeps its Location, an error keeps the exception message.\n *\n * @return array<string, mixed>\n */\nfunction fxa_capture(Illuminate\\Testing\\TestResponse $response): array\n{\n    $out = fx_capture($response);\n    if (isset($out['body']) && is_string($out['body']) && str_contains($out['body'], '<html')) {\n        if ($out['status'] >= 300 && $out['status'] < 400) {\n            unset($out['body']);\n        } else {\n            $e = $response->exception;\n            $out['body'] = '<html error page>';\n            if ($e !== null) {\n                $out['exception'] = get_class($e).': '.$e->getMessage();\n            }\n        }\n        unset($out['headers']['Content-Type']);\n    }\n\n    return $out;\n}\n\n/** @param array<int, array<string, mixed>> $list */\nfunction fxa_find(array $list, string $name): ?array\n{\n    if ($name === '*') {\n        return $list;\n    }\n    foreach ($list as $item) {\n        if (($item['type'] ?? null) === 'Action' && ($item['name'] ?? null) === $name) {\n            return $item;\n        }\n        if (($item['type'] ?? null) === 'ActionGroup' && ($item['label'] ?? null) === $name) {\n            return $item;\n        }\n        if (isset($item['actions']) && is_array($item['actions']) && ($found = fxa_find($item['actions'], $name)) !== null) {\n            return $found;\n        }\n    }\n\n    return null;\n}\n\n/** Posts left in the database (for `after`). */\nfunction fxa_posts(): array\n{\n    return Fx\\Post::withTrashed()->orderBy('id')->get(['id', 'title', 'slug', 'deleted_at'])->map(static fn ($p) => [$p->id, $p->title, $p->slug, $p->deleted_at?->toIso8601String()])->all();\n}\n\n",
     "cases": [
         {
             "name": "list header",
@@ -300,6 +300,7 @@
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -353,7 +354,7 @@
                         },
                         "fingerprints": {
                             "": "01803283b1ca113d",
-                            "0": "8ae275d8c59fc70f:62d3048bf8597d3a"
+                            "0": "<fingerprint: covers uploadPolicy>"
                         }
                     },
                     "extraFooterActions": [
@@ -392,7 +393,7 @@
                             ".tsv"
                         ],
                         "owner": "user:1",
-                        "exp": 1796777206
+                        "exp": "<exp: time() + lifetime>"
                     }
                 }
             }
@@ -425,6 +426,7 @@
                 "status": 200,
                 "headers": {
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -479,7 +481,7 @@
                         },
                         "fingerprints": {
                             "": "01803283b1ca113d",
-                            "0": "ba036fcb8c184f18:337e22efa071b49a"
+                            "0": "<fingerprint: covers uploadPolicy>"
                         }
                     },
                     "extraFooterActions": [
@@ -518,138 +520,18 @@
                             ".tsv"
                         ],
                         "owner": "user:1",
-                        "exp": 1796777206
+                        "exp": "<exp: time() + lifetime>"
                     }
                 }
             }
         }
     ],
     "uncovered": [
-        "accessSelectedRecords",
-        "action",
-        "after",
-        "afterFormFilled",
-        "afterFormValidated",
-        "arguments",
-        "authorizationMessage",
-        "authorizationNotification",
-        "authorizationTooltip",
-        "authorize",
-        "badge",
-        "badgeColor",
-        "before",
-        "beforeFormFilled",
-        "beforeFormValidated",
-        "button",
-        "clearConfigurations",
-        "closeModal",
-        "closeModalByClickingAway",
-        "closeModalByEscaping",
-        "color",
-        "context",
-        "databaseTransaction",
-        "disabled",
-        "disabledForm",
-        "download",
-        "extraAttributes",
-        "extraModalFooterActions",
-        "extraModalOverlayAttributes",
-        "extraModalWindowAttributes",
-        "failureNotification",
-        "failureNotificationTitle",
-        "fake",
-        "fieldComponent",
-        "form",
-        "formId",
-        "ghost",
-        "halt",
-        "hidden",
-        "hiddenLabel",
-        "icon",
-        "iconButton",
-        "iconPosition",
-        "job",
-        "keyBindings",
-        "label",
-        "labeledFrom",
-        "link",
-        "makeModalSubmitAction",
-        "modalAlignment",
-        "modalAutofocus",
-        "modalCancelAction",
-        "modalCancelActionLabel",
-        "modalClickThrough",
-        "modalCloseButton",
-        "modalContent",
-        "modalContentFooter",
-        "modalDescription",
-        "modalFooterActionsAlignment",
-        "modalHeading",
-        "modalHidden",
-        "modalIcon",
-        "modalIconColor",
-        "modalSubmitAction",
-        "modalSubmitActionLabel",
-        "modalWidth",
-        "model",
-        "modifyFormUsing",
-        "mutateFormData",
-        "mutateFormDataUsing",
-        "mutateRecordDataUsing",
-        "openDatabaseNotifications",
-        "openUrlInNewTab",
-        "opensDatabaseNotifications",
-        "outlined",
-        "overlayParentActions",
-        "parentAction",
-        "parentGroup",
-        "postToUrl",
-        "providePasswordConfirmation",
-        "rateLimit",
-        "rateLimitedNotification",
-        "rateLimitedNotificationTitle",
-        "record",
-        "recordKey",
-        "recordTitle",
-        "registerModalActions",
-        "replaceMountedAction",
-        "requiresConfirmation",
-        "requiresConfirmationResolved",
-        "requiresPasswordConfirmation",
-        "schema",
-        "schemaComponent",
-        "selectionTable",
-        "sendFailureNotification",
-        "sendSuccessNotification",
-        "sendsAuthorizationNotification",
-        "size",
-        "skipConfirmationWhenUndoable",
-        "skippableSteps",
-        "skipsConfirmationWhenUndoable",
-        "slideOver",
-        "slideOverPosition",
-        "sort",
-        "splitPivotData",
-        "startImport",
-        "startOnStep",
-        "steps",
-        "stickyModalFooter",
-        "stickyModalHeader",
-        "submitsModal",
-        "successNotification",
-        "successNotificationTitle",
-        "successRedirectUrl",
-        "undoData",
-        "undoStrategy",
-        "undoTrackedAttributes",
-        "undoUsing",
-        "undoable",
-        "unsavedChangesAlert",
-        "url",
-        "variant",
-        "visible"
+        "job"
     ],
     "normalised": [
-        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map",
+        "Form fingerprints of components holding an uploadPolicy token replaced by \"<fingerprint: covers uploadPolicy>\"",
+        "uploadPolicy token payload `exp` (real clock) replaced by \"<exp: time() + lifetime>\""
     ]
 }

@@ -57,6 +57,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -456,6 +457,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -813,6 +815,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -1166,6 +1169,7 @@
                 "status": 404,
                 "headers": {
                     "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": "<error page html>",

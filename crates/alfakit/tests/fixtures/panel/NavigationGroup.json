@@ -1,0 +1,123 @@
+{
+    "class": "AlfaSix\\Alfakit\\Navigation\\NavigationGroup",
+    "methods": [
+        "function __construct(UnitEnum|Closure|string|null $label = null)  // Navigation/NavigationGroup.php:47",
+        "static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "function collapsed(Closure|bool $condition = true): static  // Navigation/NavigationGroup.php:92",
+        "function collapsible(Closure|bool $condition = true): static  // Navigation/NavigationGroup.php:85",
+        "function configure(): static  // Support/Concerns/Configurable.php:48",
+        "static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "function extraSidebarAttributes(Closure|array $attributes): static  // Navigation/NavigationGroup.php:104",
+        "function extraTopbarAttributes(Closure|array $attributes): static  // Navigation/NavigationGroup.php:116",
+        "function getEnum(): ?UnitEnum  // Navigation/NavigationGroup.php:66",
+        "function getExtraSidebarAttributes(): array  // Navigation/NavigationGroup.php:126",
+        "function getExtraTopbarAttributes(): array  // Navigation/NavigationGroup.php:134",
+        "function getIcon(): ?string  // Navigation/NavigationGroup.php:171",
+        "function getItems(): array  // Navigation/NavigationGroup.php:186",
+        "function getLabel(): ?string  // Navigation/NavigationGroup.php:178",
+        "function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Navigation/NavigationGroup.php:78",
+        "function items(array $items): static  // Navigation/NavigationGroup.php:160",
+        "function label(Closure|string|null $label): static  // Navigation/NavigationGroup.php:71",
+        "static function make(UnitEnum|Closure|string|null $label = null): static  // Navigation/NavigationGroup.php:58",
+        "static function sanitizeAttributes(mixed $attributes): array  // Navigation/NavigationGroup.php:144",
+        "function toSchema(): array  // Navigation/NavigationGroup.php:194"
+    ],
+    "cases": [
+        {
+            "name": "items",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make('Content')->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Posts')->url('/admin/posts')]);",
+            "json": {
+                "label": "Content",
+                "collapsible": true,
+                "items": [
+                    {
+                        "label": "Posts",
+                        "url": "/admin/posts"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "unlabelled",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make()->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Home')->url('/admin')]);",
+            "json": {
+                "collapsible": true,
+                "items": [
+                    {
+                        "label": "Home",
+                        "url": "/admin"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "icon-collapsed",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make('Content')->icon('folder')->collapsed()->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Posts')->url('/admin/posts')]);",
+            "json": {
+                "label": "Content",
+                "icon": "folder",
+                "collapsible": true,
+                "collapsed": true,
+                "items": [
+                    {
+                        "label": "Posts",
+                        "url": "/admin/posts"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "not-collapsible",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make('Content')->collapsible(false)->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Posts')->url('/admin/posts')]);",
+            "json": {
+                "label": "Content",
+                "collapsible": false,
+                "items": [
+                    {
+                        "label": "Posts",
+                        "url": "/admin/posts"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "extra-attributes",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make('Content')->extraSidebarAttributes(['class' => 'x'])->extraTopbarAttributes(['data-test' => 'y'])->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Posts')->url('/admin/posts')]);",
+            "json": {
+                "label": "Content",
+                "collapsible": true,
+                "items": [
+                    {
+                        "label": "Posts",
+                        "url": "/admin/posts"
+                    }
+                ],
+                "extraSidebarAttributes": {
+                    "class": "x"
+                },
+                "extraTopbarAttributes": {
+                    "data-test": "y"
+                }
+            }
+        },
+        {
+            "name": "label-setter",
+            "php": "fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])));\n$app->actingAs(fx_user());\nreturn AlfaSix\\Alfakit\\Navigation\\NavigationGroup::make()->label('Renamed')->items([AlfaSix\\Alfakit\\Navigation\\NavigationItem::make('Posts')->url('/admin/posts')]);",
+            "json": {
+                "label": "Renamed",
+                "collapsible": true,
+                "items": [
+                    {
+                        "label": "Posts",
+                        "url": "/admin/posts"
+                    }
+                ]
+            }
+        }
+    ],
+    "uncovered": [
+        "configure"
+    ],
+    "normalised": []
+}

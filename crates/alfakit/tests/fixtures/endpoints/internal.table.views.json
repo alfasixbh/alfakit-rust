@@ -1,0 +1,666 @@
+{
+    "endpoint": {
+        "method": "POST",
+        "path": "/admin/_alfakit/table/views",
+        "name": "alfakit.admin.internal.table.views",
+        "controller": "Http\\Controllers\\TableViewsController@handle",
+        "domain": null,
+        "where": null,
+        "middleware": [
+            "Http\\Middleware\\LimitPreloadLinkHeader",
+            "Http\\Middleware\\SetUpPanel:admin",
+            "web",
+            "Http\\Middleware\\SetPanelLocale",
+            "Http\\Middleware\\PreserveFlashData",
+            "Http\\Middleware\\HandleInertiaRequests"
+        ]
+    },
+    "methods": [
+        "function handle(Request $request): JsonResponse  // Http/Controllers/TableViewsController.php:35",
+        "function reorder(Request $request): JsonResponse|Response  // Http/Controllers/TableController.php:92",
+        "function reorderColumns(Request $request): JsonResponse|Response  // Http/Controllers/TableController.php:109",
+        "function totals(Request $request): JsonResponse  // Http/Controllers/TableController.php:78",
+        "function updateCell(Request $request): JsonResponse|Response  // Http/Controllers/TableController.php:25",
+        "function updateCells(Request $request): JsonResponse  // Http/Controllers/TableController.php:57"
+    ],
+    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug')->suffixAction(\n                    Action::make('generate')->icon('wand')->action(function (Set $set, \\AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Get $get): void {\n                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());\n                        Notification::make()->title('Slug generated')->send();\n                    }),\n                ),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function teams(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\n        {\n            return $this->belongsToMany(\\Fx\\Team::class, 'team_user', 'user_id', 'team_id');\n        }\n\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('rating')->integer()->rules(['nullable', 'integer'])->examples(['1', '2']),\n            ];\n        }\n\n        public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n        {\n            return new Post;\n        }\n    }\n\n    class PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'), \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title')];\n        }\n    }\n\n    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */\n    class TeamPost extends Post\n    {\n        public function team(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\n        {\n            return $this->belongsTo(\\Fx\\Team::class, 'team_id');\n        }\n    }\n\n    class TeamPostResource extends Resource\n    {\n        protected static ?string $model = TeamPost::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $slug = 'posts';\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('title')]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];\n        }\n    }\n\n    class ListTeamPosts extends ListRecords\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class EditTeamPost extends EditRecord\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        $GLOBALS['fxe_referer'] = null;\n\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */\n    function fxe_current(string $id = 'admin'): void\n    {\n        alfakit()->setCurrentPanel(alfakit()->getPanel($id));\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        // back() of the next request returns here, as in a browser.\n        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        if ($response->baseResponse instanceof Symfony\\Component\\HttpFoundation\\BinaryFileResponse) {\n            ob_start();\n            $response->baseResponse->sendContent();\n            $capture['body'] = ob_get_clean();\n        }\n        // A redirect's body is Symfony's \"Redirecting to\" page: not part of the contract.\n        if ($capture['status'] >= 300 && $capture['status'] < 400) {\n            unset($capture['body']);\n        }\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {\n                continue;\n            }\n            if ($key === 'alfakit' && is_array($value)) {\n                unset($value['password_hash']);\n                if ($value === []) {\n                    continue;\n                }\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            if (in_array($cookie->getName(), ['XSRF-TOKEN', 'laravel_session'], true)) {\n                continue;\n            }\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
+    "cases": [
+        {
+            "name": "create a view",
+            "php": "FxEndpoints\\PostResource::$tweakTable = fn ($t) => $t->savedViews();\nfxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, ...array (\n  'component' => 'table',\n  'operation' => 'create',\n  'name' => 'My view',\n  'search' => 'Post',\n)], FXE_JSON);\n\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/table/views",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "operation": "create",
+                    "name": "My view",
+                    "search": "Post"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "views": {
+                        "layout": "tabs",
+                        "items": [
+                            {
+                                "key": "my-view-1c72c6",
+                                "label": "My view",
+                                "type": "personal",
+                                "editable": true
+                            }
+                        ],
+                        "queryKey": "view",
+                        "canSave": true,
+                        "canSetDefault": true
+                    },
+                    "view": "my-view-1c72c6"
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "create: blank name → 422",
+            "php": "FxEndpoints\\PostResource::$tweakTable = fn ($t) => $t->savedViews();\nfxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, ...array (\n  'component' => 'table',\n  'operation' => 'create',\n  'name' => '  ',\n)], FXE_JSON);\n\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/table/views",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "operation": "create",
+                    "name": "  "
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "Give the view a name of at most 120 characters.",
+                    "errors": {
+                        "name": [
+                            "Give the view a name of at most 120 characters."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "rename, update, share, default, bogus, delete",
+            "php": "FxEndpoints\\PostResource::$tweakTable = fn ($t) => $t->savedViews();\nfxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, ...array (\n  'component' => 'table',\n  'operation' => 'create',\n  'name' => 'First',\n)], FXE_JSON);\n$slug = json_decode(json_encode($out['response']['body']), true)['view'] ?? null;\n$steps = ['create' => $out];\nforeach ([['operation' => 'rename', 'target' => $slug, 'name' => 'Renamed'], ['operation' => 'update', 'target' => $slug], ['operation' => 'share', 'target' => $slug, 'shared' => true], ['operation' => 'default', 'target' => $slug], ['operation' => 'default', 'none' => true], ['operation' => 'bogus', 'target' => $slug], ['operation' => 'delete', 'target' => $slug], ['operation' => 'delete', 'target' => $slug]] as $i => $body) {\n    $steps[$i.' '.$body['operation']] = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, 'component' => 'table', ...$body]);\n}\n$out = ['steps' => $steps];\nreturn $out;",
+            "steps": {
+                "create": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "component": "table",
+                            "operation": "create",
+                            "name": "First"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [
+                                    {
+                                        "key": "first-1c72c6",
+                                        "label": "First",
+                                        "type": "personal",
+                                        "editable": true
+                                    }
+                                ],
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true
+                            },
+                            "view": "first-1c72c6"
+                        }
+                    }
+                },
+                "0 rename": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "component": "table",
+                            "operation": "rename",
+                            "target": "first-1c72c6",
+                            "name": "Renamed"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [
+                                    {
+                                        "key": "first-1c72c6",
+                                        "label": "Renamed",
+                                        "type": "personal",
+                                        "editable": true
+                                    }
+                                ],
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true
+                            },
+                            "view": "first-1c72c6"
+                        }
+                    }
+                },
+                "1 update": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "component": "table",
+                            "operation": "update",
+                            "target": "first-1c72c6"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [
+                                    {
+                                        "key": "first-1c72c6",
+                                        "label": "Renamed",
+                                        "type": "personal",
+                                        "editable": true
+                                    }
+                                ],
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true
+                            },
+                            "view": "first-1c72c6"
+                        }
+                    }
+                },
+                "2 share": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#4>",
+                            "component": "table",
+                            "operation": "share",
+                            "target": "first-1c72c6",
+                            "shared": true
+                        }
+                    },
+                    "response": {
+                        "status": 403,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": ""
+                        }
+                    }
+                },
+                "3 default": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#5>",
+                            "component": "table",
+                            "operation": "default",
+                            "target": "first-1c72c6"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [
+                                    {
+                                        "key": "first-1c72c6",
+                                        "label": "Renamed",
+                                        "type": "personal",
+                                        "editable": true,
+                                        "default": true
+                                    }
+                                ],
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true,
+                                "userDefault": "first-1c72c6"
+                            }
+                        }
+                    }
+                },
+                "4 default": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#6>",
+                            "component": "table",
+                            "operation": "default",
+                            "none": true
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [
+                                    {
+                                        "key": "first-1c72c6",
+                                        "label": "Renamed",
+                                        "type": "personal",
+                                        "editable": true
+                                    }
+                                ],
+                                "active": "first-1c72c6",
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true,
+                                "userDefault": ""
+                            }
+                        }
+                    }
+                },
+                "5 bogus": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#7>",
+                            "component": "table",
+                            "operation": "bogus",
+                            "target": "first-1c72c6"
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": ""
+                        }
+                    }
+                },
+                "6 delete": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#8>",
+                            "component": "table",
+                            "operation": "delete",
+                            "target": "first-1c72c6"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "views": {
+                                "layout": "tabs",
+                                "items": [],
+                                "queryKey": "view",
+                                "canSave": true,
+                                "canSetDefault": true,
+                                "userDefault": ""
+                            },
+                            "deleted": "first-1c72c6"
+                        }
+                    }
+                },
+                "7 delete": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/table/views",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#9>",
+                            "component": "table",
+                            "operation": "delete",
+                            "target": "first-1c72c6"
+                        }
+                    },
+                    "response": {
+                        "status": 404,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": ""
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "create.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "0 rename.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "1 update.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#4>": {
+                    "path": "2 share.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#5>": {
+                    "path": "3 default.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#6>": {
+                    "path": "4 default.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#7>": {
+                    "path": "5 bogus.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#8>": {
+                    "path": "6 delete.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#9>": {
+                    "path": "7 delete.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "default (saved views follow the panel's tableSavedViews(), on)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, ...array (\n  'component' => 'table',\n  'operation' => 'create',\n  'name' => 'x',\n)], FXE_JSON);\n\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/table/views",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "operation": "create",
+                    "name": "x"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "views": {
+                        "layout": "tabs",
+                        "items": [
+                            {
+                                "key": "x-1c72c6",
+                                "label": "x",
+                                "type": "personal",
+                                "editable": true
+                            }
+                        ],
+                        "queryKey": "view",
+                        "canSave": true,
+                        "canSetDefault": true
+                    },
+                    "view": "x-1c72c6"
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "savedViews(false): 404",
+            "php": "FxEndpoints\\PostResource::$tweakTable = fn ($t) => $t->savedViews(false);\nfxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/table/views', ['token' => $token, ...array (\n  'component' => 'table',\n  'operation' => 'create',\n  'name' => 'x',\n)], FXE_JSON);\n\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/table/views",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "operation": "create",
+                    "name": "x"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": [
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}

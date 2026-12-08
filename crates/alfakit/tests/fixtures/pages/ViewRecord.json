@@ -177,6 +177,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -573,6 +574,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -757,6 +759,7 @@
                 "status": 403,
                 "headers": {
                     "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": "<error page html>",
@@ -765,32 +768,9 @@
         }
     ],
     "uncovered": [
-        "buildNavigationItems",
-        "content",
         "disabledErrorNotification",
-        "form",
-        "fromContext",
-        "halt",
         "hiddenErrorNotification",
-        "infolist",
-        "makeConfiguration",
-        "navigationGroup",
-        "navigationIcon",
-        "navigationLabel",
-        "navigationParentItem",
-        "navigationSort",
-        "pollTargets",
-        "pullPropsToReload",
-        "refreshFormData",
-        "registerErrorNotification",
-        "registerRoutes",
-        "render",
-        "rendersLazyPlaceholders",
-        "requiresAuthentication",
-        "setClientFormStates",
-        "setConfiguration",
-        "table",
-        "withConfiguration"
+        "registerErrorNotification"
     ],
     "normalised": [
         "alfakit.csrf: session CSRF token replaced by \"<csrf>\"",

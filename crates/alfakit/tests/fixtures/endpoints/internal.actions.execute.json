@@ -19,11 +19,11 @@
         "function execute(Request $request): Response|Responsable  // Http/Controllers/ActionController.php:74",
         "function modal(Request $request): JsonResponse  // Http/Controllers/ActionController.php:36"
     ],
-    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug'),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => AlfaSix\\Alfakit\\Support\\SchemaContext::currentUser(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= 'http://localhost/admin/tools';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || array_key_exists($key, $capture['flash'] ?? [])) {\n                continue;\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
+    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug')->suffixAction(\n                    Action::make('generate')->icon('wand')->action(function (Set $set, \\AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Get $get): void {\n                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());\n                        Notification::make()->title('Slug generated')->send();\n                    }),\n                ),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function teams(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\n        {\n            return $this->belongsToMany(\\Fx\\Team::class, 'team_user', 'user_id', 'team_id');\n        }\n\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('rating')->integer()->rules(['nullable', 'integer'])->examples(['1', '2']),\n            ];\n        }\n\n        public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n        {\n            return new Post;\n        }\n    }\n\n    class PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'), \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title')];\n        }\n    }\n\n    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */\n    class TeamPost extends Post\n    {\n        public function team(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\n        {\n            return $this->belongsTo(\\Fx\\Team::class, 'team_id');\n        }\n    }\n\n    class TeamPostResource extends Resource\n    {\n        protected static ?string $model = TeamPost::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $slug = 'posts';\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('title')]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];\n        }\n    }\n\n    class ListTeamPosts extends ListRecords\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class EditTeamPost extends EditRecord\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        $GLOBALS['fxe_referer'] = null;\n\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */\n    function fxe_current(string $id = 'admin'): void\n    {\n        alfakit()->setCurrentPanel(alfakit()->getPanel($id));\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        // back() of the next request returns here, as in a browser.\n        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        if ($response->baseResponse instanceof Symfony\\Component\\HttpFoundation\\BinaryFileResponse) {\n            ob_start();\n            $response->baseResponse->sendContent();\n            $capture['body'] = ob_get_clean();\n        }\n        // A redirect's body is Symfony's \"Redirecting to\" page: not part of the contract.\n        if ($capture['status'] >= 300 && $capture['status'] < 400) {\n            unset($capture['body']);\n        }\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {\n                continue;\n            }\n            if ($key === 'alfakit' && is_array($value)) {\n                unset($value['password_hash']);\n                if ($value === []) {\n                    continue;\n                }\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            if (in_array($cookie->getName(), ['XSRF-TOKEN', 'laravel_session'], true)) {\n                continue;\n            }\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
     "cases": [
         {
-            "name": "header action: Inertia visit redirects back and flashes alfakitAction",
-            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('ping')->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'ping', 'data' => [], 'arguments' => []], FXE_INERTIA);",
+            "name": "header action, Inertia visit: 302 back, flash alfakitAction success",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('ping')->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'ping',\n  'data' => \n  array (\n  ),\n  'arguments' => \n  array (\n  ),\n)], FXE_INERTIA);",
             "request": {
                 "method": "POST",
                 "url": "/admin/_alfakit/actions",
@@ -45,16 +45,10 @@
                 "headers": {
                     "Location": "http://localhost/admin/tools",
                     "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
-                "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='http://localhost/admin/tools'\" />\n\n        <title>Redirecting to http://localhost/admin/tools</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"http://localhost/admin/tools\">http://localhost/admin/tools</a>.\n    </body>\n</html>",
                 "session": {
-                    "alfakit": {
-                        "password_hash": {
-                            "web": "1|e9c5da569e54172f2505105f9599c6854e730726e81f524860160d2423604e9b"
-                        }
-                    },
-                    "password_hash_web": "$2y$10$spLVCc7tZGPOFEVEYwscW.B9JJ0LK2K2NPurnasM.gezoY8bkS/GS",
                     "inertia": {
                         "flash_data": {
                             "alfakitAction": {
@@ -64,19 +58,233 @@
                             }
                         }
                     }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "header action, JSON request: {result}",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('ping')->action(fn () => ['pong' => true])];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'ping',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
                 },
-                "cookies": {
-                    "XSRF-TOKEN": {
-                        "value": "<token#2>",
-                        "expires": 1767276000,
-                        "path": "/",
-                        "httpOnly": false
-                    },
-                    "laravel_session": {
-                        "value": "<token#3>",
-                        "expires": 1767276000,
-                        "path": "/",
-                        "httpOnly": true
+                "body": {
+                    "token": "<token#1>",
+                    "action": "ping"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "result": {
+                        "pong": true
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "notification sent by the handler is flashed (alfakitNotifications)",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('notify')->action(fn () => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Saved')->body('All good')->success()->send())];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'notify',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "notify"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Saved",
+                                    "body": "All good",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "notify",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "arguments reach the handler",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('args')->action(fn (array $arguments) => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('n='.($arguments['n'] ?? '-'))->send())];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'args',\n  'arguments' => \n  array (\n    'n' => 3,\n  ),\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "args",
+                    "arguments": {
+                        "n": 3
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "n=3",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "args",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "form invalid, Inertia: 302 back with errors in the session",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('rename')->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('title')->required()])->action(fn (array $data) => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'rename',\n  'data' => \n  array (\n    'title' => '',\n  ),\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "rename",
+                    "data": {
+                        "title": ""
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "flash": {
+                    "errors": {
+                        "default": {
+                            "title": [
+                                "The title field is required."
+                            ]
+                        }
+                    }
+                },
+                "session": {
+                    "_old_input": {
+                        "token": "<token#2>",
+                        "action": "rename",
+                        "data": {
+                            "title": null
+                        }
                     }
                 }
             },
@@ -93,17 +301,2425 @@
                     }
                 },
                 "<token#2>": {
-                    "path": "cookies.XSRF-TOKEN.value",
-                    "payload": "87c3bcebb7d28f01651a9c38bc93f68ef79f179b|3ebe8f23fecd043c1c1c8de676f564066ec7500f"
+                    "path": "session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "form invalid, JSON: 422 {message, errors}",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('rename')->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('title')->required()])->action(fn (array $data) => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'rename',\n  'data' => \n  array (\n    'title' => '',\n  ),\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "rename",
+                    "data": {
+                        "title": ""
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The title field is required.",
+                    "errors": {
+                        "title": [
+                            "The title field is required."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "form valid: handler receives validated data",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('rename')->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('title')->required()])->action(fn (array $data) => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Renamed to '.$data['title'])->send())];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'rename',\n  'data' => \n  array (\n    'title' => 'New',\n  ),\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "rename",
+                    "data": {
+                        "title": "New"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Renamed to New",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "rename",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "halt(): flash status halted, 302 back",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('stop')->action(fn (\\AlfaSix\\Alfakit\\Actions\\Action $action) => $action->halt())];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'stop',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "stop"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "stop",
+                                "status": "halted"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "cancel(): flash status cancelled, 302 back",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('stop')->action(fn (\\AlfaSix\\Alfakit\\Actions\\Action $action) => $action->cancel())];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'stop',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "stop"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "stop",
+                                "status": "cancelled"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "successRedirectUrl(): 302 to the URL",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('go')->action(fn () => null)->successRedirectUrl('/admin/posts')];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'go',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "go"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "go",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "handler returns a redirect (Inertia): returned as is, flash success",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('go')->action(fn () => redirect('/admin/posts'))];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'go',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "go"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "go",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "handler returns a download (Inertia): stored, flash download (signed URL)",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('export')->action(fn () => response()->streamDownload(fn () => print('a,b'), 'posts.csv', ['Content-Type' => 'text/csv']))];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'export',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "export"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "export",
+                                "status": "success",
+                                "closeModal": true,
+                                "download": "http://localhost/admin/_alfakit/actions/download/1c72c6ebcaa91f46f33ecf7c06ecc14770e91718?expires=1767269100&name=posts.csv&owner=840742333a824849&type=text%2Fcsv&signature=2ee4c24050656f3d0b974d1eac215a7a0d490d22734e3ea02795e41108c561b5"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "handler returns a download (JSON): the file itself",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('export')->action(fn () => response()->streamDownload(fn () => print('a,b'), 'posts.csv', ['Content-Type' => 'text/csv']))];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'export',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "export"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "text/csv; charset=utf-8",
+                    "Content-Disposition": "attachment; filename=posts.csv",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": "a,b"
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "link action cannot be executed: 400",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('docs')->url('https://example.com')];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'docs',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "docs"
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The [docs] action opens a URL and cannot be executed."
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "unknown action: 404",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('ping')->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'nope',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "nope"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "Action [nope] could not be resolved on [FxEndpoints\\ToolsPage] for component [page]."
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "missing action name: 400",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('ping')->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => '',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": ""
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "Missing action name."
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "hidden action",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('secret')->hidden()->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'secret',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "secret"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "unauthorised action (authorize(false))",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('admin')->authorize(false)->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'admin',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "admin"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "unauthorised but shown (authorizationNotification()): danger notification",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('admin')->authorize(false)->authorizationNotification()->authorizationMessage('Ask an admin')->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'admin',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "admin"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Ask an admin",
+                                    "status": "danger",
+                                    "icon": "circle-x",
+                                    "iconColor": "danger",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "admin",
+                                "status": "halted"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "rate limited: second call",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('limited')->rateLimit(1)->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n$t = fxe_token($app, '/admin/tools'); fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $t, 'action' => 'limited'], FXE_INERTIA); app('session.store')->forget('inertia');\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'limited',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "limited"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Too many attempts",
+                                    "body": "Please wait 60 seconds before trying again.",
+                                    "status": "danger",
+                                    "icon": "circle-x",
+                                    "iconColor": "danger",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "limited",
+                                "status": "halted"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "password confirmation required, none sent",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('danger')->requiresPasswordConfirmation()->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'danger',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "danger"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The password is incorrect.",
+                    "errors": {
+                        "confirmPassword": [
+                            "The password is incorrect."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "password confirmation: wrong password",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('danger')->requiresPasswordConfirmation()->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'danger',\n  'confirmPassword' => 'wrong',\n)], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "danger",
+                    "confirmPassword": "wrong"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The password is incorrect.",
+                    "errors": {
+                        "confirmPassword": [
+                            "The password is incorrect."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "password confirmation: right password",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('danger')->requiresPasswordConfirmation()->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'danger',\n  'confirmPassword' => 'password',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "danger",
+                    "confirmPassword": "password"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "auth": {
+                        "password_confirmed_at": "<time()>"
+                    },
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "danger",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "nested modal action (parent>child) with mountedData",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('parent')->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('a')])->registerModalActions([AlfaSix\\Alfakit\\Actions\\Action::make('child')->action(fn () => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('child ran')->send())])->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'parent>child',\n  'mountedData' => \n  array (\n    0 => \n    array (\n      'a' => 'x',\n    ),\n  ),\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "parent>child",
+                    "mountedData": [
+                        {
+                            "a": "x"
+                        }
+                    ]
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "child ran",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "child",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "undoable custom action: flashed notification carries an undo token",
+            "php": "FxEndpoints\\ToolsPage::$actions = fn () => [AlfaSix\\Alfakit\\Actions\\Action::make('soft')->undoable(fn () => null)->action(fn () => null)];\nfxe_panel();\n$app->actingAs(fx_user());\n\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, ...array (\n  'action' => 'soft',\n)], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "soft"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Done",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "undo": {
+                                        "token": "<token#2>",
+                                        "seconds": 8,
+                                        "url": "http://localhost/admin/_alfakit/actions/undo"
+                                    },
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "soft",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "session.inertia.flash_data.alfakitNotifications.0.undo.token",
+                    "payload": {
+                        "n": "1c72c6ebcaa91f46f33ecf7c06ecc14770e91718",
+                        "p": "admin",
+                        "u": "1",
+                        "t": null,
+                        "e": 1767268808
+                    }
+                }
+            }
+        },
+        {
+            "name": "record action on the resource table (delete), Inertia",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'table', 'action' => 'delete', 'record' => '1'], FXE_INERTIA);\n$out['response']['trashed'] = Fx\\Post::onlyTrashed()->pluck('id')->all();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "action": "delete",
+                    "record": "1"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Deleted",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "delete",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "trashed": [
+                    1
+                ]
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "record action: unknown record 404",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'table', 'action' => 'delete', 'record' => '999'], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "action": "delete",
+                    "record": "999"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "record action that is a link (edit): 400",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'table', 'action' => 'edit', 'record' => '1'], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "action": "edit",
+                    "record": "1"
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The [edit] action opens a URL and cannot be executed."
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "bulk action with records[] (DeleteBulkAction)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2); fxe_post(3);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'table', 'action' => 'delete', 'bulk' => true, 'records' => ['1', '2']], FXE_INERTIA);\n$out['response']['remaining'] = Fx\\Post::query()->pluck('id')->all();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "action": "delete",
+                    "bulk": true,
+                    "records": [
+                        "1",
+                        "2"
+                    ]
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Deleted",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "delete",
+                                "status": "success",
+                                "closeModal": true,
+                                "deselectRecords": true
+                            }
+                        }
+                    }
+                },
+                "remaining": [
+                    3
+                ]
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "bulk action with allRecords and search (select all matching)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1); fxe_post(2, ['title' => 'Other']);\n$token = fxe_token($app, '/admin/posts');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'table', 'action' => 'delete', 'bulk' => true, 'allRecords' => true, 'search' => 'Other'], FXE_INERTIA);\n$out['response']['remaining'] = Fx\\Post::query()->pluck('id')->all();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "table",
+                    "action": "delete",
+                    "bulk": true,
+                    "allRecords": true,
+                    "search": "Other"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Deleted",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "delete",
+                                "status": "success",
+                                "closeModal": true,
+                                "deselectRecords": true
+                            }
+                        }
+                    }
+                },
+                "remaining": []
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "user menu action (component Panel::USER_MENU_COMPONENT)",
+            "php": "fxe_panel(fn ($p) => $p->userMenuItems([AlfaSix\\Alfakit\\Actions\\Action::make('hello')->action(fn () => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Hello')->send())]));\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => AlfaSix\\Alfakit\\Panel::USER_MENU_COMPONENT, 'action' => 'hello'], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "userMenu",
+                    "action": "hello"
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/tools",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Hello",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "hello",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "create page form submit (create action of CreateRecord)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/posts/create');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'create', 'data' => ['title' => 'Hello', 'body' => 'World']], FXE_INERTIA);\n$out['response']['created'] = Fx\\Post::query()->get(['id', 'title', 'body'])->toArray();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "create",
+                    "data": {
+                        "title": "Hello",
+                        "body": "World"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts/1/edit",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Created",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "create",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "created": [
+                    {
+                        "id": 1,
+                        "title": "Hello",
+                        "body": "World"
+                    }
+                ]
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\CreatePost",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "create page form submit: validation error (Inertia)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/posts/create');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'create', 'data' => ['title' => '']], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "create",
+                    "data": {
+                        "title": ""
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts/create",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "flash": {
+                    "errors": {
+                        "default": {
+                            "title": [
+                                "The title field is required."
+                            ]
+                        }
+                    }
+                },
+                "session": {
+                    "_old_input": {
+                        "token": "<token#2>",
+                        "action": "create",
+                        "data": {
+                            "title": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\CreatePost",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\CreatePost",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "edit page form submit (save action of EditRecord)",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts/1/edit');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'save', 'data' => ['title' => 'Changed', 'body' => null]], FXE_INERTIA);\n$out['response']['record'] = Fx\\Post::query()->find(1)?->only(['id', 'title']);\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "save",
+                    "data": {
+                        "title": "Changed",
+                        "body": null
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/posts/1/edit",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Saved",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "save",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "record": {
+                    "id": 1,
+                    "title": "Changed"
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\EditPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "login form (guest token): wrong credentials",
+            "php": "fxe_panel();\nfx_user();\n$token = fxe_token($app, '/admin/login');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'authenticate', 'data' => ['email' => 'ada@example.com', 'password' => 'wrong', 'remember' => false]], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "authenticate",
+                    "data": {
+                        "email": "ada@example.com",
+                        "password": "wrong",
+                        "remember": false
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/login",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "flash": {
+                    "errors": {
+                        "default": {
+                            "email": [
+                                "These credentials do not match our records."
+                            ]
+                        }
+                    }
+                },
+                "session": {
+                    "_old_input": {
+                        "token": "<token#2>",
+                        "action": "authenticate",
+                        "data": {
+                            "email": "ada@example.com",
+                            "password": "wrong",
+                            "remember": false
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "login form (guest token): success",
+            "php": "fxe_panel();\nfx_user();\n$token = fxe_token($app, '/admin/login');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'authenticate', 'data' => ['email' => 'ada@example.com', 'password' => 'password', 'remember' => true]], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "authenticate",
+                    "data": {
+                        "email": "ada@example.com",
+                        "password": "password",
+                        "remember": true
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "authenticate",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "cookies": {
+                    "remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": {
+                        "value": "<token#2>",
+                        "expires": "<time()>",
+                        "path": "/",
+                        "httpOnly": true
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "cookies.remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d.value",
+                    "payload": "<remember-me>"
+                }
+            }
+        },
+        {
+            "name": "login form: sixth failure is rate limited",
+            "php": "fxe_panel();\nfx_user();\n$token = fxe_token($app, '/admin/login');\nfor ($i = 0; $i < 5; $i++) {\n    fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'authenticate', 'data' => ['email' => 'ada@example.com', 'password' => 'wrong']], FXE_INERTIA);\n}\napp('session.store')->forget('errors');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'authenticate', 'data' => ['email' => 'ada@example.com', 'password' => 'wrong']], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "authenticate",
+                    "data": {
+                        "email": "ada@example.com",
+                        "password": "wrong"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/login",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "flash": {
+                    "errors": {
+                        "default": {
+                            "email": [
+                                "Too many login attempts. Please try again in 60 seconds."
+                            ]
+                        }
+                    }
+                },
+                "session": {
+                    "_old_input": {
+                        "token": "<token#2>",
+                        "action": "authenticate",
+                        "data": {
+                            "email": "ada@example.com",
+                            "password": "wrong"
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "register form (guest token): success",
+            "php": "fxe_panel();\n$token = fxe_token($app, '/admin/register');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'register', 'data' => ['name' => 'Bob', 'email' => 'bob@example.com', 'password' => 'secret-password-1', 'password_confirmation' => 'secret-password-1']], FXE_INERTIA);\n$out['response']['users'] = Fx\\User::query()->pluck('email')->all();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "register",
+                    "data": {
+                        "name": "Bob",
+                        "email": "bob@example.com",
+                        "password": "secret-password-1",
+                        "password_confirmation": "secret-password-1"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "register",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "users": [
+                    "bob@example.com"
+                ]
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Register",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "register form (guest token): validation errors (JSON)",
+            "php": "fxe_panel();\nfx_user();\n$token = fxe_token($app, '/admin/register');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'register', 'data' => ['name' => '', 'email' => 'ada@example.com', 'password' => 'a', 'password_confirmation' => 'b']], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "register",
+                    "data": {
+                        "name": "",
+                        "email": "ada@example.com",
+                        "password": "a",
+                        "password_confirmation": "b"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "The name field is required. (and 3 more errors)",
+                    "errors": {
+                        "name": [
+                            "The name field is required."
+                        ],
+                        "email": [
+                            "The email address has already been taken."
+                        ],
+                        "password": [
+                            "The password field must be at least 8 characters.",
+                            "The password field confirmation does not match."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Register",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "request password reset (guest token)",
+            "php": "Illuminate\\Support\\Facades\\Notification::fake();\nfxe_panel();\nfx_user();\n$token = fxe_token($app, '/admin/password-reset/request');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'request', 'data' => ['email' => 'ada@example.com']], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "request",
+                    "data": {
+                        "email": "ada@example.com"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/password-reset/request",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000002",
+                                    "title": "A password reset link has been sent, if an account exists for that email.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "request",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\RequestPasswordReset",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "reset password (guest token; broker token and email in the page URL)",
+            "php": "fxe_panel();\n$user = fx_user();\n$reset = Illuminate\\Support\\Facades\\Password::broker()->createToken($user);\n$token = fxe_token($app, '/admin/password-reset/reset?token='.$reset.'&email=ada@example.com');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'reset', 'data' => ['email' => 'ada@example.com', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123']], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "reset",
+                    "data": {
+                        "email": "ada@example.com",
+                        "password": "new-password-123",
+                        "password_confirmation": "new-password-123"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/password-reset/reset?token=dba1d2eb79523cf0f0a973f6d1f859f1ed31cfe913c1b233c74a49048e8f43c9&email=ada@example.com",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "flash": {
+                    "errors": {
+                        "default": {
+                            "email": [
+                                "This password reset token is invalid."
+                            ]
+                        }
+                    }
+                },
+                "session": {
+                    "_old_input": {
+                        "token": "<token#2>",
+                        "action": "reset",
+                        "data": {
+                            "email": "ada@example.com",
+                            "password": "new-password-123",
+                            "password_confirmation": "new-password-123"
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\ResetPassword",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\ResetPassword",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "profile save",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/profile');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'save', 'data' => ['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => null, 'password_confirmation' => null]], FXE_INERTIA);\n$out['response']['user'] = Fx\\User::query()->find(1)?->only(['name', 'email']);\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "save",
+                    "data": {
+                        "name": "Ada Lovelace",
+                        "email": "ada@example.com",
+                        "password": null,
+                        "password_confirmation": null
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/profile",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitNotifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Profile saved.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ],
+                            "alfakitAction": {
+                                "name": "save",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "user": {
+                    "name": "Ada Lovelace",
+                    "email": "ada@example.com"
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "field action (component field:form::slug): JSON with the form diff and notifications",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/tools');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:form::slug', 'action' => 'generate', 'state' => ['title' => 'Hello World', 'slug' => null, 'category_id' => null]]);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "component": "field:form::slug",
+                    "action": "generate",
+                    "state": {
+                        "title": "Hello World",
+                        "slug": null,
+                        "category_id": null
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "status": "success",
+                    "result": null,
+                    "download": null,
+                    "closeModal": true,
+                    "redirect": null,
+                    "form": {
+                        "components": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title",
+                                "required": true,
+                                "live": {
+                                    "onBlur": false,
+                                    "debounce": 150
+                                }
+                            },
+                            {
+                                "type": "TextInput",
+                                "key": "slug",
+                                "label": "Slug",
+                                "inputType": "text",
+                                "name": "slug",
+                                "statePath": "slug",
+                                "suffixActions": [
+                                    {
+                                        "type": "Action",
+                                        "name": "generate",
+                                        "label": "Generate",
+                                        "icon": "wand",
+                                        "iconPosition": "before",
+                                        "hasAction": true
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "Select",
+                                "key": "category_id",
+                                "label": "Category",
+                                "options": [],
+                                "selectedLabels": [],
+                                "searchable": true,
+                                "selectablePlaceholder": true,
+                                "searchDebounce": 300,
+                                "name": "category_id",
+                                "statePath": "category_id"
+                            },
+                            {
+                                "type": "Section",
+                                "key": "later",
+                                "label": "Later",
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 2
+                                },
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "schema": [
+                                    {
+                                        "type": "TextInput",
+                                        "key": "notes",
+                                        "label": "Notes",
+                                        "inputType": "text",
+                                        "name": "notes",
+                                        "statePath": "notes"
+                                    }
+                                ],
+                                "heading": "Later",
+                                "headingLevel": 2
+                            }
+                        ],
+                        "state": {
+                            "title": "Hello World",
+                            "slug": "hello-world-1",
+                            "category_id": null
+                        },
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "fingerprints": {
+                            "": "9680a7ec71e18e36",
+                            "0": "232add6ffe3002aa:b59a113598835aac",
+                            "1": "4cdd7c68e95ebe56:006e8316f5967554",
+                            "2": "a8e3a660f88dc3a9:6d3a9db3e9057c33",
+                            "3.0": "6e8925532d13046c:81aa4677f19bef7f",
+                            "3": "3941ac5a29a1e581:410e7eda78812753"
+                        }
+                    },
+                    "notifications": [
+                        {
+                            "id": "00000000-0000-4000-8000-000000000001",
+                            "title": "Slug generated",
+                            "duration": 6000,
+                            "format": "alfakit"
+                        }
+                    ]
+                },
+                "session": {
+                    "inertia": []
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "field action: unknown field 404, unknown action 404, malformed reference 400",
+            "php": "fxe_panel();\n$app->actingAs(fx_user());\n$token = fxe_token($app, '/admin/tools');\nreturn ['steps' => [\n    'unknown field' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:form::nope', 'action' => 'generate', 'state' => []]),\n    'unknown action' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:form::slug', 'action' => 'nope', 'state' => []]),\n    'malformed' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:slug', 'action' => 'generate', 'state' => []]),\n]];",
+            "steps": {
+                "unknown field": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "component": "field:form::nope",
+                            "action": "generate",
+                            "state": []
+                        }
+                    },
+                    "response": {
+                        "status": 404,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "Field not found."
+                        }
+                    }
+                },
+                "unknown action": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "component": "field:form::slug",
+                            "action": "nope",
+                            "state": []
+                        }
+                    },
+                    "response": {
+                        "status": 404,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "Action [nope] not found on the field."
+                        }
+                    }
+                },
+                "malformed": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "component": "field:slug",
+                            "action": "generate",
+                            "state": []
+                        }
+                    },
+                    "response": {
+                        "status": 400,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "Malformed field reference."
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "unknown field.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "unknown action.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
                 },
                 "<token#3>": {
-                    "path": "cookies.laravel_session.value",
-                    "payload": "3f73a1bb6877f739dc4aa83ca43e4520043bbcc5|23f128ee9226346c48aa788bac0ceb36744a0b22"
+                    "path": "malformed.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
                 }
             }
         }
     ],
     "normalised": [
-        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map",
+        "Timestamps PHP takes from time() rather than the frozen clock (upload policy \"exp\", recovery code \"expires\", \"password_confirmed_at\") replaced by \"<time()>\"; offsets: exp = time()+TTL, expires = now()+10 min",
+        "remember_<guard> cookie payload (\"id|remember_token|password hash\") replaced by \"<remember-me>\""
     ]
 }

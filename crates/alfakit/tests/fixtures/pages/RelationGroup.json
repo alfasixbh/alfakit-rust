@@ -61,6 +61,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -457,6 +458,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {

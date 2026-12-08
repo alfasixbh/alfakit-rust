@@ -1,0 +1,233 @@
+{
+    "endpoint": {
+        "method": "POST",
+        "path": "/admin/_alfakit/conflicts",
+        "name": "alfakit.admin.internal.conflicts",
+        "controller": "Http\\Controllers\\ConflictController",
+        "domain": null,
+        "where": null,
+        "middleware": [
+            "Http\\Middleware\\LimitPreloadLinkHeader",
+            "Http\\Middleware\\SetUpPanel:admin",
+            "web",
+            "Http\\Middleware\\SetPanelLocale",
+            "Http\\Middleware\\PreserveFlashData",
+            "Http\\Middleware\\HandleInertiaRequests"
+        ]
+    },
+    "methods": [],
+    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug')->suffixAction(\n                    Action::make('generate')->icon('wand')->action(function (Set $set, \\AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Get $get): void {\n                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());\n                        Notification::make()->title('Slug generated')->send();\n                    }),\n                ),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function teams(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\n        {\n            return $this->belongsToMany(\\Fx\\Team::class, 'team_user', 'user_id', 'team_id');\n        }\n\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('rating')->integer()->rules(['nullable', 'integer'])->examples(['1', '2']),\n            ];\n        }\n\n        public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n        {\n            return new Post;\n        }\n    }\n\n    class PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'), \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title')];\n        }\n    }\n\n    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */\n    class TeamPost extends Post\n    {\n        public function team(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\n        {\n            return $this->belongsTo(\\Fx\\Team::class, 'team_id');\n        }\n    }\n\n    class TeamPostResource extends Resource\n    {\n        protected static ?string $model = TeamPost::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $slug = 'posts';\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('title')]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];\n        }\n    }\n\n    class ListTeamPosts extends ListRecords\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class EditTeamPost extends EditRecord\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        $GLOBALS['fxe_referer'] = null;\n\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */\n    function fxe_current(string $id = 'admin'): void\n    {\n        alfakit()->setCurrentPanel(alfakit()->getPanel($id));\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        // back() of the next request returns here, as in a browser.\n        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        if ($response->baseResponse instanceof Symfony\\Component\\HttpFoundation\\BinaryFileResponse) {\n            ob_start();\n            $response->baseResponse->sendContent();\n            $capture['body'] = ob_get_clean();\n        }\n        // A redirect's body is Symfony's \"Redirecting to\" page: not part of the contract.\n        if ($capture['status'] >= 300 && $capture['status'] < 400) {\n            unset($capture['body']);\n        }\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {\n                continue;\n            }\n            if ($key === 'alfakit' && is_array($value)) {\n                unset($value['password_hash']);\n                if ($value === []) {\n                    continue;\n                }\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            if (in_array($cookie->getName(), ['XSRF-TOKEN', 'laravel_session'], true)) {\n                continue;\n            }\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
+    "cases": [
+        {
+            "name": "detectConflicts(): changed elsewhere",
+            "php": "fxe_panel(fn ($p) => $p->detectConflicts());\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts/1/edit');\nFx\\Post::query()->whereKey(1)->update(['title' => 'Changed elsewhere']);\nreturn fxe_send($app, 'POST', '/admin/_alfakit/conflicts', ['token' => $token, 'original' => ['title' => 'Post 1', 'body' => null], 'state' => ['title' => 'My edit', 'body' => null]]);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/conflicts",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "original": {
+                        "title": "Post 1",
+                        "body": null
+                    },
+                    "state": {
+                        "title": "My edit",
+                        "body": null
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "version": "11257076a7f7d25917a27a35",
+                    "fields": [
+                        {
+                            "path": "title",
+                            "label": "Title",
+                            "theirs": "Changed elsewhere",
+                            "mine": "My edit",
+                            "value": "Changed elsewhere",
+                            "conflicting": true
+                        }
+                    ]
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\EditPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "detectConflicts(): no conflict",
+            "php": "fxe_panel(fn ($p) => $p->detectConflicts());\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts/1/edit');\n\nreturn fxe_send($app, 'POST', '/admin/_alfakit/conflicts', ['token' => $token, 'original' => ['title' => 'Post 1', 'body' => null], 'state' => ['title' => 'My edit', 'body' => null]]);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/conflicts",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "original": {
+                        "title": "Post 1",
+                        "body": null
+                    },
+                    "state": {
+                        "title": "My edit",
+                        "body": null
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "version": "2199fe13e01b353d2e2aaaf9",
+                    "fields": []
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\EditPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "panel default (isDetectingConflicts() is on unless turned off)",
+            "php": "fxe_panel(null);\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts/1/edit');\n\nreturn fxe_send($app, 'POST', '/admin/_alfakit/conflicts', ['token' => $token, 'original' => ['title' => 'Post 1', 'body' => null], 'state' => ['title' => 'My edit', 'body' => null]]);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/conflicts",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "original": {
+                        "title": "Post 1",
+                        "body": null
+                    },
+                    "state": {
+                        "title": "My edit",
+                        "body": null
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "version": "2199fe13e01b353d2e2aaaf9",
+                    "fields": []
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\EditPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "detectConflicts(false): 404",
+            "php": "fxe_panel(fn ($p) => $p->detectConflicts(false));\n$app->actingAs(fx_user());\nfxe_post(1);\n$token = fxe_token($app, '/admin/posts/1/edit');\n\nreturn fxe_send($app, 'POST', '/admin/_alfakit/conflicts', ['token' => $token, 'original' => ['title' => 'Post 1', 'body' => null], 'state' => ['title' => 'My edit', 'body' => null]]);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/conflicts",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "original": {
+                        "title": "Post 1",
+                        "body": null
+                    },
+                    "state": {
+                        "title": "My edit",
+                        "body": null
+                    }
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxEndpoints\\EditPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": [
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}

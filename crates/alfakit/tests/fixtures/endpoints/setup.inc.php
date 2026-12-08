@@ -68,7 +68,12 @@ namespace FxEndpoints {
             return $schema->components([
                 TextInput::make('title')->required()->live()
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),
-                TextInput::make('slug'),
+                TextInput::make('slug')->suffixAction(
+                    Action::make('generate')->icon('wand')->action(function (Set $set, \AlfaSix\Alfakit\Schemas\Components\Utilities\Get $get): void {
+                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());
+                        Notification::make()->title('Slug generated')->send();
+                    }),
+                ),
                 Select::make('category_id')->label('Category')->searchable()
                     ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', "%{$search}%")->orderBy('id')->pluck('name', 'id')->all())
                     ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),
@@ -213,6 +218,11 @@ namespace FxEndpoints {
     /** A tenancy user: members of teams (team_user). */
     class TenantUser extends \Fx\User implements \AlfaSix\Alfakit\Contracts\HasTenants
     {
+        public function teams(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+        {
+            return $this->belongsToMany(\Fx\Team::class, 'team_user', 'user_id', 'team_id');
+        }
+
         public function getTenants(\AlfaSix\Alfakit\Panel $panel): array
         {
             return $this->teams()->orderBy('id')->get()->all();
@@ -289,6 +299,44 @@ namespace FxEndpoints {
         }
     }
 
+    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */
+    class TeamPost extends Post
+    {
+        public function team(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+        {
+            return $this->belongsTo(\Fx\Team::class, 'team_id');
+        }
+    }
+
+    class TeamPostResource extends Resource
+    {
+        protected static ?string $model = TeamPost::class;
+
+        protected static ?string $recordTitleAttribute = 'title';
+
+        protected static ?string $slug = 'posts';
+
+        public static function table(Table $table): Table
+        {
+            return $table->columns([TextColumn::make('title')]);
+        }
+
+        public static function getPages(): array
+        {
+            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];
+        }
+    }
+
+    class ListTeamPosts extends ListRecords
+    {
+        protected static string $resource = TeamPostResource::class;
+    }
+
+    class EditTeamPost extends EditRecord
+    {
+        protected static string $resource = TeamPostResource::class;
+    }
+
     class ListPosts extends ListRecords
     {
         protected static string $resource = PostResource::class;
@@ -315,6 +363,8 @@ namespace {
     /** The `admin` panel every case starts from; $extra adds options. */
     function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel
     {
+        $GLOBALS['fxe_referer'] = null;
+
         return fx_panel($id, static function (Panel $panel) use ($extra): Panel {
             $panel->login()->registration()->passwordReset()->profile()
                 ->resources([FxEndpoints\PostResource::class])
@@ -325,10 +375,18 @@ namespace {
         }, $default);
     }
 
+    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */
+    function fxe_current(string $id = 'admin'): void
+    {
+        alfakit()->setCurrentPanel(alfakit()->getPanel($id));
+    }
+
     /** The context token a page sends with its props (`props.page.token`). */
     function fxe_token(FixtureApp $app, string $url): string
     {
         $response = $app->fxRequest('GET', $url);
+        // back() of the next request returns here, as in a browser.
+        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;
         $token = $response->json('props.page.token');
         if (! is_string($token)) {
             throw new RuntimeException("No token on {$url} (status {$response->status()}): ".substr((string) $response->getContent(), 0, 500));
@@ -342,7 +400,7 @@ namespace {
     {
         $c = [
             'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,
-            'user' => AlfaSix\Alfakit\Support\SchemaContext::currentUser(), 'issued_at' => now()->getTimestamp(),
+            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),
             ...$overrides,
         ];
 
@@ -363,7 +421,7 @@ namespace {
             $key = strtoupper(str_replace('-', '_', $name));
             $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;
         }
-        $server['HTTP_REFERER'] ??= 'http://localhost/admin/tools';
+        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';
         if ($method === 'GET' && $body !== []) {
             $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);
             $response = $app->call('GET', $url, [], [], [], $server);
@@ -374,6 +432,11 @@ namespace {
             $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));
         }
         $capture = fx_capture($response);
+        if ($response->baseResponse instanceof Symfony\Component\HttpFoundation\BinaryFileResponse) {
+            ob_start();
+            $response->baseResponse->sendContent();
+            $capture['body'] = ob_get_clean();
+        }
         // A redirect's body is Symfony's "Redirecting to" page: not part of the contract.
         if ($capture['status'] >= 300 && $capture['status'] < 400) {
             unset($capture['body']);
@@ -381,7 +444,7 @@ namespace {
         $session = [];
         foreach (app('session.store')->all() as $key => $value) {
             // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).
-            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, $capture['flash'] ?? [])) {
+            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {
                 continue;
             }
             if ($key === 'alfakit' && is_array($value)) {

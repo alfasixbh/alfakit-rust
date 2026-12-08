@@ -1,0 +1,104 @@
+{
+    "class": "AlfaSix\\Alfakit\\Theming\\Theme",
+    "methods": [
+        "function __construct(string $name)  // Theming/Theme.php:71",
+        "function buttons(ButtonShape|string $shape): self  // Theming/Theme.php:174",
+        "function colors(array $colors): self  // Theming/Theme.php:142",
+        "function density(Density|string|null $density): self  // Theming/Theme.php:108",
+        "function description(Closure|string|null $description): self  // Theming/Theme.php:86",
+        "static function designValue(string $dimension, BackedEnum|string $value): BackedEnum  // Theming/Theme.php:220",
+        "function extends(?string $theme): self  // Theming/Theme.php:94",
+        "function font(?string $family, FontProvider|string|null $provider = null): self  // Theming/Theme.php:127",
+        "function getColors(): array  // Theming/Theme.php:296",
+        "function getDensity(): ?Density  // Theming/Theme.php:273",
+        "function getDescription(): ?string  // Theming/Theme.php:256",
+        "function getDesign(): array  // Theming/Theme.php:202",
+        "function getExtends(): ?string  // Theming/Theme.php:263",
+        "function getFont(): ?string  // Theming/Theme.php:283",
+        "function getFontProvider(): ?FontProvider  // Theming/Theme.php:288",
+        "function getHeadingFont(): ?string  // Theming/Theme.php:207",
+        "function getHeadingFontProvider(): ?FontProvider  // Theming/Theme.php:212",
+        "function getLabel(): string  // Theming/Theme.php:249",
+        "function getName(): string  // Theming/Theme.php:244",
+        "function getRadius(): ?string  // Theming/Theme.php:278",
+        "function getSidebar(): ?SidebarVariant  // Theming/Theme.php:268",
+        "function header(HeaderStyle|string $style): self  // Theming/Theme.php:159",
+        "function headingFont(?string $family, FontProvider|string|null $provider = null): self  // Theming/Theme.php:191",
+        "function inputs(InputStyle|string $style): self  // Theming/Theme.php:169",
+        "function label(Closure|string|null $label): self  // Theming/Theme.php:79",
+        "function layout(Layout|string $layout): self  // Theming/Theme.php:149",
+        "static function make(string $name): self  // Theming/Theme.php:73",
+        "function mobile(MobileNavigation|string $navigation): self  // Theming/Theme.php:185",
+        "function nav(NavStyle|string $style): self  // Theming/Theme.php:154",
+        "function radius(?string $radius): self  // Theming/Theme.php:116",
+        "function sidebar(SidebarVariant|string|null $variant): self  // Theming/Theme.php:101",
+        "function surfaces(SurfaceStyle|string $style): self  // Theming/Theme.php:164",
+        "function tables(TableStyle|string $style): self  // Theming/Theme.php:179"
+    ],
+    "cases": [
+        {
+            "name": "extends-alfakit",
+            "php": "$theme = AlfaSix\\Alfakit\\Theming\\Theme::make('acme1')->extends('alfakit');\n$panel = fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])->theme($theme)));\nreturn ['json' => $panel->getThemeSchema(), 'attribute' => $panel->getThemeAttribute()];",
+            "json": {
+                "name": "acme1",
+                "attribute": "alfakit acme1",
+                "sidebar": "floating",
+                "density": "comfortable",
+                "radius": "0.875rem",
+                "font": "Inter",
+                "fontCss": "'Inter'",
+                "headingFontCss": "'Montserrat'",
+                "fontUrl": "https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap",
+                "fontUrls": [
+                    "https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap",
+                    "https://fonts.bunny.net/css?family=montserrat:400,500,600,700&display=swap"
+                ],
+                "design": {
+                    "layout": "sidebar",
+                    "nav": "pill",
+                    "header": "banner",
+                    "surfaces": "elevated",
+                    "inputs": "filled",
+                    "buttons": "pill",
+                    "tables": "minimal",
+                    "mobile": "drawer"
+                },
+                "icons": null
+            },
+            "attribute": "alfakit acme1"
+        },
+        {
+            "name": "all-options",
+            "php": "$theme = AlfaSix\\Alfakit\\Theming\\Theme::make('acme2')->extends('soft')->label('Acme')->description('Brand theme')->font('Sora')->headingFont('Playfair Display')->sidebar(AlfaSix\\Alfakit\\Theming\\SidebarVariant::Floating)->density(AlfaSix\\Alfakit\\Theming\\Density::Compact)->radius('1rem')->colors(['primary' => '#ff6600'])->layout('topbar')->nav('pill')->header('banner')->surfaces('elevated')->inputs('filled')->buttons('pill')->tables('striped')->mobile('bottom');\n$panel = fx_current(fx_panel('admin', fn (AlfaSix\\Alfakit\\Panel $panel) => $panel->login()->pages([AlfaSix\\Alfakit\\Pages\\Dashboard::class])->theme($theme)));\nreturn ['json' => $panel->getThemeSchema(), 'attribute' => $panel->getThemeAttribute()];",
+            "json": {
+                "name": "acme2",
+                "attribute": "soft acme2",
+                "sidebar": "floating",
+                "density": "compact",
+                "radius": "1rem",
+                "font": "Sora",
+                "fontCss": "'Sora'",
+                "headingFontCss": "'Playfair Display'",
+                "fontUrl": "https://fonts.bunny.net/css?family=sora:400,500,600,700&display=swap",
+                "fontUrls": [
+                    "https://fonts.bunny.net/css?family=sora:400,500,600,700&display=swap",
+                    "https://fonts.bunny.net/css?family=playfair-display:400,500,600,700&display=swap"
+                ],
+                "design": {
+                    "layout": "topbar",
+                    "nav": "pill",
+                    "header": "banner",
+                    "surfaces": "elevated",
+                    "inputs": "filled",
+                    "buttons": "pill",
+                    "tables": "striped",
+                    "mobile": "bottom"
+                },
+                "icons": null
+            },
+            "attribute": "soft acme2"
+        }
+    ],
+    "uncovered": [],
+    "normalised": []
+}

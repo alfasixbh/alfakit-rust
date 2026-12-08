@@ -1,6 +1,6 @@
 {
     "endpoint": "routes",
-    "description": "Every route Panel::registerRoutes() registers. \"maximal\": login, registration, password reset, profile, email verification, email change verification, MFA (app), PWA with push, realtime, starterKit, custom routes, database notifications. \"tenancy\": tenant(Team) with tenant registration (internal routes twice: tenant-less and under /{tenant}).",
+    "description": "Every route Panel::registerRoutes() registers. \"maximal\": login, registration, password reset, profile, email verification, email change verification, MFA (app), PWA with push, realtime, custom routes, database notifications. \"tenancy\": tenant(Team) with tenant registration and tenant profile (internal routes twice: tenant-less `internal.*` and `internal.tenant.*` under /{tenant}; global search and command palette only under /{tenant}). \"starterKit\": starterKit() (host app owns auth: no login/registration/password reset/profile routes; adds internal.standalone.components). Every table also lists the `alfakit.standalone.*` routes of the StandalonePanel (config alfakit.standalone.enabled, default true) at /_alfakit/*.",
     "php": "see generate.php $maximal / $tenancy",
     "cases": [
         {
@@ -412,6 +412,74 @@
                     ]
                 },
                 {
+                    "method": "GET",
+                    "path": "/admin/login",
+                    "name": "alfakit.admin.auth.login",
+                    "controller": "Auth\\Pages\\Login",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\RedirectIfAuthenticated:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/register",
+                    "name": "alfakit.admin.auth.register",
+                    "controller": "Auth\\Pages\\Register",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\RedirectIfAuthenticated:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/password-reset/request",
+                    "name": "alfakit.admin.auth.password-reset.request",
+                    "controller": "Auth\\Pages\\RequestPasswordReset",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\RedirectIfAuthenticated:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/password-reset/reset",
+                    "name": "alfakit.admin.auth.password-reset.reset",
+                    "controller": "Auth\\Pages\\ResetPassword",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\RedirectIfAuthenticated:admin"
+                    ]
+                },
+                {
                     "method": "POST",
                     "path": "/admin/logout",
                     "name": "alfakit.admin.auth.logout",
@@ -457,6 +525,42 @@
                         "Http\\Middleware\\SetPanelLocale",
                         "Http\\Middleware\\PreserveFlashData",
                         "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/multi-factor-challenge/{method?}",
+                    "name": "alfakit.admin.auth.multi-factor-challenge",
+                    "controller": "Auth\\Pages\\MultiFactorChallenge",
+                    "domain": null,
+                    "where": {
+                        "method": "[a-z0-9_-]+"
+                    },
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "guest:web"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/profile/recovery-codes",
+                    "name": "alfakit.admin.auth.multi-factor.recovery-codes",
+                    "controller": "Http\\Controllers\\Auth\\DownloadRecoveryCodesController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin"
                     ]
                 },
                 {
@@ -529,6 +633,26 @@
                         "Http\\Middleware\\Authenticate:admin",
                         "signed",
                         "throttle:6,1"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/profile",
+                    "name": "alfakit.admin.auth.profile",
+                    "controller": "Auth\\Pages\\EditProfile",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin",
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -821,22 +945,6 @@
                     ]
                 },
                 {
-                    "method": "GET",
-                    "path": "/admin/_alfakit/standalone/components",
-                    "name": "alfakit.admin.internal.standalone.components",
-                    "controller": "Http\\Controllers\\StandaloneController@components",
-                    "domain": null,
-                    "where": null,
-                    "middleware": [
-                        "Http\\Middleware\\LimitPreloadLinkHeader",
-                        "Http\\Middleware\\SetUpPanel:admin",
-                        "web",
-                        "Http\\Middleware\\SetPanelLocale",
-                        "Http\\Middleware\\PreserveFlashData",
-                        "Http\\Middleware\\HandleInertiaRequests"
-                    ]
-                },
-                {
                     "method": "POST",
                     "path": "/admin/_alfakit/uploads",
                     "name": "alfakit.admin.internal.uploads.store",
@@ -852,7 +960,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -871,7 +980,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -890,7 +1000,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -909,7 +1020,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -928,7 +1040,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -947,7 +1060,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -966,7 +1080,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -985,7 +1100,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1004,7 +1120,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1023,7 +1140,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1042,7 +1160,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1061,7 +1180,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1080,7 +1200,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1099,7 +1220,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1118,7 +1240,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1137,7 +1260,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1157,6 +1281,7 @@
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
                         "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin",
                         "signed"
                     ]
                 },
@@ -1177,6 +1302,7 @@
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
                         "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin",
                         "signed"
                     ]
                 },
@@ -1197,6 +1323,7 @@
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
                         "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin",
                         "signed"
                     ]
                 },
@@ -1216,7 +1343,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1235,7 +1363,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1254,7 +1383,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1273,7 +1403,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1292,7 +1423,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1311,7 +1443,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1330,7 +1463,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 },
                 {
@@ -1349,7 +1483,8 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:admin",
                         "Http\\Middleware\\AuthenticateSession:admin",
-                        "Http\\Middleware\\EnsureEmailIsVerified:admin"
+                        "Http\\Middleware\\EnsureEmailIsVerified:admin",
+                        "Http\\Middleware\\EnsureMultiFactorAuthenticationIsSetUp:admin"
                     ]
                 }
             ]
@@ -3142,6 +3277,1104 @@
                         "Http\\Middleware\\HandleInertiaRequests",
                         "Http\\Middleware\\Authenticate:app",
                         "Http\\Middleware\\AuthenticateSession:app"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "starterKit",
+            "routes": [
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/actions",
+                    "name": "alfakit.standalone.internal.actions.execute",
+                    "controller": "Http\\Controllers\\ActionController@execute",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/actions/undo",
+                    "name": "alfakit.standalone.internal.actions.undo",
+                    "controller": "Http\\Controllers\\UndoController@undo",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/actions/download/{download}",
+                    "name": "alfakit.standalone.internal.actions.download",
+                    "controller": "Http\\Controllers\\ActionDownloadController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET|POST",
+                    "path": "/_alfakit/actions/modal",
+                    "name": "alfakit.standalone.internal.actions.modal",
+                    "controller": "Http\\Controllers\\ActionController@modal",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/schema/refresh",
+                    "name": "alfakit.standalone.internal.schema.refresh",
+                    "controller": "Http\\Controllers\\SchemaController@refresh",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/schema/options",
+                    "name": "alfakit.standalone.internal.schema.options",
+                    "controller": "Http\\Controllers\\SchemaController@options",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/schema/validate",
+                    "name": "alfakit.standalone.internal.schema.validate",
+                    "controller": "Http\\Controllers\\SchemaController@validate",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/cell",
+                    "name": "alfakit.standalone.internal.table.cell",
+                    "controller": "Http\\Controllers\\TableController@updateCell",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/reorder",
+                    "name": "alfakit.standalone.internal.table.reorder",
+                    "controller": "Http\\Controllers\\TableController@reorder",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/columns",
+                    "name": "alfakit.standalone.internal.table.columns",
+                    "controller": "Http\\Controllers\\TableController@reorderColumns",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/totals",
+                    "name": "alfakit.standalone.internal.table.totals",
+                    "controller": "Http\\Controllers\\TableController@totals",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/cells",
+                    "name": "alfakit.standalone.internal.table.cells",
+                    "controller": "Http\\Controllers\\TableController@updateCells",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/table/views",
+                    "name": "alfakit.standalone.internal.table.views",
+                    "controller": "Http\\Controllers\\TableViewsController@handle",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/schema/deferred",
+                    "name": "alfakit.standalone.internal.schema.deferred",
+                    "controller": "Http\\Controllers\\DeferredSchemaController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/standalone/components",
+                    "name": "alfakit.standalone.internal.standalone.components",
+                    "controller": "Http\\Controllers\\StandaloneController@components",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/exports/{export}/download",
+                    "name": "alfakit.standalone.internal.exports.download",
+                    "controller": "\\Http\\Controllers\\ImportExportController@downloadExport",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "auth:web",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/imports/{import}/failed-rows",
+                    "name": "alfakit.standalone.internal.imports.failed-rows",
+                    "controller": "\\Http\\Controllers\\ImportExportController@downloadFailedRows",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "auth:web",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/imports/example",
+                    "name": "alfakit.standalone.internal.imports.example",
+                    "controller": "\\Http\\Controllers\\ImportExportController@downloadExample",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "auth:web",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/uploads",
+                    "name": "alfakit.standalone.internal.uploads.store",
+                    "controller": "\\Http\\Controllers\\StandaloneController@storeUpload",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "DELETE",
+                    "path": "/_alfakit/uploads",
+                    "name": "alfakit.standalone.internal.uploads.destroy",
+                    "controller": "\\Http\\Controllers\\StandaloneController@destroyUpload",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/uploads/chunks",
+                    "name": "alfakit.standalone.internal.uploads.chunks.start",
+                    "controller": "\\Http\\Controllers\\StandaloneController@startChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.standalone.internal.uploads.chunks.show",
+                    "controller": "\\Http\\Controllers\\StandaloneController@showChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.standalone.internal.uploads.chunks.store",
+                    "controller": "\\Http\\Controllers\\StandaloneController@storeChunk",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/_alfakit/uploads/chunks/{upload}/complete",
+                    "name": "alfakit.standalone.internal.uploads.chunks.complete",
+                    "controller": "\\Http\\Controllers\\StandaloneController@completeChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "DELETE",
+                    "path": "/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.standalone.internal.uploads.chunks.destroy",
+                    "controller": "\\Http\\Controllers\\StandaloneController@destroyChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\SetUpPanel:standalone",
+                        "web",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "throttle:60,1"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/logout",
+                    "name": "alfakit.admin.auth.logout",
+                    "controller": "Http\\Controllers\\Auth\\LogoutController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/impersonation/leave",
+                    "name": "alfakit.admin.auth.impersonation.leave",
+                    "controller": "Http\\Controllers\\Auth\\LeaveImpersonationController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/actions",
+                    "name": "alfakit.admin.internal.actions.execute",
+                    "controller": "Http\\Controllers\\ActionController@execute",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "GET|POST",
+                    "path": "/admin/_alfakit/actions/modal",
+                    "name": "alfakit.admin.internal.actions.modal",
+                    "controller": "Http\\Controllers\\ActionController@modal",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/schema/refresh",
+                    "name": "alfakit.admin.internal.schema.refresh",
+                    "controller": "Http\\Controllers\\SchemaController@refresh",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/schema/options",
+                    "name": "alfakit.admin.internal.schema.options",
+                    "controller": "Http\\Controllers\\SchemaController@options",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/schema/validate",
+                    "name": "alfakit.admin.internal.schema.validate",
+                    "controller": "Http\\Controllers\\SchemaController@validate",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/schema/deferred",
+                    "name": "alfakit.admin.internal.schema.deferred",
+                    "controller": "Http\\Controllers\\DeferredSchemaController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/cell",
+                    "name": "alfakit.admin.internal.table.cell",
+                    "controller": "Http\\Controllers\\TableController@updateCell",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/reorder",
+                    "name": "alfakit.admin.internal.table.reorder",
+                    "controller": "Http\\Controllers\\TableController@reorder",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/columns",
+                    "name": "alfakit.admin.internal.table.columns",
+                    "controller": "Http\\Controllers\\TableController@reorderColumns",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/totals",
+                    "name": "alfakit.admin.internal.table.totals",
+                    "controller": "Http\\Controllers\\TableController@totals",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/views",
+                    "name": "alfakit.admin.internal.table.views",
+                    "controller": "Http\\Controllers\\TableViewsController@handle",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/table/cells",
+                    "name": "alfakit.admin.internal.table.cells",
+                    "controller": "Http\\Controllers\\TableController@updateCells",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/locale",
+                    "name": "alfakit.admin.internal.locale",
+                    "controller": "Http\\Controllers\\LocaleController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/pages/call",
+                    "name": "alfakit.admin.internal.pages.call",
+                    "controller": "Http\\Controllers\\PageMethodController@call",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/actions/undo",
+                    "name": "alfakit.admin.internal.actions.undo",
+                    "controller": "Http\\Controllers\\UndoController@undo",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/actions/download/{download}",
+                    "name": "alfakit.admin.internal.actions.download",
+                    "controller": "Http\\Controllers\\ActionDownloadController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/dashboard/layout",
+                    "name": "alfakit.admin.internal.dashboard.layout",
+                    "controller": "Http\\Controllers\\DashboardLayoutController@update",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/conflicts",
+                    "name": "alfakit.admin.internal.conflicts",
+                    "controller": "Http\\Controllers\\ConflictController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/standalone/components",
+                    "name": "alfakit.admin.internal.standalone.components",
+                    "controller": "Http\\Controllers\\StandaloneController@components",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/uploads",
+                    "name": "alfakit.admin.internal.uploads.store",
+                    "controller": "Http\\Controllers\\UploadController@store",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "DELETE",
+                    "path": "/admin/_alfakit/uploads",
+                    "name": "alfakit.admin.internal.uploads.destroy",
+                    "controller": "Http\\Controllers\\UploadController@destroy",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/uploads/chunks",
+                    "name": "alfakit.admin.internal.uploads.chunks.start",
+                    "controller": "Http\\Controllers\\UploadController@startChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.admin.internal.uploads.chunks.show",
+                    "controller": "Http\\Controllers\\UploadController@showChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.admin.internal.uploads.chunks.store",
+                    "controller": "Http\\Controllers\\UploadController@storeChunk",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/uploads/chunks/{upload}/complete",
+                    "name": "alfakit.admin.internal.uploads.chunks.complete",
+                    "controller": "Http\\Controllers\\UploadController@completeChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "DELETE",
+                    "path": "/admin/_alfakit/uploads/chunks/{upload}",
+                    "name": "alfakit.admin.internal.uploads.chunks.destroy",
+                    "controller": "Http\\Controllers\\UploadController@destroyChunked",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/global-search",
+                    "name": "alfakit.admin.internal.global-search",
+                    "controller": "Http\\Controllers\\GlobalSearchController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/command-palette",
+                    "name": "alfakit.admin.internal.command-palette",
+                    "controller": "Http\\Controllers\\CommandPaletteController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/shortcuts",
+                    "name": "alfakit.admin.internal.shortcuts.update",
+                    "controller": "Http\\Controllers\\KeyboardShortcutsController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/starter-kit",
+                    "name": "alfakit.admin.internal.starter-kit",
+                    "controller": "Http\\Controllers\\StarterKitController",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/notifications",
+                    "name": "alfakit.admin.internal.notifications.index",
+                    "controller": "Http\\Controllers\\NotificationsController@index",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/notifications/read-all",
+                    "name": "alfakit.admin.internal.notifications.read-all",
+                    "controller": "Http\\Controllers\\NotificationsController@markAllAsRead",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "POST",
+                    "path": "/admin/_alfakit/notifications/{notification}/read",
+                    "name": "alfakit.admin.internal.notifications.read",
+                    "controller": "Http\\Controllers\\NotificationsController@markAsRead",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "DELETE",
+                    "path": "/admin/_alfakit/notifications",
+                    "name": "alfakit.admin.internal.notifications.destroy-all",
+                    "controller": "Http\\Controllers\\NotificationsController@destroyAll",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/exports/{export}/download",
+                    "name": "alfakit.admin.internal.exports.download",
+                    "controller": "Http\\Controllers\\ImportExportController@downloadExport",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/imports/{import}/failed-rows",
+                    "name": "alfakit.admin.internal.imports.failed-rows",
+                    "controller": "Http\\Controllers\\ImportExportController@downloadFailedRows",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/_alfakit/imports/example",
+                    "name": "alfakit.admin.internal.imports.example",
+                    "controller": "Http\\Controllers\\ImportExportController@downloadExample",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin",
+                        "signed"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin",
+                    "name": "alfakit.admin.pages.dashboard",
+                    "controller": "FxEndpoints\\Dashboard",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/tools",
+                    "name": "alfakit.admin.pages.tools",
+                    "controller": "FxEndpoints\\ToolsPage",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/posts",
+                    "name": "alfakit.admin.resources.posts.index",
+                    "controller": "FxEndpoints\\ListPosts",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/posts/create",
+                    "name": "alfakit.admin.resources.posts.create",
+                    "controller": "FxEndpoints\\CreatePost",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
+                    ]
+                },
+                {
+                    "method": "GET",
+                    "path": "/admin/posts/{record}/edit",
+                    "name": "alfakit.admin.resources.posts.edit",
+                    "controller": "FxEndpoints\\EditPost",
+                    "domain": null,
+                    "where": null,
+                    "middleware": [
+                        "Http\\Middleware\\LimitPreloadLinkHeader",
+                        "Http\\Middleware\\SetUpPanel:admin",
+                        "web",
+                        "Http\\Middleware\\SetPanelLocale",
+                        "Http\\Middleware\\PreserveFlashData",
+                        "Http\\Middleware\\HandleInertiaRequests",
+                        "Http\\Middleware\\Authenticate:admin",
+                        "Http\\Middleware\\AuthenticateSession:admin"
                     ]
                 }
             ]

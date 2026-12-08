@@ -79,6 +79,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -571,6 +572,7 @@
                 "headers": {
                     "X-Inertia": "true",
                     "Content-Type": "application/json",
+                    "Content-Language": "en",
                     "Vary": "X-Inertia"
                 },
                 "body": {
@@ -802,11 +804,8 @@
         }
     ],
     "uncovered": [
-        "allowsDuplicates",
-        "form",
-        "infolist",
-        "relationKey",
-        "table"
+        "fillProperties",
+        "relationKey"
     ],
     "normalised": [
         "alfakit.csrf: session CSRF token replaced by \"<csrf>\"",

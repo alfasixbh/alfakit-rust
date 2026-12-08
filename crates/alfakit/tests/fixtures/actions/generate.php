@@ -48,7 +48,7 @@ function fxa(FixtureApp $app, string $slot, string $name, array $o = []): array
     });
     $user = fx_user();
     if (! ($o['guest'] ?? false)) {
-        $app->actingAs($user);
+        $app->actingAs(isset($o['actingAs']) ? ($o['actingAs'])() : $user);
     }
     $hello = Fx\Post::query()->create(['title' => 'Hello', 'slug' => 'hello', 'author_id' => 1]);
     Fx\Post::query()->create(['title' => 'World', 'slug' => 'world', 'author_id' => 1]);
@@ -332,6 +332,15 @@ $add('AlfaSix\\Alfakit\\Actions\\Action', [
     ['closure injection: record, model, arguments on edit page', $h("Action::make('go')->label(fn (\$record, \$model) => \$record->title.' / '.class_basename(\$model))->action(fn () => null)", 'edit')],
     ['recordTitle', $h("Action::make('go')->recordTitle('Custom title')->requiresConfirmation()->modalHeading(fn (Action \$action) => 'Delete '.\$action->getRecordTitle())->action(fn () => null)", 'edit')],
     ['record action (table row) with record key', $slotCode('record', "Action::make('go')->requiresConfirmation()->action(fn () => null)", 'record', 'go')],
+    ['modal hooks beforeFormFilled/afterFormFilled + modifyFormUsing', $h("Action::make('go')->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('name')])->beforeFormFilled(fn () => session()->push('fx.hooks', 'beforeFormFilled'))->afterFormFilled(fn () => session()->push('fx.hooks', 'afterFormFilled'))->modifyFormUsing(fn (\$form) => \$form->components([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('replaced')]))->action(fn () => null)", 'page', 'go', "['after' => fn () => session('fx.hooks')]")],
+    ['run: failureNotification custom', $h("Action::make('go')->failureNotification(AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Custom failure')->danger())->action(function (Action \$action) { \$action->sendFailureNotification(); \$action->halt(); })", 'page', 'go', "['run' => []]")],
+    ['run: rateLimitedNotification custom', $h("Action::make('go')->rateLimit(1)->rateLimitedNotification(fn (int \$seconds) => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Wait '.\$seconds.'s')->warning())->action(fn () => null)", 'page', 'go', "['run' => ['times' => 2]]")],
+    ['record + recordKey on a custom page', $h("Action::make('go')->record(Fx\\Post::query()->find(2))->requiresConfirmation()->modalHeading(fn (\$record) => 'About '.\$record->title)->action(fn () => null)")],
+    ['recordKey only', $h("Action::make('go')->recordKey('abc')")],
+    ['model() on custom page', $h("Action::make('go')->model(Fx\\Post::class)->label(fn (\$model) => class_basename(\$model))")],
+    ['accessSelectedRecords on a header action', $slotCode('toolbar', "Action::make('go')->accessSelectedRecords()->action(fn () => null)", 'toolbar', 'go')],
+    ['run: undoStrategy snapshot + undoTrackedAttributes on edit page', $h("Action::make('go')->undoable()->undoStrategy(AlfaSix\\Alfakit\\Actions\\Undo\\UndoStrategy::Snapshot)->undoTrackedAttributes(['title'])->action(fn (\$record) => \$record->update(['title' => 'Changed']))->successNotificationTitle('Changed')", 'edit', 'go', "['run' => [], 'after' => fn () => fxa_posts()]")],
+    ['run: undoUsing + undoData', $h("Action::make('go')->undoable()->undoUsing(fn (array \$data) => null)->action(fn (Action \$action) => \$action->undoData(['previous' => 'x']))->successNotificationTitle('Done')", 'page', 'go', "['run' => []]")],
     ['combined', $h("Action::make('go')->label('Publish')->icon('send')->color('success')->button()->size(AlfaSix\\Alfakit\\Support\\Enums\\Size::Large)->badge(3)->tooltip('Publish it')->keyBindings(['mod+p'])->extraAttributes(['data-x' => 1])->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('note')])->modalHeading('Publish post')->modalDescription('Goes live now')->modalWidth('lg')->modalSubmitActionLabel('Publish')->slideOver()->stickyModalFooter()->action(fn () => null)")],
 ]);
 
@@ -351,6 +360,7 @@ $add('AlfaSix\\Alfakit\\Actions\\ActionGroup', [
     ['nested groups', $h("AlfaSix\\Alfakit\\Actions\\ActionGroup::make([Action::make('a'), AlfaSix\\Alfakit\\Actions\\ActionGroup::make([Action::make('b'), Action::make('c')])->dropdown(false)])", 'page', '*')],
     ['modal of grouped action', $h("AlfaSix\\Alfakit\\Actions\\ActionGroup::make([Action::make('go')->requiresConfirmation()->action(fn () => null)])", 'page', 'go')],
     ['closure label', $h("AlfaSix\\Alfakit\\Actions\\ActionGroup::make([Action::make('a')])->label(fn (): string => 'Closure')", 'page', '*')],
+    ['record + recordKey propagate to children', $h("AlfaSix\\Alfakit\\Actions\\ActionGroup::make([Action::make('a')->label(fn (\$record) => 'For '.\$record->title)])->record(Fx\\Post::query()->find(2))->recordKey(2)", 'page', '*')],
     ['record group in table row', $slotCode('record', "AlfaSix\\Alfakit\\Actions\\ActionGroup::make([AlfaSix\\Alfakit\\Actions\\EditAction::make(), AlfaSix\\Alfakit\\Actions\\DeleteAction::make()])", 'record', '*')],
 ]);
 
@@ -367,6 +377,7 @@ $add('AlfaSix\\Alfakit\\Actions\\BulkAction', [
     ['run: authorizeIndividualRecords (no policy)', $bulk("AlfaSix\\Alfakit\\Actions\\BulkAction::make('mark')->authorizeIndividualRecords('update')->unauthorizedRecordsNotificationTitle('Skipped some')->action(fn () => null)", 'mark', "['run' => ['records' => [1, 2]]]")],
     ['run: reportBulkProcessingFailure', $bulk("AlfaSix\\Alfakit\\Actions\\BulkAction::make('mark')->action(function (Illuminate\\Support\\Collection \$records, AlfaSix\\Alfakit\\Actions\\BulkAction \$action) { \$action->reportBulkProcessingFailure('locked', 'One post is locked'); })", 'mark', "['run' => ['records' => [1, 2]]]")],
     ['run: fetchSelectedRecords(false) + chunkSelectedRecords', $bulk("AlfaSix\\Alfakit\\Actions\\BulkAction::make('mark')->fetchSelectedRecords(false)->chunkSelectedRecords(1)->action(fn () => null)", 'mark', "['run' => ['records' => [1, 2]]]")],
+    ['run: records() override', $bulk("AlfaSix\\Alfakit\\Actions\\BulkAction::make('mark')->records(fn () => Fx\\Post::query()->whereKey(2)->get())->action(fn (Illuminate\\Support\\Collection \$records) => AlfaSix\\Alfakit\\Notifications\\Notification::make()->title(\$records->pluck('title')->join(','))->send())", 'mark', "['run' => ['records' => [1]]]")],
     ['label/icon/color', $bulk("AlfaSix\\Alfakit\\Actions\\BulkAction::make('mark')->label('Mark read')->icon('check')->color('success')->action(fn () => null)", 'mark')],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\BulkActionGroup', [
@@ -399,6 +410,7 @@ $add('AlfaSix\\Alfakit\\Actions\\EditAction', [
     ['relation manager row (comments)', $slotCode('commentsRecord', "{$E}EditAction::make()", 'comments-record', 'edit')],
     ['tags row edits pivot? ', $slotCode('tagsRecord', "{$E}EditAction::make()", 'tags-record', 'edit')],
     ['offeredBeforeRecord', $h("{$E}EditAction::make()->offeredBeforeRecord()", 'list', 'edit')],
+    ['without offeredBeforeRecord: hidden without record', $h("{$E}EditAction::make(), Action::make('other')", 'list', '*')],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\ViewAction', [
     ['table row: link to view page', $slotCode('record', "{$E}ViewAction::make()", 'record', 'view')],
@@ -479,10 +491,12 @@ $add('AlfaSix\\Alfakit\\Actions\\DissociateBulkAction', [
 $add('AlfaSix\\Alfakit\\Actions\\ExportAction', [
     ['list header', $h("{$E}ExportAction::make()->exporter(FxActions\\PostExporter::class)", 'list', 'export')],
     ['options', $h("{$E}ExportAction::make()->exporter(FxActions\\PostExporter::class)->formats([AlfaSix\\Alfakit\\Actions\\Exports\\Enums\\ExportFormat::Csv])->columnMapping(false)->chunkSize(50)->maxRows(1000)->fileName('posts')->fileDisk('local')->columnMappingColumns(2)->enableVisibleTableColumnsByDefault()", 'list', 'export')],
+    ['modifyQueryUsing + options + job', $h("{$E}ExportAction::make()->exporter(FxActions\\PostExporter::class)->modifyQueryUsing(fn (\$query) => \$query->whereKey(1))->options(['x' => 1])->job(AlfaSix\\Alfakit\\Actions\\Exports\\Jobs\\ExportCsv::class)", 'list', 'export')],
     ['run', $h("{$E}ExportAction::make()->exporter(FxActions\\PostExporter::class)", 'list', 'export', "['run' => ['data' => ['columns' => ['id', 'title'], 'columnLabels' => ['id' => 'Key']]], 'after' => fn () => Illuminate\\Support\\Facades\\DB::table('exports')->get()->map(fn (\$r) => (array) \$r)->all()]")],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\ExportBulkAction', [
     ['bulk', $bulk("{$E}ExportBulkAction::make()->exporter(FxActions\\PostExporter::class)", 'export')],
+    ['options', $bulk("{$E}ExportBulkAction::make()->exporter(FxActions\\PostExporter::class)->formats([AlfaSix\\Alfakit\\Actions\\Exports\\Enums\\ExportFormat::Xlsx])->columnMapping(false)->columnMappingColumns(1)->enableVisibleTableColumnsByDefault()->chunkSize(10)->maxRows(5)->fileName('sel')->fileDisk('local')->options([])", 'export')],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\ImportAction', [
     ['list header', $h("{$E}ImportAction::make()->importer(FxActions\\PostImporter::class)", 'list', 'import')],
@@ -494,8 +508,8 @@ $add('AlfaSix\\Alfakit\\Actions\\HistoryAction', [
     ['options', $h("{$E}HistoryAction::make()->record(FxActions\\VersionedPost::query()->find(1))->attributeLabels(['title' => 'Headline'])->limit(1)->restorable()", 'page', 'history', "['seed' => function () { \$p = FxActions\\VersionedPost::query()->find(1); \$p->update(['title' => 'Hello v2']); }]")],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\ImpersonateAction', [
-    ['users row (cannot impersonate self)', $slotCode('record', "{$E}ImpersonateAction::make()", 'users-record', '*', "['seed' => fn () => null]")],
-    ['users row other user', $slotCode('record', "{$E}ImpersonateAction::make()->redirectTo('/fx')->backTo('/fx/users')", 'users-record', '*', "['seed' => fn () => Fx\\User::query()->create(['name' => 'Bob', 'email' => 'bob@example.com', 'password' => 'x'])]")],
+    ['users row (cannot impersonate self)', $slotCode('record', "{$E}ImpersonateAction::make()", 'users-record', '*', "['actingAs' => fn () => FxActions\\AdminUser::query()->find(1)]")],
+    ['users row other user (record = first row), run starts impersonation', $slotCode('record', "{$E}ImpersonateAction::make()->redirectTo('/fx')->backTo('/fx/users')", 'users-record', 'impersonate', "['actingAs' => fn () => FxActions\\AdminUser::query()->find(1), 'seed' => fn () => Fx\\User::query()->create(['name' => 'Bob', 'email' => 'bob@example.com', 'password' => 'x']), 'run' => [], 'after' => fn () => ['auth_id' => auth()->id(), 'impersonation' => session()->get('alfakit.impersonation.fx')]]")],
 ]);
 $add('AlfaSix\\Alfakit\\Actions\\LocaleSwitcher', [
     ['explicit locales', $h("AlfaSix\\Alfakit\\Actions\\LocaleSwitcher::make(['en' => 'English', 'ar' => 'العربية'])", 'page', '*')],
@@ -556,6 +570,7 @@ $add($NA, [
     ['openUrlInNewTab', "return ['toArray' => {$NA}::make('v')->url('/x')->openUrlInNewTab()->toArray()];"],
     ['unsafe url', "return ['toArray' => {$NA}::make('v')->url('javascript:alert(1)')->toArray()];"],
     ['markAsRead/markAsUnread/close', "return ['toArray' => {$NA}::make('v')->markAsRead()->markAsUnread()->close()->toArray()];"],
+    ['iconPosition', "return ['toArray' => {$NA}::make('v')->icon('eye')->iconPosition(AlfaSix\\Alfakit\\Support\\Enums\\IconPosition::After)->toArray()];"],
     ['button / link / size / color / icon', "return ['button' => {$NA}::make('a')->button()->size(AlfaSix\\Alfakit\\Support\\Enums\\Size::Large)->color('primary')->icon('eye')->toArray(), 'link' => {$NA}::make('b')->link()->toArray()];"],
     ['label + closures', "return ['toArray' => {$NA}::make('v')->label(fn () => 'Closure')->url(fn () => '/fx')->toArray()];"],
     ['dispatch', "return ['toArray' => {$NA}::make('v')->dispatch('refresh', ['x' => 1])->toArray()];"],
@@ -564,6 +579,56 @@ $add($NA, [
 ]);
 
 // =========================================================================== run
+
+/**
+ * Upload policies (FileUpload `uploadPolicy`, an encrypted token) carry `exp` from the real
+ * clock (time()), and the form fingerprint of their component covers that token: both are
+ * replaced by placeholders.
+ */
+function fxa_stabilise(mixed $value): mixed
+{
+    if ($value instanceof stdClass) {
+        if (isset($value->fingerprints, $value->components) && is_array($value->components)) {
+            foreach ($value->components as $i => $component) {
+                if ($component instanceof stdClass && isset($component->uploadPolicy) && isset($value->fingerprints->{(string) $i})) {
+                    $value->fingerprints->{(string) $i} = '<fingerprint: covers uploadPolicy>';
+                    fx_note('Form fingerprints of components holding an uploadPolicy token replaced by "<fingerprint: covers uploadPolicy>"');
+                }
+            }
+        }
+        foreach (get_object_vars($value) as $k => $v) {
+            if ($k === 'exp' && is_int($v) && isset($value->owner)) {
+                $value->exp = '<exp: time() + lifetime>';
+                fx_note('uploadPolicy token payload `exp` (real clock) replaced by "<exp: time() + lifetime>"');
+
+                continue;
+            }
+            $value->{$k} = fxa_stabilise($v);
+        }
+
+        return $value;
+    }
+    if (is_array($value)) {
+        return array_map(fxa_stabilise(...), $value);
+    }
+
+    return $value;
+}
+
+/**
+ * Setters never called in a case. For subclasses only the methods the parent class does not
+ * have (inherited ones are covered in the parent's file).
+ */
+function fxa_uncovered(string $class, array $cases): array
+{
+    $missing = fx_uncovered($class, array_map(static fn ($c) => (array) $c, $cases));
+    $parent = (new ReflectionClass($class))->getParentClass();
+    if ($parent === false || ! str_starts_with($parent->getName(), 'AlfaSix\\Alfakit\\Actions\\')) {
+        return $missing;
+    }
+
+    return array_values(array_filter($missing, static fn (string $m): bool => ! $parent->hasMethod($m)));
+}
 
 $setup = (string) file_get_contents(FXA_SETUP_FILE);
 $helpers = (string) file_get_contents(__FILE__);
@@ -579,7 +644,7 @@ foreach ($files as $class => [$cases, $serialise]) {
     $out = [];
     foreach ($cases as [$name, $code]) {
         Slot::reset();
-        $out[] = fx_run($name, $P."\n".$code, $serialise);
+        $out[] = fxa_stabilise(json_decode(json_encode(fx_run($name, $P."\n".$code, $serialise)), false));
     }
     $short = substr($class, strrpos($class, '\\') + 1);
     $file = str_contains($class, 'Notifications\\Actions') ? 'NotificationAction' : $short;
@@ -590,7 +655,7 @@ foreach ($files as $class => [$cases, $serialise]) {
         'setup' => $setup,
         'helpers' => $helperSource,
         'cases' => $out,
-        'uncovered' => fx_uncovered($class, $out),
+        'uncovered' => fxa_uncovered($class, $out),
     ]);
 }
 fx_done('actions');

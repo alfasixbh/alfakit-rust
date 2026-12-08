@@ -344,10 +344,14 @@ PHP;
     {
         $base = $response->baseResponse;
         $headers = [];
-        foreach (['Location', 'X-Inertia', 'X-Inertia-Location', 'X-Inertia-Redirect', 'Content-Type', 'Content-Disposition', 'Vary', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining'] as $name) {
+        foreach (['Location', 'X-Inertia', 'X-Inertia-Location', 'X-Inertia-Redirect', 'Content-Type', 'Content-Disposition', 'Content-Language', 'Vary', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Server-Timing'] as $name) {
             if ($base->headers->has($name)) {
                 $headers[$name] = $base->headers->get($name);
             }
+        }
+        if (isset($headers['Server-Timing'])) {
+            fx_note('Server-Timing header (debug panel / dev tools) duration replaced by "<ms>"');
+            $headers['Server-Timing'] = preg_replace('/dur=[0-9.]+/', 'dur=<ms>', (string) $headers['Server-Timing']);
         }
         $content = $base instanceof \Symfony\Component\HttpFoundation\StreamedResponse || $base instanceof \Symfony\Component\HttpFoundation\BinaryFileResponse ? null : $base->getContent();
         if ($content === null && $base instanceof \Symfony\Component\HttpFoundation\StreamedResponse) {
@@ -607,7 +611,10 @@ PHP;
         $missing = [];
         foreach ($r->getMethods(ReflectionMethod::IS_PUBLIC) as $m) {
             $name = $m->getName();
-            if (str_starts_with($name, '__') || preg_match('/^(get|is|has|should|can|to|resolve|evaluate|boot|configure|fill|flush|call|run|mount|execute|serialize|apply|make$|macro|mixin|when$|unless$)/', $name)) {
+            // Fluent setters: public, non-static methods returning static/self (or the class).
+            $type = $m->hasReturnType() ? (string) $m->getReturnType() : '';
+            $fluent = in_array(ltrim($type, '?'), ['static', 'self', '$this'], true) || $type === $class;
+            if (str_starts_with($name, '__') || $m->isStatic() || ! $fluent || preg_match('/^(macro|mixin|when|unless|configureUsing|clearConfigurations)$/', $name)) {
                 continue;
             }
             if (! preg_match('/(->|::)'.preg_quote($name, '/').'\(/', $php)) {
