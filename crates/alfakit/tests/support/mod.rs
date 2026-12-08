@@ -105,7 +105,8 @@ pub fn context(case: &Value, form: &Form, extra: Option<&Value>) -> Scope {
 }
 
 fn is_class_name(rule: &Value) -> bool {
-    rule.as_str().is_some_and(|rule| rule.chars().next().is_some_and(char::is_uppercase) && rule.chars().all(char::is_alphanumeric))
+    // `ClosureValidationRule`, or an anonymous class (`InvokableValidationRule.php:71$2c3`).
+    rule.as_str().is_some_and(|rule| rule.chars().next().is_some_and(char::is_uppercase) && (rule.chars().all(char::is_alphanumeric) || rule.contains(".php:")))
 }
 
 /// The fixture's rules without rule objects PHP shows by class name (closures).

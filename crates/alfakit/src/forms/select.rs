@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 
 use super::affixes::Affixes;
 use super::base::{FieldBase, truthy};
-use super::options::{Details, OptionEntry, Options, OptionsSearch, value_key};
+use super::options::{Details, OptionEntry, Options, OptionsQuery, OptionsSearch, value_key};
 use super::rules::{Count, In, IsArray};
 use crate::component::Field;
 use crate::record::Record;
@@ -486,7 +486,8 @@ impl Field for Select {
         }
     }
 
-    fn search_options(&self, search: &str) -> OptionsSearch {
+    fn search_options(&self, query: &OptionsQuery) -> OptionsSearch {
+        let search = query.search.as_str();
         if let Some(results) = &self.search_results {
             return OptionsSearch::Ready(results(search).into_iter().map(|(value, label)| (value_key(&value), label)).collect());
         }

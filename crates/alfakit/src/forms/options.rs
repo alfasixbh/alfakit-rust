@@ -205,12 +205,22 @@ macro_rules! option_methods {
     };
 }
 
+/// The query of an options search: `search`, and for icon pickers `set` and `page`.
+#[derive(Clone, Debug, Default)]
+pub struct OptionsQuery {
+    pub search: String,
+    pub set: Option<String>,
+    pub page: usize,
+}
+
 /// What a field answers to an options search (`GET _alfakit/schema/options`).
 pub enum OptionsSearch {
     /// The field doesn't search.
     Unsupported,
     /// Results computed by the field: `(value, label)`.
     Ready(Vec<(String, String)>),
+    /// A response of the field's own shape (icon picker pages).
+    Json(serde_json::Value),
     /// Search the resource's data source relationship (`DataSource::options`).
     Relationship { name: String, limit: u64 },
 }

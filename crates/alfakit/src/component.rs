@@ -91,8 +91,8 @@ pub trait Field: Component {
     }
 
     /// Search results for `GET _alfakit/schema/options` (searchable selects).
-    fn search_options(&self, search: &str) -> crate::forms::OptionsSearch {
-        let _ = search;
+    fn search_options(&self, query: &crate::forms::OptionsQuery) -> crate::forms::OptionsSearch {
+        let _ = query;
         crate::forms::OptionsSearch::Unsupported
     }
 

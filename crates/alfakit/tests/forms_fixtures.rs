@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput"];
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker"];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -25,6 +25,7 @@ const SKIPPED: &[(&str, &str)] = &[
     ("Select/enum_options", "PHP enums: Rust uses explicit (value, label) options"),
     ("CheckboxList/relationship", "BelongsToMany relationships are not in DataSource yet"),
     ("CheckboxList/timezones_subset", "timezone offsets need a timezone database"),
+    ("KeyValue/custom_item_actions", "customised item actions are action schemas (actions area)"),
 ];
 
 fn build(fixture: &str, case: &str) -> Option<Case> {
@@ -328,6 +329,77 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ]),
         ("MoneyInput", "zero_decimal_currency") => c(schema![MoneyInput::make("price").currency("JPY")]),
         ("MoneyInput", "currency_closure") => c(schema![MoneyInput::make("price").currency("EUR"), Select::make("currency").options([("EUR", "EUR")])]),
+
+        // ------------------------------------------------------------ TagsInput / KeyValue
+        ("TagsInput", "bare") => c(schema![TagsInput::make("tags_list")]),
+        ("TagsInput", "all_options") => c(schema![
+            TagsInput::make("tags_list")
+                .suggestions(["php", "rust", "go"])
+                .split_keys(["Tab", ","])
+                .color("success")
+                .reorderable()
+                .tag_prefix("#")
+                .tag_suffix("!")
+                .separator(",")
+                .trim()
+                .nested_rule("min:2", laravel::validation::Rule::min_length(2))
+        ]),
+        ("TagsInput", "with_record") => c(schema![TagsInput::make("tags_list").suggestions(["hello-world"])]),
+        ("KeyValue", "bare") => c(schema![KeyValue::make("meta")]),
+        ("KeyValue", "all_options") => c(schema![
+            KeyValue::make("meta")
+                .key_label("Name")
+                .value_label("Content")
+                .key_placeholder("key")
+                .value_placeholder("value")
+                .add_action_label("Add row")
+                .addable(false)
+                .deletable(false)
+                .reorderable()
+                .editable_keys(false)
+                .editable_values(false)
+        ]),
+        ("KeyValue", "with_record") => c(schema![KeyValue::make("meta")]),
+
+        // ------------------------------------------------------------ Slider
+        ("Slider", "bare") => c(schema![Slider::make("rating")]),
+        ("Slider", "all_options") => c(schema![
+            Slider::make("rating")
+                .range(0, 10)
+                .step(0.5)
+                .decimal_places(1)
+                .tooltips(true)
+                .fill_track(true)
+                .pips_mode(PipsMode::Steps)
+                .pips_density(5)
+                .range_padding(1, 1)
+                .rtl(true)
+                .behavior(["tap", "drag"])
+                .vertical(true)
+        ]),
+        ("Slider", "multiple_range") => c(schema![
+            Slider::make("price_range").multiple().min_value(0).max_value(100).min_difference(10).max_difference(50).tooltips([true, false]).fill_track([false, true, false])
+        ]),
+        ("Slider", "pips_values") => c(schema![Slider::make("r").range(0, 100).pips_mode(PipsMode::Values).pips_values([0, 25, 50, 75, 100]).pips_density(4)]),
+        ("Slider", "pips_count_stepped") => c(schema![Slider::make("r").range(0, 100).step(10).pips_mode(PipsMode::Count).pips_count(5).stepped_pips()]),
+        ("Slider", "pips_positions_filter") => c(schema![
+            Slider::make("r").range(0, 100).pips_mode(PipsMode::Positions).pips_values([0, 50, 100]).pips_filter(|value, _| if value == 50.0 { 2 } else { 1 })
+        ]),
+        ("Slider", "non_linear") => c(schema![Slider::make("r").range(0, 1000).non_linear_point(50.0, 100.0, None).behavior(["snap"]).rtl(false)]),
+
+        // ------------------------------------------------------------ IconPicker
+        ("IconPicker", "bare") => c(schema![IconPicker::make("icon")]),
+        ("IconPicker", "all_options") => c(schema![
+            IconPicker::make("icon")
+                .sets(["heroicons"])
+                .searchable(false)
+                .grid_columns(6)
+                .preview_size("lg")
+                .allow_custom_svg()
+                .per_page(48)
+                .allowed_icons(["heroicon-o-star", "heroicon-o-heart"])
+        ]),
+        ("IconPicker", "with_selected_state") => c(schema![IconPicker::make("icon")]),
 
         _ => return None,
     })
