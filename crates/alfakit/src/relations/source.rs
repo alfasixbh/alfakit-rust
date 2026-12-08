@@ -14,8 +14,10 @@ use crate::source::{BoxFuture, Constraint, DataSource, ListQuery, Paginated, Tab
 #[derive(Clone, Debug)]
 pub enum Relation {
     /// `comments` of a post: rows of `related` whose `foreign_key` is the post's key.
+    #[allow(missing_docs)]
     HasMany { name: String, related: TableSource, foreign_key: String },
     /// `tags` of a post: rows of `related` linked through `pivot_table`.
+    #[allow(missing_docs)]
     BelongsToMany {
         name: String,
         related: TableSource,
@@ -28,10 +30,12 @@ pub enum Relation {
 }
 
 impl Relation {
+    /// A has-many relationship.
     pub fn has_many(name: &str, related: TableSource, foreign_key: &str) -> Self {
         Self::HasMany { name: name.into(), related, foreign_key: foreign_key.into() }
     }
 
+    /// A belongs-to-many relationship through a pivot table.
     pub fn belongs_to_many(name: &str, related: TableSource, pivot_table: &str, foreign_pivot_key: &str, related_pivot_key: &str, title_column: &str, pivot_columns: &[&str]) -> Self {
         Self::BelongsToMany {
             name: name.into(),
@@ -44,12 +48,14 @@ impl Relation {
         }
     }
 
+    /// The relationship's name.
     pub fn name(&self) -> &str {
         match self {
             Self::HasMany { name, .. } | Self::BelongsToMany { name, .. } => name,
         }
     }
 
+    /// The related table.
     pub fn related(&self) -> &TableSource {
         match self {
             Self::HasMany { related, .. } | Self::BelongsToMany { related, .. } => related,
@@ -64,6 +70,7 @@ pub struct RelatedSource {
 }
 
 impl RelatedSource {
+    /// The related records of the parent record `parent`.
     pub fn new(relation: Relation, parent: Value) -> Self {
         Self { relation, parent }
     }

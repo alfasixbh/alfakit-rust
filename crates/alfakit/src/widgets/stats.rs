@@ -55,6 +55,7 @@ impl Stat {
         self
     }
 
+    /// Text under the value.
     #[must_use]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
@@ -75,6 +76,7 @@ impl Stat {
         self
     }
 
+    /// The description's colour.
     #[must_use]
     pub fn description_color(mut self, color: impl Into<String>) -> Self {
         self.description_color = Some(color.into());
@@ -88,6 +90,7 @@ impl Stat {
         self
     }
 
+    /// A Lucide icon in the card's corner.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -101,6 +104,7 @@ impl Stat {
         self
     }
 
+    /// The sparkline's colour (default: the card's).
     #[must_use]
     pub fn chart_color(mut self, color: impl Into<String>) -> Self {
         self.chart_color = Some(color.into());
@@ -175,16 +179,19 @@ pub struct StatsOverviewWidget {
 widget_methods!(StatsOverviewWidget);
 
 impl StatsOverviewWidget {
+    /// A row of cards with an id (its key and poll target).
     pub fn make(id: impl Into<String>) -> Self {
         Self { base: WidgetBase::new(id, "full"), heading: None, description: None, polling_interval: None, columns: None, stats: None }
     }
 
+    /// The row's heading.
     #[must_use]
     pub fn heading(mut self, heading: impl Into<String>) -> Self {
         self.heading = Some(heading.into());
         self
     }
 
+    /// Text under the heading.
     #[must_use]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());

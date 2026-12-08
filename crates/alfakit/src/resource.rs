@@ -83,6 +83,7 @@ pub struct ParentResource {
 }
 
 impl ParentResource {
+    /// `ParentResource::new("posts", "comments")`.
     pub fn new(resource: impl Into<String>, relationship: impl Into<String>) -> Self {
         Self { resource: resource.into(), relationship: relationship.into() }
     }

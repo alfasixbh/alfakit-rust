@@ -161,14 +161,16 @@ pub(super) async fn list_widgets(scope: &Scope, headers: &HeaderMap, query: Hash
     let render = Render::for_request(headers);
     let columns = json!(2);
     let mut content = Vec::new();
+    // The lazy load and polls do not ask for the page: its widgets are not rendered for them.
+    let rendered = wants(headers, "page");
 
-    if let Some(grid) = widgets::grid("headerWidgets", &columns, &header, &ctx, render).await? {
+    if rendered && let Some(grid) = widgets::grid("headerWidgets", &columns, &header, &ctx, render).await? {
         content.push(grid);
     }
 
     content.push(table);
 
-    if let Some(grid) = widgets::grid("footerWidgets", &columns, &footer, &ctx, render).await? {
+    if rendered && let Some(grid) = widgets::grid("footerWidgets", &columns, &footer, &ctx, render).await? {
         content.push(grid);
     }
 
@@ -239,6 +241,47 @@ fn url_with_filters(url: &str, filters: &Map<String, Value>) -> String {
     if pairs.is_empty() { path.to_owned() } else { format!("{path}?{}", pairs.join("&")) }
 }
 
+/// `?a=1&filters%5Bstatus%5D=paid` → its pairs, decoded.
+fn parse_query(text: &str) -> HashMap<String, String> {
+    text.trim_start_matches('?')
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+
+            (decode(key), decode(value))
+        })
+        .collect()
+}
+
+/// Percent-decoding (and `+` as a space) of a query-string part.
+fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+
+    while index < bytes.len() {
+        let escaped = (bytes[index] == b'%').then(|| bytes.get(index + 1..index + 3)).flatten().and_then(|hex| u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok());
+
+        match (bytes[index], escaped) {
+            (_, Some(byte)) => {
+                decoded.push(byte);
+                index += 3;
+            }
+            (b'+', None) => {
+                decoded.push(b' ');
+                index += 1;
+            }
+            (byte, None) => {
+                decoded.push(byte);
+                index += 1;
+            }
+        }
+    }
+
+    String::from_utf8_lossy(&decoded).into_owned()
+}
+
 /// `GET _alfakit/actions/modal` on the dashboard: the filters slide-over.
 pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, query: &HashMap<String, String>) -> laravel::Result<Response> {
     let board = panel.dashboard.clone().or_abort(404)?;
@@ -249,7 +292,9 @@ pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, ses
         return Err(laravel::abort(404));
     }
 
-    let stored = current_filters(&panel.id, &board, &form, &scope, session, &HashMap::new());
+    // Filters kept in the URL: the client sends the page's query string as `tableQuery`.
+    let page_query = query.get("tableQuery").map(|text| parse_query(text)).unwrap_or_default();
+    let stored = current_filters(&panel.id, &board, &form, &scope, session, &page_query);
     let mut state = form.default_state(&scope);
 
     for (key, value) in &stored {
@@ -295,5 +340,14 @@ mod tests {
         assert_eq!(url_with_filters("http://localhost/admin?tab=x&filters%5Bstatus%5D=paid", &filters), "http://localhost/admin?tab=x&filters%5Bstatus%5D=open&filters%5Bfrom%5D=2026-01-01");
         assert_eq!(url_with_filters("http://localhost/admin?tab=x&filters[status]=paid", &serde_json::Map::new()), "http://localhost/admin?tab=x");
         assert_eq!(url_with_filters("http://localhost/admin", &serde_json::Map::new()), "http://localhost/admin");
+    }
+
+    #[test]
+    fn page_queries_are_decoded() {
+        let query = super::parse_query("?tab=x&filters%5Bstatus%5D=paid+now&bad=%zz&end=%4");
+
+        assert_eq!(query.get("filters[status]").map(String::as_str), Some("paid now"));
+        assert_eq!(query.get("bad").map(String::as_str), Some("%zz"));
+        assert_eq!(query.get("end").map(String::as_str), Some("%4"));
     }
 }

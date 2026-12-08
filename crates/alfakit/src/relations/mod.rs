@@ -114,10 +114,12 @@ impl RelationManager {
         self
     }
 
+    /// The relationship's name on the parent's source.
     pub fn relationship(&self) -> &str {
         &self.relationship
     }
 
+    /// Whether the manager loads right after the page.
     pub fn is_lazy(&self) -> bool {
         self.lazy
     }
@@ -132,22 +134,27 @@ impl RelationManager {
         format!("{}-relation-manager", self.relationship)
     }
 
+    /// The tab and table heading.
     pub fn title_text(&self) -> String {
         self.title.clone().unwrap_or_else(|| headline(&self.relationship))
     }
 
+    /// The related record's name: `comment`.
     pub fn model_label(&self) -> String {
         self.model_label.clone().unwrap_or_else(|| self.relationship.trim_end_matches('s').to_owned())
     }
 
+    /// The related records' name: `comments`.
     pub fn plural_model_label(&self) -> String {
         self.plural_model_label.clone().unwrap_or_else(|| self.relationship.clone())
     }
 
+    /// The create and edit modals' form for this request.
     pub fn build_form(&self, scope: &Scope) -> Form {
         self.form.as_ref().map_or_else(Form::new, |build| build(scope))
     }
 
+    /// The table for this request.
     pub fn build_table(&self, scope: &Scope) -> Table {
         self.table.as_ref().map_or_else(Table::new, |build| build(scope))
     }

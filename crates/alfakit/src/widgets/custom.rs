@@ -25,6 +25,7 @@ pub struct CustomWidget {
 widget_methods!(CustomWidget);
 
 impl CustomWidget {
+    /// A widget rendered by the frontend `component`.
     pub fn make(id: impl Into<String>, component: impl Into<String>) -> Self {
         Self { base: WidgetBase::new(id, 1), component: component.into(), view_data: None }
     }

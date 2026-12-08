@@ -94,12 +94,14 @@ impl ChartWidget {
         }
     }
 
+    /// The card's heading.
     #[must_use]
     pub fn heading(mut self, heading: impl Into<String>) -> Self {
         self.heading = Some(heading.into());
         self
     }
 
+    /// Text under the heading.
     #[must_use]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
@@ -129,12 +131,14 @@ impl ChartWidget {
         self
     }
 
+    /// Re-renders the chart every interval (`"10s"`).
     #[must_use]
     pub fn polling_interval(mut self, interval: impl Into<String>) -> Self {
         self.polling_interval = Some(interval.into());
         self
     }
 
+    /// The canvas's maximum height (`"300px"`).
     #[must_use]
     pub fn max_height(mut self, height: impl Into<String>) -> Self {
         self.max_height = Some(height.into());
@@ -176,18 +180,21 @@ impl ChartWidget {
         self
     }
 
+    /// The empty state's heading.
     #[must_use]
     pub fn empty_state_heading(mut self, heading: impl Into<String>) -> Self {
         self.empty_heading = Some(heading.into());
         self
     }
 
+    /// The empty state's text.
     #[must_use]
     pub fn empty_state_description(mut self, description: impl Into<String>) -> Self {
         self.empty_description = Some(description.into());
         self
     }
 
+    /// The empty state's Lucide icon.
     #[must_use]
     pub fn empty_state_icon(mut self, icon: impl Into<String>) -> Self {
         self.empty_icon = Some(icon.into());

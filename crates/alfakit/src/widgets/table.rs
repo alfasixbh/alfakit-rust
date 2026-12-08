@@ -33,10 +33,12 @@ pub struct TableWidget {
 widget_methods!(TableWidget);
 
 impl TableWidget {
+    /// A table widget with an id (also its query-string prefix).
     pub fn make(id: impl Into<String>) -> Self {
         Self { base: WidgetBase::new(id, "full"), heading: None, model_label: "record".into(), plural_model_label: "records".into(), source: None, table: None }
     }
 
+    /// The table's heading.
     #[must_use]
     pub fn heading(mut self, heading: impl Into<String>) -> Self {
         self.heading = Some(heading.into());

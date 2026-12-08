@@ -36,12 +36,14 @@ pub const LAZY_PROP: &str = "alfakitLazy";
 
 /// The prop a poll asks for, and the header that names its targets.
 pub const POLL_PROP: &str = "alfakitPoll";
+/// The header that names a poll's targets (`widget:<id>`, comma-separated).
 pub const POLL_HEADER: &str = "x-alfakit-poll";
 
 /// What a widget is rendered for: the request's scope, the page's query string and the page's
 /// filters. Chart widgets add their own filter values before calling their loader.
 #[derive(Clone, Debug)]
 pub struct WidgetContext {
+    /// The request's panel, user and record.
     pub scope: Scope,
     /// The page's query string, keys as sent (`widgetFilters[sales]`, `latest_page`).
     pub query: Arc<HashMap<String, String>>,
@@ -54,16 +56,19 @@ pub struct WidgetContext {
 }
 
 impl WidgetContext {
+    /// A context for a scope, without query or filters.
     pub fn new(scope: Scope) -> Self {
         Self { scope, query: Arc::new(HashMap::new()), page_filters: Map::new(), filter: None, filters: Map::new() }
     }
 
+    /// With the page's query string.
     #[must_use]
     pub fn with_query(mut self, query: HashMap<String, String>) -> Self {
         self.query = Arc::new(query);
         self
     }
 
+    /// With the dashboard's filters.
     #[must_use]
     pub fn with_page_filters(mut self, filters: Map<String, Value>) -> Self {
         self.page_filters = filters;
@@ -102,6 +107,7 @@ pub struct WidgetBase {
 }
 
 impl WidgetBase {
+    /// A widget's id and default column span.
     pub fn new(id: impl Into<String>, column_span: impl Into<Value>) -> Self {
         Self { id: id.into(), sort: None, lazy: true, column_span: column_span.into(), visible: None }
     }
@@ -156,6 +162,7 @@ pub(crate) use widget_methods;
 
 /// A widget.
 pub trait Widget: Send + Sync + 'static {
+    /// The id, sort, laziness, span and visibility.
     fn base(&self) -> &WidgetBase;
 
     /// The `type` in the schema contract (`StatsOverviewWidget`, `Chart`, `TableWidget`, `View`).
@@ -169,18 +176,22 @@ pub trait Widget: Send + Sync + 'static {
     /// The widget's own keys of its schema, after the envelope.
     fn props(&self, ctx: WidgetContext) -> BoxFuture<'_, laravel::Result<Map<String, Value>>>;
 
+    /// The id: the `key`, the lazy and poll target (`widget:<id>`) and the query prefix.
     fn id(&self) -> &str {
         &self.base().id
     }
 
+    /// Order on the page (`-1` without one).
     fn sort(&self) -> i32 {
         self.base().sort.unwrap_or(-1)
     }
 
+    /// Whether the widget loads right after the page.
     fn is_lazy(&self) -> bool {
         self.base().lazy
     }
 
+    /// Whether the user (`visible_when`) may see the widget.
     fn is_visible(&self, scope: &Scope) -> bool {
         self.base().visible.as_ref().is_none_or(|condition| condition(scope))
     }

@@ -70,16 +70,19 @@ impl Default for Dashboard {
 }
 
 impl Dashboard {
+    /// A dashboard titled "Dashboard", two columns, no widgets.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// The page title and navigation label.
     #[must_use]
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = title.into();
         self
     }
 
+    /// The navigation item's Lucide icon.
     #[must_use]
     pub fn navigation_icon(mut self, icon: impl Into<String>) -> Self {
         self.navigation_icon = icon.into();
@@ -93,6 +96,7 @@ impl Dashboard {
         self
     }
 
+    /// The widgets of the main grid.
     #[must_use]
     pub fn widgets(mut self, widgets: Vec<Arc<dyn Widget>>) -> Self {
         self.widgets = widgets;
@@ -113,12 +117,14 @@ impl Dashboard {
         self
     }
 
+    /// Grid columns of the header widgets.
     #[must_use]
     pub fn header_widgets_columns(mut self, columns: impl Into<Value>) -> Self {
         self.header_columns = columns.into();
         self
     }
 
+    /// Grid columns of the footer widgets.
     #[must_use]
     pub fn footer_widgets_columns(mut self, columns: impl Into<Value>) -> Self {
         self.footer_columns = columns.into();

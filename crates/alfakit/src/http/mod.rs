@@ -322,6 +322,12 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
         return nested::action(panel, &context, user, session, inertia, body).await;
     }
 
+    // Actions inside widgets (table widget rows, a chart's empty state) are not served yet:
+    // never run a resource's action for them.
+    if body["component"].as_str().is_some_and(|component| component.starts_with("widget:")) {
+        return Err(laravel::abort(404));
+    }
+
     let slug = context.resource.clone().or_abort(404)?;
     let resource = top_level(panel, &slug)?;
     let name = body["action"].as_str().unwrap_or_default().to_owned();
@@ -432,6 +438,10 @@ async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session:
 
     if context.parent.is_some() {
         return nested::modal(panel, &context, user, &query).await;
+    }
+
+    if query.get("component").is_some_and(|component| component.starts_with("widget:")) {
+        return Err(laravel::abort(404));
     }
 
     let resource = top_level(panel, context.resource.as_deref().unwrap_or_default())?;
