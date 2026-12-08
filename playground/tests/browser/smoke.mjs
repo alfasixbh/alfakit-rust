@@ -30,9 +30,11 @@ await check('sign in', async () => {
   await page.getByLabel(/email/i).fill('admin@example.com')
   await page.getByLabel(/^password/i).fill('password')
   await page.getByRole('button', { name: /sign in/i }).click()
-  await page.waitForURL(/\/admin\/posts$/)
+  // The panel's root is the dashboard when it has one, else the first resource.
+  await page.waitForURL(/\/admin(\/posts)?$/)
 })
 await check('list', async () => {
+  await page.goto(`${base}/admin/posts`)
   await page.locator('tbody tr').first().waitFor()
   if ((await rows()).length === 0) throw new Error('no rows')
 })
