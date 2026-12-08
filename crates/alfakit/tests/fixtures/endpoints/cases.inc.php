@@ -780,3 +780,185 @@ return ['steps' => [
     'tenant-less: 404' => fxe_send($app, 'GET', '/app/_alfakit/global-search', ['search' => 'Tenant']),
 ]];
 PHP);
+
+// ================================================================== MFA challenge, email verification prompt, profile MFA
+
+/*
+ * The MFA challenge page (`/admin/multi-factor-challenge/{method?}`) submits its `verify` and
+ * `resend` form actions to `_alfakit/actions` with a guest token. The pending challenge is the
+ * session key `alfakit.mfa.{panel}` = {user, remember, expires}. startChallenge() stamps
+ * `expires` with now() but getChallengedUser() compares it with time()
+ * (src/Auth/MultiFactor/MultiFactorAuthentication.php:72-87): under the frozen clock the
+ * challenge stamped at login is already "expired", so the cases prepare it by hand with
+ * expires = 4102444800 (2100-01-01). TOTP codes are computed from time() (Totp::timestep()),
+ * so the code sent is replaced by "<Totp::code(secret)>" in the request after the run.
+ */
+$mfa = <<<'PHP'
+config()->set('auth.providers.users.model', FxEndpoints\MfaUser::class);
+fxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\Alfakit\Auth\MultiFactor\App\AppAuthentication::make()->recoverable(), AlfaSix\Alfakit\Auth\MultiFactor\Email\EmailAuthentication::make()]));
+$user = FxEndpoints\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);
+$secret = 'JBSWY3DPEHPK3PXP';
+$user->saveAppAuthenticationSecret($secret);
+$user->saveAppAuthenticationRecoveryCodes([AlfaSix\Alfakit\Auth\MultiFactor\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\Alfakit\Auth\MultiFactor\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);
+app('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);
+PHP;
+$case('internal.actions.execute', 'login with MFA set up: password accepted, 302 to the challenge, session alfakit.mfa.{panel}', <<<PHP
+config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);
+fxe_panel(fn (\$p) => \$p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable()]));
+\$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);
+\$user->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+\$token = fxe_token(\$app, '/admin/login');
+return fxe_send(\$app, 'POST', '/admin/_alfakit/actions', ['token' => \$token, 'action' => 'authenticate', 'data' => ['email' => 'mia@example.com', 'password' => 'password', 'remember' => true]], FXE_INERTIA);
+PHP);
+$case('internal.actions.execute', 'MFA challenge (app): right code → signed in, challenge cleared, 302 intended', $mfa.<<<'PHP'
+
+$token = fxe_token($app, '/admin/multi-factor-challenge');
+$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => AlfaSix\Alfakit\Auth\MultiFactor\App\Totp::code($secret)]], FXE_INERTIA);
+$out['request']['body']['data']['code'] = '<Totp::code(JBSWY3DPEHPK3PXP) at time()>';
+$out['response']['signedIn'] = alfakit()->getPanel('admin')->auth()->id();
+return $out;
+PHP);
+$case('internal.actions.execute', 'MFA challenge (app): wrong code → errors.code', $mfa.<<<'PHP'
+
+$token = fxe_token($app, '/admin/multi-factor-challenge');
+return ['steps' => [
+    'Inertia' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_INERTIA),
+    'JSON' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON),
+]];
+PHP);
+$case('internal.actions.execute', 'MFA challenge: sixth wrong code is throttled (5 per 300 s)', $mfa.<<<'PHP'
+
+$token = fxe_token($app, '/admin/multi-factor-challenge');
+for ($i = 0; $i < 5; $i++) {
+    fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON);
+}
+return fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON);
+PHP);
+$case('internal.actions.execute', 'MFA challenge (recovery code, /multi-factor-challenge/recovery): code used up', $mfa.<<<'PHP'
+
+$token = fxe_token($app, '/admin/multi-factor-challenge/recovery');
+$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => 'ABCD-EFGH']], FXE_INERTIA);
+$out['response']['remainingRecoveryCodes'] = count($user->fresh()->getAppAuthenticationRecoveryCodes() ?? []);
+return $out;
+PHP);
+$case('internal.actions.execute', 'MFA challenge: no pending challenge → errors.code expired', <<<'PHP'
+config()->set('auth.providers.users.model', FxEndpoints\MfaUser::class);
+fxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\Alfakit\Auth\MultiFactor\App\AppAuthentication::make()]));
+$token = fxe_mint(AlfaSix\Alfakit\Auth\Pages\MultiFactorChallenge::class, ['user' => null]);
+return fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '123456']], FXE_JSON);
+PHP);
+$case('internal.actions.execute', 'MFA challenge (email, /multi-factor-challenge/email): code, wrong code, resend throttled and sent', $mfa.<<<'PHP'
+
+Illuminate\Support\Facades\Notification::fake();
+$user->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null, 'has_email_authentication' => true])->save();
+$token = fxe_token($app, '/admin/multi-factor-challenge/email'); // the page GET emails a code (beforeChallenge)
+$known = fn () => app('session.store')->put('alfakit.mfa.admin-email-code', ['user' => $user->getKey(), 'hash' => AlfaSix\Alfakit\Auth\MultiFactor\MultiFactorAuthentication::hashRecoveryCode('123456'), 'expires' => 4102444800]);
+$mask = function (array $step): array {
+    if (isset($step['response']['session']['alfakit']['mfa']['admin-email-code']['hash'])) {
+        $step['response']['session']['alfakit']['mfa']['admin-email-code']['hash'] = '<hmac-sha256(app.key, random 6-digit code)>';
+        $step['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] = '<now()+10 min>';
+    }
+    return $step;
+};
+$known();
+$steps = [];
+$steps['resend within 60 s of the page GET: warning notification'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA));
+app('session.store')->forget('inertia');
+Illuminate\Support\Facades\RateLimiter::clear('alfakit-mfa-email|'.$user->getKey());
+$steps['resend: success notification, new code in session'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA));
+$steps['resend: success notification, new code in session']['response']['mailed'] = Illuminate\Support\Facades\Notification::sent($user, AlfaSix\Alfakit\Auth\MultiFactor\Email\Notifications\VerifyEmailAuthentication::class)->count();
+app('session.store')->forget('inertia');
+$known();
+$steps['wrong code'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '654321']], FXE_JSON));
+$steps['right code (123456, prepared in session)'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '123456']], FXE_INERTIA));
+return ['steps' => $steps];
+PHP);
+
+$case('internal.actions.execute', 'email verification prompt: resend (notification; 2 per minute)', <<<'PHP'
+Illuminate\Support\Facades\Notification::fake();
+config()->set('auth.providers.users.model', FxEndpoints\VerifiableUser::class);
+fxe_panel(fn ($p) => $p->emailVerification());
+$user = FxEndpoints\VerifiableUser::query()->create(['name' => 'V', 'email' => 'v@example.com', 'password' => 'password']);
+$app->actingAs($user);
+$token = fxe_token($app, '/admin/email-verification/prompt');
+$steps = [];
+foreach ([1, 2, 3] as $i) {
+    $steps["resend {$i}"] = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA);
+    app('session.store')->forget('inertia');
+}
+$steps['resend 3']['response']['mailsSent'] = Illuminate\Support\Facades\Notification::sent($user, Illuminate\Auth\Notifications\VerifyEmail::class)->count();
+return ['steps' => $steps];
+PHP);
+
+/*
+ * Profile page MFA management: the Section header actions of the profile infolist are field
+ * actions (`component: field:infolist::section-0` app, `section-1` email). They answer JSON.
+ * The app set-up secret is pending in session `alfakit.mfa.{panel}-app-setup`; it is prepared
+ * by hand so the QR code and the code are deterministic.
+ */
+$profileMfa = <<<'PHP'
+Illuminate\Support\Facades\Notification::fake();
+config()->set('auth.providers.users.model', FxEndpoints\MfaUser::class);
+fxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\Alfakit\Auth\MultiFactor\App\AppAuthentication::make()->recoverable()->recoveryCodeCount(2), AlfaSix\Alfakit\Auth\MultiFactor\Email\EmailAuthentication::make()]));
+$user = FxEndpoints\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);
+$app->actingAs($user);
+$secret = 'JBSWY3DPEHPK3PXP';
+app('session.store')->put('alfakit.mfa.admin-app-setup', $secret);
+$token = fxe_token($app, '/admin/profile');
+PHP;
+$case('internal.actions.execute', 'profile: set up app authentication (modal, wrong code, right code → recovery codes flashed)', $profileMfa.<<<'PHP'
+
+$field = ['token' => $token, 'component' => 'field:infolist::section-0', 'action' => 'setUpAppAuthentication', 'state' => []];
+$steps = [];
+$steps['modal (QR code of the pending secret)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions/modal', $field);
+$steps['wrong code: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'data' => ['code' => '000000']]);
+$right = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'data' => ['code' => AlfaSix\Alfakit\Auth\MultiFactor\App\Totp::code($secret)]]);
+$right['request']['body']['data']['code'] = '<Totp::code(JBSWY3DPEHPK3PXP) at time()>';
+if (isset($right['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {
+    $right['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];
+}
+$right['response']['secretSaved'] = $user->fresh()->getAppAuthenticationSecret() === $secret;
+$steps['right code'] = $right;
+return ['steps' => $steps];
+PHP);
+$case('internal.actions.execute', 'profile: remove app authentication / regenerate recovery codes (current password)', $profileMfa.<<<'PHP'
+
+$user->saveAppAuthenticationSecret($secret);
+$user->saveAppAuthenticationRecoveryCodes([AlfaSix\Alfakit\Auth\MultiFactor\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh')]);
+$token = fxe_token($app, '/admin/profile');
+$field = ['token' => $token, 'component' => 'field:infolist::section-0', 'state' => []];
+$steps = [];
+$steps['regenerate, wrong password: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'regenerateAppAuthenticationRecoveryCodes', 'data' => ['current_password' => 'nope']]);
+$steps['regenerate'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'regenerateAppAuthenticationRecoveryCodes', 'data' => ['current_password' => 'password']]);
+if (isset($steps['regenerate']['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {
+    $steps['regenerate']['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];
+}
+$steps['remove'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'removeAppAuthentication', 'data' => ['current_password' => 'password']]);
+$steps['remove']['response']['secret'] = $user->fresh()->getAppAuthenticationSecret();
+foreach ($steps as $k => $s) {
+    if (isset($s['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {
+        $steps[$k]['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];
+    }
+}
+return ['steps' => $steps];
+PHP);
+$case('internal.actions.execute', 'profile: set up and remove email authentication', $profileMfa.<<<'PHP'
+
+$field = ['token' => $token, 'component' => 'field:infolist::section-1', 'state' => []];
+$steps = [];
+$steps['modal (opening it emails a code)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions/modal', [...$field, 'action' => 'setUpEmailAuthentication']);
+app('session.store')->put('alfakit.mfa.admin-email-code', ['user' => $user->getKey(), 'hash' => AlfaSix\Alfakit\Auth\MultiFactor\MultiFactorAuthentication::hashRecoveryCode('123456'), 'expires' => 4102444800]);
+$steps['wrong code: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'setUpEmailAuthentication', 'data' => ['code' => '000000']]);
+$steps['right code (123456, prepared in session)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'setUpEmailAuthentication', 'data' => ['code' => '123456']]);
+$steps['right code (123456, prepared in session)']['response']['enabled'] = $user->fresh()->hasEmailAuthentication();
+$token = fxe_token($app, '/admin/profile');
+$steps['remove'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:infolist::section-1', 'state' => [], 'action' => 'removeEmailAuthentication', 'data' => ['current_password' => 'password']]);
+$steps['remove']['response']['enabled'] = $user->fresh()->hasEmailAuthentication();
+foreach ($steps as $k => $s) {
+    if (isset($s['response']['session']['alfakit']['mfa']['admin-email-code']['hash']) && $s['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] !== 4102444800) {
+        $steps[$k]['response']['session']['alfakit']['mfa']['admin-email-code']['hash'] = '<hmac-sha256(app.key, random 6-digit code)>';
+        $steps[$k]['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] = '<now()+10 min>';
+    }
+}
+return ['steps' => $steps];
+PHP);

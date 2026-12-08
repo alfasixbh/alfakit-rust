@@ -19,7 +19,7 @@
         "function execute(Request $request): Response|Responsable  // Http/Controllers/ActionController.php:74",
         "function modal(Request $request): JsonResponse  // Http/Controllers/ActionController.php:36"
     ],
-    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug')->suffixAction(\n                    Action::make('generate')->icon('wand')->action(function (Set $set, \\AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Get $get): void {\n                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());\n                        Notification::make()->title('Slug generated')->send();\n                    }),\n                ),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function teams(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\n        {\n            return $this->belongsToMany(\\Fx\\Team::class, 'team_user', 'user_id', 'team_id');\n        }\n\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('rating')->integer()->rules(['nullable', 'integer'])->examples(['1', '2']),\n            ];\n        }\n\n        public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n        {\n            return new Post;\n        }\n    }\n\n    class PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'), \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title')];\n        }\n    }\n\n    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */\n    class TeamPost extends Post\n    {\n        public function team(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\n        {\n            return $this->belongsTo(\\Fx\\Team::class, 'team_id');\n        }\n    }\n\n    class TeamPostResource extends Resource\n    {\n        protected static ?string $model = TeamPost::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $slug = 'posts';\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('title')]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];\n        }\n    }\n\n    class ListTeamPosts extends ListRecords\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class EditTeamPost extends EditRecord\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        $GLOBALS['fxe_referer'] = null;\n\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */\n    function fxe_current(string $id = 'admin'): void\n    {\n        alfakit()->setCurrentPanel(alfakit()->getPanel($id));\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        // back() of the next request returns here, as in a browser.\n        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        if ($response->baseResponse instanceof Symfony\\Component\\HttpFoundation\\BinaryFileResponse) {\n            ob_start();\n            $response->baseResponse->sendContent();\n            $capture['body'] = ob_get_clean();\n        }\n        // A redirect's body is Symfony's \"Redirecting to\" page: not part of the contract.\n        if ($capture['status'] >= 300 && $capture['status'] < 400) {\n            unset($capture['body']);\n        }\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {\n                continue;\n            }\n            if ($key === 'alfakit' && is_array($value)) {\n                unset($value['password_hash']);\n                if ($value === []) {\n                    continue;\n                }\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            if (in_array($cookie->getName(), ['XSRF-TOKEN', 'laravel_session'], true)) {\n                continue;\n            }\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
+    "setup": "<?php\n\n/*\n * Throwaway pages and resources for the endpoint fixtures (namespace FxEndpoints), on the\n * Fx models of ../_php/server-lib.php. Its source is embedded in every fixture as \"setup\".\n * Cases configure them through the public static properties.\n */\n\nnamespace FxEndpoints {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Notifications\\Notification;\n    use AlfaSix\\Alfakit\\Pages\\Attributes\\Expose;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Set;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextInputColumn;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\ToggleColumn;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use Closure;\n    use Fx\\Category;\n    use Fx\\Post;\n\n    enum Priority: string\n    {\n        case Low = 'low';\n        case High = 'high';\n    }\n\n    /** A custom page: header actions set per case, a reactive form, a wizard, exposed methods. */\n    class ToolsPage extends Page\n    {\n        protected static ?string $slug = 'tools';\n\n        protected static ?string $navigationLabel = 'Tools';\n\n        /** @var (Closure(): array<Action>)|null */\n        public static ?Closure $actions = null;\n\n        public static bool $allowed = true;\n\n        public static function canAccess(): bool\n        {\n            return static::$allowed;\n        }\n\n        protected function getHeaderActions(): array\n        {\n            return static::$actions === null ? [] : (static::$actions)();\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->live()\n                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', str($state ?? '')->slug()->toString())),\n                TextInput::make('slug')->suffixAction(\n                    Action::make('generate')->icon('wand')->action(function (Set $set, \\AlfaSix\\Alfakit\\Schemas\\Components\\Utilities\\Get $get): void {\n                        $set('slug', str((string) $get('title'))->slug()->append('-1')->toString());\n                        Notification::make()->title('Slug generated')->send();\n                    }),\n                ),\n                Select::make('category_id')->label('Category')->searchable()\n                    ->getSearchResultsUsing(fn (string $search): array => Category::query()->where('name', 'like', \"%{$search}%\")->orderBy('id')->pluck('name', 'id')->all())\n                    ->getOptionLabelUsing(fn ($value): ?string => Category::query()->find($value)?->name),\n                Section::make('Later')->key('later')->deferLoading()->schema([TextInput::make('notes')]),\n            ]);\n        }\n\n        public function wizardForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Wizard::make([\n                    Step::make('Account')->key('account')->schema([TextInput::make('email')->email()->required()]),\n                    Step::make('Profile')->key('profile')->schema([TextInput::make('name')->required()]),\n                ]),\n            ]);\n        }\n\n        #[Expose]\n        public function rename(int $post, string $title): array\n        {\n            $record = Post::query()->findOrFail($post);\n            $record->update(['title' => $title]);\n            Notification::make()->success()->title('Renamed')->send();\n            $this->reloadProps('posts');\n\n            return ['id' => $record->getKey(), 'title' => $record->title];\n        }\n\n        #[Expose(rules: ['name' => 'required|string|min:3', 'priority' => 'nullable|in:low,high'])]\n        public function create(string $name, ?Priority $priority = null): array\n        {\n            return ['name' => $name, 'priority' => $priority?->value];\n        }\n\n        #[Expose(rateLimit: 1)]\n        public function ping(): string\n        {\n            return 'pong';\n        }\n\n        #[Expose(authorize: 'never-allowed')]\n        public function purge(): bool\n        {\n            return true;\n        }\n\n        #[Expose]\n        public function leave(): \\Illuminate\\Http\\RedirectResponse\n        {\n            return redirect()->to('/admin/posts');\n        }\n\n        #[Expose]\n        public function stop(): void\n        {\n            Notification::make()->title('Halted')->warning()->send();\n\n            throw new \\AlfaSix\\Alfakit\\Actions\\Exceptions\\Halt;\n        }\n\n        public function secret(): string\n        {\n            return 'never';\n        }\n    }\n\n    class StatsA extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 1;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Posts', 1)];\n        }\n    }\n\n    class StatsB extends StatsOverviewWidget\n    {\n        protected static bool $isLazy = false;\n\n        protected static ?int $sort = 2;\n\n        protected function getStats(): array\n        {\n            return [Stat::make('Tags', 2)];\n        }\n    }\n\n    class Dashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n    {\n        public function getWidgets(): array\n        {\n            return [StatsA::class, StatsB::class];\n        }\n    }\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $navigationIcon = 'file-text';\n\n        /** @var (Closure(Table): Table)|null */\n        public static ?Closure $tweakTable = null;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextInput::make('title')->required()->maxLength(100),\n                TextInput::make('body'),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            $table = $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    ToggleColumn::make('is_published'),\n                    TextInputColumn::make('rating'),\n                ])\n                ->recordActions([EditAction::make(), DeleteAction::make()])\n                ->bulkActions([DeleteBulkAction::make()]);\n\n            return static::$tweakTable !== null ? (static::$tweakTable)($table) : $table;\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'edit' => EditPost::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    /** A tenancy user: members of teams (team_user). */\n    class TenantUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Contracts\\HasTenants\n    {\n        public function teams(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\n        {\n            return $this->belongsToMany(\\Fx\\Team::class, 'team_user', 'user_id', 'team_id');\n        }\n\n        public function getTenants(\\AlfaSix\\Alfakit\\Panel $panel): array\n        {\n            return $this->teams()->orderBy('id')->get()->all();\n        }\n\n        public function canAccessTenant(\\Illuminate\\Database\\Eloquent\\Model $tenant): bool\n        {\n            return $this->teams()->whereKey($tenant->getKey())->exists();\n        }\n    }\n\n    /** A user with app (TOTP + recovery codes) and email second factors. */\n    class MfaUser extends \\Fx\\User implements \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Contracts\\HasAppAuthentication, \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Contracts\\HasAppAuthenticationRecovery, \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\Contracts\\HasEmailAuthentication\n    {\n        use \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithAppAuthentication;\n        use \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithAppAuthenticationRecovery;\n        use \\AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithEmailAuthentication;\n    }\n\n    /** A user that must verify their email address. */\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class RegisterTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\RegisterTenant\n    {\n        public static function getLabel(): string\n        {\n            return 'Create team';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required(), TextInput::make('slug')->required()]);\n        }\n\n        protected function handleRegistration(array $data): \\Illuminate\\Database\\Eloquent\\Model\n        {\n            return \\Fx\\Team::query()->create($data);\n        }\n    }\n\n    class EditTeam extends \\AlfaSix\\Alfakit\\Tenancy\\Pages\\EditTenantProfile\n    {\n        public static function getLabel(): string\n        {\n            return 'Team settings';\n        }\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n    }\n\n    class PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n                \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('rating')->integer()->rules(['nullable', 'integer'])->examples(['1', '2']),\n            ];\n        }\n\n        public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n        {\n            return new Post;\n        }\n    }\n\n    class PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n    {\n        protected static ?string $model = Post::class;\n\n        public static function getColumns(): array\n        {\n            return [\\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'), \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title')];\n        }\n    }\n\n    /** Posts of a team, for the tenancy panel (fx_posts gets a team_id column in those cases). */\n    class TeamPost extends Post\n    {\n        public function team(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\n        {\n            return $this->belongsTo(\\Fx\\Team::class, 'team_id');\n        }\n    }\n\n    class TeamPostResource extends Resource\n    {\n        protected static ?string $model = TeamPost::class;\n\n        protected static ?string $recordTitleAttribute = 'title';\n\n        protected static ?string $slug = 'posts';\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('title')]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ListTeamPosts::route('/'), 'edit' => EditTeamPost::route('/{record}/edit')];\n        }\n    }\n\n    class ListTeamPosts extends ListRecords\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class EditTeamPost extends EditRecord\n    {\n        protected static string $resource = TeamPostResource::class;\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n}\n\nnamespace {\n    use AlfaSix\\Alfakit\\Panel;\n\n    /** Request headers the renderers send: JSON endpoints (core http.ts) and Inertia visits (router.post). */\n    const FXE_JSON = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];\n    const FXE_INERTIA = ['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'];\n\n    /** The `admin` panel every case starts from; $extra adds options. */\n    function fxe_panel(?Closure $extra = null, string $id = 'admin', bool $default = true): Panel\n    {\n        $GLOBALS['fxe_referer'] = null;\n\n        return fx_panel($id, static function (Panel $panel) use ($extra): Panel {\n            $panel->login()->registration()->passwordReset()->profile()\n                ->resources([FxEndpoints\\PostResource::class])\n                ->pages([FxEndpoints\\Dashboard::class, FxEndpoints\\ToolsPage::class])\n                ->databaseNotifications();\n\n            return $extra !== null ? $extra($panel) : $panel;\n        }, $default);\n    }\n\n    /** Make $id the current panel outside a request (what SetUpPanel does per request), for code that mints tokens. */\n    function fxe_current(string $id = 'admin'): void\n    {\n        alfakit()->setCurrentPanel(alfakit()->getPanel($id));\n    }\n\n    /** The context token a page sends with its props (`props.page.token`). */\n    function fxe_token(FixtureApp $app, string $url): string\n    {\n        $response = $app->fxRequest('GET', $url);\n        // back() of the next request returns here, as in a browser.\n        $GLOBALS['fxe_referer'] = 'http://localhost'.$url;\n        $token = $response->json('props.page.token');\n        if (! is_string($token)) {\n            throw new RuntimeException(\"No token on {$url} (status {$response->status()}): \".substr((string) $response->getContent(), 0, 500));\n        }\n\n        return $token;\n    }\n\n    /** A SchemaContext token minted by hand. */\n    function fxe_mint(string $page, array $overrides = []): string\n    {\n        $c = [\n            'panel' => 'admin', 'page' => $page, 'parameters' => [], 'component' => null,\n            'user' => auth()->id() === null ? null : (string) auth()->id(), 'issued_at' => now()->getTimestamp(),\n            ...$overrides,\n        ];\n\n        return Illuminate\\Support\\Facades\\Crypt::encryptString(json_encode($c, JSON_THROW_ON_ERROR));\n    }\n\n    /**\n     * Send a request and capture it. JSON bodies go as application/json (core http.ts);\n     * with $files the body is multipart; GET bodies become the query string.\n     *\n     * @return array{request: array<string, mixed>, response: array<string, mixed>}\n     */\n    function fxe_send(FixtureApp $app, string $method, string $url, array $body = [], array $headers = FXE_JSON, array $files = []): array\n    {\n        $method = strtoupper($method);\n        $server = [];\n        foreach ($headers as $name => $value) {\n            $key = strtoupper(str_replace('-', '_', $name));\n            $server[in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true) ? $key : 'HTTP_'.$key] = $value;\n        }\n        $server['HTTP_REFERER'] ??= $GLOBALS['fxe_referer'] ?? 'http://localhost/admin';\n        if ($method === 'GET' && $body !== []) {\n            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($body);\n            $response = $app->call('GET', $url, [], [], [], $server);\n        } elseif ($files !== []) {\n            $response = $app->call($method, $url, $body, [], $files, $server);\n        } else {\n            $server['CONTENT_TYPE'] = 'application/json';\n            $response = $app->call($method, $url, [], [], [], $server, json_encode($body, JSON_THROW_ON_ERROR));\n        }\n        $capture = fx_capture($response);\n        if ($response->baseResponse instanceof Symfony\\Component\\HttpFoundation\\BinaryFileResponse) {\n            ob_start();\n            $response->baseResponse->sendContent();\n            $capture['body'] = ob_get_clean();\n        }\n        // A redirect's body is Symfony's \"Redirecting to\" page: not part of the contract.\n        if ($capture['status'] >= 300 && $capture['status'] < 400) {\n            unset($capture['body']);\n        }\n        $session = [];\n        foreach (app('session.store')->all() as $key => $value) {\n            // Laravel's own keys; AuthenticateSession's password hashes (bcrypt, random salt).\n            if (in_array($key, ['_token', '_previous', '_flash'], true) || str_starts_with($key, 'password_hash_') || array_key_exists($key, (array) ($capture['flash'] ?? []))) {\n                continue;\n            }\n            if ($key === 'alfakit' && is_array($value)) {\n                unset($value['password_hash']);\n                if ($value === []) {\n                    continue;\n                }\n            }\n            $session[$key] = $value;\n        }\n        if ($session !== []) {\n            $capture['session'] = $session;\n        }\n        $cookies = [];\n        foreach ($response->baseResponse->headers->getCookies() as $cookie) {\n            if (in_array($cookie->getName(), ['XSRF-TOKEN', 'laravel_session'], true)) {\n                continue;\n            }\n            $cookies[$cookie->getName()] = ['value' => $cookie->getValue(), 'expires' => $cookie->getExpiresTime(), 'path' => $cookie->getPath(), 'httpOnly' => $cookie->isHttpOnly()];\n        }\n        if ($cookies !== []) {\n            $capture['cookies'] = $cookies;\n        }\n\n        return [\n            'request' => array_filter(['method' => $method, 'url' => $url, 'headers' => $headers, 'body' => $method === 'GET' ? null : ($files !== [] ? [...$body, ...array_map(static fn ($f) => '<file '.$f->getClientOriginalName().' '.$f->getSize().' bytes>', $files)] : $body)], static fn ($v) => $v !== null),\n            'response' => $capture,\n        ];\n    }\n\n    function fxe_post(int $id = 1, array $attributes = []): Fx\\Post\n    {\n        return Fx\\Post::query()->create(['title' => \"Post {$id}\", 'slug' => \"post-{$id}\", 'rating' => $id, ...$attributes]);\n    }\n}\n",
     "cases": [
         {
             "name": "header action, Inertia visit: 302 back, flash alfakitAction success",
@@ -2708,6 +2708,2058 @@
                     "payload": {
                         "panel": "admin",
                         "page": "FxEndpoints\\ToolsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "login with MFA set up: password accepted, 302 to the challenge, session alfakit.mfa.{panel}",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$user->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');\n$token = fxe_token($app, '/admin/login');\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'authenticate', 'data' => ['email' => 'mia@example.com', 'password' => 'password', 'remember' => true]], FXE_INERTIA);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "authenticate",
+                    "data": {
+                        "email": "mia@example.com",
+                        "password": "password",
+                        "remember": true
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin/multi-factor-challenge",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "alfakit": {
+                        "mfa": {
+                            "admin": {
+                                "user": 1,
+                                "remember": true,
+                                "expires": 1767269400
+                            }
+                        }
+                    },
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "authenticate",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\Login",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge (app): right code → signed in, challenge cleared, 302 intended",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable(), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$secret = 'JBSWY3DPEHPK3PXP';\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);\napp('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);\n$token = fxe_token($app, '/admin/multi-factor-challenge');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Totp::code($secret)]], FXE_INERTIA);\n$out['request']['body']['data']['code'] = '<Totp::code(JBSWY3DPEHPK3PXP) at time()>';\n$out['response']['signedIn'] = alfakit()->getPanel('admin')->auth()->id();\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "verify",
+                    "data": {
+                        "code": "<Totp::code(JBSWY3DPEHPK3PXP) at time()>"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "alfakit": {
+                        "mfa": []
+                    },
+                    "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "verify",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "signedIn": 1
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge (app): wrong code → errors.code",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable(), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$secret = 'JBSWY3DPEHPK3PXP';\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);\napp('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);\n$token = fxe_token($app, '/admin/multi-factor-challenge');\nreturn ['steps' => [\n    'Inertia' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_INERTIA),\n    'JSON' => fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON),\n]];",
+            "steps": {
+                "Inertia": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "action": "verify",
+                            "data": {
+                                "code": "000000"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/multi-factor-challenge",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "flash": {
+                            "errors": {
+                                "default": {
+                                    "code": [
+                                        "This code is not valid."
+                                    ]
+                                }
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin": {
+                                        "user": 1,
+                                        "remember": false,
+                                        "expires": "<time()>"
+                                    }
+                                }
+                            },
+                            "_old_input": {
+                                "token": "<token#2>",
+                                "action": "verify",
+                                "data": {
+                                    "code": "000000"
+                                }
+                            }
+                        }
+                    }
+                },
+                "JSON": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "action": "verify",
+                            "data": {
+                                "code": "000000"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "This code is not valid.",
+                            "errors": {
+                                "code": [
+                                    "This code is not valid."
+                                ]
+                            }
+                        },
+                        "flash": {
+                            "errors": {
+                                "default": {
+                                    "code": [
+                                        "This code is not valid."
+                                    ]
+                                }
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin": {
+                                        "user": 1,
+                                        "remember": false,
+                                        "expires": "<time()>"
+                                    }
+                                }
+                            },
+                            "_old_input": {
+                                "token": "<token#4>",
+                                "action": "verify",
+                                "data": {
+                                    "code": "000000"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "Inertia.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "Inertia.response.session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "JSON.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#4>": {
+                    "path": "JSON.response.session._old_input.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge: sixth wrong code is throttled (5 per 300 s)",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable(), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$secret = 'JBSWY3DPEHPK3PXP';\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);\napp('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);\n$token = fxe_token($app, '/admin/multi-factor-challenge');\nfor ($i = 0; $i < 5; $i++) {\n    fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON);\n}\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '000000']], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "verify",
+                    "data": {
+                        "code": "000000"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "Too many attempts. Please try again in 300 seconds.",
+                    "errors": {
+                        "code": [
+                            "Too many attempts. Please try again in 300 seconds."
+                        ]
+                    }
+                },
+                "session": {
+                    "alfakit": {
+                        "mfa": {
+                            "admin": {
+                                "user": 1,
+                                "remember": false,
+                                "expires": "<time()>"
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge (recovery code, /multi-factor-challenge/recovery): code used up",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable(), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$secret = 'JBSWY3DPEHPK3PXP';\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);\napp('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);\n$token = fxe_token($app, '/admin/multi-factor-challenge/recovery');\n$out = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => 'ABCD-EFGH']], FXE_INERTIA);\n$out['response']['remainingRecoveryCodes'] = count($user->fresh()->getAppAuthenticationRecoveryCodes() ?? []);\nreturn $out;",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "X-Inertia-Version": "",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "text/html, application/xhtml+xml"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "verify",
+                    "data": {
+                        "code": "ABCD-EFGH"
+                    }
+                }
+            },
+            "response": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/admin",
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "session": {
+                    "alfakit": {
+                        "mfa": []
+                    },
+                    "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+                    "inertia": {
+                        "flash_data": {
+                            "alfakitAction": {
+                                "name": "verify",
+                                "status": "success",
+                                "closeModal": true
+                            }
+                        }
+                    }
+                },
+                "remainingRecoveryCodes": 1
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": {
+                            "method": "recovery"
+                        },
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge: no pending challenge → errors.code expired",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()]));\n$token = fxe_mint(AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge::class, ['user' => null]);\nreturn fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '123456']], FXE_JSON);",
+            "request": {
+                "method": "POST",
+                "url": "/admin/_alfakit/actions",
+                "headers": {
+                    "Accept": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "verify",
+                    "data": {
+                        "code": "123456"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Content-Language": "en",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "message": "Your sign-in has expired. Sign in again.",
+                    "errors": {
+                        "code": [
+                            "Your sign-in has expired. Sign in again."
+                        ]
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": [],
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "MFA challenge (email, /multi-factor-challenge/email): code, wrong code, resend throttled and sent",
+            "php": "config()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable(), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$secret = 'JBSWY3DPEHPK3PXP';\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh'), AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('ijkl-mnop')]);\napp('session.store')->put('alfakit.mfa.admin', ['user' => $user->getKey(), 'remember' => false, 'expires' => 4102444800]);\nIlluminate\\Support\\Facades\\Notification::fake();\n$user->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null, 'has_email_authentication' => true])->save();\n$token = fxe_token($app, '/admin/multi-factor-challenge/email'); // the page GET emails a code (beforeChallenge)\n$known = fn () => app('session.store')->put('alfakit.mfa.admin-email-code', ['user' => $user->getKey(), 'hash' => AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('123456'), 'expires' => 4102444800]);\n$mask = function (array $step): array {\n    if (isset($step['response']['session']['alfakit']['mfa']['admin-email-code']['hash'])) {\n        $step['response']['session']['alfakit']['mfa']['admin-email-code']['hash'] = '<hmac-sha256(app.key, random 6-digit code)>';\n        $step['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] = '<now()+10 min>';\n    }\n    return $step;\n};\n$known();\n$steps = [];\n$steps['resend within 60 s of the page GET: warning notification'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA));\napp('session.store')->forget('inertia');\nIlluminate\\Support\\Facades\\RateLimiter::clear('alfakit-mfa-email|'.$user->getKey());\n$steps['resend: success notification, new code in session'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA));\n$steps['resend: success notification, new code in session']['response']['mailed'] = Illuminate\\Support\\Facades\\Notification::sent($user, AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\Notifications\\VerifyEmailAuthentication::class)->count();\napp('session.store')->forget('inertia');\n$known();\n$steps['wrong code'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '654321']], FXE_JSON));\n$steps['right code (123456, prepared in session)'] = $mask(fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'verify', 'data' => ['code' => '123456']], FXE_INERTIA));\nreturn ['steps' => $steps];",
+            "steps": {
+                "resend within 60 s of the page GET: warning notification": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "action": "resend"
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/multi-factor-challenge/email",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin": {
+                                        "user": 1,
+                                        "remember": false,
+                                        "expires": "<time()>"
+                                    },
+                                    "admin-email-code": {
+                                        "user": 1,
+                                        "hash": "<hmac-sha256(app.key, random 6-digit code)>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            },
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitNotifications": [
+                                        {
+                                            "id": "00000000-0000-4000-8000-000000000002",
+                                            "title": "Please wait a minute before requesting another code.",
+                                            "status": "warning",
+                                            "icon": "triangle-alert",
+                                            "iconColor": "warning",
+                                            "duration": 6000,
+                                            "format": "alfakit"
+                                        }
+                                    ],
+                                    "alfakitAction": {
+                                        "name": "resend",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "resend: success notification, new code in session": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "action": "resend"
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/multi-factor-challenge/email",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin": {
+                                        "user": 1,
+                                        "remember": false,
+                                        "expires": "<time()>"
+                                    },
+                                    "admin-email-code": {
+                                        "user": 1,
+                                        "hash": "<hmac-sha256(app.key, random 6-digit code)>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            },
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitNotifications": [
+                                        {
+                                            "id": "00000000-0000-4000-8000-000000000004",
+                                            "title": "A new code has been sent.",
+                                            "status": "success",
+                                            "icon": "circle-check",
+                                            "iconColor": "success",
+                                            "duration": 6000,
+                                            "format": "alfakit"
+                                        }
+                                    ],
+                                    "alfakitAction": {
+                                        "name": "resend",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        },
+                        "mailed": 2
+                    }
+                },
+                "wrong code": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "action": "verify",
+                            "data": {
+                                "code": "654321"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "This code is not valid.",
+                            "errors": {
+                                "code": [
+                                    "This code is not valid."
+                                ]
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin": {
+                                        "user": 1,
+                                        "remember": false,
+                                        "expires": "<time()>"
+                                    },
+                                    "admin-email-code": {
+                                        "user": 1,
+                                        "hash": "<hmac-sha256(app.key, random 6-digit code)>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "right code (123456, prepared in session)": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#4>",
+                            "action": "verify",
+                            "data": {
+                                "code": "123456"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": []
+                            },
+                            "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitAction": {
+                                        "name": "verify",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "resend within 60 s of the page GET: warning notification.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": {
+                            "method": "email"
+                        },
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "resend: success notification, new code in session.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": {
+                            "method": "email"
+                        },
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "wrong code.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": {
+                            "method": "email"
+                        },
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#4>": {
+                    "path": "right code (123456, prepared in session).request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\MultiFactorChallenge",
+                        "parameters": {
+                            "method": "email"
+                        },
+                        "component": null,
+                        "user": null,
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "email verification prompt: resend (notification; 2 per minute)",
+            "php": "Illuminate\\Support\\Facades\\Notification::fake();\nconfig()->set('auth.providers.users.model', FxEndpoints\\VerifiableUser::class);\nfxe_panel(fn ($p) => $p->emailVerification());\n$user = FxEndpoints\\VerifiableUser::query()->create(['name' => 'V', 'email' => 'v@example.com', 'password' => 'password']);\n$app->actingAs($user);\n$token = fxe_token($app, '/admin/email-verification/prompt');\n$steps = [];\nforeach ([1, 2, 3] as $i) {\n    $steps[\"resend {$i}\"] = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'action' => 'resend'], FXE_INERTIA);\n    app('session.store')->forget('inertia');\n}\n$steps['resend 3']['response']['mailsSent'] = Illuminate\\Support\\Facades\\Notification::sent($user, Illuminate\\Auth\\Notifications\\VerifyEmail::class)->count();\nreturn ['steps' => $steps];",
+            "steps": {
+                "resend 1": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "action": "resend"
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/email-verification/prompt",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitNotifications": [
+                                        {
+                                            "id": "00000000-0000-4000-8000-000000000002",
+                                            "title": "A new verification link has been sent.",
+                                            "status": "success",
+                                            "icon": "circle-check",
+                                            "iconColor": "success",
+                                            "duration": 6000,
+                                            "format": "alfakit"
+                                        }
+                                    ],
+                                    "alfakitAction": {
+                                        "name": "resend",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "resend 2": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "action": "resend"
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/email-verification/prompt",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitNotifications": [
+                                        {
+                                            "id": "00000000-0000-4000-8000-000000000004",
+                                            "title": "A new verification link has been sent.",
+                                            "status": "success",
+                                            "icon": "circle-check",
+                                            "iconColor": "success",
+                                            "duration": 6000,
+                                            "format": "alfakit"
+                                        }
+                                    ],
+                                    "alfakitAction": {
+                                        "name": "resend",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "resend 3": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "X-Inertia": "true",
+                            "X-Inertia-Version": "",
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "text/html, application/xhtml+xml"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "action": "resend"
+                        }
+                    },
+                    "response": {
+                        "status": 302,
+                        "headers": {
+                            "Location": "http://localhost/admin/email-verification/prompt",
+                            "Content-Type": "text/html; charset=utf-8",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "session": {
+                            "inertia": {
+                                "flash_data": {
+                                    "alfakitNotifications": [
+                                        {
+                                            "id": "00000000-0000-4000-8000-000000000005",
+                                            "title": "A new verification link has been sent.",
+                                            "status": "success",
+                                            "icon": "circle-check",
+                                            "iconColor": "success",
+                                            "duration": 6000,
+                                            "format": "alfakit"
+                                        }
+                                    ],
+                                    "alfakitAction": {
+                                        "name": "resend",
+                                        "status": "success",
+                                        "closeModal": true
+                                    }
+                                }
+                            }
+                        },
+                        "mailsSent": 2
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "resend 1.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EmailVerificationPrompt",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "resend 2.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EmailVerificationPrompt",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "resend 3.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EmailVerificationPrompt",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "profile: set up app authentication (modal, wrong code, right code → recovery codes flashed)",
+            "php": "Illuminate\\Support\\Facades\\Notification::fake();\nconfig()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable()->recoveryCodeCount(2), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$app->actingAs($user);\n$secret = 'JBSWY3DPEHPK3PXP';\napp('session.store')->put('alfakit.mfa.admin-app-setup', $secret);\n$token = fxe_token($app, '/admin/profile');\n$field = ['token' => $token, 'component' => 'field:infolist::section-0', 'action' => 'setUpAppAuthentication', 'state' => []];\n$steps = [];\n$steps['modal (QR code of the pending secret)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions/modal', $field);\n$steps['wrong code: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'data' => ['code' => '000000']]);\n$right = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'data' => ['code' => AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Totp::code($secret)]]);\n$right['request']['body']['data']['code'] = '<Totp::code(JBSWY3DPEHPK3PXP) at time()>';\nif (isset($right['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {\n    $right['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];\n}\n$right['response']['secretSaved'] = $user->fresh()->getAppAuthenticationSecret() === $secret;\n$steps['right code'] = $right;\nreturn ['steps' => $steps];",
+            "steps": {
+                "modal (QR code of the pending secret)": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions/modal",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "component": "field:infolist::section-0",
+                            "action": "setUpAppAuthentication",
+                            "state": []
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "name": "setUpAppAuthentication",
+                            "heading": "Set up an authenticator app",
+                            "description": "Scan the QR code with your authenticator app, then enter the code it shows.",
+                            "width": "md",
+                            "autofocus": true,
+                            "closeByClickingAway": true,
+                            "closeByEscaping": true,
+                            "closeButton": true,
+                            "submitLabel": "Confirm",
+                            "cancelLabel": "Cancel",
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Html",
+                                        "key": "html-0",
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "content": "<div style=\"display:flex;flex-direction:column;align-items:center;gap:0.75rem;text-align:center\"><img src=\"data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgZmlsbD0iI2ZmZmZmZiIvPjxnIHRyYW5zZm9ybT0ic2NhbGUoNC40NjUpIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLDEpIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDBMOCAxTDkgMUw5IDNMMTAgM0wxMCAxTDEyIDFMMTIgMkwxMSAyTDExIDRMMTAgNEwxMCA3TDExIDdMMTEgOUwxMCA5TDEwIDEwTDkgMTBMOSAxMUw4IDExTDggOUw3IDlMNyA4TDYgOEw2IDlMNyA5TDcgMTBMNiAxMEw2IDExTDUgMTFMNSAxMkw0IDEyTDQgMTBMNSAxMEw1IDhMMyA4TDMgMTBMMSAxMEwxIDlMMiA5TDIgOEwwIDhMMCAxMEwxIDEwTDEgMTFMMyAxMUwzIDEyTDQgMTJMNCAxNUw1IDE1TDUgMTZMNCAxNkw0IDE3TDMgMTdMMyAxOEw0IDE4TDQgMTdMNyAxN0w3IDE4TDUgMThMNSAxOUw0IDE5TDQgMjBMMyAyMEwzIDIxTDIgMjFMMiAxOUwxIDE5TDEgMjFMMCAyMUwwIDIyTDMgMjJMMyAyMUw0IDIxTDQgMjJMNSAyMkw1IDIzTDQgMjNMNCAyNEwzIDI0TDMgMjVMMSAyNUwxIDI0TDIgMjRMMiAyM0wwIDIzTDAgMjZMMiAyNkwyIDI3TDAgMjdMMCAzM0wyIDMzTDIgMzJMNCAzMkw0IDMzTDcgMzNMNyAzMkw1IDMyTDUgMzFMNyAzMUw3IDMwTDYgMzBMNiAyOUw4IDI5TDggMzBMMTIgMzBMMTIgMzFMMTAgMzFMMTAgMzJMOSAzMkw5IDMxTDggMzFMOCAzNEw5IDM0TDkgMzVMMTAgMzVMMTAgMzRMMTEgMzRMMTEgMzZMOCAzNkw4IDM4TDEwIDM4TDEwIDM5TDggMzlMOCA0MUw5IDQxTDkgNDBMMTAgNDBMMTAgNDFMMTIgNDFMMTIgNDBMMTMgNDBMMTMgMzlMMTQgMzlMMTQgNDBMMTUgNDBMMTUgNDFMMTcgNDFMMTcgMzlMMTYgMzlMMTYgMzhMMTUgMzhMMTUgMzdMMTYgMzdMMTYgMzZMMTcgMzZMMTcgMzhMMTggMzhMMTggMzlMMjIgMzlMMjIgMzhMMjUgMzhMMjUgMzlMMjMgMzlMMjMgNDBMMjIgNDBMMjIgNDFMMjQgNDFMMjQgNDBMMjUgNDBMMjUgNDFMMjYgNDFMMjYgNDBMMjUgNDBMMjUgMzlMMjcgMzlMMjcgNDFMMjggNDFMMjggNDBMMjkgNDBMMjkgMzlMMzAgMzlMMzAgNDBMMzEgNDBMMzEgNDFMMzMgNDFMMzMgNDBMMzEgNDBMMzEgMzlMMzIgMzlMMzIgMzhMMzQgMzhMMzQgMzdMMzUgMzdMMzUgMzhMMzYgMzhMMzYgNDBMMzUgNDBMMzUgMzlMMzQgMzlMMzQgNDBMMzUgNDBMMzUgNDFMMzYgNDFMMzYgNDBMMzcgNDBMMzcgNDFMMzggNDFMMzggNDBMMzkgNDBMMzkgMzlMMzcgMzlMMzcgMzhMNDAgMzhMNDAgNDBMNDEgNDBMNDEgMzZMNDAgMzZMNDAgMzVMMzkgMzVMMzkgMzRMNDAgMzRMNDAgMzNMNDEgMzNMNDEgMzJMNDAgMzJMNDAgMzFMNDEgMzFMNDEgMzBMNDAgMzBMNDAgMzFMMzkgMzFMMzkgMjlMNDAgMjlMNDAgMjdMNDEgMjdMNDEgMjVMMzkgMjVMMzkgMjRMNDAgMjRMNDAgMjNMMzkgMjNMMzkgMjJMNDAgMjJMNDAgMjFMNDEgMjFMNDEgMjBMNDAgMjBMNDAgMTlMNDEgMTlMNDEgMThMNDAgMThMNDAgMTlMMzkgMTlMMzkgMThMMzggMThMMzggMjFMMzYgMjFMMzYgMTlMMzUgMTlMMzUgMjBMMzMgMjBMMzMgMjFMMzUgMjFMMzUgMjJMMzQgMjJMMzQgMjNMMzEgMjNMMzEgMjVMMjkgMjVMMjkgMjRMMzAgMjRMMzAgMjJMMzIgMjJMMzIgMjFMMzAgMjFMMzAgMjBMMzIgMjBMMzIgMTlMMzMgMTlMMzMgMTZMMzIgMTZMMzIgMTVMMzMgMTVMMzMgMTRMMzEgMTRMMzEgMTNMMzIgMTNMMzIgMTJMMzEgMTJMMzEgMTFMMzAgMTFMMzAgMTBMMjkgMTBMMjkgOUwzMCA5TDMwIDhMMjkgOEwyOSA2TDMwIDZMMzAgN0wzMSA3TDMxIDVMMzIgNUwzMiA0TDMzIDRMMzMgM0wzMiAzTDMyIDRMMzEgNEwzMSA1TDMwIDVMMzAgM0wyOCAzTDI4IDJMMjcgMkwyNyAzTDI4IDNMMjggN0wyNyA3TDI3IDZMMjYgNkwyNiA3TDI1IDdMMjUgNUwyMyA1TDIzIDRMMjIgNEwyMiAyTDIzIDJMMjMgM0wyNCAzTDI0IDRMMjYgNEwyNiA1TDI3IDVMMjcgNEwyNiA0TDI2IDBMMjUgMEwyNSAyTDIzIDJMMjMgMEwyMSAwTDIxIDFMMjIgMUwyMiAyTDIwIDJMMjAgMEwxOCAwTDE4IDFMMTcgMUwxNyAyTDE1IDJMMTUgNEwxNCA0TDE0IDVMMTYgNUwxNiAzTDE5IDNMMTkgNEwxOCA0TDE4IDhMMTkgOEwxOSA5TDE4IDlMMTggMTBMMTUgMTBMMTUgOUwxNyA5TDE3IDhMMTUgOEwxNSA2TDE0IDZMMTQgN0wxMyA3TDEzIDVMMTIgNUwxMiAzTDEzIDNMMTMgMEwxMCAwTDEwIDFMOSAxTDkgMFpNMTUgMEwxNSAxTDE2IDFMMTYgMFpNMjggMEwyOCAxTDI5IDFMMjkgMFpNMzAgMEwzMCAyTDMzIDJMMzMgMUwzMSAxTDMxIDBaTTE4IDFMMTggMkwxOSAyTDE5IDFaTTIwIDNMMjAgNEwxOSA0TDE5IDdMMjAgN0wyMCA0TDIxIDRMMjEgNUwyMiA1TDIyIDZMMjEgNkwyMSAxM0wyMCAxM0wyMCAxNEwxOSAxNEwxOSAxM0wxNyAxM0wxNyAxNEwxOSAxNEwxOSAxNUwyMCAxNUwyMCAxN0wyMiAxN0wyMiAxOEwyNCAxOEwyNCAxOUwyMyAxOUwyMyAyMEwyMiAyMEwyMiAxOUwyMSAxOUwyMSAxOEwyMCAxOEwyMCAyMUwxOSAyMUwxOSAyMEwxNyAyMEwxNyAxOUwxOSAxOUwxOSAxNkwxOCAxNkwxOCAxNUwxNiAxNUwxNiAxM0wxMSAxM0wxMSAxMUwxMyAxMUwxMyAxMkwxNCAxMkwxNCA5TDExIDlMMTEgMTFMOSAxMUw5IDEzTDggMTNMOCAxMkw3IDEyTDcgMTFMNiAxMUw2IDEyTDUgMTJMNSAxM0w2IDEzTDYgMTRMOSAxNEw5IDEzTDEwIDEzTDEwIDE0TDEzIDE0TDEzIDE1TDEyIDE1TDEyIDE2TDExIDE2TDExIDE1TDEwIDE1TDEwIDE2TDkgMTZMOSAxNUw4IDE1TDggMTZMNyAxNkw3IDE1TDYgMTVMNiAxNkw3IDE2TDcgMTdMOCAxN0w4IDE2TDkgMTZMOSAxN0wxMSAxN0wxMSAxOEwxMiAxOEwxMiAxOUwxMCAxOUwxMCAxOEw3IDE4TDcgMTlMNiAxOUw2IDIwTDUgMjBMNSAyMUw2IDIxTDYgMjJMOCAyMkw4IDIzTDExIDIzTDExIDIyTDEyIDIyTDEyIDIzTDEzIDIzTDEzIDI0TDE0IDI0TDE0IDI3TDEyIDI3TDEyIDI2TDEzIDI2TDEzIDI1TDEyIDI1TDEyIDI2TDExIDI2TDExIDI1TDEwIDI1TDEwIDI0TDcgMjRMNyAyM0w2IDIzTDYgMjRMNCAyNEw0IDI3TDUgMjdMNSAyOEw0IDI4TDQgMjlMMyAyOUwzIDI4TDIgMjhMMiAzMUw1IDMxTDUgMzBMNCAzMEw0IDI5TDYgMjlMNiAyOEw3IDI4TDcgMjdMOCAyN0w4IDI5TDExIDI5TDExIDI4TDkgMjhMOSAyN0wxMCAyN0wxMCAyNkwxMSAyNkwxMSAyN0wxMiAyN0wxMiAyOEwxMyAyOEwxMyAyOUwxMiAyOUwxMiAzMEwxNCAzMEwxNCAyOEwxNiAyOEwxNiAyOUwxNSAyOUwxNSAzMUwxNiAzMUwxNiAzMEwxNyAzMEwxNyAzM0wxNiAzM0wxNiAzMkwxNSAzMkwxNSAzM0wxNCAzM0wxNCAzN0wxMyAzN0wxMyAzNkwxMiAzNkwxMiAzN0wxMSAzN0wxMSAzOUwxMCAzOUwxMCA0MEwxMiA0MEwxMiAzOUwxMyAzOUwxMyAzOEwxNCAzOEwxNCAzOUwxNSAzOUwxNSA0MEwxNiA0MEwxNiAzOUwxNSAzOUwxNSAzOEwxNCAzOEwxNCAzN0wxNSAzN0wxNSAzNEwxNyAzNEwxNyAzNkwxOCAzNkwxOCAzN0wxOSAzN0wxOSAzOEwyMCAzOEwyMCAzN0wyMSAzN0wyMSAzOEwyMiAzOEwyMiAzNUwyMSAzNUwyMSAzNEwyMiAzNEwyMiAzM0wyMyAzM0wyMyAzMkwyNSAzMkwyNSAzM0wyNCAzM0wyNCAzNEwyNSAzNEwyNSAzNkwyNCAzNkwyNCAzN0wyNSAzN0wyNSAzOEwyOCAzOEwyOCAzOUwyOSAzOUwyOSAzOEwyOCAzOEwyOCAzNkwyOSAzNkwyOSAzNUwyNyAzNUwyNyAzNEwyNiAzNEwyNiAzMkwyNyAzMkwyNyAzM0wyOCAzM0wyOCAzNEwyOSAzNEwyOSAzM0wyOCAzM0wyOCAzMkwzMCAzMkwzMCAzMUwzMSAzMUwzMSAyOUwzMCAyOUwzMCAyOEwzMSAyOEwzMSAyNkwyOCAyNkwyOCAyN0wyNyAyN0wyNyAyNkwyNiAyNkwyNiAyNUwyNyAyNUwyNyAyNEwyOCAyNEwyOCAyM0wyNiAyM0wyNiAyMkwyNSAyMkwyNSAyM0wyMiAyM0wyMiAyMkwyMSAyMkwyMSAyM0wyMCAyM0wyMCAyMUwyNCAyMUwyNCAyMEwyNSAyMEwyNSAyMUwyNiAyMUwyNiAyMEwyOCAyMEwyOCAyMUwyOSAyMUwyOSAyMkwzMCAyMkwzMCAyMUwyOSAyMUwyOSAyMEwzMCAyMEwzMCAxOUwyOSAxOUwyOSAxOEwzMCAxOEwzMCAxN0wzMSAxN0wzMSAxNkwzMCAxNkwzMCAxNUwzMSAxNUwzMSAxNEwzMCAxNEwzMCAxM0wzMSAxM0wzMSAxMkwyOSAxMkwyOSAxMUwyNyAxMUwyNyAxMkwyNiAxMkwyNiAxMEwyNSAxMEwyNSA5TDI2IDlMMjYgOEwyNSA4TDI1IDlMMjQgOUwyNCA2TDIzIDZMMjMgNUwyMiA1TDIyIDRMMjEgNEwyMSAzWk0xMSA1TDExIDdMMTIgN0wxMiA4TDEzIDhMMTMgN0wxMiA3TDEyIDVaTTggNkw4IDhMOSA4TDkgNlpNMTYgNkwxNiA3TDE3IDdMMTcgNlpNMjIgNkwyMiA4TDIzIDhMMjMgNlpNMzIgNkwzMiA4TDMxIDhMMzEgMTBMMzIgMTBMMzIgOUwzMyA5TDMzIDEwTDM0IDEwTDM0IDlMMzUgOUwzNSAxMEwzNyAxMEwzNyA5TDM1IDlMMzUgOEwzNCA4TDM0IDlMMzMgOUwzMyA2Wk0yOCA4TDI4IDlMMjkgOUwyOSA4Wk00MCA4TDQwIDlMMzggOUwzOCAxMUwzNyAxMUwzNyAxM0wzNiAxM0wzNiAxMkwzNSAxMkwzNSAxMUwzMyAxMUwzMyAxMkwzNCAxMkwzNCAxNkwzNSAxNkwzNSAxOEwzNyAxOEwzNyAxN0wzOCAxN0wzOCAxNkwzOSAxNkwzOSAxNEw0MCAxNEw0MCAxNkw0MSAxNkw0MSAxMUwzOSAxMUwzOSAxMEw0MCAxMEw0MCA5TDQxIDlMNDEgOFpNMjIgOUwyMiAxMEwyMyAxMEwyMyAxMUwyMiAxMUwyMiAxMkwyMyAxMkwyMyAxMUwyNSAxMUwyNSAxMEwyNCAxMEwyNCA5Wk0xOSAxMEwxOSAxMUwxOCAxMUwxOCAxMkwyMCAxMkwyMCAxMFpNMTUgMTFMMTUgMTJMMTcgMTJMMTcgMTFaTTM4IDExTDM4IDEzTDQwIDEzTDQwIDEyTDM5IDEyTDM5IDExWk02IDEyTDYgMTNMNyAxM0w3IDEyWk0yNyAxMkwyNyAxM0wyNSAxM0wyNSAxNEwyNCAxNEwyNCAxM0wyMyAxM0wyMyAxNEwyNCAxNEwyNCAxNUwyMyAxNUwyMyAxN0wyNCAxN0wyNCAxOEwyNSAxOEwyNSAxN0wyNiAxN0wyNiAxOEwyNyAxOEwyNyAxOUwyOCAxOUwyOCAxOEwyOSAxOEwyOSAxN0wyOCAxN0wyOCAxNkwyOSAxNkwyOSAxNUwzMCAxNUwzMCAxNEwyOSAxNEwyOSAxNUwyOCAxNUwyOCAxM0wyOSAxM0wyOSAxMlpNMSAxM0wxIDE0TDIgMTRMMiAxM1pNMjEgMTNMMjEgMTVMMjIgMTVMMjIgMTNaTTM1IDE0TDM1IDE1TDM3IDE1TDM3IDE2TDM2IDE2TDM2IDE3TDM3IDE3TDM3IDE2TDM4IDE2TDM4IDE1TDM3IDE1TDM3IDE0Wk0xNSAxNUwxNSAxNkwxMyAxNkwxMyAxOEwxNSAxOEwxNSAxOUwxNCAxOUwxNCAyMEwxMyAyMEwxMyAxOUwxMiAxOUwxMiAyMEwxMSAyMEwxMSAyMUwxMCAyMUwxMCAxOUw5IDE5TDkgMjBMOCAyMEw4IDE5TDcgMTlMNyAyMEw2IDIwTDYgMjFMNyAyMUw3IDIwTDggMjBMOCAyMkw5IDIyTDkgMjFMMTAgMjFMMTAgMjJMMTEgMjJMMTEgMjFMMTIgMjFMMTIgMjJMMTMgMjJMMTMgMjNMMTQgMjNMMTQgMjRMMTUgMjRMMTUgMjVMMTYgMjVMMTYgMjZMMTUgMjZMMTUgMjdMMTcgMjdMMTcgMjVMMTggMjVMMTggMjNMMTkgMjNMMTkgMjFMMTggMjFMMTggMjNMMTcgMjNMMTcgMjFMMTYgMjFMMTYgMjBMMTUgMjBMMTUgMTlMMTcgMTlMMTcgMThMMTUgMThMMTUgMTZMMTYgMTZMMTYgMTVaTTI0IDE1TDI0IDE2TDI2IDE2TDI2IDE3TDI3IDE3TDI3IDE2TDI4IDE2TDI4IDE1Wk0wIDE2TDAgMThMMiAxOEwyIDE3TDEgMTdMMSAxNlpNMTcgMTZMMTcgMTdMMTggMTdMMTggMTZaTTI1IDE5TDI1IDIwTDI2IDIwTDI2IDE5Wk0xMiAyMEwxMiAyMUwxMyAyMUwxMyAyMkwxNCAyMkwxNCAyMUwxMyAyMUwxMyAyMFpNMzkgMjBMMzkgMjFMMzggMjFMMzggMjJMMzkgMjJMMzkgMjFMNDAgMjFMNDAgMjBaTTE1IDIxTDE1IDIyTDE2IDIyTDE2IDIxWk0zNSAyMkwzNSAyM0wzNCAyM0wzNCAyNEwzMyAyNEwzMyAyNUwzMiAyNUwzMiAyNkwzMyAyNkwzMyAyN0wzMiAyN0wzMiAyOEwzMyAyOEwzMyAzMUwzMiAzMUwzMiAzMkwzMSAzMkwzMSAzM0wzMCAzM0wzMCAzOEwzMSAzOEwzMSAzNkwzMiAzNkwzMiAzNUwzMSAzNUwzMSAzNEwzMiAzNEwzMiAzMkwzNiAzMkwzNiAzMUwzNyAzMUwzNyAzMkwzOCAzMkwzOCAzMUwzNyAzMUwzNyAzMEwzNiAzMEwzNiAyOUwzNyAyOUwzNyAyN0w0MCAyN0w0MCAyNkwzOCAyNkwzOCAyNUwzNyAyNUwzNyAyNEwzNiAyNEwzNiAyNUwzNSAyNUwzNSAyN0wzNCAyN0wzNCAyNkwzMyAyNkwzMyAyNUwzNCAyNUwzNCAyNEwzNSAyNEwzNSAyM0wzNiAyM0wzNiAyMlpNMTUgMjNMMTUgMjRMMTYgMjRMMTYgMjVMMTcgMjVMMTcgMjRMMTYgMjRMMTYgMjNaTTM4IDIzTDM4IDI0TDM5IDI0TDM5IDIzWk02IDI0TDYgMjVMNyAyNUw3IDI2TDUgMjZMNSAyN0w3IDI3TDcgMjZMOCAyNkw4IDI3TDkgMjdMOSAyNUw3IDI1TDcgMjRaTTE5IDI0TDE5IDI1TDIxIDI1TDIxIDI2TDI0IDI2TDI0IDI3TDI2IDI3TDI2IDI2TDI0IDI2TDI0IDI1TDI1IDI1TDI1IDI0TDIzIDI0TDIzIDI1TDIxIDI1TDIxIDI0Wk0zNiAyNUwzNiAyNkwzNyAyNkwzNyAyNVpNMTggMjZMMTggMjdMMTkgMjdMMTkgMjhMMTcgMjhMMTcgMzBMMTggMzBMMTggMjlMMTkgMjlMMTkgMzFMMjAgMzFMMjAgMzJMMTkgMzJMMTkgMzRMMjAgMzRMMjAgMzNMMjEgMzNMMjEgMzFMMjAgMzFMMjAgMjlMMTkgMjlMMTkgMjhMMjEgMjhMMjEgMjdMMjAgMjdMMjAgMjZaTTI4IDI3TDI4IDI4TDI5IDI4TDI5IDI3Wk0yMiAyOEwyMiAzMkwyMyAzMkwyMyAzMUwyNCAzMUwyNCAzMEwyNSAzMEwyNSAzMkwyNiAzMkwyNiAzMUwzMCAzMUwzMCAzMEwyNyAzMEwyNyAyOUwyNiAyOUwyNiAyOEwyNSAyOEwyNSAyOUwyNCAyOUwyNCAzMEwyMyAzMEwyMyAyOFpNMzUgMjhMMzUgMjlMMzYgMjlMMzYgMjhaTTM4IDI4TDM4IDI5TDM5IDI5TDM5IDI4Wk0yNSAyOUwyNSAzMEwyNiAzMEwyNiAyOVpNMzQgMzBMMzQgMzFMMzYgMzFMMzYgMzBaTTEyIDMxTDEyIDMyTDEzIDMyTDEzIDMxWk0xMCAzMkwxMCAzM0wxMSAzM0wxMSAzMlpNMTcgMzNMMTcgMzRMMTggMzRMMTggMzNaTTMzIDMzTDMzIDM2TDM2IDM2TDM2IDMzWk0zNCAzNEwzNCAzNUwzNSAzNUwzNSAzNFpNMzcgMzRMMzcgMzVMMzggMzVMMzggMzdMMzkgMzdMMzkgMzVMMzggMzVMMzggMzRaTTE4IDM1TDE4IDM2TDE5IDM2TDE5IDM3TDIwIDM3TDIwIDM1Wk0xMiAzN0wxMiAzOEwxMyAzOEwxMyAzN1pNMzYgMzdMMzYgMzhMMzcgMzhMMzcgMzdaTTE4IDQwTDE4IDQxTDIxIDQxTDIxIDQwWk0wIDBMMCA3TDcgN0w3IDBaTTEgMUwxIDZMNiA2TDYgMVpNMiAyTDIgNUw1IDVMNSAyWk00MSAwTDM0IDBMMzQgN0w0MSA3Wk00MCAxTDM1IDFMMzUgNkw0MCA2Wk0zOSAyTDM2IDJMMzYgNUwzOSA1Wk0wIDQxTDcgNDFMNyAzNEwwIDM0Wk0xIDQwTDYgNDBMNiAzNUwxIDM1Wk0yIDM5TDUgMzlMNSAzNkwyIDM2WiIgZmlsbD0iIzAwMDAwMCIvPjwvZz48L2c+PC9zdmc+Cg==\" alt=\"QR code to scan with your authenticator app\" width=\"192\" height=\"192\" style=\"background:#fff;border-radius:0.5rem;padding:0.5rem\"><span style=\"font-size:0.875rem;opacity:0.8\">Or enter this key manually:</span><code dir=\"ltr\" style=\"font-size:0.875rem;letter-spacing:0.05em;word-break:break-all\">JBSW Y3DP EHPK 3PXP</code></div>"
+                                    },
+                                    {
+                                        "type": "OneTimeCodeInput",
+                                        "key": "code",
+                                        "label": "Code",
+                                        "length": 6,
+                                        "submitOnCompletion": true,
+                                        "name": "code",
+                                        "statePath": "code",
+                                        "required": true,
+                                        "autofocus": true
+                                    }
+                                ],
+                                "state": {
+                                    "code": null
+                                },
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 2
+                                }
+                            },
+                            "record": 1
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                }
+                            }
+                        }
+                    }
+                },
+                "wrong code: 422": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "component": "field:infolist::section-0",
+                            "action": "setUpAppAuthentication",
+                            "state": [],
+                            "data": {
+                                "code": "000000"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "This code is not valid.",
+                            "errors": {
+                                "code": [
+                                    "This code is not valid."
+                                ]
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                }
+                            }
+                        }
+                    }
+                },
+                "right code": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "component": "field:infolist::section-0",
+                            "action": "setUpAppAuthentication",
+                            "state": [],
+                            "data": {
+                                "code": "<Totp::code(JBSWY3DPEHPK3PXP) at time()>"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "status": "success",
+                            "result": null,
+                            "download": null,
+                            "closeModal": true,
+                            "redirect": null,
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Section",
+                                        "key": "section-0",
+                                        "label": "Authenticator app",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Authenticator app",
+                                        "headingLevel": 2,
+                                        "description": "Use codes from an authenticator app when you sign in.",
+                                        "icon": "smartphone",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpAppAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "Section",
+                                        "key": "section-1",
+                                        "label": "Email codes",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-1.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Email codes",
+                                        "headingLevel": 2,
+                                        "description": "Receive a code by email when you sign in.",
+                                        "icon": "mail",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpEmailAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "state": [],
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 1
+                                }
+                            },
+                            "notifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "Authenticator app set up.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ]
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": [],
+                                "mfa-recovery-codes": {
+                                    "admin": {
+                                        "codes": "<2 random recovery codes>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            },
+                            "inertia": []
+                        },
+                        "secretSaved": true
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "modal (QR code of the pending secret).request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "wrong code: 422.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "right code.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "profile: remove app authentication / regenerate recovery codes (current password)",
+            "php": "Illuminate\\Support\\Facades\\Notification::fake();\nconfig()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable()->recoveryCodeCount(2), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$app->actingAs($user);\n$secret = 'JBSWY3DPEHPK3PXP';\napp('session.store')->put('alfakit.mfa.admin-app-setup', $secret);\n$token = fxe_token($app, '/admin/profile');\n$user->saveAppAuthenticationSecret($secret);\n$user->saveAppAuthenticationRecoveryCodes([AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('abcd-efgh')]);\n$token = fxe_token($app, '/admin/profile');\n$field = ['token' => $token, 'component' => 'field:infolist::section-0', 'state' => []];\n$steps = [];\n$steps['regenerate, wrong password: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'regenerateAppAuthenticationRecoveryCodes', 'data' => ['current_password' => 'nope']]);\n$steps['regenerate'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'regenerateAppAuthenticationRecoveryCodes', 'data' => ['current_password' => 'password']]);\nif (isset($steps['regenerate']['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {\n    $steps['regenerate']['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];\n}\n$steps['remove'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'removeAppAuthentication', 'data' => ['current_password' => 'password']]);\n$steps['remove']['response']['secret'] = $user->fresh()->getAppAuthenticationSecret();\nforeach ($steps as $k => $s) {\n    if (isset($s['response']['session']['alfakit']['mfa-recovery-codes']['admin'])) {\n        $steps[$k]['response']['session']['alfakit']['mfa-recovery-codes']['admin'] = ['codes' => '<2 random recovery codes>', 'expires' => '<now()+10 min>'];\n    }\n}\nreturn ['steps' => $steps];",
+            "steps": {
+                "regenerate, wrong password: 422": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "component": "field:infolist::section-0",
+                            "state": [],
+                            "action": "regenerateAppAuthenticationRecoveryCodes",
+                            "data": {
+                                "current_password": "nope"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "The password is incorrect.",
+                            "errors": {
+                                "current_password": [
+                                    "The password is incorrect."
+                                ]
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                }
+                            }
+                        }
+                    }
+                },
+                "regenerate": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "component": "field:infolist::section-0",
+                            "state": [],
+                            "action": "regenerateAppAuthenticationRecoveryCodes",
+                            "data": {
+                                "current_password": "password"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "status": "success",
+                            "result": null,
+                            "download": null,
+                            "closeModal": true,
+                            "redirect": null,
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Section",
+                                        "key": "section-0",
+                                        "label": "Authenticator app",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-0",
+                                                "content": "Enabled",
+                                                "color": "success",
+                                                "badge": true
+                                            },
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-1",
+                                                "content": "1 recovery code left.",
+                                                "color": "gray"
+                                            }
+                                        ],
+                                        "heading": "Authenticator app",
+                                        "headingLevel": 2,
+                                        "description": "Use codes from an authenticator app when you sign in.",
+                                        "icon": "smartphone",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "regenerateAppAuthenticationRecoveryCodes",
+                                                "label": "New recovery codes",
+                                                "color": "gray",
+                                                "variant": "button",
+                                                "outlined": true,
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            },
+                                            {
+                                                "type": "Action",
+                                                "name": "removeAppAuthentication",
+                                                "label": "Remove",
+                                                "color": "danger",
+                                                "variant": "button",
+                                                "outlined": true,
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "Section",
+                                        "key": "section-1",
+                                        "label": "Email codes",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-1.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Email codes",
+                                        "headingLevel": 2,
+                                        "description": "Receive a code by email when you sign in.",
+                                        "icon": "mail",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpEmailAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "state": [],
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 1
+                                }
+                            },
+                            "notifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000001",
+                                    "title": "New recovery codes generated.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ]
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                },
+                                "mfa-recovery-codes": {
+                                    "admin": {
+                                        "codes": "<2 random recovery codes>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            },
+                            "inertia": []
+                        }
+                    }
+                },
+                "remove": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "component": "field:infolist::section-0",
+                            "state": [],
+                            "action": "removeAppAuthentication",
+                            "data": {
+                                "current_password": "password"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "status": "success",
+                            "result": null,
+                            "download": null,
+                            "closeModal": true,
+                            "redirect": null,
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Section",
+                                        "key": "section-0",
+                                        "label": "Authenticator app",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-0",
+                                                "content": "Enabled",
+                                                "color": "success",
+                                                "badge": true
+                                            },
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-1",
+                                                "content": "2 recovery codes left.",
+                                                "color": "gray"
+                                            }
+                                        ],
+                                        "heading": "Authenticator app",
+                                        "headingLevel": 2,
+                                        "description": "Use codes from an authenticator app when you sign in.",
+                                        "icon": "smartphone",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "regenerateAppAuthenticationRecoveryCodes",
+                                                "label": "New recovery codes",
+                                                "color": "gray",
+                                                "variant": "button",
+                                                "outlined": true,
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            },
+                                            {
+                                                "type": "Action",
+                                                "name": "removeAppAuthentication",
+                                                "label": "Remove",
+                                                "color": "danger",
+                                                "variant": "button",
+                                                "outlined": true,
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "Section",
+                                        "key": "section-1",
+                                        "label": "Email codes",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-1.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Email codes",
+                                        "headingLevel": 2,
+                                        "description": "Receive a code by email when you sign in.",
+                                        "icon": "mail",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpEmailAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "state": [],
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 1
+                                }
+                            },
+                            "notifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000002",
+                                    "title": "Authenticator app removed.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ]
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                },
+                                "mfa-recovery-codes": []
+                            },
+                            "inertia": []
+                        },
+                        "secret": null
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "regenerate, wrong password: 422.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "regenerate.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "remove.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "profile: set up and remove email authentication",
+            "php": "Illuminate\\Support\\Facades\\Notification::fake();\nconfig()->set('auth.providers.users.model', FxEndpoints\\MfaUser::class);\nfxe_panel(fn ($p) => $p->multiFactorAuthentication([AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication::make()->recoverable()->recoveryCodeCount(2), AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication::make()]));\n$user = FxEndpoints\\MfaUser::query()->create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password', 'email_verified_at' => now()]);\n$app->actingAs($user);\n$secret = 'JBSWY3DPEHPK3PXP';\napp('session.store')->put('alfakit.mfa.admin-app-setup', $secret);\n$token = fxe_token($app, '/admin/profile');\n$field = ['token' => $token, 'component' => 'field:infolist::section-1', 'state' => []];\n$steps = [];\n$steps['modal (opening it emails a code)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions/modal', [...$field, 'action' => 'setUpEmailAuthentication']);\napp('session.store')->put('alfakit.mfa.admin-email-code', ['user' => $user->getKey(), 'hash' => AlfaSix\\Alfakit\\Auth\\MultiFactor\\MultiFactorAuthentication::hashRecoveryCode('123456'), 'expires' => 4102444800]);\n$steps['wrong code: 422'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'setUpEmailAuthentication', 'data' => ['code' => '000000']]);\n$steps['right code (123456, prepared in session)'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', [...$field, 'action' => 'setUpEmailAuthentication', 'data' => ['code' => '123456']]);\n$steps['right code (123456, prepared in session)']['response']['enabled'] = $user->fresh()->hasEmailAuthentication();\n$token = fxe_token($app, '/admin/profile');\n$steps['remove'] = fxe_send($app, 'POST', '/admin/_alfakit/actions', ['token' => $token, 'component' => 'field:infolist::section-1', 'state' => [], 'action' => 'removeEmailAuthentication', 'data' => ['current_password' => 'password']]);\n$steps['remove']['response']['enabled'] = $user->fresh()->hasEmailAuthentication();\nforeach ($steps as $k => $s) {\n    if (isset($s['response']['session']['alfakit']['mfa']['admin-email-code']['hash']) && $s['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] !== 4102444800) {\n        $steps[$k]['response']['session']['alfakit']['mfa']['admin-email-code']['hash'] = '<hmac-sha256(app.key, random 6-digit code)>';\n        $steps[$k]['response']['session']['alfakit']['mfa']['admin-email-code']['expires'] = '<now()+10 min>';\n    }\n}\nreturn ['steps' => $steps];",
+            "steps": {
+                "modal (opening it emails a code)": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions/modal",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#1>",
+                            "component": "field:infolist::section-1",
+                            "state": [],
+                            "action": "setUpEmailAuthentication"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "name": "setUpEmailAuthentication",
+                            "heading": "Set up email codes",
+                            "description": "Enter the code we sent to m••@example.com.",
+                            "width": "md",
+                            "autofocus": true,
+                            "closeByClickingAway": true,
+                            "closeByEscaping": true,
+                            "closeButton": true,
+                            "submitLabel": "Confirm",
+                            "cancelLabel": "Cancel",
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "OneTimeCodeInput",
+                                        "key": "code",
+                                        "label": "Code",
+                                        "length": 6,
+                                        "submitOnCompletion": true,
+                                        "name": "code",
+                                        "statePath": "code",
+                                        "required": true,
+                                        "autofocus": true
+                                    }
+                                ],
+                                "state": {
+                                    "code": null
+                                },
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 2
+                                }
+                            },
+                            "record": 1
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP",
+                                    "admin-email-code": {
+                                        "user": 1,
+                                        "hash": "<hmac-sha256(app.key, random 6-digit code)>",
+                                        "expires": "<now()+10 min>"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "wrong code: 422": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#2>",
+                            "component": "field:infolist::section-1",
+                            "state": [],
+                            "action": "setUpEmailAuthentication",
+                            "data": {
+                                "code": "000000"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 422,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "message": "This code is not valid.",
+                            "errors": {
+                                "code": [
+                                    "This code is not valid."
+                                ]
+                            }
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP",
+                                    "admin-email-code": {
+                                        "user": 1,
+                                        "hash": "87465243455011e19187986273e38f8606c85a59ae50bcfc97c94c64688c996e",
+                                        "expires": "<time()>"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "right code (123456, prepared in session)": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#3>",
+                            "component": "field:infolist::section-1",
+                            "state": [],
+                            "action": "setUpEmailAuthentication",
+                            "data": {
+                                "code": "123456"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "status": "success",
+                            "result": null,
+                            "download": null,
+                            "closeModal": true,
+                            "redirect": null,
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Section",
+                                        "key": "section-0",
+                                        "label": "Authenticator app",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Authenticator app",
+                                        "headingLevel": 2,
+                                        "description": "Use codes from an authenticator app when you sign in.",
+                                        "icon": "smartphone",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpAppAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "Section",
+                                        "key": "section-1",
+                                        "label": "Email codes",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-1.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Email codes",
+                                        "headingLevel": 2,
+                                        "description": "Receive a code by email when you sign in.",
+                                        "icon": "mail",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpEmailAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "state": [],
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 1
+                                }
+                            },
+                            "notifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000002",
+                                    "title": "Email codes turned on.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ]
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                }
+                            },
+                            "inertia": []
+                        },
+                        "enabled": true
+                    }
+                },
+                "remove": {
+                    "request": {
+                        "method": "POST",
+                        "url": "/admin/_alfakit/actions",
+                        "headers": {
+                            "Accept": "application/json",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        "body": {
+                            "token": "<token#4>",
+                            "component": "field:infolist::section-1",
+                            "state": [],
+                            "action": "removeEmailAuthentication",
+                            "data": {
+                                "current_password": "password"
+                            }
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Content-Language": "en",
+                            "Vary": "X-Inertia"
+                        },
+                        "body": {
+                            "status": "success",
+                            "result": null,
+                            "download": null,
+                            "closeModal": true,
+                            "redirect": null,
+                            "form": {
+                                "components": [
+                                    {
+                                        "type": "Section",
+                                        "key": "section-0",
+                                        "label": "Authenticator app",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-0.text-0",
+                                                "content": "Not set up",
+                                                "color": "gray",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Authenticator app",
+                                        "headingLevel": 2,
+                                        "description": "Use codes from an authenticator app when you sign in.",
+                                        "icon": "smartphone",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "setUpAppAuthentication",
+                                                "label": "Set up",
+                                                "variant": "button",
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "type": "Section",
+                                        "key": "section-1",
+                                        "label": "Email codes",
+                                        "columns": {
+                                            "default": 1,
+                                            "lg": 1
+                                        },
+                                        "columnSpan": {
+                                            "default": "full"
+                                        },
+                                        "schema": [
+                                            {
+                                                "type": "Text",
+                                                "key": "section-1.text-0",
+                                                "content": "Enabled",
+                                                "color": "success",
+                                                "badge": true
+                                            }
+                                        ],
+                                        "heading": "Email codes",
+                                        "headingLevel": 2,
+                                        "description": "Receive a code by email when you sign in.",
+                                        "icon": "mail",
+                                        "headerActions": [
+                                            {
+                                                "type": "Action",
+                                                "name": "removeEmailAuthentication",
+                                                "label": "Remove",
+                                                "color": "danger",
+                                                "variant": "button",
+                                                "outlined": true,
+                                                "hasModal": true,
+                                                "hasAction": true,
+                                                "record": 1
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "state": [],
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 1
+                                }
+                            },
+                            "notifications": [
+                                {
+                                    "id": "00000000-0000-4000-8000-000000000003",
+                                    "title": "Email codes turned off.",
+                                    "status": "success",
+                                    "icon": "circle-check",
+                                    "iconColor": "success",
+                                    "duration": 6000,
+                                    "format": "alfakit"
+                                }
+                            ]
+                        },
+                        "session": {
+                            "alfakit": {
+                                "mfa": {
+                                    "admin-app-setup": "JBSWY3DPEHPK3PXP"
+                                }
+                            },
+                            "inertia": []
+                        },
+                        "enabled": false
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "modal (opening it emails a code).request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "wrong code: 422.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#3>": {
+                    "path": "right code (123456, prepared in session).request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#4>": {
+                    "path": "remove.request.body.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "AlfaSix\\Alfakit\\Auth\\Pages\\EditProfile",
                         "parameters": [],
                         "component": null,
                         "user": "1",

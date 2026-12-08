@@ -234,6 +234,14 @@ namespace FxEndpoints {
         }
     }
 
+    /** A user with app (TOTP + recovery codes) and email second factors. */
+    class MfaUser extends \Fx\User implements \AlfaSix\Alfakit\Auth\MultiFactor\App\Contracts\HasAppAuthentication, \AlfaSix\Alfakit\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery, \AlfaSix\Alfakit\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication
+    {
+        use \AlfaSix\Alfakit\Auth\MultiFactor\Concerns\InteractsWithAppAuthentication;
+        use \AlfaSix\Alfakit\Auth\MultiFactor\Concerns\InteractsWithAppAuthenticationRecovery;
+        use \AlfaSix\Alfakit\Auth\MultiFactor\Concerns\InteractsWithEmailAuthentication;
+    }
+
     /** A user that must verify their email address. */
     class VerifiableUser extends \Fx\User implements \Illuminate\Contracts\Auth\MustVerifyEmail
     {

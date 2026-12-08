@@ -15,11 +15,11 @@ normalisation). Two runs give identical files except `token.json` (raw token, ra
 
 ## Counts
 
-51 files, 203 cases, 252 captured requests, 0 generator errors.
+51 files, 214 cases, 276 captured requests, 0 generator errors.
 
 | file | cases | | file | cases |
 |---|---|---|---|---|
-| internal.actions.execute | 44 | | internal.table.cell | 6 |
+| internal.actions.execute | 55 | | internal.table.cell | 6 |
 | context (ResolvesContext) | 19 | | internal.uploads.store | 6 |
 | internal.pages.call | 13 | | internal.dashboard.layout | 6 |
 | internal.actions.modal | 11 | | internal.shortcuts.update | 5 |
@@ -67,7 +67,9 @@ normalisation). Two runs give identical files except `token.json` (raw token, ra
   real `signature` (HMAC-SHA256 of the URL with app.key, deterministic).
 - `normalised`: encrypted values (`Crypt`, random IV) → `<token#n>` with the decrypted payload
   in `tokens`; values PHP takes from `time()` instead of `now()` (upload policy `exp`, MFA
-  recovery code `expires`, `auth.password_confirmed_at`, cookie expiry) → `<time()>`; the
+  recovery code `expires`, `auth.password_confirmed_at`, cookie expiry) → `<time()>`; TOTP codes
+  sent in requests (computed from `time()`) → `<Totp::code(JBSWY3DPEHPK3PXP) at time()>`; random
+  emailed MFA codes and flashed recovery codes in the session → placeholders; the
   remember-me cookie payload → `<remember-me>`.
 
 `token.json` has a raw token encrypted with the fixed key and its plaintext (test Rust's
@@ -92,7 +94,9 @@ token in body or query (400 `:27`) → decrypts to `{panel,page}` (400,
 | endpoint | auth | checks and failures | success / side effects |
 |---|---|---|---|
 | POST `_alfakit/actions` (ActionController@execute `Http/Controllers/ActionController.php:73`) | ctx | action name 400 (`:260`); unresolvable 404 (`:274`); hidden or unauthorised 403; link action 400 (`:89`); bulk without table 400 (`:284`); record not in the table query 404 (`:301`); menu actions need a user 403 (`:314`); form validation 422 JSON / 302 back + `errors` (Inertia); password confirmation input `confirmPassword`, wrong → 422 `{errors.confirmPassword}`, success stores `auth.password_confirmed_at` (`Actions/Concerns/CanRequirePasswordConfirmation.php:23,26,121`); `rateLimit()` → danger notification + `alfakitAction.status=halted` (`Actions/Concerns/CanBeRateLimited.php:89`) | Inertia: flash `alfakitAction` `{name,status:success,closeModal,deselectRecords?,cancelParentActions?,parentData?,replaceMountedAction?,download?}` (`:136`) and 302 to `successRedirectUrl` or back (`:153`); halt/cancel → `{status:halted|cancelled}` + back (`:103,107`); handler redirect returned as is (Inertia); handler Response returned as is (non-Inertia); a download under Inertia is stored and its signed URL flashed as `alfakitAction.download`; JSON non-Inertia → `{result}`. Notifications → flash `alfakitNotifications` (`Notifications/Notification.php:38,344`). Field actions (`component: field:{schema}::{key}`) answer JSON `{status, result, download, closeModal, redirect, form (SchemaDiff), notifications}` (`Concerns/HandlesFieldActions.php:62`); halt/cancel → `{status, notifications}` |
-| same, auth pages (guest tokens) | ctx (guest) | Login `authenticate`: 5 failures then `auth.login.throttled` (`Auth/Pages/Login.php:138,106`), wrong → `errors.email`; Register `register`; RequestPasswordReset `request`; ResetPassword `reset` (broker token from the page URL); EditProfile `save` | login: session `login_{guard}_{sha1}`, remember cookie, 302 to panel; register: user created + signed in; profile: 302 back + notification |
+| same, auth pages (guest tokens) | ctx (guest) | Login `authenticate`: 5 failures then `auth.login.throttled` (`Auth/Pages/Login.php:138,106`), wrong → `errors.email`; Register `register`; RequestPasswordReset `request`; ResetPassword `reset` (broker token from the page URL); EditProfile `save`; EmailVerificationPrompt `resend` (success notification always; mails at most 2 per minute, `Auth/Pages/EmailVerificationPrompt.php:82`) | login: session `login_{guard}_{sha1}`, remember cookie, 302 to panel; register: user created + signed in; profile: 302 back + notification |
+| same, MFA challenge page (`/multi-factor-challenge/{method?}`, guest token; `Auth/Pages/MultiFactorChallenge.php:168-243`) | ctx (guest) + pending challenge in session `alfakit.mfa.{panel}` `{user, remember, expires}` | no/expired challenge → 422 `code` `multi-factor.challenge.expired`; 5 wrong codes per 300 s then `challenge.throttled` (`:205`); wrong → `multi-factor.invalid_code`; method from the URL: app (TOTP, `Auth/MultiFactor/App/Totp.php`, replayed time step refused, cache `alfakit-mfa-app-step|{id}`), `recovery` (HMAC-SHA256(app.key, lower(code)), each used once), `email` (session `alfakit.mfa.{panel}-email-code` `{user, hash, expires}`, page GET emails a code; `resend` 1 per 60 s → warning, else success) | `completeChallenge()`: challenge cleared, guard login (remember from the challenge), session regenerated, optional remember-device, 302 `intended` or panel (`Auth/MultiFactor/MultiFactorAuthentication.php:96`). Login of a user with MFA: 302 to the challenge instead of signing in. PHP bug/quirk: `startChallenge()` stamps `expires` with `now()` but `getChallengedUser()` compares with `time()` (`:72-87`); the cases prepare the challenge with `expires` 4102444800 |
+| same, profile MFA management | ctx | field actions of the profile infolist sections (`component: field:infolist::section-0` app, `section-1` email): `setUpAppAuthentication` (pending secret in session `alfakit.mfa.{panel}-app-setup`, code checked against it), `regenerateAppAuthenticationRecoveryCodes`, `removeAppAuthentication` (current password, 422 `current_password`), `setUpEmailAuthentication` (opening the modal emails a code), `removeEmailAuthentication` | JSON field-action answer with the re-rendered infolist; set-up flashes fresh recovery codes in session `alfakit.mfa-recovery-codes.{panel}` (download via `profile/recovery-codes`) |
 | GET/POST `_alfakit/actions/modal` (`:36`) | ctx | as execute; hidden/unauthorised 403 (`:51`) | `toModalSchema()`; `mountUsing` halt → `{cancelled:true, notifications}` (`:66`) |
 | POST `_alfakit/actions/undo` (`UndoController.php:38`) | undo token | missing 400 (`:42`); undecodable 400 (`Actions/Undo/UndoToken.php:62`); other panel / other user 403 (`:47-48`); claims expired or redeemed → 409 + danger notification (`:50,240`); stored context re-authorised (ctx); tenant mismatch 403 (`:62`); records gone 404, record policy 403 (`:225`) | strategies restore / snapshot / custom; success notification `actions.undo.notification`; JSON `{notifications}` or 302 back. Undo token claims `{n: nonce, p: panel, u: user, t: tenant, e: expires}`, payload in cache, one use (`redeem()` `:88`) |
 | GET `_alfakit/actions/download/{download}` (`ActionDownloadController.php`) | `signed` | `owner` query must equal `ActionDownload::ownerKey()` 403 (`:21`); id `[A-Za-z0-9]{40}` 404; file missing 404 | file streamed with `name`/`type` query, deleted after send; link lives 5 min (`Support/ActionDownload.php:25,73`) |
@@ -138,13 +142,14 @@ Static (controllers put these into JSON, flash or errors): `actions.rate_limited
 `import.failed_rows.error`, `panel.command_palette.create`, `panel.dashboard.customize.invalid`,
 `tables.views.{invalid_name,too_many}`.
 
-Resolved at runtime while the cases ran (119 keys, recorded by a translator spy; includes page
+Resolved at runtime while the cases ran (168 keys, recorded by a translator spy; includes page
 props and modal schemas): `actions.{create,edit,delete}.*` (label, modal.heading/submit,
 notification, bulk.*), `actions.modal.{cancel,confirm,confirmation,submit}`,
 `actions.password_confirmation.incorrect`, `actions.rate_limited.*`, `actions.undo.{done,expired,notification}`,
 `auth.login.*`, `auth.register.*`, `auth.password_reset.{request,reset}.*`, `auth.profile.*`,
 `auth.email_verification.verified`, `email-change.*`, `forms.actions.{cancel,create,create_another,created,save,saved}`,
-`forms.file_upload.*`, `forms.wizard.{next,previous}`, `import.failed_rows.error`, plus panel,
+`forms.file_upload.*`, `forms.wizard.{next,previous}`, `import.failed_rows.error`,
+`auth.email_verification.*`, `multi-factor.*` (challenge, app, email, recovery, invalid_code, set_up, remove…), plus panel,
 tables and notifications keys; full list: `/private/tmp/claude-501/s/275869755958/scratchpad/alfakit-fixture-keys-endpoints.txt`
 (written by `fx_done()` to `$FX_KEYS_DIR`).
 
@@ -159,6 +164,8 @@ tables and notifications keys; full list: `/private/tmp/claude-501/s/27586975595
   are covered.
 - Tenant billing route (`tenant.billing`, `Panel/Concerns/HasTenantBilling.php:182`): needs a
   billing provider (Cashier/Paddle) — route action comes from the provider.
+- MFA "remember this device" (`multiFactorAuthenticationRememberDevice()`) and the profile's
+  recovery-code dismiss action: not exercised.
 - Page routes (login, register, password reset, profile, MFA challenge, email verification
   prompt, tenant registration/profile, resource pages): Inertia pages, see `../pages`; their
   submits are the guest-token `actions.execute` cases here.
