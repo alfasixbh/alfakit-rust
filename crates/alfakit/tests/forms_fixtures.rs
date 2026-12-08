@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker"];
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block"];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -25,6 +25,12 @@ const SKIPPED: &[(&str, &str)] = &[
     ("Select/enum_options", "PHP enums: Rust uses explicit (value, label) options"),
     ("CheckboxList/relationship", "BelongsToMany relationships are not in DataSource yet"),
     ("CheckboxList/timezones_subset", "timezone offsets need a timezone database"),
+    ("Repeater/custom_item_actions", "customised item actions are action schemas (actions area)"),
+    ("Repeater/customised_toggle_actions", "customised item actions are action schemas (actions area)"),
+    ("Repeater/relationship", "HasMany relationships are not in DataSource yet"),
+    ("Repeater/defer_loading_placeholder", "deferLoading() needs the deferred schema endpoint (layout area)"),
+    ("Builder/customised_item_actions", "customised item actions are action schemas (actions area)"),
+    ("Builder/defer_loading_placeholder", "deferLoading() needs the deferred schema endpoint (layout area)"),
     ("KeyValue/custom_item_actions", "customised item actions are action schemas (actions area)"),
 ];
 
@@ -400,6 +406,94 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
                 .allowed_icons(["heroicon-o-star", "heroicon-o-heart"])
         ]),
         ("IconPicker", "with_selected_state") => c(schema![IconPicker::make("icon")]),
+
+        // ------------------------------------------------------------ Repeater
+        ("Repeater", "bare_no_items") | ("Repeater", "defer_loading") => c(schema![Repeater::make("items").schema(schema![TextInput::make("name")])]),
+        ("Repeater", "default_items") => {
+            c(schema![Repeater::make("items").schema(schema![TextInput::make("name").required(), TextInput::make("qty").numeric()]).default_items(2)])
+        }
+        ("Repeater", "with_state") => c(schema![
+            Repeater::make("items").schema(schema![TextInput::make("name")]).item_label(|state, _| state.get("name").and_then(|name| name.as_str()).map(str::to_owned))
+        ]),
+        ("Repeater", "all_options") => c(schema![
+            Repeater::make("items")
+                .schema(schema![TextInput::make("name")])
+                .columns(2)
+                .add_action_label("Add line")
+                .addable(false)
+                .deletable(false)
+                .reorderable(false)
+                .cloneable()
+                .collapsible()
+                .collapsed()
+                .min_items(1)
+                .max_items(5)
+                .grid(3)
+                .item_numbers()
+                .add_action_alignment("end")
+                .reorderable_with_buttons(true)
+                .reorderable_with_drag_and_drop(false)
+        ]),
+        ("Repeater", "table_layout") => c(schema![
+            Repeater::make("items")
+                .schema(schema![TextInput::make("name").required(), TextInput::make("qty")])
+                .table(vec![TableColumn::make("Name").mark_as_required().width("60%"), TableColumn::make("Qty").alignment("end").hidden_header_label().wrap_header()])
+                .compact()
+        ]),
+        ("Repeater", "simple") => c(schema![Repeater::make("emails").simple(TextInput::make("email").email())]),
+        ("Repeater", "virtualize") => c(schema![Repeater::make("items").schema(schema![TextInput::make("name")]).virtualize_threshold(1).virtualize_estimate_size(80)]),
+
+        // ------------------------------------------------------------ Builder / Block
+        ("Builder", "bare") => c(schema![Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")])])]),
+        ("Builder", "with_items") => c(schema![Builder::make("content").blocks(vec![
+            Block::make("heading").label("Heading").icon("heroicon-o-bars-3").schema(schema![TextInput::make("text").required()]),
+            Block::make("paragraph").schema(schema![Textarea::make("body")]).columns(2).max_items(3),
+        ])]),
+        ("Builder", "all_options") => c(schema![
+            Builder::make("content")
+                .blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")])])
+                .block_numbers(false)
+                .block_icons()
+                .block_labels(false)
+                .block_actions_menu()
+                .block_picker_columns(3)
+                .block_picker_width("lg")
+                .searchable()
+                .search_debounce(200)
+                .search_prompt("Find a block")
+                .no_search_results_message("None")
+                .add_action_label("Add block")
+                .collapsible()
+                .cloneable()
+                .min_items(1)
+                .max_items(10)
+        ]),
+        ("Builder", "default_items_and_search") => c(schema![
+            Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")])]).searchable().search_debounce(400)
+        ]),
+        ("Builder", "block_previews") => c(schema![
+            Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")]).preview_component("HeadingPreview")]).block_previews(true)
+        ]),
+        ("Block", "bare") => c(schema![Builder::make("content").blocks(vec![Block::make("heading")])]),
+        ("Block", "all_options") => c(schema![Builder::make("content").blocks(vec![
+            Block::make("heading")
+                .item_label(|state, _| Some(format!("Heading: {}", state.get("text").and_then(|text| text.as_str()).unwrap_or_default())))
+                .icon("heroicon-o-h1")
+                .description("A section title")
+                .group("Text")
+                .max_items(2)
+                .summary(|state, _| Some(state.get("text").and_then(|text| text.as_str()).unwrap_or_default().to_owned()))
+                .columns(2)
+                .schema(schema![TextInput::make("text"), Select::make("level").options([("h2", "H2"), ("h3", "H3")]).default("h2")]),
+        ])]),
+        ("Block", "preview_html") => c(schema![Builder::make("content").block_previews(false).blocks(vec![
+            Block::make("heading")
+                .schema(schema![TextInput::make("text")])
+                .preview(|data, _| Some(format!("<h2>{}</h2>", data.get("text").and_then(|text| text.as_str()).unwrap_or_default())))
+        ])]),
+        ("Block", "preview_component") => c(schema![
+            Builder::make("content").block_previews(false).blocks(vec![Block::make("quote").schema(schema![TextInput::make("text")]).preview_component("QuotePreview")])
+        ]),
 
         _ => return None,
     })

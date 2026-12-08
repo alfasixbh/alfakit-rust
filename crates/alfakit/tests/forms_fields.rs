@@ -151,3 +151,68 @@ fn labels_follow_php() {
     assert_eq!(label_from_name("author.name"), "Name");
     assert_eq!(label_from_name("isFeatured"), "Is featured");
 }
+
+#[tokio::test]
+async fn repeater_items_are_validated_by_path_and_saved_as_a_list() {
+    let form = Form::new().schema(schema![Repeater::make("items").schema(schema![TextInput::make("name").required(), TextInput::make("qty").integer()])]);
+    let scope = create();
+
+    let data = object(json!({ "items": [{ "name": "Pen", "qty": "2" }, { "name": null, "qty": "x" }] }));
+    let errors = form.validated(&data, &scope.clone().with_state(data.clone())).await.unwrap().unwrap_err();
+    assert_eq!(errors, object(json!({ "items.1.name": "The name field is required.", "items.1.qty": "The qty field must be an integer." })));
+
+    let data = object(json!({ "items": [{ "name": "Pen", "qty": "2" }] }));
+    let saved = form.validated(&data, &scope.with_state(data.clone())).await.unwrap().unwrap();
+    assert_eq!(saved, object(json!({ "items": [{ "name": "Pen", "qty": 2 }] })));
+}
+
+#[tokio::test]
+async fn builder_blocks_are_typed_and_checked() {
+    let form = Form::new().schema(schema![Builder::make("content").blocks(vec![
+        Block::make("heading").schema(schema![TextInput::make("text").required()]).max_items(1),
+        Block::make("paragraph").schema(schema![Textarea::make("body")]),
+    ])]);
+    let scope = create();
+
+    let data = object(json!({ "content": [{ "type": "heading", "data": { "text": "" } }, { "type": "video", "data": {} }] }));
+    let errors = form.validated(&data, &scope.clone().with_state(data.clone())).await.unwrap().unwrap_err();
+    assert_eq!(errors.get("content.0.data.text"), Some(&json!("The text field is required.")));
+    assert_eq!(errors.get("content.1.type"), Some(&json!("The selected type is invalid.")));
+
+    let data = object(json!({ "content": [{ "type": "heading", "data": { "text": "Hi" } }, { "type": "heading", "data": { "text": "Again" } }] }));
+    let errors = form.validated(&data, &scope.clone().with_state(data.clone())).await.unwrap().unwrap_err();
+    assert!(errors.contains_key("content"));
+
+    let data = object(json!({ "content": [{ "type": "paragraph", "data": { "body": "Text" } }] }));
+    let saved = form.validated(&data, &scope.with_state(data.clone())).await.unwrap().unwrap();
+    assert_eq!(saved, object(json!({ "content": [{ "type": "paragraph", "data": { "body": "Text" } }] })));
+}
+
+#[test]
+fn repeater_items_hydrate_from_json_text_and_run_their_callbacks() {
+    let form = Form::new().schema(schema![Repeater::make("lines").schema(schema![
+        TextInput::make("label").after_state_updated(|update| {
+            let upper = update.value().as_str().unwrap_or_default().to_uppercase();
+            update.set("code", upper);
+        }),
+        TextInput::make("code"),
+    ])]);
+    let record = Record::new(1, object(json!({ "lines": "[{\"label\":\"a\",\"code\":\"A\"},{\"label\":\"b\",\"code\":null}]" })));
+    let scope = edit();
+    let mut state = form.state_of(&record, &scope);
+
+    assert_eq!(state, object(json!({ "lines": [{ "label": "a", "code": "A" }, { "label": "b", "code": null }] })));
+
+    let field = form.field_at("lines.1.label", &scope).unwrap();
+    field.after_state_updated(&mut StateUpdate::new(&mut state, &scope, "lines.1.label", Value::Null));
+
+    assert_eq!(state, object(json!({ "lines": [{ "label": "a", "code": "A" }, { "label": "b", "code": "B" }] })));
+}
+
+#[test]
+fn simple_repeaters_save_plain_values() {
+    let form = Form::new().schema(schema![Repeater::make("emails").simple(TextInput::make("email").email())]);
+    let scope = create();
+
+    assert_eq!(form.dehydrated(&object(json!({ "emails": [{ "email": "a@example.com" }, "b@example.com"] })), &scope), object(json!({ "emails": ["a@example.com", "b@example.com"] })));
+}

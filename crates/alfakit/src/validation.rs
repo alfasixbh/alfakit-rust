@@ -19,6 +19,8 @@ pub struct FieldRules {
     pub names: Vec<String>,
     /// Rules of paths under the field (`title.en`, `items.0.name`), by path relative to it.
     pub nested: Vec<(String, FieldRules)>,
+    /// Neither `required` nor `nullable` (a builder item's own `array` rule).
+    pub omit_presence: bool,
 }
 
 impl FieldRules {
@@ -64,7 +66,11 @@ impl FieldRules {
     /// The rules in Laravel's notation, keyed by path: `{"title": ["required", "string"]}`, the
     /// PHP package's `getValidationRules()`.
     pub fn laravel(&self, path: &str) -> Vec<(String, Vec<String>)> {
-        let mut first = vec![if self.required { "required".to_owned() } else { "nullable".to_owned() }];
+        let mut first = if self.omit_presence && !self.required {
+            Vec::new()
+        } else {
+            vec![if self.required { "required".to_owned() } else { "nullable".to_owned() }]
+        };
         first.extend(self.names.iter().cloned());
 
         let mut all = vec![(path.to_owned(), first)];
@@ -77,9 +83,9 @@ impl FieldRules {
     }
 
     fn flatten(self, path: String, into: &mut Vec<(String, FieldRules)>) {
-        let FieldRules { rules, label, nullable, required, names, nested } = self;
+        let FieldRules { rules, label, nullable, required, names, nested, omit_presence } = self;
 
-        into.push((path.clone(), FieldRules { rules, label, nullable, required, names, nested: Vec::new() }));
+        into.push((path.clone(), FieldRules { rules, label, nullable, required, names, nested: Vec::new(), omit_presence }));
 
         for (suffix, rules) in nested {
             rules.flatten(format!("{path}.{suffix}"), into);

@@ -388,6 +388,16 @@ pub fn truthy(value: bool) -> Value {
     if value { Value::Bool(true) } else { Value::Null }
 }
 
+/// The grid columns of a component with children: `None` → one column, two from `lg`; a
+/// number `n` → one column, `n` from `lg`; a map as given.
+pub fn columns(columns: Option<Value>) -> Value {
+    match columns {
+        None | Some(Value::Null) => json!({ "default": 1, "lg": 2 }),
+        Some(Value::Object(map)) => Value::Object(map),
+        Some(other) => json!({ "default": 1, "lg": other }),
+    }
+}
+
 /// Grid placement per breakpoint, as PHP normalises it: a number applies from `lg` up,
 /// `"full"` at every size, a map as given.
 pub fn breakpoints(value: Value) -> Value {
@@ -830,6 +840,13 @@ macro_rules! field_component {
 #[macro_export]
 macro_rules! field_common {
     () => {
+        $crate::field_common!(without_updates);
+
+        fn after_state_updated(&self, update: &mut $crate::forms::StateUpdate<'_>) {
+            self.base.call_after_state_updated(update);
+        }
+    };
+    (without_updates) => {
         fn state_path(&self) -> &str {
             self.base.path()
         }
@@ -844,10 +861,6 @@ macro_rules! field_common {
 
         fn is_read_only(&self, scope: &$crate::Scope) -> bool {
             self.base.read_only.get(scope)
-        }
-
-        fn after_state_updated(&self, update: &mut $crate::forms::StateUpdate<'_>) {
-            self.base.call_after_state_updated(update);
         }
     };
 }
