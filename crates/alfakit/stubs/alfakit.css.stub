@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@alfakit/react/styles.css';
+
+/*
+ * Scan AlfaKit's compiled components, your custom frontend components and the sign-in page.
+ */
+@source '../../node_modules/@alfakit/react/dist';
+@source '../js/alfakit';
+@source '../js/pages/Alfakit';
+
+/*
+ * Theme tokens follow the shadcn convention: override any variable here to restyle the panel.
+ */

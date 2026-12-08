@@ -1,0 +1,7 @@
+
+/// What the panels show of a signed-in user.
+impl HasPanelUser for User {
+    fn panel_user(&self) -> PanelUser {
+        PanelUser { key: self.id.into(), name: self.name.clone(), email: self.email.clone(), avatar: None }
+    }
+}

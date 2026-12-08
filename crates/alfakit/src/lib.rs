@@ -15,6 +15,7 @@
 
 pub mod actions;
 pub mod component;
+pub mod console;
 pub mod forms;
 mod http;
 pub mod layout;
@@ -31,6 +32,7 @@ pub mod validation;
 pub mod widgets;
 
 pub use component::{Component, Field};
+pub use console::AlfakitServiceProvider;
 pub use panel::{HasPanelUser, Panel};
 pub use record::Record;
 pub use resource::{Ability, ParentResource, Resource};
