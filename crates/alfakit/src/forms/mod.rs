@@ -9,7 +9,9 @@ mod choices;
 pub mod dates;
 mod hidden;
 pub mod options;
+mod pickers;
 pub mod rules;
+mod scalars;
 mod select;
 pub mod state;
 mod text;
@@ -21,6 +23,8 @@ pub use base::{ExtraRule, FieldBase, Flag, SlotItem, StateCallback, breakpoints,
 pub use choices::{CheckboxList, Radio, ToggleButtons};
 pub use hidden::Hidden;
 pub use options::{OptionEntry, Options, OptionsSearch};
+pub use pickers::{DatePicker, DateTimePicker, TimePicker};
+pub use scalars::{CodeEditor, ColorPicker, MoneyInput, OneTimeCodeInput, currency_decimals};
 pub use select::Select;
 pub use state::StateUpdate;
 pub use text::{TextInput, Textarea};

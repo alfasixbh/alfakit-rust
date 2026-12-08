@@ -86,7 +86,14 @@ pub fn context(case: &Value, form: &Form, extra: Option<&Value>) -> Scope {
 
     let mut current = form.server_state(&scope);
 
-    for overlay in [context.get("state"), extra].into_iter().flatten() {
+    // PHP fills the context state through the fields' hydration (`fill($state)`).
+    if let Some(Value::Object(filled)) = context.get("state") {
+        let mut attributes = scope.record.as_ref().map(|record| record.attributes.clone()).unwrap_or_default();
+        attributes.extend(filled.clone());
+        current = form.state_of(&Record::new(1, attributes), &scope);
+    }
+
+    for overlay in [extra].into_iter().flatten() {
         if let Value::Object(values) = overlay {
             for (path, value) in values {
                 state::set_path(&mut current, path, value.clone());

@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons"];
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput"];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -250,6 +250,84 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("ToggleButtons", "inline_multiple") => c(schema![ToggleButtons::make("tags_list").options([("a", "A"), ("b", "B")]).inline().multiple()]),
         ("ToggleButtons", "boolean") => c(schema![ToggleButtons::make("is_published").boolean()]),
         ("ToggleButtons", "boolean_labels_grid") => c(schema![ToggleButtons::make("is_published").boolean_labels("On", "Off").columns(2).grid_direction("column")]),
+
+        // ------------------------------------------------------------ DatePicker family
+        ("DatePicker", "bare") => c(schema![DatePicker::make("published_at")]),
+        ("DatePicker", "all_options") => c(schema![
+            DatePicker::make("published_at")
+                .format("Y-m-d")
+                .display_format("d/m/Y")
+                .min_date("2026-01-01")
+                .max_date("2026-12-31")
+                .disabled_dates(["2026-01-05", "2026-01-06"])
+                .native(false)
+                .timezone("Asia/Bahrain")
+                .first_day_of_week(6)
+                .default_focused_date("2026-03-01")
+                .close_on_date_selection(true)
+                .locale("ar")
+                .datalist(["2026-01-01"])
+                .prefix("On")
+                .suffix_icon("heroicon-o-calendar")
+        ]),
+        ("DatePicker", "week_starts_on_monday") => c(schema![DatePicker::make("d").week_starts_on_monday()]),
+        ("DatePicker", "week_starts_on_sunday") => c(schema![DatePicker::make("d").week_starts_on_sunday()]),
+        ("DatePicker", "with_record") => c(schema![DatePicker::make("published_at").min_date("2026-01-10")]),
+        ("DateTimePicker", "bare") => c(schema![DateTimePicker::make("published_at")]),
+        ("DateTimePicker", "seconds_and_steps") => {
+            c(schema![DateTimePicker::make("published_at").seconds(true).hours_step(2).minutes_step(15).seconds_step(10).native(false)])
+        }
+        ("DateTimePicker", "without_seconds_with_timezone") => {
+            c(schema![DateTimePicker::make("published_at").seconds(false).timezone("America/New_York").display_format("M j, Y H:i")])
+        }
+        ("DateTimePicker", "with_record") => c(schema![DateTimePicker::make("published_at")]),
+        ("DateTimePicker", "bounds_and_locale") => c(schema![
+            DateTimePicker::make("published_at")
+                .min_date("2026-01-01 08:00")
+                .max_date("2026-12-31 18:00")
+                .disabled_dates(["2026-01-05"])
+                .default_focused_date("2026-02-01")
+                .locale("fr")
+                .datalist(["2026-01-01 09:00"])
+        ]),
+        ("TimePicker", "bare") => c(schema![TimePicker::make("starts_at")]),
+        ("TimePicker", "seconds") => c(schema![TimePicker::make("starts_at").seconds(true).minutes_step(5)]),
+        ("TimePicker", "format") => c(schema![TimePicker::make("starts_at").format("H:i").seconds(false)]),
+        ("TimePicker", "bounds_and_steps") => c(schema![
+            TimePicker::make("starts_at")
+                .display_format("g:i A")
+                .min_date("09:00")
+                .max_date("17:30")
+                .hours_step(1)
+                .seconds_step(15)
+                .seconds(true)
+                .locale("de")
+                .datalist(["09:00", "12:00"])
+                .default_focused_date("10:00")
+                .disabled_dates(["2026-01-05"])
+        ]),
+
+        // ------------------------------------------------------------ ColorPicker / OneTimeCodeInput / CodeEditor
+        ("ColorPicker", "bare") => c(schema![ColorPicker::make("color")]),
+        ("ColorPicker", "hsl") => c(schema![ColorPicker::make("color").hsl()]),
+        ("ColorPicker", "rgb") => c(schema![ColorPicker::make("color").rgb()]),
+        ("ColorPicker", "rgba") => c(schema![ColorPicker::make("color").rgba()]),
+        ("ColorPicker", "format_closure") => c(schema![ColorPicker::make("color").format("rgb")]),
+        ("OneTimeCodeInput", "bare") => c(schema![OneTimeCodeInput::make("code")]),
+        ("OneTimeCodeInput", "length_submit") => c(schema![OneTimeCodeInput::make("code").length(4).submit_on_completion()]),
+        ("CodeEditor", "bare") => c(schema![CodeEditor::make("code")]),
+        ("CodeEditor", "all_options") => {
+            c(schema![CodeEditor::make("code").language("javascript").line_numbers(false).wrap().tab_size(2).min_height(100).max_height(400).max_length(5000)])
+        }
+        ("CodeEditor", "language_string") => c(schema![CodeEditor::make("code").language("php")]),
+
+        // ------------------------------------------------------------ MoneyInput
+        ("MoneyInput", "bare") => c(schema![MoneyInput::make("price")]),
+        ("MoneyInput", "all_options") => c(schema![
+            MoneyInput::make("price").currency("BHD").min_value(0).max_value(999.999).minor_units().prefix_icon("heroicon-o-banknotes").suffix("per unit")
+        ]),
+        ("MoneyInput", "zero_decimal_currency") => c(schema![MoneyInput::make("price").currency("JPY")]),
+        ("MoneyInput", "currency_closure") => c(schema![MoneyInput::make("price").currency("EUR"), Select::make("currency").options([("EUR", "EUR")])]),
 
         _ => return None,
     })
