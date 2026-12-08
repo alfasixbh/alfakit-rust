@@ -12,7 +12,10 @@ export default function Login({ brand }: { brand: string }) {
     return (
         <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4 dark:bg-neutral-950">
             <Head title="Sign in" />
-            <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border bg-white p-6 shadow-sm dark:bg-neutral-900">
+            <form
+                onSubmit={submit}
+                className="w-full max-w-sm space-y-4 rounded-xl border bg-white p-6 shadow-sm dark:bg-neutral-900"
+            >
                 <h1 className="text-xl font-semibold">Sign in to {brand}</h1>
                 <label className="block space-y-1 text-sm">
                     <span>Email</span>
