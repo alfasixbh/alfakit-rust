@@ -44,7 +44,7 @@ pub mod prelude {
     pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
     pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
     pub use crate::html::HtmlString;
-    pub use crate::infolists::{CodeEntry, ColorEntry, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry};
+    pub use crate::infolists::{CodeEntry, ColorEntry, EnumCase, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry};
     pub use crate::layout::{Actions as SchemaActions, Callout, EmptyState, Fieldset, Flex, Grid, Group, Html, Icon, Image, Placeholder, Section, Split, Step, Tab, Tabs, Text, UnorderedList, View, Wizard};
     pub use crate::tables::{Table, TextColumn};
     pub use crate::{Ability, Component, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, columns, schema};
