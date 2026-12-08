@@ -312,6 +312,20 @@ impl DataSource for RelatedSource {
         })
     }
 
+    fn options(&self, relation: &str, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        self.relation.related().options(relation, search, limit)
+    }
+
+    fn option_labels(&self, relation: &str, keys: Vec<Value>) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        self.relation.related().option_labels(relation, keys)
+    }
+
+    fn aggregate(&self, mut query: ListQuery, function: crate::source::Aggregate, column: String, group_by: Option<String>) -> BoxFuture<'_, laravel::Result<Vec<(Value, Value)>>> {
+        query.constraints.push(self.scope());
+
+        self.relation.related().aggregate(query, function, column, group_by)
+    }
+
     fn attachable(&self, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
         Box::pin(async move {
             let Relation::BelongsToMany { related, pivot_table, foreign_pivot_key, related_pivot_key, title_column, .. } = &self.relation else {

@@ -93,11 +93,22 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
     let mut table = nested.resource.table(&scope);
     table.record_actions = nested.row_actions(&table);
 
-    let state = TableState::from_query(&query);
-    let list_query = table.query(&state);
-    let page = nested.source.list(list_query.clone()).await?;
     let plural = nested.resource.plural_model_label().to_owned();
-    let block = table.block(&scope, &state, &page, &list_query, nested.resource.model_label(), &plural, |record| Some(nested.edit_url(record)));
+    table.model_label.get_or_insert_with(|| nested.resource.model_label().to_owned());
+    table.plural_model_label.get_or_insert_with(|| plural.clone());
+
+    if table.record_url.is_none() {
+        let base = nested.base.clone();
+        table.record_url = Some(Arc::new(move |record: &Record| Some(format!("{base}/{}/edit", record.key_string()))));
+    }
+
+    let state = TableState::from_query(&query);
+    let mut block = table.render(&scope, &state, nested.source.as_ref()).await?;
+
+    if let Value::Object(object) = &mut block {
+        object.insert("key".into(), json!("table"));
+        object.insert("component".into(), json!("table"));
+    }
     let header_actions = if table.header_actions.is_empty() && nested.resource.can(Ability::Create, &scope).await {
         vec![create_action(nested.resource.model_label(), format!("{}/create", nested.base))]
     } else {

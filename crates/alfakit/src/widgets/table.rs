@@ -107,11 +107,12 @@ impl Widget for TableWidget {
     fn props(&self, ctx: WidgetContext) -> BoxFuture<'_, laravel::Result<Map<String, Value>>> {
         Box::pin(async move {
             let source = self.source.clone().ok_or_else(|| laravel::abort(500))?;
-            let table = self.table.as_ref().map_or_else(Table::new, |build| build(&ctx.scope));
+            let mut table = self.table.as_ref().map_or_else(Table::new, |build| build(&ctx.scope));
             let state = TableState::from_query(&prefixed_query(&ctx.query, &self.base.id));
-            let query = table.query(&state);
-            let page = source.list(query.clone()).await?;
-            let block = table.block(&ctx.scope, &state, &page, &query, &self.model_label, &self.plural_model_label, |_| None);
+            table.model_label.get_or_insert_with(|| self.model_label.clone());
+            table.plural_model_label.get_or_insert_with(|| self.plural_model_label.clone());
+            table.record_url.get_or_insert_with(|| Arc::new(|_: &crate::record::Record| None));
+            let block = table.render(&ctx.scope, &state, source.as_ref()).await?;
             let mut props = Map::new();
 
             props.insert("component".into(), json!(format!("widget:{}", self.base.id)));

@@ -176,6 +176,9 @@ impl<U: HasPanelUser> Panel<U> {
             "endpoints": {
                 "action": self.url("_alfakit/actions"),
                 "modal": self.url("_alfakit/actions/modal"),
+                "tableCell": self.url("_alfakit/table/cell"),
+                "tableReorder": self.url("_alfakit/table/reorder"),
+                "tableColumns": self.url("_alfakit/table/columns"),
                 "logout": self.url("logout"),
                 // Not served yet: @alfakit/react before 0.2.13 re-renders forever without them.
                 "notifications": self.url("_alfakit/notifications"),

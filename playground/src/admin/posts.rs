@@ -26,6 +26,9 @@ impl Resource for PostResource {
     fn source(&self) -> Arc<dyn DataSource> {
         Arc::new(
             TableSource::new("posts")
+                .soft_deletes()
+                .belongs_to("author", "users", "author_id", "name")
+                .cast("is_featured", Cast::Boolean)
                 .has_many("comments", TableSource::new("comments"), "post_id")
                 .belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"]),
         )
@@ -41,13 +44,28 @@ impl Resource for PostResource {
     }
 
     fn table(&self, _scope: &Scope) -> Table {
+        let statuses = [("draft", "Draft"), ("review", "Review"), ("published", "Published")];
+
         Table::new()
             .columns(columns![
                 TextColumn::make("title").sortable().searchable(),
-                TextColumn::make("status").sortable(),
-                TextColumn::make("updated_at").sortable(),
+                TextColumn::make("author.name").label("Author").sortable().searchable().placeholder("No author"),
+                TextColumn::make("status").badge().sortable().color_using(|cell| match cell.text().as_str() {
+                    "published" => Some("success".into()),
+                    "review" => Some("warning".into()),
+                    _ => Some("gray".into()),
+                }),
+                ToggleColumn::make("is_featured").label("Featured"),
+                TextColumn::make("updated_at").date_time().sortable().toggleable(),
             ])
-            .paginated([10])
+            .filters(filters![
+                SelectFilter::make("status").options(statuses).multiple(),
+                SelectFilter::make("author").relationship("author").has_empty_option(),
+                TernaryFilter::make("is_featured").label("Featured"),
+                TrashedFilter::make(),
+            ])
+            .bulk_actions(vec![delete_bulk_action().into()])
+            .paginated([5, 10, 25])
             .record_actions(vec![
                 Action::make("comments")
                     .label("Comments")

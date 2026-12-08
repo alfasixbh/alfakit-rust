@@ -173,12 +173,13 @@ impl RelationManager {
 
     /// The manager with its table of the parent's related records (`RelationManagerSchema`).
     pub async fn schema(&self, scope: &Scope, related: Arc<dyn DataSource>, query: &HashMap<String, String>) -> laravel::Result<Value> {
-        let table = self.build_table(scope);
+        let mut table = self.build_table(scope);
         let identifier = self.identifier();
         let state = TableState::from_query(&prefixed_query(query, &identifier));
-        let list_query = table.query(&state);
-        let page = related.list(list_query.clone()).await?;
-        let block = table.block(scope, &state, &page, &list_query, &self.model_label(), &self.plural_model_label(), |_| None);
+        table.model_label.get_or_insert_with(|| self.model_label());
+        table.plural_model_label.get_or_insert_with(|| self.plural_model_label());
+        table.record_url.get_or_insert_with(|| Arc::new(|_: &Record| None));
+        let block = table.render(scope, &state, related.as_ref()).await?;
         let mut table_schema = embedded_table(block, &identifier, Some(&self.title_text()));
         let header_actions: Vec<Value> = table.header_actions.iter().filter(|action| action.is_visible_for(None, scope)).map(|action| action.schema_for(None, scope)).collect();
 

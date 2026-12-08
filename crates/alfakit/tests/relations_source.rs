@@ -252,3 +252,28 @@ async fn relation_manager_table_reads_its_prefixed_query() {
 
     assert_eq!(rows, [&json!("Nice post")]);
 }
+
+#[laravel::test(app = create)]
+async fn many_relationship_columns_load_search_and_filter() {
+    seed().await;
+    let source = posts();
+
+    // `tags.name` and `comments.body` columns load the lists of related rows.
+    let page = source.list(ListQuery { with: vec!["tags".into(), "comments".into()], sort: Some(("tags.name".into(), false)), ..list() }).await.unwrap();
+    let hello = page.records.iter().find(|record| record.text("title").as_deref() == Some("Hello")).unwrap();
+    assert_eq!(alfakit::tables::record_state(hello, "tags.name"), json!(["php"]));
+    assert_eq!(alfakit::tables::record_state(hello, "comments.body"), json!(["Nice post", "Thanks"]));
+
+    // Searching a has-many or belongs-to-many column is `whereHas`.
+    let found = source.list(ListQuery { constraints: vec![Constraint::Search(vec!["tags.name".into()], "rus".into())], ..list() }).await.unwrap();
+    assert_eq!(texts(&found, "title"), ["Other"]);
+
+    let found = source.list(ListQuery { constraints: vec![Constraint::Search(vec!["comments.body".into()], "thank".into())], ..list() }).await.unwrap();
+    assert_eq!(texts(&found, "title"), ["Hello"]);
+
+    let found = source.list(ListQuery { constraints: vec![Constraint::Has("tags".into(), vec![Constraint::Equals("name".into(), json!("php"))])], ..list() }).await.unwrap();
+    assert_eq!(texts(&found, "title"), ["Hello"]);
+
+    let found = source.list(ListQuery { constraints: vec![Constraint::Equals("comments.body".into(), json!("Elsewhere"))], ..list() }).await.unwrap();
+    assert_eq!(texts(&found, "title"), ["Other"]);
+}
