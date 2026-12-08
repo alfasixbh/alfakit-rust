@@ -54,6 +54,12 @@ impl Indicator {
     }
 
     #[must_use]
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = label.into();
+        self
+    }
+
+    #[must_use]
     pub fn remove_field(mut self, field: impl Into<String>) -> Self {
         self.remove_field = Some(field.into());
         self
@@ -126,6 +132,10 @@ pub trait TableFilter: Send + Sync + 'static {
 
     /// Applies the filter when its state is active: its `query` closure or its own constraints.
     fn apply(&self, state: &FilterState, query: &mut ListQuery) {
+        if let Some(base) = &self.base().base_query {
+            query.constraints.extend(base(state));
+        }
+
         if !self.is_active(state) {
             return;
         }
@@ -178,6 +188,8 @@ pub struct FilterBase {
     pub column_span: Option<Value>,
     pub hidden: Option<ScopeCondition>,
     pub query: Option<QueryUsing>,
+    /// Constraints applied whether the filter is active or not (`baseQuery`).
+    pub base_query: Option<QueryUsing>,
     pub indicate_using: Option<IndicateUsing>,
 }
 
@@ -234,6 +246,13 @@ macro_rules! filter_methods {
             #[must_use]
             pub fn query(mut self, query: impl Fn(&FilterState) -> Vec<Constraint> + Send + Sync + 'static) -> Self {
                 self.base.query = Some(Arc::new(query));
+                self
+            }
+
+            /// Constraints the list always has, active or not: `base_query(|state| …)`.
+            #[must_use]
+            pub fn base_query(mut self, query: impl Fn(&FilterState) -> Vec<Constraint> + Send + Sync + 'static) -> Self {
+                self.base.base_query = Some(Arc::new(query));
                 self
             }
 
@@ -653,7 +672,12 @@ impl TrashedFilter {
     /// A `TernaryFilter` named `trashed` over the data source's soft deletes.
     #[allow(clippy::new_ret_no_self)]
     pub fn make() -> TernaryFilter {
-        let mut filter = TernaryFilter::make("trashed")
+        Self::named("trashed")
+    }
+
+    /// The same, under another name.
+    pub fn named(name: impl Into<String>) -> TernaryFilter {
+        let mut filter = TernaryFilter::make(name)
             .label(strings::TRASHED_LABEL)
             .placeholder(strings::TRASHED_WITHOUT)
             .true_label(strings::TRASHED_WITH)

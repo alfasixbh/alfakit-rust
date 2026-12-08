@@ -15,7 +15,7 @@ pub mod summarizers;
 pub mod support;
 
 pub use bulk::{BulkAction, BulkActionGroup, BulkCall, BulkEntry, BulkHandler, delete_bulk_action, force_delete_bulk_action, restore_bulk_action};
-pub use columns::{CheckboxColumn, ColorColumn, Column, ColumnBase, ColumnContext, Editable, IconColumn, ImageColumn, SelectColumn, TextColumn, TextInputColumn, ToggleColumn, record_state};
+pub use columns::{CheckboxColumn, ColorColumn, Column, ColumnBase, ColumnContext, ColumnOption, Editable, StateCast, IconColumn, ImageColumn, SelectColumn, TextColumn, TextInputColumn, ToggleColumn, record_state};
 pub use filters::{Filter, FilterState, Indicator, SelectFilter, TableFilter, TernaryFilter, TrashedFilter};
 pub use state::TableState;
 pub use summarizers::{Average, Count, Range, Sum, Summarizer};
@@ -1090,9 +1090,9 @@ impl Table {
         for filter in self.visible_filters(scope) {
             let filter_state = self.filter_state(filter, &filters);
 
-            if filter.is_active(&filter_state) {
-                filter.apply(&filter_state, &mut query);
-            } else {
+            filter.apply(&filter_state, &mut query);
+
+            if !filter.is_active(&filter_state) {
                 filter.apply_inactive(&mut query);
             }
         }

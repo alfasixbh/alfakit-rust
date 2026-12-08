@@ -6,7 +6,7 @@ mod editable;
 mod others;
 mod text;
 
-pub use editable::{CheckboxColumn, Editable, SelectColumn, TextInputColumn, ToggleColumn};
+pub use editable::{CheckboxColumn, ColumnOption, Editable, SelectColumn, StateCast, TextInputColumn, ToggleColumn};
 pub use others::{ColorColumn, IconColumn, ImageColumn};
 pub use text::TextColumn;
 
