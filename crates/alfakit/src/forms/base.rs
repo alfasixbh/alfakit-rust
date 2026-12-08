@@ -32,6 +32,7 @@ pub enum Flag {
 }
 
 impl Flag {
+    /// `get`.
     pub fn get(&self, scope: &Scope) -> bool {
         match self {
             Self::Fixed(flag) => *flag,
@@ -139,6 +140,7 @@ pub struct FieldBase {
 }
 
 impl FieldBase {
+    /// Creates it with the defaults.
     pub fn new(name: impl Into<String>) -> Self {
         Self { name: name.into(), dehydrated: true, default_debounce: 150, ..Self::default() }
     }
@@ -163,6 +165,7 @@ impl FieldBase {
         self.live || self.live_on_blur || self.live_debounce.is_some() || !self.after_state_updated.is_empty()
     }
 
+    /// `is disabled`.
     pub fn is_disabled(&self, scope: &Scope) -> bool {
         self.disabled.get(scope)
     }
@@ -462,6 +465,7 @@ pub fn label_from_name(name: &str) -> String {
 macro_rules! field_methods {
     ($type:ty) => {
         impl $type {
+            /// Sets `label` (label).
             #[must_use]
             pub fn label(mut self, label: impl Into<String>) -> Self {
                 self.base.label = Some(label.into());
@@ -482,18 +486,21 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `id` (id).
             #[must_use]
             pub fn id(mut self, id: impl Into<String>) -> Self {
                 self.base.id = Some(id.into());
                 self
             }
 
+            /// Sets `helper_text` (helper text).
             #[must_use]
             pub fn helper_text(mut self, text: impl Into<String>) -> Self {
                 self.base.helper_text = Some(text.into());
                 self
             }
 
+            /// Sets `hint` (hint).
             #[must_use]
             pub fn hint(mut self, text: impl Into<String>) -> Self {
                 self.base.hint = Some(text.into());
@@ -507,18 +514,21 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `hint_color` (hint color).
             #[must_use]
             pub fn hint_color(mut self, color: impl Into<String>) -> Self {
                 self.base.hint_color = Some(color.into());
                 self
             }
 
+            /// Sets `placeholder` (placeholder).
             #[must_use]
             pub fn placeholder(mut self, text: impl Into<String>) -> Self {
                 self.base.placeholder = Some(text.into());
                 self
             }
 
+            /// Sets `inline_label` (inline label).
             #[must_use]
             pub fn inline_label(mut self) -> Self {
                 self.base.inline_label = true;
@@ -532,6 +542,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `required_when` (required when).
             #[must_use]
             pub fn required_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.required = condition.into();
@@ -552,6 +563,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `disabled_when` (disabled when).
             #[must_use]
             pub fn disabled_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.disabled = condition.into();
@@ -571,24 +583,28 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `read_only_when` (read only when).
             #[must_use]
             pub fn read_only_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.read_only = condition.into();
                 self
             }
 
+            /// Sets `hidden` (hidden).
             #[must_use]
             pub fn hidden(mut self) -> Self {
                 self.base.hidden = true.into();
                 self
             }
 
+            /// Sets `hidden_when` (hidden when).
             #[must_use]
             pub fn hidden_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.hidden = condition.into();
                 self
             }
 
+            /// Sets `visible_when` (visible when).
             #[must_use]
             pub fn visible_when(mut self, condition: impl Fn(&$crate::Scope) -> bool + Send + Sync + 'static) -> Self {
                 self.base.hidden = (move |scope: &$crate::Scope| !condition(scope)).into();
@@ -615,23 +631,27 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `column_span_full` (column span full).
             #[must_use]
             pub fn column_span_full(self) -> Self {
                 self.column_span("full")
             }
 
+            /// Sets `column_start` (column start).
             #[must_use]
             pub fn column_start(mut self, start: impl Into<serde_json::Value>) -> Self {
                 self.base.column_start = Some(start.into());
                 self
             }
 
+            /// Sets `column_order` (column order).
             #[must_use]
             pub fn column_order(mut self, order: impl Into<serde_json::Value>) -> Self {
                 self.base.column_order = Some(order.into());
                 self
             }
 
+            /// Sets `grow` (grow).
             #[must_use]
             pub fn grow(mut self, grow: bool) -> Self {
                 self.base.grow = Some(grow);
@@ -647,6 +667,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `meta` (meta).
             #[must_use]
             pub fn meta(mut self, meta: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(meta) = meta {
@@ -664,6 +685,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `extra_field_wrapper_attributes` (extra field wrapper attributes).
             #[must_use]
             pub fn extra_field_wrapper_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
@@ -672,6 +694,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `allow_html_validation_messages` (allow html validation messages).
             #[must_use]
             pub fn allow_html_validation_messages(mut self) -> Self {
                 self.base.allow_html_validation_messages = true;
@@ -737,6 +760,7 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `autofocus` (autofocus).
             #[must_use]
             pub fn autofocus(mut self) -> Self {
                 self.base.autofocus = true;
@@ -767,21 +791,25 @@ macro_rules! field_methods {
                 self
             }
 
+            /// Sets `above_label` (above label).
             #[must_use]
             pub fn above_label(self, text: impl Into<$crate::forms::SlotItem>) -> Self {
                 self.slot("aboveLabel", vec![text.into()], "start")
             }
 
+            /// Sets `below_label` (below label).
             #[must_use]
             pub fn below_label(self, text: impl Into<$crate::forms::SlotItem>) -> Self {
                 self.slot("belowLabel", vec![text.into()], "start")
             }
 
+            /// Sets `above_content` (above content).
             #[must_use]
             pub fn above_content(self, text: impl Into<$crate::forms::SlotItem>) -> Self {
                 self.slot("aboveContent", vec![text.into()], "start")
             }
 
+            /// Sets `below_content` (below content).
             #[must_use]
             pub fn below_content(self, text: impl Into<$crate::forms::SlotItem>) -> Self {
                 self.slot("belowContent", vec![text.into()], "start")

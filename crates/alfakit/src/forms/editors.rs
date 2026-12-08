@@ -99,10 +99,12 @@ pub struct ToolbarButtonGroup {
 }
 
 impl ToolbarButtonGroup {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(label: impl Into<String>, buttons: impl IntoIterator<Item = impl Into<String>>) -> Self {
         Self { label: label.into(), icon: None, buttons: buttons.into_iter().map(Into::into).collect(), textual: false }
     }
 
+    /// Sets `icon` (icon).
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -334,12 +336,14 @@ macro_rules! editor_methods {
                 self
             }
 
+            /// Sets `disable_toolbar_buttons` (disable toolbar buttons).
             #[must_use]
             pub fn disable_toolbar_buttons(mut self, buttons: impl IntoIterator<Item = impl Into<String>>) -> Self {
                 self.editor.disabled.extend(buttons.into_iter().map(Into::into));
                 self
             }
 
+            /// Sets `disable_all_toolbar_buttons` (disable all toolbar buttons).
             #[must_use]
             pub fn disable_all_toolbar_buttons(mut self) -> Self {
                 self.editor.toolbar.clear();
@@ -353,18 +357,21 @@ macro_rules! editor_methods {
                 self
             }
 
+            /// Sets `file_attachments_disk` (file attachments disk).
             #[must_use]
             pub fn file_attachments_disk(mut self, disk: impl Into<String>) -> Self {
                 self.editor.disk = disk.into();
                 self
             }
 
+            /// Sets `file_attachments_directory` (file attachments directory).
             #[must_use]
             pub fn file_attachments_directory(mut self, directory: impl Into<String>) -> Self {
                 self.editor.directory = Some(directory.into());
                 self
             }
 
+            /// Sets `file_attachments_accepted_file_types` (file attachments accepted file types).
             #[must_use]
             pub fn file_attachments_accepted_file_types(mut self, types: impl IntoIterator<Item = impl Into<String>>) -> Self {
                 self.editor.accepted_file_types = types.into_iter().map(Into::into).collect();
@@ -413,12 +420,14 @@ macro_rules! editor_methods {
                 self
             }
 
+            /// Sets `sticky_toolbar` (sticky toolbar).
             #[must_use]
             pub fn sticky_toolbar(mut self) -> Self {
                 self.editor.sticky_toolbar = true;
                 self
             }
 
+            /// Sets `sticky_panels` (sticky panels).
             #[must_use]
             pub fn sticky_panels(mut self) -> Self {
                 self.editor.sticky_panels = true;
@@ -432,24 +441,28 @@ macro_rules! editor_methods {
                 self
             }
 
+            /// Sets `resizable_images` (resizable images).
             #[must_use]
             pub fn resizable_images(mut self) -> Self {
                 self.editor.resizable_images = true;
                 self
             }
 
+            /// Sets `minimal_custom_block_controls` (minimal custom block controls).
             #[must_use]
             pub fn minimal_custom_block_controls(mut self) -> Self {
                 self.editor.minimal_custom_block_controls = true;
                 self
             }
 
+            /// Sets `custom_blocks_grid` (custom blocks grid).
             #[must_use]
             pub fn custom_blocks_grid(mut self) -> Self {
                 self.editor.custom_blocks_grid = true;
                 self
             }
 
+            /// Sets `searchable_custom_blocks` (searchable custom blocks).
             #[must_use]
             pub fn searchable_custom_blocks(mut self) -> Self {
                 self.editor.searchable_custom_blocks = true;
@@ -598,6 +611,7 @@ field_component!(RichEditor);
 editor_methods!(RichEditor);
 
 impl RichEditor {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), editor: EditorOptions::new(RICH_TOOLBAR) }
     }
@@ -659,6 +673,7 @@ field_component!(MarkdownEditor);
 editor_methods!(MarkdownEditor);
 
 impl MarkdownEditor {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), editor: EditorOptions::new(MARKDOWN_TOOLBAR) }
     }

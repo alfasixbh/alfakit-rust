@@ -53,6 +53,7 @@ field_component!(Radio);
 option_methods!(Radio);
 
 impl Radio {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::choice(name), options: Options::default(), inline: false, boolean: false }
     }
@@ -70,6 +71,7 @@ impl Radio {
         self.boolean_labels("Yes", "No")
     }
 
+    /// Sets `boolean_labels` (boolean labels).
     #[must_use]
     pub fn boolean_labels(mut self, yes: &str, no: &str) -> Self {
         self.boolean = true;
@@ -133,6 +135,7 @@ field_component!(CheckboxList);
 option_methods!(CheckboxList);
 
 impl CheckboxList {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -158,18 +161,21 @@ impl CheckboxList {
         self
     }
 
+    /// Sets `no_search_results_message` (no search results message).
     #[must_use]
     pub fn no_search_results_message(mut self, message: impl Into<String>) -> Self {
         self.no_search_results_message = Some(message.into());
         self
     }
 
+    /// Sets `search_prompt` (search prompt).
     #[must_use]
     pub fn search_prompt(mut self, message: impl Into<String>) -> Self {
         self.search_prompt = Some(message.into());
         self
     }
 
+    /// Sets `search_debounce` (search debounce).
     #[must_use]
     pub fn search_debounce(mut self, milliseconds: u64) -> Self {
         self.search_debounce = Some(milliseconds);
@@ -197,6 +203,7 @@ impl CheckboxList {
         self
     }
 
+    /// Sets `inline` (inline).
     #[must_use]
     pub fn inline(mut self) -> Self {
         self.inline = true;
@@ -209,6 +216,7 @@ impl CheckboxList {
         self.grid_columns(columns)
     }
 
+    /// Sets `grid_columns` (grid columns).
     #[must_use]
     pub fn grid_columns(mut self, columns: u32) -> Self {
         self.grid_columns = Some(columns);
@@ -222,6 +230,7 @@ impl CheckboxList {
         self
     }
 
+    /// Sets `allow_html` (allow html).
     #[must_use]
     pub fn allow_html(mut self) -> Self {
         self.allow_html = true;
@@ -299,6 +308,7 @@ field_component!(ToggleButtons);
 option_methods!(ToggleButtons);
 
 impl ToggleButtons {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -323,6 +333,7 @@ impl ToggleButtons {
         self
     }
 
+    /// Sets `inline` (inline).
     #[must_use]
     pub fn inline(mut self) -> Self {
         self.inline = true;
@@ -342,6 +353,7 @@ impl ToggleButtons {
         self.boolean_labels("Yes", "No")
     }
 
+    /// Sets `boolean_labels` (boolean labels).
     #[must_use]
     pub fn boolean_labels(mut self, yes: &str, no: &str) -> Self {
         self.boolean = true;
@@ -372,6 +384,7 @@ impl ToggleButtons {
         self
     }
 
+    /// Sets `full_width` (full width).
     #[must_use]
     pub fn full_width(mut self) -> Self {
         self.full_width = true;

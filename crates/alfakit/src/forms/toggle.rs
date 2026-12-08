@@ -75,6 +75,7 @@ field_methods!(Checkbox);
 field_component!(Checkbox);
 
 impl Checkbox {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::choice(name), inline: true, accepted: false, declined: false }
     }
@@ -152,6 +153,7 @@ field_methods!(Toggle);
 field_component!(Toggle);
 
 impl Toggle {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::choice(name), inline: true, on_icon: None, off_icon: None, on_color: None, off_color: None, accepted: false, declined: false }
     }
@@ -163,24 +165,28 @@ impl Toggle {
         self
     }
 
+    /// Sets `on_icon` (on icon).
     #[must_use]
     pub fn on_icon(mut self, icon: impl Into<String>) -> Self {
         self.on_icon = Some(icon.into());
         self
     }
 
+    /// Sets `off_icon` (off icon).
     #[must_use]
     pub fn off_icon(mut self, icon: impl Into<String>) -> Self {
         self.off_icon = Some(icon.into());
         self
     }
 
+    /// Sets `on_color` (on color).
     #[must_use]
     pub fn on_color(mut self, color: impl Into<String>) -> Self {
         self.on_color = Some(color.into());
         self
     }
 
+    /// Sets `off_color` (off color).
     #[must_use]
     pub fn off_color(mut self, color: impl Into<String>) -> Self {
         self.off_color = Some(color.into());

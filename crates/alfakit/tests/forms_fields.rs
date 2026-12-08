@@ -231,3 +231,43 @@ fn rich_text_is_sanitised_and_markdown_rendered() {
 
     assert_eq!(alfakit::forms::editors::markdown_to_html("Hi <b>x</b> **y**"), "<p>Hi &lt;b&gt;x&lt;/b&gt; <strong>y</strong></p>\n");
 }
+
+/// A data source with one relationship's options, for relationship selects.
+struct Categories;
+
+impl alfakit::DataSource for Categories {
+    fn list(&self, _query: alfakit::source::ListQuery) -> alfakit::source::BoxFuture<'_, laravel::Result<alfakit::source::Paginated>> {
+        unimplemented!()
+    }
+    fn find(&self, _key: Value, _with: Vec<String>) -> alfakit::source::BoxFuture<'_, laravel::Result<Option<Record>>> {
+        Box::pin(async { Ok(None) })
+    }
+    fn create(&self, _attributes: Map<String, Value>) -> alfakit::source::BoxFuture<'_, laravel::Result<Value>> {
+        Box::pin(async { Ok(json!(1)) })
+    }
+    fn update(&self, _key: Value, _attributes: Map<String, Value>) -> alfakit::source::BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async { Ok(()) })
+    }
+    fn delete(&self, _key: Value) -> alfakit::source::BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async { Ok(()) })
+    }
+    fn options(&self, relation: &str, _search: Option<String>, _limit: u64) -> alfakit::source::BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        let found = relation == "category";
+        Box::pin(async move { Ok(if found { vec![(json!(1), "News".to_owned()), (json!(2), "Guides".to_owned())] } else { Vec::new() }) })
+    }
+}
+
+#[tokio::test]
+async fn relationship_selects_load_their_options_at_the_top_and_in_repeater_items() {
+    let form = Form::new().schema(schema![
+        Select::make("category_id").relationship("category"),
+        Repeater::make("links").schema(schema![Select::make("category_id").relationship("category")]),
+    ]);
+    let data = object(json!({ "category_id": 2, "links": [{ "category_id": "1" }, { "category_id": 9 }] }));
+    let scope = create().with_state(data.clone());
+
+    form.load_options(&Categories, &scope).await.unwrap();
+    let errors = form.validated(&data, &scope).await.unwrap().unwrap_err();
+
+    assert_eq!(errors, object(json!({ "links.1.category_id": "The selected category is invalid." })));
+}

@@ -41,6 +41,7 @@ field_methods!(TagsInput);
 field_component!(TagsInput);
 
 impl TagsInput {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::new(name),
@@ -70,24 +71,28 @@ impl TagsInput {
         self
     }
 
+    /// Sets `color` (color).
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets `reorderable` (reorderable).
     #[must_use]
     pub fn reorderable(mut self) -> Self {
         self.reorderable = true;
         self
     }
 
+    /// Sets `tag_prefix` (tag prefix).
     #[must_use]
     pub fn tag_prefix(mut self, prefix: impl Into<String>) -> Self {
         self.tag_prefix = Some(prefix.into());
         self
     }
 
+    /// Sets `tag_suffix` (tag suffix).
     #[must_use]
     pub fn tag_suffix(mut self, suffix: impl Into<String>) -> Self {
         self.tag_suffix = Some(suffix.into());
@@ -244,6 +249,7 @@ fn to_map(value: &Value) -> Map<String, Value> {
 }
 
 impl KeyValue {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::new(name),
@@ -260,30 +266,35 @@ impl KeyValue {
         }
     }
 
+    /// Sets `key_label` (key label).
     #[must_use]
     pub fn key_label(mut self, label: impl Into<String>) -> Self {
         self.key_label = Some(label.into());
         self
     }
 
+    /// Sets `value_label` (value label).
     #[must_use]
     pub fn value_label(mut self, label: impl Into<String>) -> Self {
         self.value_label = Some(label.into());
         self
     }
 
+    /// Sets `key_placeholder` (key placeholder).
     #[must_use]
     pub fn key_placeholder(mut self, placeholder: impl Into<String>) -> Self {
         self.key_placeholder = Some(placeholder.into());
         self
     }
 
+    /// Sets `value_placeholder` (value placeholder).
     #[must_use]
     pub fn value_placeholder(mut self, placeholder: impl Into<String>) -> Self {
         self.value_placeholder = Some(placeholder.into());
         self
     }
 
+    /// Sets `add_action_label` (add action label).
     #[must_use]
     pub fn add_action_label(mut self, label: impl Into<String>) -> Self {
         self.add_action_label = Some(label.into());
@@ -304,6 +315,7 @@ impl KeyValue {
         self
     }
 
+    /// Sets `reorderable` (reorderable).
     #[must_use]
     pub fn reorderable(mut self) -> Self {
         self.reorderable = true;

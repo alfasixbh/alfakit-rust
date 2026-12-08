@@ -100,6 +100,7 @@ field_methods!(Slider);
 field_component!(Slider);
 
 impl Slider {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::new(name),
@@ -128,23 +129,27 @@ impl Slider {
         }
     }
 
+    /// Sets `min_value` (min value).
     #[must_use]
     pub fn min_value(mut self, value: impl Into<f64>) -> Self {
         self.min = value.into();
         self
     }
 
+    /// Sets `max_value` (max value).
     #[must_use]
     pub fn max_value(mut self, value: impl Into<f64>) -> Self {
         self.max = value.into();
         self
     }
 
+    /// Sets `range` (range).
     #[must_use]
     pub fn range(self, min: impl Into<f64>, max: impl Into<f64>) -> Self {
         self.min_value(min).max_value(max)
     }
 
+    /// Sets `step` (step).
     #[must_use]
     pub fn step(mut self, step: impl Into<f64>) -> Self {
         self.step = Some(step.into());
@@ -179,6 +184,7 @@ impl Slider {
         self
     }
 
+    /// Sets `pips_mode` (pips mode).
     #[must_use]
     pub fn pips_mode(mut self, mode: PipsMode) -> Self {
         self.pips = true;
@@ -228,6 +234,7 @@ impl Slider {
         self
     }
 
+    /// Sets `rtl` (rtl).
     #[must_use]
     pub fn rtl(mut self, rtl: bool) -> Self {
         self.rtl = Some(rtl);
@@ -267,6 +274,7 @@ impl Slider {
         self
     }
 
+    /// Sets `vertical` (vertical).
     #[must_use]
     pub fn vertical(mut self, top_to_bottom: bool) -> Self {
         self.vertical = true;

@@ -274,6 +274,7 @@ field_methods!(FileUpload);
 field_component!(FileUpload);
 
 impl FileUpload {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -379,48 +380,56 @@ impl FileUpload {
         self
     }
 
+    /// Sets `max_files` (max files).
     #[must_use]
     pub fn max_files(mut self, count: usize) -> Self {
         self.max_files = Some(count);
         self
     }
 
+    /// Sets `min_files` (min files).
     #[must_use]
     pub fn min_files(mut self, count: usize) -> Self {
         self.min_files = Some(count);
         self
     }
 
+    /// Sets `downloadable` (downloadable).
     #[must_use]
     pub fn downloadable(mut self) -> Self {
         self.downloadable = true;
         self
     }
 
+    /// Sets `openable` (openable).
     #[must_use]
     pub fn openable(mut self) -> Self {
         self.openable = true;
         self
     }
 
+    /// Sets `previewable` (previewable).
     #[must_use]
     pub fn previewable(mut self, previewable: bool) -> Self {
         self.previewable = previewable;
         self
     }
 
+    /// Sets `reorderable` (reorderable).
     #[must_use]
     pub fn reorderable(mut self) -> Self {
         self.reorderable = true;
         self
     }
 
+    /// Sets `deletable` (deletable).
     #[must_use]
     pub fn deletable(mut self, deletable: bool) -> Self {
         self.deletable = deletable;
         self
     }
 
+    /// Sets `pasteable` (pasteable).
     #[must_use]
     pub fn pasteable(mut self, pasteable: bool) -> Self {
         self.pasteable = pasteable;
@@ -455,6 +464,7 @@ impl FileUpload {
         self
     }
 
+    /// Sets `image_crop_aspect_ratio` (image crop aspect ratio).
     #[must_use]
     pub fn image_crop_aspect_ratio(mut self, ratio: impl Into<String>) -> Self {
         self.image_crop_aspect_ratio = Some(ratio.into());
@@ -500,18 +510,21 @@ impl FileUpload {
         self
     }
 
+    /// Sets `image_resize_target_width` (image resize target width).
     #[must_use]
     pub fn image_resize_target_width(mut self, pixels: u32) -> Self {
         self.image_resize_target_width = Some(pixels);
         self
     }
 
+    /// Sets `image_resize_target_height` (image resize target height).
     #[must_use]
     pub fn image_resize_target_height(mut self, pixels: u32) -> Self {
         self.image_resize_target_height = Some(pixels);
         self
     }
 
+    /// Sets `uploading_message` (uploading message).
     #[must_use]
     pub fn uploading_message(mut self, message: impl Into<String>) -> Self {
         self.uploading_message = Some(message.into());
@@ -546,12 +559,14 @@ impl FileUpload {
         self
     }
 
+    /// Sets `image_editor_empty_fill_color` (image editor empty fill color).
     #[must_use]
     pub fn image_editor_empty_fill_color(mut self, color: impl Into<String>) -> Self {
         self.image_editor_empty_fill_color = Some(color.into());
         self
     }
 
+    /// Sets `image_editor_viewport` (image editor viewport).
     #[must_use]
     pub fn image_editor_viewport(mut self, width: u32, height: u32) -> Self {
         self.image_editor_viewport = Some((width, height));
@@ -569,6 +584,7 @@ impl FileUpload {
         self
     }
 
+    /// Sets `max_parallel_uploads` (max parallel uploads).
     #[must_use]
     pub fn max_parallel_uploads(mut self, count: u32) -> Self {
         self.max_parallel_uploads = Some(count.max(1));
@@ -591,6 +607,7 @@ impl FileUpload {
         self
     }
 
+    /// Sets `upload_progress_indicator_position` (upload progress indicator position).
     #[must_use]
     pub fn upload_progress_indicator_position(mut self, position: impl Into<String>) -> Self {
         self.progress_indicator_position = Some(position.into());

@@ -53,6 +53,7 @@ pub struct DatePicker {
 pub struct DateTimePicker;
 
 impl DateTimePicker {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> DatePicker {
         DatePicker::with_kind(name, Kind::DateTime)
     }
@@ -62,6 +63,7 @@ impl DateTimePicker {
 pub struct TimePicker;
 
 impl TimePicker {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> DatePicker {
         DatePicker::with_kind(name, Kind::Time)
     }
@@ -85,6 +87,7 @@ fn first_day_for(locale: &str) -> u32 {
 }
 
 impl DatePicker {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self::with_kind(name, Kind::Date)
     }
@@ -169,28 +172,33 @@ impl DatePicker {
         self
     }
 
+    /// Sets `week_starts_on_monday` (week starts on monday).
     #[must_use]
     pub fn week_starts_on_monday(self) -> Self {
         self.first_day_of_week(1)
     }
 
+    /// Sets `week_starts_on_sunday` (week starts on sunday).
     #[must_use]
     pub fn week_starts_on_sunday(self) -> Self {
         self.first_day_of_week(0)
     }
 
+    /// Sets `hours_step` (hours step).
     #[must_use]
     pub fn hours_step(mut self, step: u32) -> Self {
         self.hours_step = Some(step);
         self
     }
 
+    /// Sets `minutes_step` (minutes step).
     #[must_use]
     pub fn minutes_step(mut self, step: u32) -> Self {
         self.minutes_step = Some(step);
         self
     }
 
+    /// Sets `seconds_step` (seconds step).
     #[must_use]
     pub fn seconds_step(mut self, step: u32) -> Self {
         self.seconds_step = Some(step);
@@ -211,6 +219,7 @@ impl DatePicker {
         self
     }
 
+    /// Sets `close_on_date_selection` (close on date selection).
     #[must_use]
     pub fn close_on_date_selection(mut self, close: bool) -> Self {
         self.close_on_date_selection = close;

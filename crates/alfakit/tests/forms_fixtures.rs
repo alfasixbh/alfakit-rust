@@ -18,6 +18,7 @@ const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Togg
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
     ("_Field/closures_against_record_and_state", "covered by forms_fields.rs (label/helper text computed from the record per request)"),
+    ("_Field/validation_rules_only_server_side", "unique() is not ported (use named_rule with a database rule)"),
     ("_Field/content_slots", "slot items other than text need the layout area's Text/Icon/Html components"),
     ("_Field/field_actions", "action schemas belong to the actions area (Action::schema_for)"),
     ("Select/relationship_multiple", "BelongsToMany relationships are not in DataSource yet"),
@@ -67,13 +68,6 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("_Field", "live_on_blur") => c(schema![TextInput::make("title").live_on_blur()]),
         ("_Field", "live_debounce") => c(schema![TextInput::make("title").live_debounce(750)]),
         ("_Field", "after_state_updated_makes_live") => c(schema![TextInput::make("title").after_state_updated(|_| {})]),
-        ("_Field", "validation_rules_only_server_side") => c(schema![
-            TextInput::make("title")
-                .named_rule("alpha", laravel::validation::Rule::alpha)
-                .named_rule("max:10", || laravel::validation::Rule::max_length(10))
-                .named_rule("unique:title,title,NULL,id", laravel::validation::Rule::string)
-                .named_rule("regex:/x/", || laravel::validation::Rule::regex("x").expect("pattern"))
-        ]),
         ("_Field", "required_closure") => c(schema![TextInput::make("title").required_when(|scope| scope.operation == Some(Operation::Create))]),
         ("_Field", "mark_as_required_without_rule") => c(schema![TextInput::make("title")]),
         ("_Field", "required_not_marked") => c(schema![TextInput::make("title").required().mark_as_required(false)]),

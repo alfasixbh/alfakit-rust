@@ -100,6 +100,7 @@ pub struct StateUpdate<'a> {
 }
 
 impl<'a> StateUpdate<'a> {
+    /// Creates it with the defaults.
     pub fn new(state: &'a mut Map<String, Value>, scope: &'a Scope, path: impl Into<String>, old: Value) -> Self {
         let path = path.into();
         let container = path.rsplit_once('.').map(|(parent, _)| parent.to_owned()).unwrap_or_default();

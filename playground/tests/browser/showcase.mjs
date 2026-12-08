@@ -169,6 +169,31 @@ await check('file uploads', async () => {
   if (!/\.txt/.test(files)) throw new Error('attachment not listed after save')
 })
 
+await check('uploads refuse forged types', async () => {
+  const result = await page.evaluate(async () => {
+    const element = document.querySelector('script[data-page]')
+    const data = JSON.parse(element?.textContent || document.querySelector('[data-page]')?.getAttribute('data-page') || '{}')
+    const find = (node) => {
+      if (!node || typeof node !== 'object') return null
+      if (node.type === 'FileUpload' && node.name === 'cover') return node
+      for (const value of Object.values(node)) {
+        const found = find(value)
+        if (found) return found
+      }
+      return null
+    }
+    const cover = find(data.props)
+    const body = new FormData()
+    body.append('file', new File(['<script>alert(1)</script>'], 'x.html', { type: 'image/png' }))
+    if (cover?.uploadPolicy) body.append('policy', cover.uploadPolicy)
+    const csrf = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '')
+    const response = await fetch('/admin/_alfakit/uploads', { method: 'POST', body, headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrf } })
+    return { status: response.status, policy: Boolean(cover?.uploadPolicy) }
+  })
+  if (!result.policy) throw new Error('no upload policy on the cover field')
+  if (result.status !== 422) throw new Error(`status ${result.status}`)
+})
+
 await check('icon picker searches on the server', async () => {
   await page.locator('#alfakit-icon').click()
   await page.getByRole('combobox', { name: 'Search icons' }).fill('rocket')

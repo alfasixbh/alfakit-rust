@@ -98,6 +98,12 @@ pub trait Field: Component {
         Box::pin(async move { Ok(Some(value)) })
     }
 
+    /// Fields inside this one (repeater items, builder blocks), as defined (relative paths), so
+    /// the form can load their relationship options.
+    fn nested_fields(&self) -> Vec<&dyn Field> {
+        Vec::new()
+    }
+
     /// Receives the options loaded for [`Field::options_relationship`].
     fn options_loaded(&self, options: Vec<(Value, String)>) {
         let _ = options;

@@ -42,6 +42,12 @@ pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>)
     });
 }
 
+/// Plain text formats accepted by extension when their contents have no signature.
+const TEXT_TYPES: &[(&str, &str)] = &[("txt", "text/plain"), ("csv", "text/csv"), ("md", "text/markdown"), ("json", "application/json")];
+
+/// Types never stored, whatever the field accepts (they run in a browser or on a server).
+const BLOCKED_TYPES: &[&str] = &["text/html", "image/svg+xml", "application/javascript", "text/javascript", "application/x-php", "application/xhtml+xml"];
+
 fn invalid(message: String) -> Response {
     (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "message": message, "errors": { "file": [message] } }))).into_response()
 }
@@ -55,19 +61,22 @@ async fn store(owner: &str, form: UploadForm) -> laravel::Result<Response> {
         return Ok(invalid(text::TOO_LARGE.replace(":max", &max.to_string())));
     }
 
-    // Trust the detected type, never the client's name or Content-Type.
-    let mime = file.content_type().or(file.client_content_type()).unwrap_or("application/octet-stream").to_owned();
+    // Trust the detected type, never the client's name or Content-Type. Undetected contents
+    // are only accepted as plain text formats, by an allowlisted extension.
     let original = file.client_name().to_owned();
+    let (mime, extension) = match (file.content_type(), file.extension()) {
+        (Some(mime), Some(extension)) => (mime.to_owned(), Some(extension.to_lowercase())),
+        _ => match file.client_extension().map(str::to_lowercase).as_deref() {
+            Some(extension @ ("txt" | "csv" | "md" | "json")) => (TEXT_TYPES.iter().find(|(known, _)| *known == extension).map_or("text/plain", |(_, mime)| mime).to_owned(), Some(extension.to_owned())),
+            _ => ("application/octet-stream".to_owned(), None),
+        },
+    };
 
-    if !policy.accepts(&mime, &original) {
+    if BLOCKED_TYPES.contains(&mime.as_str()) || !policy.accepts(&mime, &original) {
         return Ok(invalid(text::INVALID_TYPE.to_owned()));
     }
 
-    let extension = file
-        .extension()
-        .or(file.client_extension())
-        .map(str::to_lowercase)
-        .filter(|extension| !extension.is_empty() && extension.len() <= 10 && extension.chars().all(|c| c.is_ascii_alphanumeric()));
+    let extension = extension.filter(|extension| !extension.is_empty() && extension.len() <= 10 && extension.chars().all(|c| c.is_ascii_alphanumeric()));
     let name = match extension {
         Some(extension) => format!("{}.{extension}", laravel::str::ulid()),
         None => laravel::str::ulid().to_string(),

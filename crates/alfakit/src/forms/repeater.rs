@@ -261,30 +261,35 @@ impl ListOptions {
 macro_rules! list_methods {
     ($type:ty) => {
         impl $type {
+            /// Sets `min_items` (min items).
             #[must_use]
             pub fn min_items(mut self, count: usize) -> Self {
                 self.list.min_items = Some(count);
                 self
             }
 
+            /// Sets `max_items` (max items).
             #[must_use]
             pub fn max_items(mut self, count: usize) -> Self {
                 self.list.max_items = Some(count);
                 self
             }
 
+            /// Sets `addable` (addable).
             #[must_use]
             pub fn addable(mut self, addable: bool) -> Self {
                 self.list.addable = addable;
                 self
             }
 
+            /// Sets `deletable` (deletable).
             #[must_use]
             pub fn deletable(mut self, deletable: bool) -> Self {
                 self.list.deletable = deletable;
                 self
             }
 
+            /// Sets `reorderable` (reorderable).
             #[must_use]
             pub fn reorderable(mut self, reorderable: bool) -> Self {
                 self.list.reorderable = reorderable;
@@ -301,18 +306,21 @@ macro_rules! list_methods {
                 self
             }
 
+            /// Sets `reorderable_with_drag_and_drop` (reorderable with drag and drop).
             #[must_use]
             pub fn reorderable_with_drag_and_drop(mut self, drag: bool) -> Self {
                 self.list.reorderable_with_drag_and_drop = drag;
                 self
             }
 
+            /// Sets `cloneable` (cloneable).
             #[must_use]
             pub fn cloneable(mut self) -> Self {
                 self.list.cloneable = true;
                 self
             }
 
+            /// Sets `collapsible` (collapsible).
             #[must_use]
             pub fn collapsible(mut self) -> Self {
                 self.list.collapsible = true;
@@ -327,6 +335,7 @@ macro_rules! list_methods {
                 self
             }
 
+            /// Sets `add_action_label` (add action label).
             #[must_use]
             pub fn add_action_label(mut self, label: impl Into<String>) -> Self {
                 self.list.add_action_label = Some(label.into());
@@ -340,6 +349,7 @@ macro_rules! list_methods {
                 self
             }
 
+            /// Sets `item_numbers` (item numbers).
             #[must_use]
             pub fn item_numbers(mut self) -> Self {
                 self.list.item_numbers = true;
@@ -384,10 +394,12 @@ pub struct TableColumn {
 }
 
 impl TableColumn {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(label: impl Into<String>) -> Self {
         Self { label: label.into(), ..Self::default() }
     }
 
+    /// Sets `mark_as_required` (mark as required).
     #[must_use]
     pub fn mark_as_required(mut self) -> Self {
         self.required = Some(true);
@@ -408,12 +420,14 @@ impl TableColumn {
         self
     }
 
+    /// Sets `hidden_header_label` (hidden header label).
     #[must_use]
     pub fn hidden_header_label(mut self) -> Self {
         self.hidden_label = true;
         self
     }
 
+    /// Sets `wrap_header` (wrap header).
     #[must_use]
     pub fn wrap_header(mut self) -> Self {
         self.wrap_header = true;
@@ -459,6 +473,7 @@ field_methods!(Repeater);
 list_methods!(Repeater);
 
 impl Repeater {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -684,6 +699,10 @@ impl Field for Repeater {
 
         item_state_updated(&self.components, update, &self.base.path().to_owned(), None);
     }
+
+    fn nested_fields(&self) -> Vec<&dyn Field> {
+        component::fields(&self.components, &Scope::new("", Default::default()))
+    }
 }
 
 // ---------------------------------------------------------------- Builder
@@ -710,6 +729,7 @@ fn map_or_list(map: Map<String, Value>) -> Value {
 }
 
 impl Block {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
@@ -748,12 +768,14 @@ impl Block {
         self
     }
 
+    /// Sets `label` (label).
     #[must_use]
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Sets `icon` (icon).
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -774,6 +796,7 @@ impl Block {
         self
     }
 
+    /// Sets `columns` (columns).
     #[must_use]
     pub fn columns(mut self, columns: impl Into<Value>) -> Self {
         self.columns = Some(columns.into());
@@ -842,6 +865,7 @@ field_methods!(Builder);
 list_methods!(Builder);
 
 impl Builder {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -863,30 +887,35 @@ impl Builder {
         }
     }
 
+    /// Sets `blocks` (blocks).
     #[must_use]
     pub fn blocks(mut self, blocks: Vec<Block>) -> Self {
         self.blocks = blocks;
         self
     }
 
+    /// Sets `columns` (columns).
     #[must_use]
     pub fn columns(mut self, columns: impl Into<Value>) -> Self {
         self.columns = Some(columns.into());
         self
     }
 
+    /// Sets `block_numbers` (block numbers).
     #[must_use]
     pub fn block_numbers(mut self, shown: bool) -> Self {
         self.block_numbers = shown;
         self
     }
 
+    /// Sets `block_icons` (block icons).
     #[must_use]
     pub fn block_icons(mut self) -> Self {
         self.block_icons = true;
         self
     }
 
+    /// Sets `block_labels` (block labels).
     #[must_use]
     pub fn block_labels(mut self, shown: bool) -> Self {
         self.block_labels = shown;
@@ -924,18 +953,21 @@ impl Builder {
         self
     }
 
+    /// Sets `search_debounce` (search debounce).
     #[must_use]
     pub fn search_debounce(mut self, milliseconds: u64) -> Self {
         self.search_debounce = Some(milliseconds);
         self
     }
 
+    /// Sets `search_prompt` (search prompt).
     #[must_use]
     pub fn search_prompt(mut self, prompt: impl Into<String>) -> Self {
         self.search_prompt = Some(prompt.into());
         self
     }
 
+    /// Sets `no_search_results_message` (no search results message).
     #[must_use]
     pub fn no_search_results_message(mut self, message: impl Into<String>) -> Self {
         self.no_search_results_message = Some(message.into());
@@ -1183,5 +1215,11 @@ impl Field for Builder {
         if let Some(block) = kind.as_deref().and_then(|kind| self.block(kind)) {
             item_state_updated(&block.components, update, &list, Some("data"));
         }
+    }
+
+    fn nested_fields(&self) -> Vec<&dyn Field> {
+        let scope = Scope::new("", Default::default());
+
+        self.blocks.iter().flat_map(|block| component::fields(&block.components, &scope)).collect()
     }
 }

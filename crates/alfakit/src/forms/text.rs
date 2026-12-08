@@ -65,6 +65,7 @@ field_component!(TextInput);
 affix_methods!(TextInput);
 
 impl TextInput {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::new(name),
@@ -97,12 +98,14 @@ impl TextInput {
         }
     }
 
+    /// Sets `email` (email).
     #[must_use]
     pub fn email(mut self) -> Self {
         self.email = true;
         self
     }
 
+    /// Sets `password` (password).
     #[must_use]
     pub fn password(mut self) -> Self {
         self.password = true;
@@ -130,6 +133,7 @@ impl TextInput {
         self
     }
 
+    /// Sets `tel` (tel).
     #[must_use]
     pub fn tel(mut self) -> Self {
         self.tel = true;
@@ -143,6 +147,7 @@ impl TextInput {
         self
     }
 
+    /// Sets `url` (url).
     #[must_use]
     pub fn url(mut self) -> Self {
         self.url = true;
@@ -156,12 +161,14 @@ impl TextInput {
         self
     }
 
+    /// Sets `min_length` (min length).
     #[must_use]
     pub fn min_length(mut self, length: usize) -> Self {
         self.min_length = Some(length);
         self
     }
 
+    /// Sets `max_length` (max length).
     #[must_use]
     pub fn max_length(mut self, length: usize) -> Self {
         self.max_length = Some(length);
@@ -174,12 +181,14 @@ impl TextInput {
         self.min_length(length).max_length(length)
     }
 
+    /// Sets `min_value` (min value).
     #[must_use]
     pub fn min_value(mut self, value: impl Into<f64>) -> Self {
         self.min_value = Some(value.into());
         self
     }
 
+    /// Sets `max_value` (max value).
     #[must_use]
     pub fn max_value(mut self, value: impl Into<f64>) -> Self {
         self.max_value = Some(value.into());
@@ -210,11 +219,13 @@ impl TextInput {
         self
     }
 
+    /// Sets `autocomplete_off` (autocomplete off).
     #[must_use]
     pub fn autocomplete_off(self) -> Self {
         self.autocomplete("off")
     }
 
+    /// Sets `autocapitalize` (autocapitalize).
     #[must_use]
     pub fn autocapitalize(mut self, value: impl Into<String>) -> Self {
         self.autocapitalize = Some(value.into());
@@ -228,18 +239,21 @@ impl TextInput {
         self
     }
 
+    /// Sets `copy_message` (copy message).
     #[must_use]
     pub fn copy_message(mut self, message: impl Into<String>) -> Self {
         self.copy_message = Some(message.into());
         self
     }
 
+    /// Sets `copy_message_duration` (copy message duration).
     #[must_use]
     pub fn copy_message_duration(mut self, milliseconds: u64) -> Self {
         self.copy_message_duration = Some(milliseconds);
         self
     }
 
+    /// Sets `input_mode` (input mode).
     #[must_use]
     pub fn input_mode(mut self, mode: impl Into<String>) -> Self {
         self.input_mode = Some(mode.into());
@@ -482,28 +496,33 @@ field_methods!(Textarea);
 field_component!(Textarea);
 
 impl Textarea {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), rows: None, cols: None, min_length: None, max_length: None, autosize: false, trim: false, translatable: None }
     }
 
+    /// Sets `rows` (rows).
     #[must_use]
     pub fn rows(mut self, rows: u32) -> Self {
         self.rows = Some(rows);
         self
     }
 
+    /// Sets `cols` (cols).
     #[must_use]
     pub fn cols(mut self, cols: u32) -> Self {
         self.cols = Some(cols);
         self
     }
 
+    /// Sets `min_length` (min length).
     #[must_use]
     pub fn min_length(mut self, length: usize) -> Self {
         self.min_length = Some(length);
         self
     }
 
+    /// Sets `max_length` (max length).
     #[must_use]
     pub fn max_length(mut self, length: usize) -> Self {
         self.max_length = Some(length);

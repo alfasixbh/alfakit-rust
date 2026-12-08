@@ -58,10 +58,12 @@ pub struct Form {
 }
 
 impl Form {
+    /// Creates it with the defaults.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Sets `schema` (schema).
     #[must_use]
     pub fn schema(mut self, components: Vec<Box<dyn Component>>) -> Self {
         self.components = components;
@@ -94,9 +96,15 @@ impl Form {
     /// Loads the options of relationship fields (`Select::relationship`) from the data source.
     pub async fn load_options(&self, source: &dyn DataSource, scope: &Scope) -> laravel::Result<()> {
         for field in component::fields(&self.components, scope) {
-            if let Some(relation) = field.options_relationship() {
-                let options = source.options(relation, None, 1000).await?;
-                field.options_loaded(options);
+            let mut stack = vec![field];
+
+            while let Some(field) = stack.pop() {
+                if let Some(relation) = field.options_relationship() {
+                    let options = source.options(relation, None, 1000).await?;
+                    field.options_loaded(options);
+                }
+
+                stack.extend(field.nested_fields());
             }
 
             field.load(scope.clone()).await?;

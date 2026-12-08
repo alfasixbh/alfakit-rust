@@ -59,12 +59,14 @@ macro_rules! affix_methods {
                 self
             }
 
+            /// Sets `prefix_icon_color` (prefix icon color).
             #[must_use]
             pub fn prefix_icon_color(mut self, color: impl Into<String>) -> Self {
                 self.affixes.prefix_icon_color = Some(color.into());
                 self
             }
 
+            /// Sets `suffix_icon_color` (suffix icon color).
             #[must_use]
             pub fn suffix_icon_color(mut self, color: impl Into<String>) -> Self {
                 self.affixes.suffix_icon_color = Some(color.into());

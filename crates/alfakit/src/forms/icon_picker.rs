@@ -63,6 +63,7 @@ fn catalog(set: &str) -> Vec<(String, String)> {
 }
 
 impl IconPicker {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -84,6 +85,7 @@ impl IconPicker {
         self
     }
 
+    /// Sets `searchable` (searchable).
     #[must_use]
     pub fn searchable(mut self, searchable: bool) -> Self {
         self.searchable = searchable;

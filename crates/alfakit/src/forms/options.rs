@@ -51,10 +51,12 @@ impl Options {
             .collect()
     }
 
+    /// `is empty`.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
+    /// `is disabled`.
     pub fn is_disabled(&self, value: &str) -> bool {
         self.disabled.iter().any(|disabled| disabled == value) || self.disable_when.as_ref().is_some_and(|when| when(value))
     }

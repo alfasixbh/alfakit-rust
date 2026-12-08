@@ -112,6 +112,7 @@ affix_methods!(Select);
 option_methods!(Select);
 
 impl Select {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self {
             base: FieldBase::choice(name),
@@ -150,6 +151,7 @@ impl Select {
         self
     }
 
+    /// `relationship name`.
     pub fn relationship_name(&self) -> Option<&str> {
         self.relationship.as_deref()
     }
@@ -162,12 +164,14 @@ impl Select {
         self
     }
 
+    /// Sets `searchable` (searchable).
     #[must_use]
     pub fn searchable(mut self) -> Self {
         self.searchable = true;
         self
     }
 
+    /// Sets `multiple` (multiple).
     #[must_use]
     pub fn multiple(mut self) -> Self {
         self.multiple = true;
@@ -199,36 +203,42 @@ impl Select {
         self
     }
 
+    /// Sets `search_debounce` (search debounce).
     #[must_use]
     pub fn search_debounce(mut self, milliseconds: u64) -> Self {
         self.search_debounce = milliseconds;
         self
     }
 
+    /// Sets `no_search_results_message` (no search results message).
     #[must_use]
     pub fn no_search_results_message(mut self, message: impl Into<String>) -> Self {
         self.no_search_results_message = Some(message.into());
         self
     }
 
+    /// Sets `search_prompt` (search prompt).
     #[must_use]
     pub fn search_prompt(mut self, message: impl Into<String>) -> Self {
         self.search_prompt = Some(message.into());
         self
     }
 
+    /// Sets `loading_message` (loading message).
     #[must_use]
     pub fn loading_message(mut self, message: impl Into<String>) -> Self {
         self.loading_message = Some(message.into());
         self
     }
 
+    /// Sets `no_options_message` (no options message).
     #[must_use]
     pub fn no_options_message(mut self, message: impl Into<String>) -> Self {
         self.no_options_message = Some(message.into());
         self
     }
 
+    /// Sets `searching_message` (searching message).
     #[must_use]
     pub fn searching_message(mut self, message: impl Into<String>) -> Self {
         self.searching_message = Some(message.into());
@@ -242,18 +252,21 @@ impl Select {
         self
     }
 
+    /// Sets `wrap_option_labels` (wrap option labels).
     #[must_use]
     pub fn wrap_option_labels(mut self, wrap: bool) -> Self {
         self.wrap_option_labels = wrap;
         self
     }
 
+    /// Sets `min_items` (min items).
     #[must_use]
     pub fn min_items(mut self, count: usize) -> Self {
         self.min_items = Some(count);
         self
     }
 
+    /// Sets `max_items` (max items).
     #[must_use]
     pub fn max_items(mut self, count: usize) -> Self {
         self.max_items = Some(count);

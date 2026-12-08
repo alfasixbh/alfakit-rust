@@ -19,6 +19,7 @@ field_methods!(Hidden);
 field_component!(Hidden);
 
 impl Hidden {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         let mut base = FieldBase::choice(name);
         base.hidden_label = true;

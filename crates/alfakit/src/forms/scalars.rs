@@ -42,6 +42,7 @@ field_methods!(ColorPicker);
 field_component!(ColorPicker);
 
 impl ColorPicker {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), format: "hex".into() }
     }
@@ -53,21 +54,25 @@ impl ColorPicker {
         self
     }
 
+    /// Sets `hex` (hex).
     #[must_use]
     pub fn hex(self) -> Self {
         self.format("hex")
     }
 
+    /// Sets `rgb` (rgb).
     #[must_use]
     pub fn rgb(self) -> Self {
         self.format("rgb")
     }
 
+    /// Sets `rgba` (rgba).
     #[must_use]
     pub fn rgba(self) -> Self {
         self.format("rgba")
     }
 
+    /// Sets `hsl` (hsl).
     #[must_use]
     pub fn hsl(self) -> Self {
         self.format("hsl")
@@ -131,6 +136,7 @@ field_methods!(OneTimeCodeInput);
 field_component!(OneTimeCodeInput);
 
 impl OneTimeCodeInput {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), length: 6, submit_on_completion: false }
     }
@@ -201,6 +207,7 @@ field_methods!(CodeEditor);
 field_component!(CodeEditor);
 
 impl CodeEditor {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), language: None, line_numbers: true, wrap: false, tab_size: 4, min_height: None, max_height: None, max_length: None }
     }
@@ -212,6 +219,7 @@ impl CodeEditor {
         self
     }
 
+    /// Sets `line_numbers` (line numbers).
     #[must_use]
     pub fn line_numbers(mut self, shown: bool) -> Self {
         self.line_numbers = shown;
@@ -225,6 +233,7 @@ impl CodeEditor {
         self
     }
 
+    /// Sets `tab_size` (tab size).
     #[must_use]
     pub fn tab_size(mut self, size: u32) -> Self {
         self.tab_size = size;
@@ -245,6 +254,7 @@ impl CodeEditor {
         self
     }
 
+    /// Sets `max_length` (max length).
     #[must_use]
     pub fn max_length(mut self, length: usize) -> Self {
         self.max_length = Some(length);
@@ -321,6 +331,7 @@ field_component!(MoneyInput);
 affix_methods!(MoneyInput);
 
 impl MoneyInput {
+    /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
         Self { base: FieldBase::new(name), affixes: Affixes::default(), currency: "USD".into(), minor_units: false, min_value: None, max_value: None }
     }
@@ -339,12 +350,14 @@ impl MoneyInput {
         self
     }
 
+    /// Sets `min_value` (min value).
     #[must_use]
     pub fn min_value(mut self, value: impl Into<f64>) -> Self {
         self.min_value = Some(value.into());
         self
     }
 
+    /// Sets `max_value` (max value).
     #[must_use]
     pub fn max_value(mut self, value: impl Into<f64>) -> Self {
         self.max_value = Some(value.into());
