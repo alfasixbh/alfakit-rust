@@ -23,8 +23,10 @@ pub struct Context {
 }
 
 pub enum Rejection {
-    /// Missing, not ours, or another panel's: 400.
+    /// Missing, or not a token of ours: 400.
     Invalid,
+    /// Another panel's: 403.
+    WrongPanel,
     /// Issued to someone else: 403.
     WrongUser,
     /// Too old: 419.
@@ -35,7 +37,7 @@ impl Rejection {
     pub fn status(&self) -> u16 {
         match self {
             Self::Invalid => 400,
-            Self::WrongUser => 403,
+            Self::WrongPanel | Self::WrongUser => 403,
             Self::Expired => 419,
         }
     }
@@ -61,7 +63,7 @@ impl Context {
         let context: Self = token.and_then(|token| laravel::crypt::decrypt(token).ok()).ok_or(Rejection::Invalid)?;
 
         if context.panel != panel {
-            return Err(Rejection::Invalid);
+            return Err(Rejection::WrongPanel);
         }
 
         if &context.user != user {
