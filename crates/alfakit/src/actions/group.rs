@@ -147,6 +147,20 @@ impl ActionGroup {
         self
     }
 
+    /// Every action in the group is for this record.
+    #[must_use]
+    pub fn record(mut self, record: crate::record::Record) -> Self {
+        self.actions = self
+            .actions
+            .into_iter()
+            .map(|item| match item {
+                ActionItem::Action(action) => ActionItem::Action(Box::new(action.record(record.clone()))),
+                ActionItem::Group(group) => ActionItem::Group(group.record(record.clone())),
+            })
+            .collect();
+        self
+    }
+
     /// The actions in the group and its nested groups.
     pub fn flat_actions(&self) -> Vec<&Action> {
         self.actions.iter().flat_map(ActionItem::flat_actions).collect()
@@ -228,7 +242,7 @@ impl ActionItem {
 
     pub fn is_visible(&self, context: &ActionContext) -> bool {
         match self {
-            Self::Action(action) => action.is_visible(context),
+            Self::Action(action) => action.is_visible(&action.context_for(context)),
             Self::Group(group) => !group.is_hidden(context),
         }
     }

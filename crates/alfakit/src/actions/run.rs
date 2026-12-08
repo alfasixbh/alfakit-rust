@@ -461,7 +461,7 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     let Some(action) = chain.last() else { return Err(laravel::abort(404)) };
     let action = Arc::new(action.clone());
     let name = action.name.clone();
-    let mut context = context;
+    let mut context = action.context_for(&context);
 
     let mut arguments = action.arguments.clone();
     arguments.extend(request.arguments.clone());

@@ -97,6 +97,7 @@ fn disable(components: &mut [Value]) {
 pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Option<&laravel::session::Session>, notifications: &Notifications) -> laravel::Result<ModalResponse> {
     let Some(action) = chain.last() else { return Err(laravel::abort(404)) };
     let action = Arc::new(action.clone());
+    let context = &action.context_for(context);
     let form = action.resolve_form(context);
     let has_form = form.is_some();
 

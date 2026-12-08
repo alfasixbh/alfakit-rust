@@ -184,6 +184,8 @@ pub struct Action {
     pub(crate) deselect_records_after_completion: bool,
     pub(crate) prebuilt: Option<Prebuilt>,
     pub(crate) create_another: Option<CreateAnother>,
+    /// `record()`: the record the action is for, whatever the page's.
+    pub(crate) record: Option<Record>,
 }
 
 impl Action {
@@ -282,6 +284,7 @@ impl Action {
             deselect_records_after_completion: true,
             prebuilt: None,
             create_another: None,
+            record: None,
         }
     }
 
@@ -1263,6 +1266,21 @@ impl Action {
         true
     }
 
+    /// The action is for this record (a custom page's action about one record).
+    #[must_use]
+    pub fn record(mut self, record: Record) -> Self {
+        self.record = Some(record);
+        self
+    }
+
+    /// The context with the action's own `record()`, if it has one.
+    pub fn context_for(&self, context: &ActionContext) -> ActionContext {
+        match &self.record {
+            Some(record) => context.clone().with_record(Some(record.clone())),
+            None => context.clone(),
+        }
+    }
+
     pub fn is_visible(&self, context: &ActionContext) -> bool {
         !self.is_hidden(context)
     }
@@ -1286,6 +1304,14 @@ impl Action {
 
     /// The button in the schema contract (`Action::toSchema()`).
     pub fn to_schema(&self, context: &ActionContext) -> Value {
+        if self.record.is_some() {
+            return self.schema_in(&self.context_for(context));
+        }
+
+        self.schema_in(context)
+    }
+
+    fn schema_in(&self, context: &ActionContext) -> Value {
         let unauthorized = self.is_unauthorized_but_visible(context);
         let sends_notification = unauthorized && self.sends_authorization_notification(context);
         let url = if unauthorized { None } else { self.url_for(context) };
