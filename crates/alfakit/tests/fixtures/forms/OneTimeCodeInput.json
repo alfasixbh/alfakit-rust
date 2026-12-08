@@ -17,12 +17,18 @@
             "from": "OneTimeCodeInput",
             "affects": [
                 "length"
+            ],
+            "seenInCases": [
+                "length_submit"
             ]
         },
         "submitOnCompletion": {
             "from": "OneTimeCodeInput",
             "affects": [
                 "submitOnCompletion"
+            ],
+            "seenInCases": [
+                "length_submit"
             ]
         }
     },

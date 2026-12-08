@@ -42,6 +42,10 @@ Group::make([TextInput::make('a'), TextInput::make('b')])
 PHP),
         $c('group_columns_int', "Group::make([TextInput::make('a')])->columns(3)->columnSpan(2)"),
         $c('group_column_span_full', "Group::make([TextInput::make('a')])->columnSpanFull()"),
+        $c('field_label', "TextInput::make('title')->label('Custom label')"),
+        $c('field_hidden_label', "TextInput::make('title')->label('Custom label')->hiddenLabel()"),
+        $c('group_components_method', "Group::make()->components([TextInput::make('a')])"),
+        $c('root_heading_level', "Group::make([Section::make('Inner')->schema([TextInput::make('a')])])->rootHeadingLevel(4)"),
         $c('text_hidden_label_and_type_override', "Text::make('Hello')->label('L')->hiddenLabel()->type('CustomText')"),
         $c('hidden_component_is_omitted', "Text::make('Hidden')->hidden()", ['note' => 'hidden components are dropped from Schema::toSchema(); json is null']),
         $c('visible_on_edit_hidden_on_create', "Text::make('Edit only')->visibleOn('edit')", ['note' => 'operation is create, so it is dropped']),
@@ -77,7 +81,7 @@ PHP),
         $c('after_state_updated_makes_live', "TextInput::make('title')->afterStateUpdated(fn () => null)"),
         $c('validation_rules_only_server_side', "TextInput::make('title')->rules(['alpha', 'max:10'])->unique()->nullable()->regex('/x/')", ['note' => 'validation rules are not serialised (only `required` is)']),
         $c('required_closure', "TextInput::make('title')->required(fn (string \$operation): bool => \$operation === 'create')"),
-        $c('mark_as_required_without_rule', "TextInput::make('title')->markAsRequired()"),
+        $c('required_not_marked', "TextInput::make('title')->required()->markAsRequired(false)", ['note' => 'markAsRequired() defaults to true; false hides the asterisk but keeps the rule']),
         $c('content_slots', <<<'PHP'
 TextInput::make('title')
     ->aboveLabel('Above label')->beforeLabel(Text::make('Before'))->afterLabel([Icon::make('heroicon-o-star'), 'text'], Alignment::End)
@@ -166,7 +170,7 @@ CheckboxList::make('tags')->options(['a' => 'A', 'b' => 'B'])->bulkToggleable()
     ->selectAllAction(fn (Action $action): Action => $action->label('Everything'))
     ->deselectAllAction(fn (Action $action): Action => $action->label('Nothing'))
 PHP),
-        $c('relationship', "CheckboxList::make('tags')->relationship('tags', 'name')", ['record' => $post, 'after' => "\$record->tags()->attach(Tag::query()->create(['name' => 'Laravel'])); Tag::query()->create(['name' => 'Rust']);"]),
+        $c('relationship', "CheckboxList::make('tags')->relationship('tags', 'name')->getOptionLabelFromRecordUsing(fn (Tag \$record): string => '#'.\$record->name)->getOptionDescriptionFromRecordUsing(fn (Tag \$record): string => 'Tag '.\$record->id)", ['record' => $post, 'after' => "\$record->tags()->attach(Tag::query()->create(['name' => 'Laravel'])); Tag::query()->create(['name' => 'Rust']);"]),
         $c('enum_like_options_closure', "CheckboxList::make('tags')->options(fn (?Post \$record): array => ['x' => 'For '.\$record?->title])", ['record' => $post]),
         $c('timezones_subset', "CheckboxList::make('tz')->timezones(['Europe/London', 'Asia/Bahrain'])"),
     ]],
@@ -200,6 +204,8 @@ PHP),
         $c('boolean', "Select::make('is_published')->boolean()"),
         $c('relationship_preload', "Select::make('category_id')->relationship('category', 'name')->preload()", ['record' => $post, 'setup' => "Category::query()->create(['name' => 'Tech', 'slug' => 'tech']);"]),
         $c('relationship_searchable_remote', "Select::make('author_id')->relationship('author', 'name')->searchable()", ['record' => $post, 'note' => 'searchable relationship without preload: options come from the schema options endpoint; selectedLabels carries the current label']),
+        $c('relationship_searchable_preload', "Select::make('category_id')->relationship('category', 'name')->searchable()->preload()->getOptionLabelFromRecordUsing(fn (Category \$record): string => strtoupper(\$record->name))", ['record' => $post]),
+        $c('multiple_searchable_labels', "Select::make('tags_list')->multiple()->searchable()->getSearchResultsUsing(fn (string \$search): array => [])->getOptionLabelsUsing(fn (array \$values): array => array_combine(\$values, array_map('strtoupper', \$values)))", ['state' => ['tags_list' => ['php', 'rust']]]),
         $c('relationship_multiple', "Select::make('tags')->relationship('tags', 'name')->multiple()->preload()", ['record' => $post, 'after' => "\$record->tags()->attach(Tag::query()->create(['name' => 'Laravel'])); Tag::query()->create(['name' => 'Rust']);"]),
         $c('get_search_results_using', <<<'PHP'
 Select::make('author_id')->searchable()
@@ -209,7 +215,9 @@ PHP, ['state' => ['author_id' => 7]]),
         $c('create_and_edit_option_forms', <<<'PHP'
 Select::make('category_id')->relationship('category', 'name')
     ->createOptionForm([TextInput::make('name')->required(), TextInput::make('slug')])
-    ->editOptionForm([TextInput::make('name')])->createOptionModalHeading('New category')
+    ->editOptionForm([TextInput::make('name')])->createOptionModalHeading('New category')->editOptionModalHeading('Edit category')
+    ->createOptionAction(fn (Action $action): Action => $action->label('New')->icon('heroicon-o-plus-circle'))
+    ->editOptionAction(fn (Action $action): Action => $action->tooltip('Change'))
 PHP, ['record' => $post]),
         $c('options_closure_dependent_on_get', "Select::make('sub')->options(fn (Get \$get): array => \$get('kind') === 'a' ? ['a1' => 'A one'] : ['b1' => 'B one'])", ['state' => ['kind' => 'a'], 'extra' => "TextInput::make('kind')->live()"]),
         $c('languages', "Select::make('locale')->languages(['en', 'ar', 'fr'])"),
@@ -225,6 +233,8 @@ ModalTableSelect::make('post_ids')->multiple()->minItems(1)->maxItems(2)->record
     ->modalHeading('Pick posts')->selectActionLabel('Choose posts')
     ->tableConfiguration(fn (Table $table): Table => $table->query(Post::query())->columns([TextColumn::make('title')]))
 PHP, ['state' => ['post_ids' => []]]),
+        $c('multiple_with_selection', "ModalTableSelect::make('post_ids')->multiple()->recordTitleAttribute('title')->getOptionLabelsUsing(fn (array \$values): array => array_combine(\$values, array_map(fn (\$v): string => 'Post #'.\$v, \$values)))->tableConfiguration(fn (Table \$table): Table => \$table->query(Post::query())->columns([TextColumn::make('title')]))", ['state' => ['post_ids' => [1, 2]]]),
+        $c('single_record_title_attribute', "ModalTableSelect::make('post_id')->recordTitleAttribute('title')->tableConfiguration(fn (Table \$table): Table => \$table->query(Post::query())->columns([TextColumn::make('title')]))", ['setup' => "Post::query()->create(['title' => 'First post', 'slug' => 'first']);", 'state' => ['post_id' => 1]]),
         $c('custom_select_action', <<<'PHP'
 ModalTableSelect::make('author_id')->relationship('author', 'name')
     ->selectAction(fn (Action $action): Action => $action->label('Browse')->icon('heroicon-o-magnifying-glass'))
@@ -298,6 +308,8 @@ PHP),
         $c('image_editor_options', "FileUpload::make('photo')->image()->imageEditor()->imageEditorMode(2)->imageEditorEmptyFillColor('#000000')->imageEditorViewportWidth(1920)->imageEditorViewportHeight(1080)->circleCropper()->imageEditorAspectRatioOptions(['1:1'])"),
         $c('stored_file_on_disk', "FileUpload::make('attachment')->disk('public')->downloadable()->openable()->getOpenableFileUrlUsing(fn (string \$file): string => 'https://cdn.example.com/open/'.\$file)->getDownloadableFileUrlUsing(fn (string \$file): string => 'https://cdn.example.com/download/'.\$file)", ['setup' => "Storage::disk('public')->put('docs/real.pdf', str_repeat('x', 2048));", 'state' => ['attachment' => 'docs/real.pdf'], 'note' => 'the file exists on the disk: size is read from it; custom open/download URLs differ from url so they are sent']),
         $c('temporary_upload_key', "FileUpload::make('attachment')", ['state' => ['attachment' => 'tmp:01HZZZZZZZZZZZZZZZZZZZZZZZ.pdf'], 'note' => 'a temporary-upload key (tmp: prefix) sent back by a live refresh before saving']),
+        $c('positions', "FileUpload::make('attachment')->loadingIndicatorPosition('right')->removeUploadedFileButtonPosition('left')->uploadButtonPosition('center')"),
+        $c('stored_file_without_information', "FileUpload::make('attachment')->disk('local')->directory('docs')->visibility('private')->fetchFileInformation(false)", ['setup' => "Storage::disk('local')->put('docs/real.pdf', 'x');", 'state' => ['attachment' => 'docs/real.pdf']]),
         $c('image_aspect_ratio', "FileUpload::make('photo')->image()->imageAspectRatio(['16:9', '4:3'])"),
         $c('automatic_resize', "FileUpload::make('photo')->image()->automaticallyResizeImagesToWidth(1024)->automaticallyResizeImagesToHeight(768)->automaticallyResizeImagesMode('contain')->automaticallyCropImagesToAspectRatio('4:3')"),
     ]],
@@ -387,6 +399,12 @@ Repeater::make('items')->schema([TextInput::make('name')])
     ->reorderAction(fn (Action $action): Action => $action->label('Drag'))
     ->extraItemActions([Action::make('duplicateName')->icon('heroicon-o-document-duplicate')])
 PHP, ['state' => ['items' => [['name' => 'One'], ['name' => 'Two']]]]),
+        $c('customised_toggle_actions', <<<'PHP'
+Repeater::make('items')->schema([TextInput::make('name')])->cloneable()->collapsible()
+    ->cloneAction(fn (Action $action): Action => $action->label('Copy'))->collapseAction(fn (Action $action): Action => $action->label('Fold'))
+    ->expandAction(fn (Action $action): Action => $action->label('Unfold'))->collapseAllAction(fn (Action $action): Action => $action->label('Fold all'))
+    ->expandAllAction(fn (Action $action): Action => $action->label('Unfold all'))
+PHP, ['state' => ['items' => [['name' => 'One']]]]),
         $c('virtualize', "Repeater::make('items')->schema([TextInput::make('name')])->virtualize()->virtualizeThreshold(1)->virtualizeEstimateSize(80)", ['state' => ['items' => [['name' => 'One'], ['name' => 'Two']]]]),
         $c('relationship', "Repeater::make('comments')->relationship()->schema([TextInput::make('author_name'), Textarea::make('body')])->orderColumn('sort')", ['record' => $post, 'after' => "Comment::query()->create(['post_id' => \$record->id, 'author_name' => 'Bob', 'body' => 'Nice', 'sort' => 2]); Comment::query()->create(['post_id' => \$record->id, 'author_name' => 'Ann', 'body' => 'First', 'sort' => 1]);"]),
         $c('defer_loading', "Repeater::make('items')->schema([TextInput::make('name')])->deferLoading()"),
@@ -407,6 +425,13 @@ Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::mak
     ->searchable()->blockSearchDebounce(200)->searchPrompt('Find a block')->noSearchResultsMessage('None')
     ->addActionLabel('Add block')->collapsible()->cloneable()->minItems(1)->maxItems(10)
 PHP),
+        $c('default_items_and_search', "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->defaultItems(1)->searchable()->searchDebounce(400)"),
+        $c('customised_item_actions', <<<'PHP'
+Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->cloneable()->collapsible()
+    ->cloneAction(fn (Action $action): Action => $action->label('Copy'))->collapseAction(fn (Action $action): Action => $action->label('Fold'))
+    ->expandAction(fn (Action $action): Action => $action->label('Unfold'))->collapseAllAction(fn (Action $action): Action => $action->label('Fold all'))
+    ->expandAllAction(fn (Action $action): Action => $action->label('Unfold all'))->extraItemActions([Action::make('preview')->icon('heroicon-o-eye')])
+PHP, ['state' => ['content' => [['type' => 'heading', 'data' => ['text' => 'Hi']]]]]),
         $c('defer_loading_placeholder', "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->deferLoading()", ['deferred' => true]),
         $c('block_previews', <<<'PHP'
 Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])->previewComponent('HeadingPreview')])->blockPreviews(areInteractive: true)
@@ -440,12 +465,14 @@ PHP),
         $c('merge_tags', "RichEditor::make('content')->mergeTags(['name', 'email'])->mergeTagLabels(['name' => 'Full name'])->activePanel('mergeTags')"),
         $c('editor_layout', "RichEditor::make('content')->customBlocksGrid()->minimalCustomBlockControls()->searchableCustomBlocks()->stickyPanels()->stickyOffset('4rem')"),
         $c('translatable', "RichEditor::make('content')->translatable(locales: ['en', 'ar'])"),
+        $c('custom_blocks_mentions_plugins', "RichEditor::make('content')->toolbarButtons(['bold', 'customBlocks', 'highlightColor', 'shout'])->customBlocks(['Marketing' => [HeroBlock::class]])->mentions([MentionProvider::make('@')->items(['1' => 'Jane', '2' => 'John'])])->plugins([HighlightPlugin::make()])"),
         $c('with_record', "RichEditor::make('content')", ['record' => $post]),
     ]],
 
     'MarkdownEditor' => ['cases' => [
         $c('bare', "MarkdownEditor::make('content')"),
         $c('with_record_html', "MarkdownEditor::make('content')", ['record' => $post]),
+        $c('disabled_buttons_colors_merge_tags', "MarkdownEditor::make('content')->toolbarButtons(['bold', 'italic', 'textColor'])->disableToolbarButtons(['italic'])->textColors(['brand' => '#ff6600'])->mergeTags(['name'])->mergeTagLabels(['name' => 'Full name'])"),
         $c('toolbar', "MarkdownEditor::make('content')->toolbarButtons(['bold', 'link', 'codeBlock', 'textColor'])->minHeight(150)->maxHeight(500)->linkProtocols(['https'])"),
         $c('translatable_with_state', "MarkdownEditor::make('content')->translatable(locales: ['en', 'fr'])", ['state' => ['content' => ['en' => '**Hi**', 'fr' => '']]]),
     ]],
@@ -457,6 +484,7 @@ MorphToSelect::make('notable')->types([
     Type::make(Post::class)->titleAttribute('title')->label('Article'),
     Type::make(Product::class)->getOptionLabelFromRecordUsing(fn (Product $record): string => "#{$record->id} {$record->name}"),
 ])->searchable()->preload()->native(false)->required()->optionsLimit(20)->label('Attached to')
+    ->modifyTypeSelectUsing(fn (Select $select): Select => $select->label('Kind'))->modifyKeySelectUsing(fn (Select $select): Select => $select->placeholder('Pick a record'))
 PHP, ['setup' => "Tables::create(); Product::query()->create(['name' => 'Pen']); Post::query()->create(['title' => 'Another', 'slug' => 'another']);", 'record' => "Note::query()->create(['body' => 'n', 'notable_type' => Post::class, 'notable_id' => Post::query()->create(['title' => 'Hello', 'slug' => 'hello'])->id])"]),
         $c('not_contained_toggle_buttons', "MorphToSelect::make('notable')->types([Type::make(Post::class)->titleAttribute('title')])->contained(false)->typeSelectToggleButtons()", ['setup' => 'Tables::create();']),
     ]],
@@ -475,12 +503,14 @@ PHP),
         $c('relationship', "Section::make('Author')->relationship('author')->schema([TextInput::make('name'), TextInput::make('email')])", ['record' => $post]),
         $c('state_path', "Section::make('Meta')->statePath('meta')->schema([TextInput::make('seo')])", ['record' => $post]),
         $c('closures', "Section::make(fn (?Post \$record): string => 'Editing '.\$record?->title)->description(fn (string \$operation): string => \$operation)->collapsed(fn (Post \$record): bool => \$record->is_published)->schema([TextInput::make('title')])", ['record' => $post]),
+        $c('defer_loading_placeholder', "Section::make('Lazy')->deferLoading()->schema([TextInput::make('a')])", ['deferred' => true]),
         $c('html_heading', "Section::make(new HtmlString('<b>Bold</b>'))->schema([TextInput::make('title')])"),
     ]],
 
     'Fieldset' => ['cases' => [
         $c('bare', "Fieldset::make('Address')->schema([TextInput::make('street')])"),
         $c('not_contained_columns', "Fieldset::make('Address')->contained(false)->columns(3)->schema([TextInput::make('street'), TextInput::make('city')])"),
+        $c('defer_loading_placeholder', "Fieldset::make('Address')->deferLoading()->schema([TextInput::make('street')])", ['deferred' => true]),
         $c('relationship', "Fieldset::make('Category')->relationship('category')->schema([TextInput::make('name')])", ['record' => $post]),
     ]],
 
@@ -488,6 +518,7 @@ PHP),
         $c('bare', "Grid::make()->schema([TextInput::make('a'), TextInput::make('b')])"),
         $c('int_columns', "Grid::make(3)->schema([TextInput::make('a')])"),
         $c('responsive_columns', "Grid::make(['default' => 1, 'sm' => 2, 'xl' => 4])->schema([TextInput::make('a')->columnSpan(2)])"),
+        $c('defer_loading_placeholder', "Grid::make(2)->deferLoading()->schema([TextInput::make('a')])", ['deferred' => true]),
         $c('dense_no_gap', "Grid::make(2)->dense()->gap(false)->schema([TextInput::make('a')])"),
     ]],
 
@@ -495,6 +526,7 @@ PHP),
         $c('bare', "Group::make([TextInput::make('a')])"),
         $c('relationship', "Group::make([TextInput::make('name')])->relationship('author')", ['record' => $post]),
         $c('state_path', "Group::make([TextInput::make('seo')])->statePath('meta')", ['record' => $post]),
+        $c('defer_loading_placeholder', "Group::make([TextInput::make('a')])->deferLoading()", ['deferred' => true]),
         $c('closure_schema', "Group::make(fn (?Post \$record): array => [TextInput::make(\$record ? 'title' : 'slug')])", ['record' => $post]),
     ]],
 
@@ -535,6 +567,7 @@ Tabs::make()->persistTabInQueryString()->tabs([
     Tab::make('Author')->relationship('author')->schema([TextInput::make('name')]),
 ])
 PHP, ['record' => $post]),
+        $c('deferred_tab_placeholder', "Tabs::make()->tabs([Tab::make('A')->schema([TextInput::make('a')]), Tab::make('B')->deferLoading()->schema([TextInput::make('b')])])", ['deferred' => true]),
         $c('deferred_badge_placeholder', "Tabs::make()->tabs([Tab::make('Tags')->badge(3)->deferBadge()->schema([TextInput::make('a')])])", ['deferred' => true]),
         $c('badge_closure', "Tabs::make()->tabs([Tab::make('Tags')->badge(fn (Post \$record): int => count(\$record->tags_list ?? []))->schema([TextInput::make('a')])])", ['record' => $post]),
     ]],
@@ -552,10 +585,12 @@ Wizard::make([Step::make('One')->schema([TextInput::make('a')])])
     ->nextAction(fn (Action $action): Action => $action->label('Onward')->icon('heroicon-o-arrow-right'))
     ->previousAction(fn (Action $action): Action => $action->color('gray'))
 PHP),
+        $c('steps_method_and_deferred', "Wizard::make()->steps([Step::make('One')->schema([TextInput::make('a')])])->deferLoading()", ['deferred' => true]),
         $c('submit_action_html', "Wizard::make([Step::make('One')->schema([TextInput::make('a')])])->submitAction(new HtmlString('<button type=\"submit\">Go</button>'))"),
     ]],
 
     'Step' => ['note' => 'A Step serialises inside Wizard; json is the Wizard output.', 'cases' => [
+        $c('deferred_step_placeholder', "Wizard::make([Step::make('A')->schema([TextInput::make('a')]), Step::make('B')->deferLoading()->schema([TextInput::make('b')])])", ['deferred' => true]),
         $c('bare', "Wizard::make([Step::make('Account')->schema([TextInput::make('email')])])"),
         $c('all_options', "Wizard::make([Step::make('Account')->description('Your login')->icon('heroicon-o-user')->completedIcon('heroicon-o-check')->columns(2)->schema([TextInput::make('email'), TextInput::make('password')]), Step::make('Author')->relationship('author')->schema([TextInput::make('name')])])", ['record' => $post]),
     ]],

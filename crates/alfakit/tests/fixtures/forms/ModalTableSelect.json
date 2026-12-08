@@ -19,7 +19,6 @@
         "modalHeading(Closure|string|null $heading)",
         "multiple(Closure|bool $condition = true)",
         "recordTitleAttribute(Closure|string|null $attribute)",
-        "relationship(Closure|string|null $name = null, Closure|string|null $titleAttribute = null, ?Closure $modifyQueryUsing = null, Closure|bool $ignoreRecord = false)",
         "selectAction(?Closure $callback)",
         "selectActionLabel(Closure|string|null $label)"
     ],
@@ -41,44 +40,61 @@
             "affects": [
                 "selectedLabels"
             ],
-            "when": "a value"
+            "when": "a value",
+            "unverified": true
         },
         "getOptionLabelUsing": {
             "from": "Select",
             "affects": [
                 "selectedLabels"
             ],
-            "when": "a value"
+            "when": "a value",
+            "unverified": true
         },
         "getOptionLabelsUsing": {
             "from": "Select",
             "affects": [
                 "selectedLabels"
             ],
-            "when": "multiple() with values"
+            "when": "multiple() with values",
+            "seenInCases": [
+                "multiple_with_selection"
+            ]
         },
         "maxItems": {
             "from": "Select",
             "affects": [
                 "maxItems"
+            ],
+            "seenInCases": [
+                "multiple_all_options"
             ]
         },
         "minItems": {
             "from": "Select",
             "affects": [
                 "minItems"
+            ],
+            "seenInCases": [
+                "multiple_all_options"
             ]
         },
         "modalHeading": {
             "from": "ModalTableSelect",
             "affects": [
                 "modalHeading"
+            ],
+            "seenInCases": [
+                "multiple_all_options"
             ]
         },
         "multiple": {
             "from": "Select",
             "affects": [
                 "multiple"
+            ],
+            "seenInCases": [
+                "multiple_all_options"
             ]
         },
         "recordTitleAttribute": {
@@ -86,18 +102,10 @@
             "affects": [
                 "selectedLabels"
             ],
-            "when": "a value"
-        },
-        "relationship": {
-            "from": "Select",
-            "affects": [
-                "schema",
-                "items",
-                "options",
-                "selectedLabels",
-                "key"
-            ],
-            "when": "a record/model with that relationship"
+            "when": "a value",
+            "seenInCases": [
+                "single_record_title_attribute"
+            ]
         },
         "selectAction": {
             "from": "ModalTableSelect",
@@ -105,12 +113,18 @@
                 "selectActionLabel",
                 "selectActionIcon"
             ],
-            "when": "closure receiving the Action"
+            "when": "closure receiving the Action",
+            "seenInCases": [
+                "custom_select_action"
+            ]
         },
         "selectActionLabel": {
             "from": "ModalTableSelect",
             "affects": [
                 "selectActionLabel"
+            ],
+            "seenInCases": [
+                "multiple_all_options"
             ]
         }
     },
@@ -142,6 +156,7 @@
         "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
         "prefixIconColor(Closure|string|null $color)",
         "preload(Closure|bool $condition = true)",
+        "relationship(Closure|string|null $name = null, Closure|string|null $titleAttribute = null, ?Closure $modifyQueryUsing = null, Closure|bool $ignoreRecord = false)",
         "reorderable(Closure|bool $condition = true)",
         "searchDebounce(Closure|int $milliseconds)",
         "searchPrompt(Closure|string|null $message)",
@@ -230,6 +245,96 @@
             },
             "dehydratedState": {
                 "post_ids": []
+            }
+        },
+        {
+            "name": "multiple_with_selection",
+            "php": "ModalTableSelect::make('post_ids')->multiple()->recordTitleAttribute('title')->getOptionLabelsUsing(fn (array $values): array => array_combine($values, array_map(fn ($v): string => 'Post #'.$v, $values)))->tableConfiguration(fn (Table $table): Table => $table->query(Post::query())->columns([TextColumn::make('title')]))",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "post_ids": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "json": {
+                "type": "ModalTableSelect",
+                "key": "post_ids",
+                "label": "Post ids",
+                "multiple": true,
+                "selectedLabels": {
+                    "1": "Post #1",
+                    "2": "Post #2"
+                },
+                "modalHeading": "Select post ids",
+                "modalSubmitActionLabel": "Select",
+                "selectActionLabel": "Select",
+                "tableStateIdentifier": "table",
+                "name": "post_ids",
+                "statePath": "post_ids"
+            },
+            "payloadState": {
+                "post_ids": [
+                    1,
+                    2
+                ]
+            },
+            "validationRules": {
+                "post_ids": [
+                    "nullable",
+                    "array"
+                ],
+                "post_ids.0": [
+                    "ClosureValidationRule"
+                ],
+                "post_ids.1": [
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "post_ids": [
+                    1,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "single_record_title_attribute",
+            "php": "ModalTableSelect::make('post_id')->recordTitleAttribute('title')->tableConfiguration(fn (Table $table): Table => $table->query(Post::query())->columns([TextColumn::make('title')]))",
+            "context": {
+                "operation": "create",
+                "setup": "Post::query()->create(['title' => 'First post', 'slug' => 'first']);",
+                "state": {
+                    "post_id": 1
+                }
+            },
+            "json": {
+                "type": "ModalTableSelect",
+                "key": "post_id",
+                "label": "Post",
+                "selectedLabels": {
+                    "1": "First post"
+                },
+                "modalHeading": "Select post",
+                "modalSubmitActionLabel": "Select",
+                "selectActionLabel": "Select",
+                "tableStateIdentifier": "table",
+                "name": "post_id",
+                "statePath": "post_id"
+            },
+            "payloadState": {
+                "post_id": 1
+            },
+            "validationRules": {
+                "post_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "post_id": 1
             }
         },
         {

@@ -24,12 +24,19 @@
             "from": "Text",
             "affects": [
                 "badge"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "color": {
             "from": "Text (HasColor)",
             "affects": [
                 "color"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "copyMessage": {
@@ -47,37 +54,58 @@
         "copyable": {
             "from": "Text",
             "affects": [
-                "copyable"
+                "copyable",
+                "copyMessage",
+                "copyMessageDuration"
+            ],
+            "seenInCases": [
+                "all_options",
+                "copyable_only"
             ]
         },
         "fontFamily": {
             "from": "Text",
             "affects": [
                 "fontFamily"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "icon": {
             "from": "Text (HasIcon)",
             "affects": [
                 "icon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "size": {
             "from": "Text",
             "affects": [
                 "size"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tooltip": {
             "from": "Text",
             "affects": [
                 "tooltip"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "weight": {
             "from": "Text",
             "affects": [
                 "weight"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

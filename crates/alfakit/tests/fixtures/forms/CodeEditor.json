@@ -22,42 +22,64 @@
             "from": "CodeEditor",
             "affects": [
                 "language"
+            ],
+            "seenInCases": [
+                "all_options",
+                "language_string"
             ]
         },
         "lineNumbers": {
             "from": "CodeEditor",
             "affects": [
                 "lineNumbers"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxHeight": {
             "from": "CodeEditor",
             "affects": [
                 "maxHeight"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxLength": {
             "from": "CodeEditor",
             "affects": [
                 "maxLength"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minHeight": {
             "from": "CodeEditor",
             "affects": [
                 "minHeight"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tabSize": {
             "from": "CodeEditor",
             "affects": [
                 "tabSize"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "wrap": {
             "from": "CodeEditor",
             "affects": [
                 "wrap"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

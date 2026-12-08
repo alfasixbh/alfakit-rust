@@ -18,6 +18,9 @@
             "from": "Fieldset",
             "affects": [
                 "contained"
+            ],
+            "seenInCases": [
+                "not_contained_columns"
             ]
         },
         "deferLoading": {
@@ -27,7 +30,10 @@
                 "deferred",
                 "deferredPaths"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "relationship": {
             "from": "Group (EntanglesStateWithSingularRelationship)",
@@ -35,6 +41,9 @@
                 "key",
                 "schema.0.0",
                 "schema.1.0"
+            ],
+            "seenInCases": [
+                "relationship"
             ]
         },
         "statePath": {
@@ -141,6 +150,40 @@
             "dehydratedState": {
                 "street": null,
                 "city": null
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Fieldset::make('Address')->deferLoading()->schema([TextInput::make('street')])",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "fieldset-0",
+                "label": "Address",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [],
+                "deferred": true,
+                "deferredPaths": [
+                    "street"
+                ]
+            },
+            "validationRules": {
+                "street": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "street": null
             }
         },
         {

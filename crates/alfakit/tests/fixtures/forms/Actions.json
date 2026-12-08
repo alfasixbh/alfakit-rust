@@ -29,13 +29,21 @@
         "alignBetween": {
             "from": "Actions",
             "affects": [
-                "alignment"
+                "alignment",
+                "schema.2.0"
+            ],
+            "seenInCases": [
+                "align_helpers"
             ]
         },
         "alignCenter": {
             "from": "Actions",
             "affects": [
-                "alignment"
+                "alignment",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "align_helpers"
             ]
         },
         "alignEnd": {
@@ -47,31 +55,48 @@
         "alignJustify": {
             "from": "Actions",
             "affects": [
-                "alignment"
+                "alignment",
+                "schema.3.0"
+            ],
+            "seenInCases": [
+                "align_helpers"
             ]
         },
         "alignStart": {
             "from": "Actions",
             "affects": [
-                "alignment"
+                "alignment",
+                "schema.0.0"
+            ],
+            "seenInCases": [
+                "align_helpers"
             ]
         },
         "alignment": {
             "from": "Actions",
             "affects": [
                 "alignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "fullWidth": {
             "from": "Actions",
             "affects": [
                 "fullWidth"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "verticalAlignment": {
             "from": "Actions",
             "affects": [
                 "verticalAlignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

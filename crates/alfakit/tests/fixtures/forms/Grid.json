@@ -18,7 +18,10 @@
                 "deferred",
                 "deferredPaths"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         }
     },
     "methodsWithoutObservedJsonEffect": [],
@@ -135,6 +138,36 @@
             },
             "payloadState": {
                 "a": null
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Grid::make(2)->deferLoading()->schema([TextInput::make('a')])",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Grid",
+                "key": "grid-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "schema": [],
+                "deferred": true,
+                "deferredPaths": [
+                    "a"
+                ]
             },
             "validationRules": {
                 "a": [

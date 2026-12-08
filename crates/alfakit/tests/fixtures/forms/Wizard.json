@@ -26,65 +26,95 @@
             "from": "Wizard",
             "affects": [
                 "completedIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deferLoading": {
             "from": "Wizard (CanDeferLoading)",
             "affects": [
-                "schema",
-                "deferred",
-                "deferredPaths"
+                "schema.0.0"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "steps_method_and_deferred"
+            ]
         },
         "nextAction": {
             "from": "Wizard",
             "affects": [
-                "nextAction"
+                "nextAction",
+                "nextActionLabel"
+            ],
+            "seenInCases": [
+                "submit_action_and_navigation_actions"
             ]
         },
         "nextActionLabel": {
             "from": "Wizard",
             "affects": [
                 "nextActionLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "persistStepInQueryString": {
             "from": "Wizard",
             "affects": [
                 "persistStepInQueryString"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "previousAction": {
             "from": "Wizard",
             "affects": [
                 "previousAction"
+            ],
+            "seenInCases": [
+                "submit_action_and_navigation_actions"
             ]
         },
         "previousActionLabel": {
             "from": "Wizard",
             "affects": [
                 "previousActionLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "skippable": {
             "from": "Wizard",
             "affects": [
                 "skippable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "startOnStep": {
             "from": "Wizard",
             "affects": [
                 "startStep"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "steps": {
             "from": "Wizard",
             "affects": [
+                "columns",
                 "schema"
             ],
-            "when": "Step list"
+            "when": "Step list",
+            "seenInCases": [
+                "steps_method_and_deferred"
+            ]
         },
         "submitAction": {
             "from": "Wizard",
@@ -92,12 +122,19 @@
                 "submitAction",
                 "submitActionHtml"
             ],
-            "when": "an Action or Htmlable"
+            "when": "an Action or Htmlable",
+            "seenInCases": [
+                "submit_action_and_navigation_actions",
+                "submit_action_html"
+            ]
         },
         "submitActionLabel": {
             "from": "Wizard",
             "affects": [
                 "submitActionLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },
@@ -318,6 +355,52 @@
                     "color": "gray",
                     "outlined": true
                 }
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "steps_method_and_deferred",
+            "php": "Wizard::make()->steps([Step::make('One')->schema([TextInput::make('a')])])->deferLoading()",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Wizard",
+                "key": "wizard-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Step",
+                        "key": "wizard-0.step-0",
+                        "label": "One",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [],
+                        "deferred": true,
+                        "deferredPaths": [
+                            "a"
+                        ]
+                    }
+                ],
+                "startStep": 1,
+                "nextActionLabel": "Next",
+                "previousActionLabel": "Back"
             },
             "validationRules": {
                 "a": [

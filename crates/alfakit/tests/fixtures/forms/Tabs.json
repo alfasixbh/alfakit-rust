@@ -22,53 +22,81 @@
             "from": "Tabs",
             "affects": [
                 "activeTab"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "contained": {
             "from": "Tabs",
             "affects": [
                 "contained"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deferLoading": {
             "from": "Tabs (CanDeferLoading)",
             "affects": [
-                "schema",
-                "deferred",
-                "deferredPaths"
+                "schema.0.0"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "persistTab": {
             "from": "Tabs",
             "affects": [
                 "persistTab"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "persistTabInQueryString": {
             "from": "Tabs",
             "affects": [
                 "queryStringKey",
-                "schema.0.0"
+                "schema.0.0",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "query_string"
             ]
         },
         "scrollable": {
             "from": "Tabs",
             "affects": [
                 "scrollable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tabs": {
             "from": "Tabs",
             "affects": [
+                "columns",
                 "schema"
             ],
-            "when": "Tab list"
+            "when": "Tab list",
+            "seenInCases": [
+                "bare",
+                "all_options",
+                "query_string",
+                "defer_loading",
+                "defer_loading_placeholder"
+            ]
         },
         "vertical": {
             "from": "Tabs",
             "affects": [
                 "vertical"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },
@@ -355,7 +383,8 @@
             "name": "defer_loading_placeholder",
             "php": "Tabs::make()->deferLoading()->tabs([Tab::make('A')->schema([TextInput::make('a')])])",
             "context": {
-                "operation": "create"
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
             },
             "json": {
                 "type": "Tabs",

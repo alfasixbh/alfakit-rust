@@ -26,18 +26,29 @@
                 "currency",
                 "decimals"
             ],
-            "when": "an ISO 4217 code"
+            "when": "an ISO 4217 code",
+            "seenInCases": [
+                "all_options",
+                "zero_decimal_currency",
+                "currency_closure"
+            ]
         },
         "maxValue": {
             "from": "MoneyInput",
             "affects": [
                 "max"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minValue": {
             "from": "MoneyInput",
             "affects": [
                 "min"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefix": {
@@ -50,6 +61,9 @@
             "from": "MoneyInput (HasAffixes)",
             "affects": [
                 "prefixIcon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "prefixIconColor": {
@@ -62,6 +76,9 @@
             "from": "MoneyInput (HasAffixes)",
             "affects": [
                 "suffix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suffixIcon": {

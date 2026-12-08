@@ -25,6 +25,7 @@
         "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
         "prefixIconColor(Closure|string|null $color)",
         "seconds(Closure|bool $condition = true)",
+        "secondsStep(Closure|int|null $step)",
         "suffix(Closure|string|null $label)",
         "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
         "suffixIconColor(Closure|string|null $color)",
@@ -42,18 +43,27 @@
             "from": "DatePicker",
             "affects": [
                 "datalist"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "disabledDates": {
             "from": "DatePicker",
             "affects": [
                 "disabledDates"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "displayFormat": {
             "from": "DatePicker",
             "affects": [
                 "displayFormat"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "firstDayOfWeek": {
@@ -79,24 +89,36 @@
             "affects": [
                 "firstDayOfWeek",
                 "locale"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "maxDate": {
             "from": "DatePicker",
             "affects": [
                 "maxDate"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "minDate": {
             "from": "DatePicker",
             "affects": [
                 "minDate"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "minutesStep": {
             "from": "DatePicker",
             "affects": [
                 "minutesStep"
+            ],
+            "seenInCases": [
+                "seconds"
             ]
         },
         "native": {
@@ -127,7 +149,22 @@
             "from": "DatePicker",
             "affects": [
                 "format",
-                "hasSeconds"
+                "hasSeconds",
+                "disabledDates",
+                "secondsStep"
+            ],
+            "seenInCases": [
+                "seconds",
+                "bounds_and_steps"
+            ]
+        },
+        "secondsStep": {
+            "from": "DatePicker",
+            "affects": [
+                "secondsStep"
+            ],
+            "seenInCases": [
+                "bounds_and_steps"
             ]
         },
         "suffix": {
@@ -163,7 +200,6 @@
     },
     "methodsWithoutObservedJsonEffect": [
         "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
-        "secondsStep(Closure|int|null $step)",
         "weekStartsOnSunday()"
     ],
     "normalised": [],

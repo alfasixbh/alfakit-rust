@@ -24,53 +24,77 @@
             "from": "Tab",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options",
+                "badge_closure"
             ]
         },
         "badgeColor": {
             "from": "Tab",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "badgeTooltip": {
             "from": "Tab",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deferBadge": {
             "from": "Tab (CanModifyQuery)",
             "affects": [
-                "badgeDeferred"
+                "schema.0.0"
             ],
-            "when": "a badge, while DeferredLoading renders placeholders"
+            "when": "a badge, while DeferredLoading renders placeholders",
+            "seenInCases": [
+                "deferred_badge_placeholder"
+            ]
         },
         "deferLoading": {
             "from": "Group (CanDeferLoading)",
             "affects": [
-                "schema",
-                "deferred",
-                "deferredPaths"
+                "schema.1.0"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "deferred_tab_placeholder"
+            ]
         },
         "icon": {
             "from": "Tab (HasIcon)",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "iconPosition": {
             "from": "Tab (HasIcon)",
             "affects": [
-                "iconPosition"
+                "schema.0.0"
             ],
-            "when": "an icon (other components do not serialise iconPosition)"
+            "when": "an icon (other components do not serialise iconPosition)",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "relationship": {
             "from": "Group (EntanglesStateWithSingularRelationship)",
             "affects": [
-                "schema.0.0"
+                "schema.0.0",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "statePath": {
@@ -224,10 +248,79 @@
             }
         },
         {
+            "name": "deferred_tab_placeholder",
+            "php": "Tabs::make()->tabs([Tab::make('A')->schema([TextInput::make('a')]), Tab::make('B')->deferLoading()->schema([TextInput::make('b')])])",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "A",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-1",
+                        "label": "B",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [],
+                        "deferred": true,
+                        "deferredPaths": [
+                            "b"
+                        ]
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "b": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null,
+                "b": null
+            }
+        },
+        {
             "name": "deferred_badge_placeholder",
             "php": "Tabs::make()->tabs([Tab::make('Tags')->badge(3)->deferBadge()->schema([TextInput::make('a')])])",
             "context": {
-                "operation": "create"
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
             },
             "json": {
                 "type": "Tabs",

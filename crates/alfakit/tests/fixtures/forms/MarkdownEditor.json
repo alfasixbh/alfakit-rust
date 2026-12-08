@@ -48,7 +48,10 @@
             "affects": [
                 "toolbarButtons"
             ],
-            "when": "button names"
+            "when": "button names",
+            "seenInCases": [
+                "disabled_buttons_colors_merge_tags"
+            ]
         },
         "fileAttachmentsAcceptedFileTypes": {
             "from": "RichEditor",
@@ -78,12 +81,18 @@
             "from": "RichEditor",
             "affects": [
                 "linkProtocols"
+            ],
+            "seenInCases": [
+                "toolbar"
             ]
         },
         "maxHeight": {
             "from": "RichEditor",
             "affects": [
                 "maxHeight"
+            ],
+            "seenInCases": [
+                "toolbar"
             ]
         },
         "mergeTagLabels": {
@@ -91,19 +100,28 @@
             "affects": [
                 "mergeTags"
             ],
-            "when": "mergeTags()"
+            "when": "mergeTags()",
+            "seenInCases": [
+                "disabled_buttons_colors_merge_tags"
+            ]
         },
         "mergeTags": {
             "from": "RichEditor (HasRichContentExtensions)",
             "affects": [
                 "mergeTags",
                 "toolbarButtons"
+            ],
+            "seenInCases": [
+                "disabled_buttons_colors_merge_tags"
             ]
         },
         "minHeight": {
             "from": "RichEditor",
             "affects": [
                 "minHeight"
+            ],
+            "seenInCases": [
+                "toolbar"
             ]
         },
         "minimalCustomBlockControls": {
@@ -141,12 +159,20 @@
             "affects": [
                 "textColors"
             ],
-            "when": "a 'textColor' toolbar button"
+            "when": "a 'textColor' toolbar button",
+            "seenInCases": [
+                "disabled_buttons_colors_merge_tags"
+            ]
         },
         "toolbarButtons": {
             "from": "RichEditor",
             "affects": [
-                "toolbarButtons"
+                "toolbarButtons",
+                "textColors"
+            ],
+            "seenInCases": [
+                "disabled_buttons_colors_merge_tags",
+                "toolbar"
             ]
         },
         "translatable": {
@@ -154,6 +180,9 @@
             "affects": [
                 "html",
                 "translatable"
+            ],
+            "seenInCases": [
+                "translatable_with_state"
             ]
         }
     },
@@ -304,6 +333,73 @@
             },
             "dehydratedState": {
                 "content": "# Title\n\nSome **bold** text."
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "disabled_buttons_colors_merge_tags",
+            "php": "MarkdownEditor::make('content')->toolbarButtons(['bold', 'italic', 'textColor'])->disableToolbarButtons(['italic'])->textColors(['brand' => '#ff6600'])->mergeTags(['name'])->mergeTagLabels(['name' => 'Full name'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MarkdownEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "textColor",
+                    "|",
+                    "mergeTags"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "textColors": [
+                    {
+                        "value": "brand",
+                        "label": "#ff6600"
+                    }
+                ],
+                "mergeTags": [
+                    {
+                        "id": "name",
+                        "label": "Full name"
+                    }
+                ],
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
             },
             "decrypted": {
                 "fileAttachments.uploadPolicy": {

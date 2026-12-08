@@ -32,12 +32,18 @@
             "from": "Section",
             "affects": [
                 "afterHeader"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "aside": {
             "from": "Section",
             "affects": [
                 "aside"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "collapsed": {
@@ -45,6 +51,10 @@
             "affects": [
                 "collapsed",
                 "collapsible"
+            ],
+            "seenInCases": [
+                "all_options",
+                "closures"
             ]
         },
         "collapsible": {
@@ -57,6 +67,9 @@
             "from": "Section",
             "affects": [
                 "compact"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deferLoading": {
@@ -66,18 +79,28 @@
                 "deferred",
                 "deferredPaths"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "description": {
             "from": "Section",
             "affects": [
                 "description"
+            ],
+            "seenInCases": [
+                "all_options",
+                "closures"
             ]
         },
         "footer": {
             "from": "Section",
             "affects": [
                 "footer"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "footerActions": {
@@ -85,12 +108,18 @@
             "affects": [
                 "footerActions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "footerActionsAlignment": {
             "from": "Section",
             "affects": [
                 "footerActionsAlignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "headerActions": {
@@ -98,7 +127,10 @@
             "affects": [
                 "headerActions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "heading": {
             "from": "Section",
@@ -112,12 +144,18 @@
             "from": "Section",
             "affects": [
                 "headingLevel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "icon": {
             "from": "Section (HasIcon)",
             "affects": [
                 "icon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "persistCollapsed": {
@@ -125,6 +163,9 @@
             "affects": [
                 "collapsible",
                 "persistCollapsed"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "relationship": {
@@ -133,12 +174,18 @@
                 "key",
                 "schema.0.0",
                 "schema.1.0"
+            ],
+            "seenInCases": [
+                "relationship"
             ]
         },
         "secondary": {
             "from": "Section",
             "affects": [
                 "secondary"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "statePath": {
@@ -147,6 +194,9 @@
                 "key",
                 "schema.0.0",
                 "schema.1.0"
+            ],
+            "seenInCases": [
+                "state_path"
             ]
         }
     },
@@ -480,6 +530,42 @@
             },
             "dehydratedState": {
                 "title": "Hello world"
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Section::make('Lazy')->deferLoading()->schema([TextInput::make('a')])",
+            "context": {
+                "operation": "create",
+                "deferredLoadingPlaceholders": true
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Lazy",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [],
+                "deferred": true,
+                "deferredPaths": [
+                    "a"
+                ],
+                "heading": "Lazy",
+                "headingLevel": 2
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
             }
         },
         {

@@ -26,21 +26,30 @@
             "affects": [
                 "label",
                 "type"
+            ],
+            "seenInCases": [
+                "not_contained_toggle_buttons"
             ]
         },
         "modifyKeySelectUsing": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.1"
+                "schema.1.0"
             ],
-            "when": "closure receiving the Select"
+            "when": "closure receiving the Select",
+            "seenInCases": [
+                "all_options_with_record"
+            ]
         },
         "modifyTypeSelectUsing": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.0"
+                "schema.0.0"
             ],
-            "when": "closure receiving the Select"
+            "when": "closure receiving the Select",
+            "seenInCases": [
+                "all_options_with_record"
+            ]
         },
         "native": {
             "from": "MorphToSelect",
@@ -51,34 +60,52 @@
         "preload": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.1.options"
+                "schema.1.0"
             ],
-            "when": "a type chosen and searchable()"
+            "when": "a type chosen and searchable()",
+            "seenInCases": [
+                "all_options_with_record"
+            ]
         },
         "required": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.0.0"
+                "schema.0.0",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "all_options_with_record"
             ]
         },
         "searchable": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.1.searchable",
-                "schema.1.options"
+                "schema.1.0"
             ],
-            "when": "a type chosen"
+            "when": "a type chosen",
+            "seenInCases": [
+                "all_options_with_record"
+            ]
         },
         "typeSelectToggleButtons": {
             "from": "MorphToSelect",
             "affects": [
                 "schema.0.0"
+            ],
+            "seenInCases": [
+                "not_contained_toggle_buttons"
             ]
         },
         "types": {
             "from": "MorphToSelect",
             "affects": [
-                "schema.0.0"
+                "schema.0.0",
+                "schema"
+            ],
+            "seenInCases": [
+                "bare",
+                "all_options_with_record",
+                "not_contained_toggle_buttons"
             ]
         }
     },
@@ -143,7 +170,7 @@
         },
         {
             "name": "all_options_with_record",
-            "php": "MorphToSelect::make('notable')->types([\n    Type::make(Post::class)->titleAttribute('title')->label('Article'),\n    Type::make(Product::class)->getOptionLabelFromRecordUsing(fn (Product $record): string => \"#{$record->id} {$record->name}\"),\n])->searchable()->preload()->native(false)->required()->optionsLimit(20)->label('Attached to')",
+            "php": "MorphToSelect::make('notable')->types([\n    Type::make(Post::class)->titleAttribute('title')->label('Article'),\n    Type::make(Product::class)->getOptionLabelFromRecordUsing(fn (Product $record): string => \"#{$record->id} {$record->name}\"),\n])->searchable()->preload()->native(false)->required()->optionsLimit(20)->label('Attached to')\n    ->modifyTypeSelectUsing(fn (Select $select): Select => $select->label('Kind'))->modifyKeySelectUsing(fn (Select $select): Select => $select->placeholder('Pick a record'))",
             "context": {
                 "operation": "edit",
                 "setup": "Tables::create(); Product::query()->create(['name' => 'Pen']); Post::query()->create(['title' => 'Another', 'slug' => 'another']);",
@@ -164,7 +191,7 @@
                     {
                         "type": "Select",
                         "key": "notable_type",
-                        "label": "Type",
+                        "label": "Kind",
                         "options": [
                             {
                                 "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
@@ -206,7 +233,8 @@
                         "searchDebounce": 300,
                         "name": "notable_id",
                         "statePath": "notable_id",
-                        "required": true
+                        "required": true,
+                        "placeholder": "Pick a record"
                     }
                 ]
             },

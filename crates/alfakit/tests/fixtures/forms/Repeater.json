@@ -50,65 +50,101 @@
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "addActionAlignment": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "addActionAlignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "addActionLabel": {
             "from": "Repeater",
             "affects": [
                 "addActionLabel"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "addable": {
             "from": "Repeater",
             "affects": [
                 "addable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "cloneAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
-                "itemActions.clone",
-                "items.*.itemActions"
+                "items.0.0",
+                "itemActions"
             ],
-            "when": "cloneable()"
+            "when": "cloneable()",
+            "seenInCases": [
+                "customised_toggle_actions"
+            ]
         },
         "cloneable": {
             "from": "Repeater",
             "affects": [
-                "cloneable"
+                "cloneable",
+                "items.0.0",
+                "itemActions"
+            ],
+            "seenInCases": [
+                "all_options",
+                "customised_toggle_actions"
             ]
         },
         "collapseAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
+                "items.0.0",
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_toggle_actions"
+            ]
         },
         "collapseAllAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_toggle_actions"
+            ]
         },
         "collapsed": {
             "from": "Repeater",
             "affects": [
                 "collapsed",
                 "collapsible"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "collapsible": {
             "from": "Repeater",
             "affects": [
-                "collapsible"
+                "collapsible",
+                "items.0.0",
+                "itemActions"
+            ],
+            "seenInCases": [
+                "customised_toggle_actions"
             ]
         },
         "compact": {
@@ -116,27 +152,42 @@
             "affects": [
                 "compact"
             ],
-            "when": "table()"
+            "when": "table()",
+            "seenInCases": [
+                "table_layout"
+            ]
         },
         "defaultItems": {
             "from": "Repeater",
             "affects": [
                 "items"
+            ],
+            "seenInCases": [
+                "default_items"
             ]
         },
         "deferLoading": {
             "from": "Repeater (CanDeferLoading)",
             "affects": [
-                "schema",
+                "items",
+                "template",
+                "templateState",
+                "virtualize",
                 "deferred",
                 "deferredPaths"
             ],
-            "when": "only while DeferredLoading renders placeholders (first page render)"
+            "when": "only while DeferredLoading renders placeholders (first page render)",
+            "seenInCases": [
+                "defer_loading_placeholder"
+            ]
         },
         "deletable": {
             "from": "Repeater",
             "affects": [
                 "deletable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "deleteAction": {
@@ -145,33 +196,51 @@
                 "itemActions",
                 "items.0.0",
                 "items.1.0"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "expandAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
+                "items.0.0",
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_toggle_actions"
+            ]
         },
         "expandAllAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
             ],
-            "when": "collapsible()"
+            "when": "collapsible()",
+            "seenInCases": [
+                "customised_toggle_actions"
+            ]
         },
         "extraItemActions": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
-                "items.*.actions"
+                "items.0.0",
+                "items.1.0",
+                "extraItemActions"
             ],
-            "when": "items"
+            "when": "items",
+            "seenInCases": [
+                "custom_item_actions"
+            ]
         },
         "grid": {
             "from": "Repeater",
             "affects": [
                 "grid"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "itemLabel": {
@@ -179,24 +248,36 @@
             "affects": [
                 "items.0.0",
                 "items.1.0"
+            ],
+            "seenInCases": [
+                "with_state"
             ]
         },
         "itemNumbers": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemNumbers"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "maxItems": {
             "from": "Repeater",
             "affects": [
                 "maxItems"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "minItems": {
             "from": "Repeater",
             "affects": [
                 "minItems"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "moveDownAction": {
@@ -205,6 +286,9 @@
                 "itemActions",
                 "items.0.0",
                 "items.1.0"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "moveUpAction": {
@@ -213,23 +297,27 @@
                 "itemActions",
                 "items.0.0",
                 "items.1.0"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "relationship": {
             "from": "Repeater",
             "affects": [
-                "schema",
-                "items",
-                "options",
-                "selectedLabels",
-                "key"
+                "items"
             ],
-            "when": "a record/model with that relationship"
+            "seenInCases": [
+                "relationship"
+            ]
         },
         "reorderAction": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "itemActions"
+            ],
+            "seenInCases": [
+                "custom_item_actions"
             ]
         },
         "reorderable": {
@@ -243,30 +331,46 @@
         "reorderableWithButtons": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
-                "reorderableWithButtons"
+                "reorderableWithButtons",
+                "reorderable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "reorderableWithDragAndDrop": {
             "from": "Repeater (HasRepeaterItemActions)",
             "affects": [
                 "reorderableWithDragAndDrop"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "simple": {
             "from": "Repeater",
             "affects": [
-                "simple",
+                "items.0.0",
                 "template",
-                "items"
+                "templateState",
+                "columns",
+                "simple"
             ],
-            "when": "a Field"
+            "when": "a Field",
+            "seenInCases": [
+                "simple"
+            ]
         },
         "table": {
             "from": "Repeater (HasTableLayout)",
             "affects": [
-                "table"
+                "table",
+                "compact"
             ],
-            "when": "TableColumn list"
+            "when": "TableColumn list",
+            "seenInCases": [
+                "table_layout"
+            ]
         },
         "virtualize": {
             "from": "Repeater (CanBeVirtualized)",
@@ -278,11 +382,17 @@
             "from": "Repeater (CanBeVirtualized)",
             "affects": [
                 "virtualize"
+            ],
+            "seenInCases": [
+                "virtualize"
             ]
         },
         "virtualizeThreshold": {
             "from": "Repeater (CanBeVirtualized)",
             "affects": [
+                "virtualize"
+            ],
+            "seenInCases": [
                 "virtualize"
             ]
         }
@@ -717,7 +827,7 @@
                     "array",
                     "min:1",
                     "max:5",
-                    "InvokableValidationRule.php:71$2c0"
+                    "InvokableValidationRule.php:71$2c3"
                 ],
                 "items.0.name": [
                     "nullable",
@@ -1204,6 +1314,171 @@
             }
         },
         {
+            "name": "customised_toggle_actions",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->cloneable()->collapsible()\n    ->cloneAction(fn (Action $action): Action => $action->label('Copy'))->collapseAction(fn (Action $action): Action => $action->label('Fold'))\n    ->expandAction(fn (Action $action): Action => $action->label('Unfold'))->collapseAllAction(fn (Action $action): Action => $action->label('Fold all'))\n    ->expandAllAction(fn (Action $action): Action => $action->label('Unfold all'))",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "One"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ],
+                        "itemActions": {
+                            "clone": {
+                                "type": "Action",
+                                "name": "clone",
+                                "label": "Copy",
+                                "icon": "copy",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "collapse": {
+                                "type": "Action",
+                                "name": "collapse",
+                                "label": "Fold",
+                                "icon": "chevron-up",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button"
+                            },
+                            "expand": {
+                                "type": "Action",
+                                "name": "expand",
+                                "label": "Unfold",
+                                "icon": "chevron-down",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button"
+                            }
+                        }
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "cloneable": true,
+                "collapsible": true,
+                "addActionLabel": "Add to items",
+                "itemActions": {
+                    "collapseAll": {
+                        "type": "Action",
+                        "name": "collapseAll",
+                        "label": "Fold all",
+                        "icon": "chevrons-down-up",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "link"
+                    },
+                    "expandAll": {
+                        "type": "Action",
+                        "name": "expandAll",
+                        "label": "Unfold all",
+                        "icon": "chevrons-up-down",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "link"
+                    },
+                    "clone": {
+                        "type": "Action",
+                        "name": "clone",
+                        "label": "Copy",
+                        "icon": "copy",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "collapse": {
+                        "type": "Action",
+                        "name": "collapse",
+                        "label": "Fold",
+                        "icon": "chevron-up",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button"
+                    },
+                    "expand": {
+                        "type": "Action",
+                        "name": "expand",
+                        "label": "Unfold",
+                        "icon": "chevron-down",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button"
+                    }
+                },
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            }
+        },
+        {
             "name": "virtualize",
             "php": "Repeater::make('items')->schema([TextInput::make('name')])->virtualize()->virtualizeThreshold(1)->virtualizeEstimateSize(80)",
             "context": {
@@ -1534,7 +1809,8 @@
                             "name": "One"
                         }
                     ]
-                }
+                },
+                "deferredLoadingPlaceholders": true
             },
             "json": {
                 "type": "Repeater",

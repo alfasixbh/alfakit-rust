@@ -20,12 +20,18 @@
             "from": "IconPicker",
             "affects": [
                 "allowCustomSvg"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "gridColumns": {
             "from": "IconPicker",
             "affects": [
                 "gridColumns"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "previewSize": {
@@ -33,18 +39,27 @@
             "affects": [
                 "previewSize"
             ],
-            "when": "'sm'|'md'|'lg'"
+            "when": "'sm'|'md'|'lg'",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "searchable": {
             "from": "IconPicker",
             "affects": [
                 "searchable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "sets": {
             "from": "IconPicker",
             "affects": [
                 "sets"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },

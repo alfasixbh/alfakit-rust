@@ -15,6 +15,9 @@
             "from": "UnorderedList",
             "affects": [
                 "size"
+            ],
+            "seenInCases": [
+                "size"
             ]
         }
     },

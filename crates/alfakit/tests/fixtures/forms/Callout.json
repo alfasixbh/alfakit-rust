@@ -32,24 +32,36 @@
             "affects": [
                 "actions"
             ],
-            "when": "Actions"
+            "when": "Actions",
+            "seenInCases": [
+                "all_options"
+            ]
         },
         "color": {
             "from": "Callout (HasColor)",
             "affects": [
                 "color"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "controlActions": {
             "from": "Callout",
             "affects": [
                 "controls"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "controls": {
             "from": "Callout",
             "affects": [
                 "controls"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "danger": {
@@ -57,25 +69,39 @@
             "affects": [
                 "color",
                 "icon",
-                "status"
+                "status",
+                "schema.3.0"
+            ],
+            "seenInCases": [
+                "statuses"
             ]
         },
         "description": {
             "from": "Callout",
             "affects": [
                 "description"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "footer": {
             "from": "Callout",
             "affects": [
                 "footer"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "footerActionsAlignment": {
             "from": "Callout",
             "affects": [
                 "footerActionsAlignment"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "heading": {
@@ -88,18 +114,27 @@
             "from": "Callout (HasIcon)",
             "affects": [
                 "icon"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "iconColor": {
             "from": "Callout",
             "affects": [
                 "iconColor"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "iconSize": {
             "from": "Callout",
             "affects": [
                 "iconSize"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "info": {
@@ -107,7 +142,11 @@
             "affects": [
                 "color",
                 "icon",
-                "status"
+                "status",
+                "schema.0.0"
+            ],
+            "seenInCases": [
+                "statuses"
             ]
         },
         "status": {
@@ -116,6 +155,9 @@
                 "color",
                 "icon",
                 "status"
+            ],
+            "seenInCases": [
+                "status_string"
             ]
         },
         "success": {
@@ -123,7 +165,11 @@
             "affects": [
                 "color",
                 "icon",
-                "status"
+                "status",
+                "schema.1.0"
+            ],
+            "seenInCases": [
+                "statuses"
             ]
         },
         "warning": {
@@ -131,7 +177,11 @@
             "affects": [
                 "color",
                 "icon",
-                "status"
+                "status",
+                "schema.2.0"
+            ],
+            "seenInCases": [
+                "statuses"
             ]
         }
     },

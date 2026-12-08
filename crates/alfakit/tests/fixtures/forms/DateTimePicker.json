@@ -11,6 +11,7 @@
     "methods": [
         "closeOnDateSelection(Closure|bool $condition = true)",
         "datalist(Closure|array|null $options)",
+        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
         "disabledDates(Closure|array $dates)",
         "displayFormat(Closure|string|null $format)",
         "firstDayOfWeek(Closure|int|null $day)",
@@ -43,18 +44,36 @@
             "from": "DatePicker",
             "affects": [
                 "datalist"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
+            ]
+        },
+        "defaultFocusedDate": {
+            "from": "DatePicker",
+            "affects": [
+                "defaultFocusedDate"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
             ]
         },
         "disabledDates": {
             "from": "DatePicker",
             "affects": [
                 "disabledDates"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
             ]
         },
         "displayFormat": {
             "from": "DatePicker",
             "affects": [
                 "displayFormat"
+            ],
+            "seenInCases": [
+                "without_seconds_with_timezone"
             ]
         },
         "firstDayOfWeek": {
@@ -73,6 +92,9 @@
             "from": "DatePicker",
             "affects": [
                 "hoursStep"
+            ],
+            "seenInCases": [
+                "seconds_and_steps"
             ]
         },
         "locale": {
@@ -80,30 +102,45 @@
             "affects": [
                 "firstDayOfWeek",
                 "locale"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
             ]
         },
         "maxDate": {
             "from": "DatePicker",
             "affects": [
                 "maxDate"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
             ]
         },
         "minDate": {
             "from": "DatePicker",
             "affects": [
                 "minDate"
+            ],
+            "seenInCases": [
+                "bounds_and_locale"
             ]
         },
         "minutesStep": {
             "from": "DatePicker",
             "affects": [
                 "minutesStep"
+            ],
+            "seenInCases": [
+                "seconds_and_steps"
             ]
         },
         "native": {
             "from": "DatePicker",
             "affects": [
                 "native"
+            ],
+            "seenInCases": [
+                "seconds_and_steps"
             ]
         },
         "prefix": {
@@ -128,13 +165,20 @@
             "from": "DatePicker",
             "affects": [
                 "format",
-                "hasSeconds"
+                "hasSeconds",
+                "secondsStep"
+            ],
+            "seenInCases": [
+                "seconds_and_steps"
             ]
         },
         "secondsStep": {
             "from": "DatePicker",
             "affects": [
                 "secondsStep"
+            ],
+            "seenInCases": [
+                "seconds_and_steps"
             ]
         },
         "suffix": {
@@ -159,6 +203,9 @@
             "from": "DatePicker",
             "affects": [
                 "timezone"
+            ],
+            "seenInCases": [
+                "without_seconds_with_timezone"
             ]
         },
         "weekStartsOnMonday": {
@@ -169,7 +216,6 @@
         }
     },
     "methodsWithoutObservedJsonEffect": [
-        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
         "weekStartsOnSunday()"
     ],
     "normalised": [],

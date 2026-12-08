@@ -21,36 +21,55 @@
             "from": "TagsInput",
             "affects": [
                 "color"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "reorderable": {
             "from": "TagsInput",
             "affects": [
                 "reorderable"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "splitKeys": {
             "from": "TagsInput",
             "affects": [
                 "splitKeys"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "suggestions": {
             "from": "TagsInput",
             "affects": [
                 "suggestions"
+            ],
+            "seenInCases": [
+                "all_options",
+                "with_record"
             ]
         },
         "tagPrefix": {
             "from": "TagsInput",
             "affects": [
                 "tagPrefix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         },
         "tagSuffix": {
             "from": "TagsInput",
             "affects": [
                 "tagSuffix"
+            ],
+            "seenInCases": [
+                "all_options"
             ]
         }
     },
