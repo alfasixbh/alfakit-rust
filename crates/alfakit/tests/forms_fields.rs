@@ -216,3 +216,18 @@ fn simple_repeaters_save_plain_values() {
 
     assert_eq!(form.dehydrated(&object(json!({ "emails": [{ "email": "a@example.com" }, "b@example.com"] })), &scope), object(json!({ "emails": ["a@example.com", "b@example.com"] })));
 }
+
+#[test]
+fn rich_text_is_sanitised_and_markdown_rendered() {
+    let form = Form::new().schema(schema![RichEditor::make("body")]);
+    let saved = form.dehydrated(
+        &object(json!({ "body": "<p onclick=\"x()\">Hi <a href=\"javascript:alert(1)\">x</a><span style=\"color: #ff0000; position: fixed\">red</span></p><script>bad()</script>" })),
+        &create(),
+    );
+    let html = saved["body"].as_str().unwrap();
+
+    assert!(!html.contains("onclick") && !html.contains("javascript") && !html.contains("script") && !html.contains("position"), "{html}");
+    assert!(html.contains("color: #ff0000"), "{html}");
+
+    assert_eq!(alfakit::forms::editors::markdown_to_html("Hi <b>x</b> **y**"), "<p>Hi &lt;b&gt;x&lt;/b&gt; <strong>y</strong></p>\n");
+}

@@ -141,6 +141,9 @@ pub fn compare(id: &str, case: &Value, built: Case) -> Vec<String> {
     if case["json"].get("uploadPolicy").is_some() {
         json["uploadPolicy"] = json!("<encrypted>");
     }
+    if case["json"].pointer("/fileAttachments/uploadPolicy").is_some() {
+        json["fileAttachments"]["uploadPolicy"] = json!("<encrypted>");
+    }
 
     if json != case["json"] {
         failures.push(format!("{id}: json\n  expected {}\n  actual   {}", case["json"], json));

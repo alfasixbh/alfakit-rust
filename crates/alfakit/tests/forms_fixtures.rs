@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block", "FileUpload"];
+const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block", "FileUpload", "RichEditor", "MarkdownEditor"];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -35,6 +35,7 @@ const SKIPPED: &[(&str, &str)] = &[
     ("FileUpload/stored_file_with_name_map", "storeFileNamesIn() is not ported"),
     ("FileUpload/stored_file_on_disk", "stored file URLs and sizes come from the disk (load hook); covered in the browser test"),
     ("FileUpload/stored_file_without_information", "openable/downloadable URL callbacks are not ported; files load from the disk"),
+    ("RichEditor/custom_blocks_mentions_plugins", "custom blocks, mentions and editor plugins are not ported"),
     ("KeyValue/custom_item_actions", "customised item actions are action schemas (actions area)"),
 ];
 
@@ -553,6 +554,53 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("FileUpload", "positions") => c(schema![
             FileUpload::make("attachment").upload_progress_indicator_position("right").remove_uploaded_file_button_position("left").upload_button_position("center")
         ]),
+
+        // ------------------------------------------------------------ RichEditor / MarkdownEditor
+        ("RichEditor", "bare") | ("RichEditor", "with_record") => c(schema![RichEditor::make("content")]),
+        ("RichEditor", "all_options") => c(schema![
+            RichEditor::make("content")
+                .toolbar_buttons(vec![vec!["bold", "italic"], vec!["h2", "h3"], vec!["textColor", "link", "grid"]])
+                .disable_toolbar_buttons(["italic"])
+                .file_attachments_disk("public")
+                .file_attachments_directory("attachments")
+                .file_attachments_accepted_file_types(["image/png"])
+                .file_attachments_max_size(1024)
+                .text_colors([("brand", "#ff6600")])
+                .custom_text_colors()
+                .link_protocols(["https", "mailto"])
+                .min_height(200)
+                .max_height(600)
+                .sticky_toolbar()
+                .floating_toolbar("paragraph", vec!["bold", "italic"])
+                .resizable_images()
+        ]),
+        ("RichEditor", "toolbar_button_groups") => c(schema![
+            RichEditor::make("content")
+                .toolbar_buttons(vec![
+                    ToolbarItem::from(vec![ToolbarItem::from("bold"), ToolbarButtonGroup::make("Format", ["h1", "h2", "strike"]).icon("heading").textual_buttons().into()]),
+                    ToolbarItem::from(vec!["link"]),
+                ])
+                .floating_toolbar("paragraph", vec![ToolbarItem::from("bold"), ToolbarButtonGroup::make("Script", ["subscript", "superscript"]).into()])
+        ]),
+        ("RichEditor", "disable_all_toolbar_buttons") => c(schema![RichEditor::make("content").disable_all_toolbar_buttons()]),
+        ("RichEditor", "merge_tags") => c(schema![RichEditor::make("content").merge_tags(["name", "email"]).merge_tag_labels([("name", "Full name")]).active_panel("mergeTags")]),
+        ("RichEditor", "editor_layout") => c(schema![
+            RichEditor::make("content").custom_blocks_grid().minimal_custom_block_controls().searchable_custom_blocks().sticky_panels().sticky_offset("4rem")
+        ]),
+        ("RichEditor", "translatable") => c(schema![RichEditor::make("content").translatable(["en", "ar"])]),
+        ("MarkdownEditor", "bare") | ("MarkdownEditor", "with_record_html") => c(schema![MarkdownEditor::make("content")]),
+        ("MarkdownEditor", "disabled_buttons_colors_merge_tags") => c(schema![
+            MarkdownEditor::make("content")
+                .toolbar_buttons(vec!["bold", "italic", "textColor"])
+                .disable_toolbar_buttons(["italic"])
+                .text_colors([("brand", "#ff6600")])
+                .merge_tags(["name"])
+                .merge_tag_labels([("name", "Full name")])
+        ]),
+        ("MarkdownEditor", "toolbar") => {
+            c(schema![MarkdownEditor::make("content").toolbar_buttons(vec!["bold", "link", "codeBlock", "textColor"]).min_height(150).max_height(500).link_protocols(["https"])])
+        }
+        ("MarkdownEditor", "translatable_with_state") => c(schema![MarkdownEditor::make("content").translatable(["en", "fr"])]),
 
         _ => return None,
     })
