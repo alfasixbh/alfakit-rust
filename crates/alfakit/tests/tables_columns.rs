@@ -5,7 +5,7 @@ mod common;
 
 use alfakit::prelude::*;
 use alfakit::tables::{Cell, Column, ColumnOption};
-use common::*;
+use common::tables::*;
 use laravel::Application;
 use laravel::time::Timestamp;
 use serde_json::{Value, json};
@@ -49,7 +49,7 @@ fn posts_table() -> Table {
     wrap(Table::new().default_sort("id", "asc"))
 }
 
-#[laravel::test(app = common::create)]
+#[laravel::test(app = common::tables::create)]
 async fn columns_match_the_php_fixtures(app: Application) {
     seed().await;
     app.travel_to("2026-01-15T12:00:00Z".parse::<Timestamp>().unwrap());

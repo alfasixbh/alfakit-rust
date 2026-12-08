@@ -179,6 +179,7 @@ impl<U: HasPanelUser> Panel<U> {
                 "tableCell": self.url("_alfakit/table/cell"),
                 "tableReorder": self.url("_alfakit/table/reorder"),
                 "tableColumns": self.url("_alfakit/table/columns"),
+                "schemaValidate": self.url("_alfakit/schema/validate"),
                 "logout": self.url("logout"),
                 // Not served yet: @alfakit/react before 0.2.13 re-renders forever without them.
                 "notifications": self.url("_alfakit/notifications"),

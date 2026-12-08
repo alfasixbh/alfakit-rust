@@ -142,64 +142,10 @@ pub fn validate_bool(value: &Value) -> bool {
     }
 }
 
-const ACRONYMS: [&str; 30] = [
-    "api", "cc", "css", "csv", "ean", "faq", "gps", "html", "iban", "id", "ip", "isbn", "json", "otp", "pdf", "pin", "seo", "sku", "sms", "ssn", "swift", "uri", "url", "utc", "uuid", "ulid", "upc",
-    "vat", "vin", "xml",
-];
-
-/// A label from a name, as PHP's `Labels::fromName()`: `published_at` → `Published at`,
-/// `author.name` → `Author`, `author_id` → `Author`, `meta.color` → `Meta color`.
+/// A label from a name, as PHP's `Labels::fromName()` for a relationship path:
+/// `author.name` → `Author` ([`crate::support::label_from_name`]).
 pub fn label_from_name(name: &str) -> String {
-    let mut segments: Vec<&str> = name.split('.').filter(|part| !part.is_empty()).collect();
-
-    if segments.len() > 1 && segments.last().is_some_and(|last| matches!(last.to_ascii_lowercase().as_str(), "name" | "title" | "label")) {
-        segments.pop();
-    }
-
-    let mut words: Vec<String> = Vec::new();
-
-    for segment in segments {
-        let mut segment = segment.to_owned();
-
-        for suffix in ["_id", "Id", "_uuid", "_ulid"] {
-            if let Some(stripped) = segment.strip_suffix(suffix) {
-                segment = stripped.to_owned();
-                break;
-            }
-        }
-
-        if segment.is_empty() {
-            segment = "id".into();
-        }
-
-        for word in snake(&segment).replace(['-', '_'], " ").split_whitespace() {
-            let word = word.to_lowercase();
-            words.push(if ACRONYMS.contains(&word.as_str()) { word.to_uppercase() } else { word });
-        }
-    }
-
-    let joined = words.join(" ");
-    let mut characters = joined.chars();
-
-    match characters.next() {
-        Some(first) => first.to_uppercase().chain(characters).collect(),
-        None => String::new(),
-    }
-}
-
-/// `camelCase` → `camel_case`.
-fn snake(text: &str) -> String {
-    let mut out = String::new();
-
-    for (index, character) in text.chars().enumerate() {
-        if character.is_uppercase() && index > 0 {
-            out.push('_');
-        }
-
-        out.extend(character.to_lowercase());
-    }
-
-    out
+    crate::support::label_from_name(name, true)
 }
 
 /// English plural of the last word of a label (`post` → `posts`, `person` → `people`,

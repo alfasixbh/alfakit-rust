@@ -16,8 +16,12 @@
 pub mod actions;
 pub mod component;
 pub mod console;
+pub mod format;
 pub mod forms;
+pub mod html;
 mod http;
+pub mod icons;
+pub mod infolists;
 pub mod layout;
 pub mod panel;
 pub mod record;
@@ -43,10 +47,13 @@ pub use source::{Cast, Constraint, DataSource, TableSource};
 pub mod prelude {
     pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
     pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
-    pub use crate::layout::{Grid, Section};
+    pub use crate::html::HtmlString;
+    pub use crate::infolists::{CodeEntry, ColorEntry, EnumCase, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry};
+    pub use crate::layout::{Actions as SchemaActions, Callout, EmptyState, Fieldset, Flex, Grid, Group, Html, Icon, Image, Placeholder, Section, Split, Step, Tab, Tabs, Text, UnorderedList, View, Wizard};
     pub use crate::relations::RelationManager;
+    // The tables' row grouping is `alfakit::tables::Group` (the prelude's `Group` is the schema component).
     pub use crate::tables::{
-        Average, BulkAction, BulkActionGroup, CheckboxColumn, ColorColumn, Count, Filter, Group, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
+        Average, BulkAction, BulkActionGroup, CheckboxColumn, ColorColumn, Count, Filter, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
         TextInputColumn, ToggleColumn, TrashedFilter, delete_bulk_action, force_delete_bulk_action, restore_bulk_action,
     };
     pub use crate::widgets::{ChartWidget, CustomWidget, Dashboard, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetContext};

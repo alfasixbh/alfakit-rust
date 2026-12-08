@@ -2,6 +2,7 @@
 
 mod comments;
 mod dashboard;
+mod drafts;
 mod posts;
 
 use alfakit::prelude::*;
@@ -22,5 +23,6 @@ pub fn routes(route: &mut Router) {
         .dashboard(dashboard::dashboard())
         .resource(posts::PostResource)
         .resource(comments::CommentResource)
+        .resource(drafts::DraftResource)
         .routes(route);
 }

@@ -6,7 +6,8 @@ mod common;
 use alfakit::prelude::*;
 use alfakit::source::{ListQuery, Operator};
 use alfakit::tables::{BulkEntry, Cell, FilterState, TableFilter, TableState};
-use common::*;
+use alfakit::tables::Group;
+use common::tables::*;
 use laravel::Application;
 use serde_json::{Map, Value, json};
 
@@ -59,7 +60,7 @@ fn noop_bulk(name: &str) -> BulkAction {
 
 use alfakit::tables::Column;
 
-#[laravel::test(app = common::create)]
+#[laravel::test(app = common::tables::create)]
 async fn tables_match_the_php_fixtures(_app: Application) {
     seed().await;
 

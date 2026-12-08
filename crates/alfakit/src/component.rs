@@ -28,6 +28,122 @@ pub trait Component: Send + Sync + 'static {
         let _ = scope;
         true
     }
+
+    /// The component in the schema contract at its place in a tree: the container's key and
+    /// state path, and the component's index among same-class siblings. Layout components
+    /// override this to generate PHP's keys (`section-0`, `tabs-0.tab-1`) and pass their own
+    /// key and state path on to their children. The default renders [`Component::schema`]
+    /// and lets the container apply what children inherit (see [`Container::adopt`]).
+    fn schema_in(&self, scope: &Scope, container: &Container) -> Value {
+        let mut schema = self.schema(scope);
+        container.adopt(&mut schema, self.as_field().is_some());
+        schema
+    }
+
+    /// What counts as "the same class" when numbering generated keys: PHP counts siblings of
+    /// the same class (`Split` and `Flex` are numbered apart although both send `Flex`).
+    fn key_class(&self) -> &'static str {
+        std::any::type_name::<Self>()
+    }
+}
+
+/// Where a component is rendered: its parent's key and state path, what it inherits from its
+/// parent (`disabled()`, `inlineLabel()`), and its index among siblings of the same class.
+#[derive(Clone, Debug, Default)]
+pub struct Container {
+    /// The parent component's key (`None` at the root of a schema).
+    pub parent_key: Option<String>,
+    /// The absolute state path children nest under (`statePath()` / `relationship()`).
+    pub state_path: Option<String>,
+    /// The parent is disabled: every child is.
+    pub disabled: bool,
+    /// The parent shows its fields' labels inline.
+    pub inline_label: bool,
+    /// The component's index among its siblings of the same class.
+    pub index: usize,
+    /// A key the parent chose for a component without one of its own (content slots:
+    /// `section-0::footer.0`).
+    pub generated: Option<String>,
+    /// The heading level a section without one of its own gets here (`0` means 2: a section
+    /// inside a section is one level deeper).
+    pub section_level: u8,
+}
+
+impl Container {
+    /// The root of a schema.
+    pub fn root() -> Self {
+        Self::default()
+    }
+
+    /// The key PHP generates for a component of a kebab-cased class at this position:
+    /// `section-0`, or `tabs-0.tab-1` inside a parent.
+    pub fn generated_key(&self, kebab: &str) -> String {
+        if let Some(key) = &self.generated {
+            return key.clone();
+        }
+
+        let parent = self.parent_key.as_deref().or(self.state_path.as_deref()).filter(|parent| !parent.is_empty());
+
+        match parent {
+            Some(parent) => format!("{parent}.{kebab}-{}", self.index),
+            None => format!("{kebab}-{}", self.index),
+        }
+    }
+
+    /// A state path relative to this container made absolute: `seo` → `meta.seo`.
+    pub fn absolute_path(&self, path: &str) -> String {
+        match self.state_path.as_deref().filter(|base| !base.is_empty()) {
+            Some(base) => format!("{base}.{path}"),
+            None => path.to_owned(),
+        }
+    }
+
+    /// Applies what a child inherits from this container to a schema rendered without it: a
+    /// field's key and state path nested under the container's state path, `disabled` and
+    /// `inlineLabel` from a disabled or inline-label parent.
+    pub fn adopt(&self, schema: &mut Value, is_field: bool) {
+        let Value::Object(object) = schema else { return };
+
+        if is_field {
+            if let Some(path) = object.get("statePath").and_then(Value::as_str).map(str::to_owned) {
+                let absolute = self.absolute_path(&path);
+
+                if object.get("key").and_then(Value::as_str) == Some(path.as_str()) {
+                    object.insert("key".into(), Value::String(absolute.clone()));
+                }
+
+                object.insert("statePath".into(), Value::String(absolute));
+            }
+
+            if self.inline_label && !object.contains_key("inlineLabel") {
+                object.insert("inlineLabel".into(), Value::Bool(true));
+            }
+        }
+
+        if self.disabled && !object.contains_key("disabled") {
+            insert_after(object, "disabled", Value::Bool(true), &["label", "id", "key"]);
+        }
+    }
+
+    /// The container for the children of a component with this key.
+    pub fn child(&self, key: &str, state_path: Option<String>, disabled: bool, inline_label: bool) -> Self {
+        Self {
+            parent_key: Some(key.to_owned()),
+            state_path: state_path.or_else(|| self.state_path.clone()),
+            disabled: disabled || self.disabled,
+            inline_label,
+            index: 0,
+            generated: None,
+            section_level: self.section_level,
+        }
+    }
+}
+
+/// Inserts `key` right after the first of `after` present (keeps PHP's key order).
+pub(crate) fn insert_after(object: &mut Map<String, Value>, key: &str, value: Value, after: &[&str]) {
+    let position = after.iter().find_map(|anchor| object.keys().position(|existing| existing == anchor)).map_or(0, |index| index + 1);
+
+    object.shift_insert(position, key.to_owned(), value);
 }
 
 /// A component that holds a value of the form state.
@@ -86,9 +202,29 @@ pub fn fields<'a>(components: &'a [Box<dyn Component>], scope: &Scope) -> Vec<&'
     found
 }
 
-/// The schemas of a list of components that are visible for the scope.
+/// The schemas of a list of components that are visible for the scope, at the root of a schema.
 pub fn schemas(components: &[Box<dyn Component>], scope: &Scope) -> Vec<Value> {
-    components.iter().filter(|component| component.is_visible(scope)).map(|component| component.schema(scope)).collect()
+    schemas_in(components, scope, &Container::root())
+}
+
+/// The schemas of the visible components of a container. Generated keys number siblings of
+/// the same class, hidden ones included (as PHP does), so keys stay stable when one hides.
+pub fn schemas_in(components: &[Box<dyn Component>], scope: &Scope, container: &Container) -> Vec<Value> {
+    let mut seen: Vec<&'static str> = Vec::new();
+    let mut schemas = Vec::new();
+
+    for component in components {
+        let class = component.key_class();
+        let index = seen.iter().filter(|other| **other == class).count();
+        seen.push(class);
+
+        if component.is_visible(scope) {
+            let at = Container { index, generated: None, ..container.clone() };
+            schemas.push(component.schema_in(scope, &at));
+        }
+    }
+
+    schemas
 }
 
 /// Inserts `value` under `key` unless it is the default (`None`, `false`, empty).

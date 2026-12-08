@@ -49,7 +49,7 @@ pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>)
 /// Delete), labels and the record URL (the edit page).
 pub(super) fn table_for<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, scope: &Scope, session: &Session, user: &PanelUser) -> Table {
     let mut table = resource.table(scope);
-    table.record_actions = super::row_actions(panel, resource, &table);
+    table.record_actions = super::row_actions(panel, resource, &table, scope);
 
     if table.model_label.is_none() {
         table.model_label = Some(resource.model_label().to_owned());

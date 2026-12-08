@@ -473,6 +473,35 @@ pub fn table_column(column: &ColumnInfo) -> String {
     }
 }
 
+/// The infolist entry of a column on the view page, like the PHP generator's; `None` for
+/// passwords.
+pub fn entry(column: &ColumnInfo) -> Option<String> {
+    let name = format!("{:?}", column.name);
+
+    Some(match column.kind {
+        Kind::Password => return None,
+        Kind::Relation => match &column.relation {
+            Some(relation) => format!("TextEntry::make({:?})", format!("{}.{}", relation.name, relation.title)),
+            None => format!("TextEntry::make({name})"),
+        },
+        Kind::Boolean => format!("IconEntry::make({name}).boolean()"),
+        Kind::RichText => format!("TextEntry::make({name}).html(true).column_span_full()"),
+        Kind::Text => format!("TextEntry::make({name}).column_span_full()"),
+        Kind::Json => format!("KeyValueEntry::make({name}).column_span_full()"),
+        Kind::Date => format!("TextEntry::make({name}).date(None)"),
+        Kind::DateTime => format!("TextEntry::make({name}).date_time(None)"),
+        Kind::Integer | Kind::Decimal => format!("TextEntry::make({name}).numeric(None)"),
+        Kind::Image => format!("ImageEntry::make({name})"),
+        Kind::Color => format!("ColorEntry::make({name})"),
+        Kind::Key | Kind::Time | Kind::Email | Kind::Url | Kind::String => format!("TextEntry::make({name})"),
+    })
+}
+
+/// The columns a generated view page shows: all but the key, secrets and `deleted_at`.
+pub fn default_infolist_columns(info: &TableInfo) -> Vec<&ColumnInfo> {
+    info.columns.iter().filter(|column| !matches!(column.kind, Kind::Key | Kind::Password) && !["remember_token", "deleted_at"].contains(&column.name.as_str())).collect()
+}
+
 /// The table filter of a column, if it gets one: a relationship's records, or yes / no / all.
 pub fn filter(column: &ColumnInfo) -> Option<String> {
     let name = format!("{:?}", column.name);
@@ -642,6 +671,8 @@ mod tests {
         assert_eq!(filter(&column("is_featured", "boolean", false)).as_deref(), Some(r#"TernaryFilter::make("is_featured")"#));
         assert_eq!(filter(&column("title", "varchar", false)), None);
         assert_eq!(bulk_actions(false), "vec![delete_bulk_action().into()]");
+        assert_eq!(entry(&column("is_featured", "boolean", false)).as_deref(), Some(r#"IconEntry::make("is_featured").boolean()"#));
+        assert_eq!(entry(&column("password", "varchar", false)), None);
     }
 
     #[test]

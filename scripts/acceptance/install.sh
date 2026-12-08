@@ -59,8 +59,8 @@ step "alfakit:doctor passes with warnings (no resource yet, not built)"
 laravel alfakit:doctor || fail "doctor failed after install"
 if laravel alfakit:doctor --strict; then fail "doctor --strict should warn: no resource, frontend not built"; fi
 
-step "make:alfakit-resource Article --generate"
-laravel make:alfakit-resource Article --generate
+step "make:alfakit-resource Article --generate --view"
+laravel make:alfakit-resource Article --generate --view
 grep -q 'mod article;' src/admin/mod.rs || fail "resource not declared in the panel"
 grep -q '.resource(article::ArticleResource)' src/admin/mod.rs || fail "resource not registered on the panel"
 grep -q 'Select::make("user_id").relationship("user")' src/admin/article.rs || fail "foreign key did not become a relationship select"
@@ -72,8 +72,9 @@ grep -q 'SelectFilter::make("user").relationship("user")' src/admin/article.rs |
 grep -q 'TernaryFilter::make("is_featured")' src/admin/article.rs || fail "no boolean filter"
 grep -q 'TrashedFilter::make()' src/admin/article.rs || fail "no trashed filter"
 grep -q 'restore_bulk_action()' src/admin/article.rs || fail "no restore bulk action"
+grep -q 'IconEntry::make("is_featured").boolean()' src/admin/article.rs || fail "--view did not add an infolist"
 git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "Article resource"
-laravel make:alfakit-resource Article --generate
+laravel make:alfakit-resource Article --generate --view
 [ -z "$(git status --porcelain)" ] || { git status --short; fail "generating the resource again changed files without --force"; }
 if laravel make:alfakit-resource Missing --generate; then fail "a resource for a missing table should fail"; fi
 
@@ -91,11 +92,12 @@ laravel make:alfakit-panel team
 [ -e src/admin/reports.rs ] && [ -e src/admin/stats_overview.rs ] && [ -e src/admin/article_comments.rs ] || fail "a stub was not written"
 [ ! -e src/team/auth.rs ] || fail "the second panel should reuse the first panel's sign-in"
 grep -q '.login_url("/admin/login")' src/team/mod.rs || fail "the second panel should sign in at /admin/login"
-# A resource without --generate, on a panel without `mod` lines yet, nested, with --view (only warns).
+# A resource without --generate, on a panel without `mod` lines yet, nested, with a view page.
 laravel make:alfakit-resource Post --panel=team --table=articles --soft-deletes --view --nested=Article
 grep -q '.resource(post::PostResource)' src/team/mod.rs || fail "the plain resource was not registered on the team panel"
 grep -q 'TableSource::new("articles").soft_deletes()' src/team/post.rs || fail "--table / --soft-deletes not applied"
 grep -q 'ParentResource::new("articles", "articles")' src/team/post.rs || fail "--nested did not set the parent"
+grep -q 'fn infolist' src/team/post.rs || fail "--view did not add an infolist"
 cargo build
 
 step "Frontend: type check and build"

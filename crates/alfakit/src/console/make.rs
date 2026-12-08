@@ -72,7 +72,7 @@ pub async fn make_resource(
     /// Show trashed records' filter and restore actions (default: when the table has `deleted_at`).
     #[arg(long)]
     soft_deletes: bool,
-    /// Also create a View page (not ported yet).
+    /// Also give it a view page (`/{slug}/{record}`) with an infolist of the record.
     #[arg(long)]
     view: bool,
     /// Nest the resource under a parent resource (`--nested=Post`): its pages live under the
@@ -95,10 +95,6 @@ pub async fn make_resource(
         return Ok(1);
     }
 
-    if view {
-        console.warn("--view: View pages and infolists are not ported to Laravel Rust yet; the resource gets list, create and edit pages.");
-    }
-
     let parent = match nested.as_deref().map(|parent| Names::new(parent, "Resource")) {
         Some(None) => {
             console.error("--nested: name the parent resource with letters and digits, such as --nested=Post.");
@@ -113,7 +109,7 @@ pub async fn make_resource(
     let slug = names.plural.replace(' ', "-");
     let path = read(&module_file).and_then(|source| quoted_after(&source, ".path(\"")).unwrap_or_else(|| panel.clone());
 
-    let (fields, table_columns, source, title_attribute, filters, bulk_actions) = if generate {
+    let (fields, table_columns, source, title_attribute, filters, bulk_actions, entries) = if generate {
         let Some(info) = columns::inspect(&table).await? else {
             console.error(format!("The table `{table}` doesn't exist: run `laravel migrate` first, or pass --table."));
             return Ok(1);
@@ -129,8 +125,9 @@ pub async fn make_resource(
         let table_columns = columns::lines(columns::default_table_columns(&info).into_iter().map(columns::table_column), 16);
 
         let filters = columns::lines(columns::filters(&info, info.soft_deletes()), 16);
+        let entries = columns::lines(columns::default_infolist_columns(&info).into_iter().filter_map(columns::entry), 12);
 
-        (fields, table_columns, columns::source_chain(&info, info.soft_deletes()), info.title_attribute().map(str::to_owned), filters, columns::bulk_actions(info.soft_deletes()))
+        (fields, table_columns, columns::source_chain(&info, info.soft_deletes()), info.title_attribute().map(str::to_owned), filters, columns::bulk_actions(info.soft_deletes()), entries)
     } else {
         let source = if soft_deletes { ".soft_deletes()".to_owned() } else { String::new() };
         let filters = if soft_deletes { columns::lines(["TrashedFilter::make()".to_owned()], 16) } else { "                // SelectFilter::make(\"status\").options([(\"draft\", \"Draft\")]),".to_owned() };
@@ -142,7 +139,13 @@ pub async fn make_resource(
             None,
             filters,
             columns::bulk_actions(soft_deletes),
+            "            // TextEntry::make(\"name\"),".to_owned(),
         )
+    };
+    let infolist = if view {
+        format!("\n    fn infolist(&self, _scope: &Scope) -> Option<Infolist> {{\n        Some(Infolist::new().schema(schema![\n{entries}\n        ]))\n    }}\n")
+    } else {
+        String::new()
     };
 
     let title_attribute = title_attribute
@@ -168,6 +171,7 @@ pub async fn make_resource(
             ("fields", &fields),
             ("columns", &table_columns),
             ("parent", &parent_fn),
+            ("infolist", &infolist),
             ("filters", &filters),
             ("bulk_actions", &bulk_actions),
         ],
