@@ -30,7 +30,8 @@ await check('sign in', async () => {
   await page.getByLabel(/email/i).fill('admin@example.com')
   await page.getByLabel(/^password/i).fill('password')
   await page.getByRole('button', { name: /sign in/i }).click()
-  await page.waitForURL(/\/admin\/posts$/)
+  await page.waitForURL(/\/admin$/)
+  await page.goto(`${base}/admin/posts`)
 })
 await check('list', async () => {
   await page.locator('tbody tr').first().waitFor()

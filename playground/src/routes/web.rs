@@ -1,13 +1,10 @@
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, welcome};
+use crate::http::handlers::welcome;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
-
-    route.get("/admin/login", auth::show);
-    route.post("/admin/login", auth::store);
 
     crate::admin::routes(route);
 
