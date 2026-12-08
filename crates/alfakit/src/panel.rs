@@ -145,6 +145,8 @@ impl<U: HasPanelUser> Panel<U> {
             "endpoints": {
                 "action": self.url("_alfakit/actions"),
                 "modal": self.url("_alfakit/actions/modal"),
+                "schemaRefresh": self.url("_alfakit/schema/refresh"),
+                "schemaOptions": self.url("_alfakit/schema/options"),
                 "logout": self.url("logout"),
                 // Not served yet: @alfakit/react before 0.2.13 re-renders forever without them.
                 "notifications": self.url("_alfakit/notifications"),

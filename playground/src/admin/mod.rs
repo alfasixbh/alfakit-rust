@@ -1,6 +1,7 @@
 //! The application's panel at `/admin`, built with the `alfakit` crate.
 
 mod posts;
+mod showcase;
 
 use alfakit::prelude::*;
 use laravel::routing::Router;
@@ -18,5 +19,6 @@ pub fn routes(route: &mut Router) {
         .brand("AlfaKit Rust")
         .login_url("/admin/login")
         .resource(posts::PostResource)
+        .resource(showcase::ShowcaseResource)
         .routes(route);
 }

@@ -2,6 +2,7 @@
 //! endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`).
 
 mod inertia;
+mod refresh;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -56,6 +57,8 @@ impl<U: HasPanelUser> Panel<U> {
                 let p = p.clone();
                 async move { modal(&p, user.panel_user(), query).await }
             });
+
+            refresh::routes(route, &panel);
 
             let p = panel.clone();
             route.get("/{resource}", move |Authenticated(user): Authenticated<U>, session: Session, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>| {
@@ -164,6 +167,11 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: 
 
     let form = resource.form(&scope);
     let state = form.default_state(&scope);
+    // Conditions on the state (`scope.get(…)`) see the form's own values.
+    let scope = scope.with_state(state);
+    let form = resource.form(&scope);
+    form.load_options(resource.source().as_ref(), &scope).await?;
+    let state = form.default_state(&scope);
     let title = format!("Create {}", resource.model_label());
     let list_url = panel.url(slug);
     let actions = form_actions("create", "Create", &list_url);
@@ -189,6 +197,10 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     authorize(resource.as_ref(), Ability::Update, &scope).await?;
 
     let form = resource.form(&scope);
+    let state = form.state_of(&record, &scope);
+    let scope = scope.with_state(state);
+    let form = resource.form(&scope);
+    form.load_options(resource.source().as_ref(), &scope).await?;
     let state = form.state_of(&record, &scope);
     let name = record_title(resource.as_ref(), &record);
     let title = format!("Edit {name}");
@@ -274,7 +286,9 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
 
             authorize(resource.as_ref(), Ability::Create, &scope).await?;
 
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
+            let form = resource.form(&scope);
+            form.load_options(resource.source().as_ref(), &scope).await?;
+            let values = match form.validated(&data, &scope).await? {
                 Ok(values) => values,
                 Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
             };
@@ -293,7 +307,9 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
 
             authorize(resource.as_ref(), Ability::Update, &scope).await?;
 
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
+            let form = resource.form(&scope);
+            form.load_options(resource.source().as_ref(), &scope).await?;
+            let values = match form.validated(&data, &scope).await? {
                 Ok(values) => values,
                 Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
             };

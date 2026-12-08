@@ -28,5 +28,28 @@ pub async fn database() -> laravel::Result<()> {
             .await?;
     }
 
+    for name in ["News", "Guides", "Releases"] {
+        db::table("categories").insert(Values::new().set("name", name).set("created_at", laravel::now()).set("updated_at", laravel::now())).await?;
+    }
+
+    db::table("showcase_items")
+        .insert(
+            Values::new()
+                .set("title", "First item")
+                .set("slug", "first-item")
+                .set("category_id", 1_i64)
+                .set("status", "draft")
+                .set("tags", "[\"php\",\"rust\"]")
+                .set("is_active", true)
+                .set("published_on", "2026-01-10")
+                .set("amount", "12.50")
+                .set("rating", 40.0)
+                .set("keywords", "[\"alpha\",\"beta\"]")
+                .set("meta", "{\"seo\":\"yes\"}")
+                .set("created_at", laravel::now())
+                .set("updated_at", laravel::now()),
+        )
+        .await?;
+
     Ok(())
 }
