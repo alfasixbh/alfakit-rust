@@ -48,6 +48,32 @@ impl Resource for PostResource {
                 TextColumn::make("updated_at").sortable(),
             ])
             .paginated([10])
+            .record_actions(vec![
+                Action::make("comments")
+                    .label("Comments")
+                    .icon("message-square")
+                    .record_url(|record| record.map(|record| format!("/admin/posts/{}/comments", record.key_string()))),
+                edit_action(|record| format!("/admin/posts/{}/edit", record.key_string())),
+                delete_action(),
+            ])
+    }
+
+    fn header_widgets(&self) -> Vec<Arc<dyn Widget>> {
+        let statuses = StatsOverviewWidget::make("posts-per-status").columns(3).stats(|_| {
+            Box::pin(async move {
+                let mut stats = Vec::new();
+
+                for (status, label, color) in [("draft", "Drafts", "gray"), ("review", "In review", "warning"), ("published", "Published", "success")] {
+                    let count = laravel::db::table("posts").filter(laravel::db::col("status").eq(status)).count().await?;
+
+                    stats.push(Stat::make(label, count).color(color));
+                }
+
+                Ok(stats)
+            })
+        });
+
+        vec![Arc::new(statuses)]
     }
 
     fn relations(&self) -> Vec<RelationManager> {

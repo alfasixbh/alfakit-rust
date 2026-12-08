@@ -176,6 +176,58 @@ await check('detach tag', async () => {
   await waitFor(async () => !(await tableRows(page)).includes('php'), 'detached')
 })
 
+await check('list page header widgets', async () => {
+  await page.goto(`${base}/admin/posts`)
+  await stat('In review').waitFor({ timeout: 5000 })
+  if (!(await stat('Drafts').innerText()).includes('4')) throw new Error(await stat('Drafts').innerText())
+  await page.locator('tbody tr').first().waitFor()
+})
+
+await check('nested resource: list under the parent', async () => {
+  await page.goto(`${base}/admin/posts/1/comments`)
+  await waitFor(async () => (await tableRows(page)).includes('First!'), 'post 1 comments')
+  const rows = await tableRows(page)
+  if (rows.includes('Looking forward to the review.')) throw new Error('another post comment listed')
+  await page.getByRole('link', { name: 'Post 1' }).first().waitFor()
+})
+
+await check('nested resource: create', async () => {
+  await page.getByRole('link', { name: 'New comment' }).click()
+  await page.waitForURL(/\/admin\/posts\/1\/comments\/create$/)
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.getByText('The body field is required.').waitFor({ timeout: 5000 })
+  await page.getByRole('textbox', { name: 'Body' }).fill('Nested in Chrome')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.waitForURL(/\/admin\/posts\/1\/comments\/\d+\/edit$/)
+  await toast('Created')
+})
+
+await check('nested resource: edit', async () => {
+  await page.getByRole('textbox', { name: 'Body' }).fill('Nested and edited')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await toast('Saved')
+  await page.goto(`${base}/admin/posts/1/comments`)
+  await waitFor(async () => (await tableRows(page)).includes('Nested and edited'), 'edited')
+})
+
+await check('nested resource: delete', async () => {
+  await page.locator('tbody tr').filter({ hasText: 'Nested and edited' }).getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await toast('Deleted')
+  await waitFor(async () => !(await tableRows(page)).includes('Nested and edited'), 'deleted')
+})
+
+await check('nested resource: wrong parent and no top-level pages', async () => {
+  // Comment 3 belongs to post 2.
+  for (const url of ['/admin/posts/1/comments/3/edit', '/admin/posts/99/comments', '/admin/comments', '/admin/posts/1/authors']) {
+    const response = await page.request.get(`${base}${url}`)
+    if (response.status() !== 404) throw new Error(`${url}: ${response.status()}`)
+  }
+  const token = await pageToken()
+  const status = await post({ token, action: 'delete', record: 3 })
+  if (status !== 404) throw new Error(`delete another post comment: ${status}`)
+})
+
 await browser.close()
 console.log(results.join('\n'))
 if (errors.length) console.log('BROWSER ERRORS\n' + [...new Set(errors)].join('\n'))

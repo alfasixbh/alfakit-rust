@@ -1,5 +1,6 @@
 //! The application's panel at `/admin`, built with the `alfakit` crate.
 
+mod comments;
 mod dashboard;
 mod posts;
 
@@ -20,5 +21,6 @@ pub fn routes(route: &mut Router) {
         .login_url("/admin/login")
         .dashboard(dashboard::dashboard())
         .resource(posts::PostResource)
+        .resource(comments::CommentResource)
         .routes(route);
 }
