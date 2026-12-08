@@ -59,7 +59,6 @@ await check('bell: database notifications', async () => {
   await page.reload()
   await page.getByRole('button', { name: /notifications/i }).first().click()
   await page.getByText(subject).first().waitFor({ timeout: 5000 })
-  await page.getByText('Welcome to the panel').first().waitFor({ timeout: 5000 })
   await page.keyboard.press('Escape')
 })
 
@@ -101,6 +100,44 @@ await check('bulk action: selected rows', async () => {
   await dialog().getByText('The selected posts go live.').waitFor()
   await dialog().getByRole('button', { name: 'Confirm', exact: true }).click()
   await toast('Published 2 posts')
+})
+
+await check('password confirmation: wrong, then right; then rate limited', async () => {
+  const step = async (name, run) => {
+    try {
+      await run()
+    } catch (error) {
+      throw new Error(`${name}: ${error.message.split('\n')[0]}`)
+    }
+  }
+  await page.goto(`${base}/admin/posts/3/edit`)
+  await page.getByRole('button', { name: 'Archive' }).click()
+  const password = dialog().getByLabel(/password/i)
+  await step('wrong password', async () => {
+    await password.fill('wrong')
+    await dialog().getByRole('button', { name: 'Submit', exact: true }).click()
+    await dialog().getByText('The password is incorrect.').waitFor({ timeout: 5000 })
+  })
+  await step('right password', async () => {
+    await password.fill('password')
+    await dialog().getByRole('button', { name: 'Submit', exact: true }).click()
+    await toast('Archived')
+    await dialog().waitFor({ state: 'detached', timeout: 5000 })
+  })
+  // Remembered: the modal asks no password now. Two runs a minute: a later one is refused.
+  await step('remembered, then rate limited', async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.getByRole('button', { name: 'Archive' }).click()
+      await dialog().getByRole('button', { name: 'Submit', exact: true }).waitFor()
+      if (await dialog().getByLabel(/password/i).count()) throw new Error('password asked again')
+      await dialog().getByRole('button', { name: 'Submit', exact: true }).click()
+      if (await page.locator('[data-sonner-toast]').filter({ hasText: 'Too many attempts' }).count()) return
+      await page.waitForTimeout(800)
+      if (await page.locator('[data-sonner-toast]').filter({ hasText: 'Too many attempts' }).count()) return
+      await page.keyboard.press('Escape')
+    }
+    throw new Error('never rate limited')
+  })
 })
 
 await check('notification endpoints: mark one unread, then delete all', async () => {

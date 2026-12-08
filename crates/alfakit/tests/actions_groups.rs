@@ -4,7 +4,7 @@ mod common;
 
 use alfakit::actions::ActionItem;
 use alfakit::prelude::*;
-use common::{App, Builder, check};
+use common::{Builder, check};
 use serde_json::json;
 
 fn noop(name: &str) -> Action {

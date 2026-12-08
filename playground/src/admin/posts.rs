@@ -39,7 +39,28 @@ impl Resource for PostResource {
 
     fn header_actions(&self, page: &str, _scope: &Scope) -> Vec<ActionItem> {
         if page != "list" {
-            return vec![DeleteAction::make().into()];
+            return vec![
+                // Asks for the password (remembered for a minute) and runs at most twice a minute.
+                Action::make("archive")
+                    .label("Archive")
+                    .icon("archive")
+                    .color("warning")
+                    .requires_password_confirmation(Some(1))
+                    .rate_limit(2, 60)
+                    .success_notification_title("Archived")
+                    .action(|call| {
+                        Box::pin(async move {
+                            let record = call.record.clone().ok_or_else(|| laravel::abort(404))?;
+                            let mut values = serde_json::Map::new();
+                            values.insert("status".into(), json!("draft"));
+                            call.source.update(record.key, values).await?;
+
+                            Ok(ActionOutcome::default())
+                        })
+                    })
+                    .into(),
+                DeleteAction::make().into(),
+            ];
         }
 
         vec![
