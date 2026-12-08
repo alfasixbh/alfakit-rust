@@ -12,7 +12,7 @@ const page = await browser.newPage()
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
 // The unknown-notification check expects a 404: that one is not an error.
-page.on('console', (message) => message.type() === 'error' && !message.text().includes('status of 404') && errors.push(message.text()))
+page.on('console', (message) => message.type() === 'error' && !/status of (400|404|422)/.test(message.text()) && errors.push(message.text()))
 const results = []
 const check = async (name, run) => {
   try {
@@ -138,6 +138,53 @@ await check('password confirmation: wrong, then right; then rate limited', async
     }
     throw new Error('never rate limited')
   })
+})
+
+await check('download: the file comes from a one-time link', async () => {
+  await page.goto(`${base}/admin/posts`)
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.getByRole('button', { name: 'Export CSV' }).click()])
+  if (download.suggestedFilename() !== 'posts.csv') throw new Error(download.suggestedFilename())
+  const url = download.url()
+  const again = await page.evaluate(async (url) => (await fetch(url)).status, url)
+  if (again !== 404) throw new Error(`second download: ${again}`)
+})
+
+await check('action endpoint contract (JSON)', async () => {
+  await page.goto(`${base}/admin/posts`)
+  const result = await page.evaluate(async () => {
+    const token = JSON.parse(document.querySelector('script[data-page]')?.textContent ?? document.getElementById('app').dataset.page).props.page.token
+    const xsrf = decodeURIComponent((document.cookie.split('; ').find((row) => row.startsWith('XSRF-TOKEN=')) ?? '').split('=')[1] ?? '')
+    const headers = { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf, Accept: 'application/json' }
+    const post = async (body) => {
+      const response = await fetch('/admin/_alfakit/actions', { method: 'POST', headers, body: JSON.stringify({ token, ...body }) })
+      return { status: response.status, body: await response.text() }
+    }
+    const modal = async (query) => {
+      const response = await fetch(`/admin/_alfakit/actions/modal?token=${encodeURIComponent(token)}&${query}`, { headers })
+      return { status: response.status, body: await response.json().catch(() => null) }
+    }
+    return {
+      missing: (await post({ action: '' })).status,
+      unknown: (await post({ action: 'nope' })).status,
+      link: (await post({ component: 'table', action: 'edit', record: 1 })).status,
+      invalid: await post({ action: 'notify', data: { title: '' } }),
+      json: await post({ action: 'notify', data: { title: 'JSON hello' } }),
+      bulkModal: await modal('component=table&action=publish&bulk=1&records%5B0%5D=1&records%5B1%5D=2'),
+      rowModal: await modal('component=table&action=delete&record=1'),
+      nested: (await post({ action: 'notify>nope' })).status,
+    }
+  })
+  const invalid = JSON.parse(result.invalid.body)
+  const problems = []
+  if (result.missing !== 400) problems.push(`missing ${result.missing}`)
+  if (result.unknown !== 404) problems.push(`unknown ${result.unknown}`)
+  if (result.link !== 400) problems.push(`link ${result.link}`)
+  if (result.invalid.status !== 422 || invalid.errors?.title?.[0] !== 'The title field is required.') problems.push(`invalid ${result.invalid.status} ${result.invalid.body}`)
+  if (result.json.status !== 200 || JSON.parse(result.json.body).result !== null) problems.push(`json ${result.json.status} ${result.json.body}`)
+  if (result.bulkModal.status !== 200 || result.bulkModal.body?.name !== 'publish' || !result.bulkModal.body?.requiresConfirmation) problems.push(`bulk modal ${JSON.stringify(result.bulkModal)}`)
+  if (result.rowModal.status !== 200 || result.rowModal.body?.heading !== 'Delete Post 1') problems.push(`row modal ${JSON.stringify(result.rowModal)}`)
+  if (result.nested !== 404) problems.push(`nested ${result.nested}`)
+  if (problems.length) throw new Error(problems.join('; '))
 })
 
 await check('notification endpoints: mark one unread, then delete all', async () => {

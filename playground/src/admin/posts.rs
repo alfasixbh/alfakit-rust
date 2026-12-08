@@ -65,6 +65,26 @@ impl Resource for PostResource {
 
         vec![
             CreateAction::make().into(),
+            // A file: the browser downloads it from a one-time link.
+            Action::make("export")
+                .label("Export CSV")
+                .icon("download")
+                .color("gray")
+                .action(|call| {
+                    Box::pin(async move {
+                        let posts = call.source.list(alfakit::source::ListQuery { page: 1, per_page: 1000, ..Default::default() }).await?;
+                        let mut csv = String::from("id,title\n");
+
+                        for post in posts.records {
+                            csv.push_str(&format!("{},{}\n", post.key_string(), post.text("title").unwrap_or_default().replace(',', " ")));
+                        }
+
+                        call.download("posts.csv", "text/csv", csv.into_bytes());
+
+                        Ok(ActionOutcome::default())
+                    })
+                })
+                .into(),
             // A modal form: its validated data reaches the handler.
             Action::make("notify")
                 .label("Send a notification")

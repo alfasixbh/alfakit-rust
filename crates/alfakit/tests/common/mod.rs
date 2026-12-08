@@ -331,7 +331,7 @@ pub async fn check(file: &str, builders: &[(&str, Builder)], skipped: &[(&str, &
                 part.as_object_mut().map(|part| part.remove("modal"));
             }
 
-            if let Err(message) = check_part(&app, &items, &context, &slot, &target, &part, path).await {
+            if let Err(message) = check_part(&app, &items, &context, &slot, &target, &part, path, php.contains("fxa_posts()")).await {
                 failures.push(format!("{name}: {message}"));
             }
         }
@@ -340,7 +340,8 @@ pub async fn check(file: &str, builders: &[(&str, Builder)], skipped: &[(&str, &
     assert!(failures.is_empty(), "{} of {checked} checks failed in {file}:\n{}", failures.len(), failures.join("\n"));
 }
 
-async fn check_part(app: &App, items: &[ActionItem], context: &ActionContext, slot: &str, target: &str, part: &Value, path: Option<String>) -> Result<(), String> {
+#[allow(clippy::too_many_arguments)]
+async fn check_part(app: &App, items: &[ActionItem], context: &ActionContext, slot: &str, target: &str, part: &Value, path: Option<String>, posts_after: bool) -> Result<(), String> {
     let list = actions::schemas(items, context);
 
     // The button.
@@ -443,6 +444,20 @@ async fn check_part(app: &App, items: &[ActionItem], context: &ActionContext, sl
 
     if went.as_deref().unwrap_or(page) != next {
         return Err(format!("next page: expected {next}, went to {went:?}"));
+    }
+
+    // The posts afterwards (`fxa_posts()`: id, title, slug, deleted_at).
+    if posts_after && part["after"].is_array() {
+        let actual: Vec<Value> = app
+            .posts
+            .snapshot()
+            .iter()
+            .map(|record| json!([record.key, record.get("title"), record.get("slug").cloned().unwrap_or(Value::Null), record.get("deleted_at").cloned().unwrap_or(Value::Null)]))
+            .collect();
+
+        if part["after"] != Value::Array(actual.clone()) {
+            return Err(format!("posts after\n  expected {}\n  actual   {}", part["after"], Value::Array(actual)));
+        }
     }
 
     Ok(())

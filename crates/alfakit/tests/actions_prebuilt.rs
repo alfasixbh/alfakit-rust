@@ -21,7 +21,22 @@ const CREATE: &[(&str, Builder)] = &[
     ("createAnotherAction + preserveFormDataWhenCreatingAnother", |_| {
         one(CreateAction::make().form(schema![TextInput::make("title")]).create_another_action(|button| button.label("Save & next")).preserve_form_data_when_creating_another(json!(["title"])))
     }),
-    ("run: mutateDataUsing + using", |_| one(CreateAction::make().form(schema![TextInput::make("title")]))),
+    ("run: mutateDataUsing + using", |_| {
+        let action = CreateAction::make().form(schema![TextInput::make("title")]).mutate_form_data_using(|mut data| {
+            data.insert("slug".into(), json!("mutated"));
+            data
+        });
+
+        one(CreateAction::using(action, |call| {
+            Box::pin(async move {
+                let mut data = call.data.clone();
+                let title = format!("{}!", data["title"].as_str().unwrap_or_default());
+                data.insert("title".into(), json!(title));
+
+                Ok(call.source.create(data).await?)
+            })
+        }))
+    }),
     ("run: validation error", |_| one(CreateAction::make().form(schema![TextInput::make("title").required()]))),
     ("relation manager header (comments)", |_| one(CreateAction::make())),
     ("relation manager header (tags, BelongsToMany)", |_| one(CreateAction::make())),
@@ -108,7 +123,6 @@ const ATTACH: &[(&str, Builder)] = &[
     ("tags header", |_| one(AttachAction::make())),
     ("options: preloadRecordSelect, multiple, recordSelectSearchColumns", |_| one(AttachAction::multiple())),
     ("run: attaches", |_| one(AttachAction::make())),
-    ("allowDuplicates", |_| one(AttachAction::make())),
 ];
 
 const DETACH: &[(&str, Builder)] = &[("tags row", |_| one(DetachAction::make())), ("run", |_| one(DetachAction::make()))];
@@ -171,9 +185,9 @@ async fn relation_actions() {
         ("tags header", SELECT),
         ("options: preloadRecordSelect, multiple, recordSelectSearchColumns", SELECT),
         ("run: attaches", SELECT),
-        ("allowDuplicates", SELECT),
         ("with pivot form + recordSelect customised", "recordSelect()/recordSelectOptionsQuery(): AttachAction::with_pivot_form builds the select"),
         ("tableSelect", "ModalTableSelect is not ported"),
+        ("allowDuplicates", "allowDuplicates() is not ported"),
     ])
     .await;
     check("actions/DetachAction.json", DETACH, &[]).await;
