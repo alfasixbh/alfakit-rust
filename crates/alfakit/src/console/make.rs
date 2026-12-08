@@ -1,0 +1,355 @@
+//! `make:alfakit-resource`, `make:alfakit-page`, `make:alfakit-widget` and
+//! `make:alfakit-relation-manager`.
+
+use laravel::console::{Console, command};
+use laravel::str::Str;
+
+use super::columns::{self, ColumnInfo, Kind, TableInfo};
+use super::files::{add_line_after_last, edit, insert_before, read, write};
+use super::stubs::{self, render};
+
+/// Names derived from a class-like name: `BlogPost` → `blog_post`, `blog-posts`, `blog posts`.
+struct Names {
+    /// `BlogPost`
+    studly: String,
+    /// `blog_post`: the module and file.
+    module: String,
+    /// `blog post`
+    label: String,
+    /// `blog posts`
+    plural: String,
+}
+
+impl Names {
+    fn new(name: &str, suffix: &str) -> Option<Self> {
+        let name = name.trim();
+        let name = name.strip_suffix(suffix).filter(|stem| !stem.is_empty()).unwrap_or(name);
+        let studly = name.studly();
+
+        if studly.is_empty() || !studly.starts_with(|c: char| c.is_ascii_alphabetic()) || !studly.chars().all(|c| c.is_ascii_alphanumeric()) {
+            return None;
+        }
+
+        let module = studly.snake();
+        let label = module.replace('_', " ");
+        let plural = label.plural();
+
+        Some(Self { studly, module, label, plural })
+    }
+}
+
+/// The panel module a generator writes to; `None` (after an error) when it doesn't exist.
+fn panel_module(console: &mut Console, panel: &str) -> Option<String> {
+    let module = format!("src/{panel}/mod.rs");
+
+    if read(&module).is_some_and(|source| source.contains("Panel::<")) {
+        Some(module)
+    } else {
+        console.error(format!("No panel at {module}: run `laravel alfakit:install` (or make:alfakit-panel {panel}) first."));
+        None
+    }
+}
+
+fn headline(text: &str) -> String {
+    text.headline()
+}
+
+/// Create a resource: `src/<panel>/<name>.rs`, registered on the panel.
+#[command("make:alfakit-resource")]
+#[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools)]
+pub async fn make_resource(
+    /// The record's name, such as `Post` or `BlogPost`.
+    name: String,
+    /// The panel id.
+    #[arg(long, default_value = "admin")]
+    panel: String,
+    /// The database table (default: the name in snake case, plural).
+    #[arg(long)]
+    table: Option<String>,
+    /// Generate the form fields and table columns from the table's columns.
+    #[arg(long)]
+    generate: bool,
+    /// Show trashed records' filter and restore actions (default: when the table has `deleted_at`).
+    #[arg(long)]
+    soft_deletes: bool,
+    /// Also create a View page (not ported yet).
+    #[arg(long)]
+    view: bool,
+    /// Nest the resource under a parent resource (not ported yet).
+    #[arg(long, value_name = "PARENT")]
+    nested: Option<String>,
+    /// Overwrite the file if it exists.
+    #[arg(long)]
+    force: bool,
+    console: &mut Console,
+) -> laravel::Result<u8> {
+    let Some(names) = Names::new(&name, "Resource") else {
+        console.error(format!("`{name}` can't be a resource name: use letters and digits, such as Post or BlogPost."));
+        return Ok(1);
+    };
+    let Some(module_file) = panel_module(console, &panel) else { return Ok(1) };
+
+    if names.module == "auth" || names.module == "mod" {
+        console.error(format!("`{name}` would clash with the panel's own `{}` module: pick another name.", names.module));
+        return Ok(1);
+    }
+
+    if view {
+        console.warn("--view: View pages and infolists are not ported to Laravel Rust yet; the resource gets list, create and edit pages.");
+    }
+
+    if nested.is_some() {
+        console.warn("--nested: nested resources are not ported to Laravel Rust yet; the resource is generated at the top level.");
+    }
+
+    let table = table.unwrap_or_else(|| names.module.plural());
+    let struct_name = format!("{}Resource", names.studly);
+    let slug = names.plural.replace(' ', "-");
+    let path = read(&module_file).and_then(|source| quoted_after(&source, ".path(\"")).unwrap_or_else(|| panel.clone());
+
+    let (fields, table_columns, source, title_attribute) = if generate {
+        let Some(info) = columns::inspect(&table).await? else {
+            console.error(format!("The table `{table}` doesn't exist: run `laravel migrate` first, or pass --table."));
+            return Ok(1);
+        };
+
+        if soft_deletes && !info.soft_deletes() {
+            console.warn(format!("--soft-deletes: `{table}` has no deleted_at column, so the resource is generated without it. Add `table.soft_deletes();` to its migration and generate again."));
+        }
+
+        show_columns(console, &info);
+
+        let fields = columns::lines(columns::default_form_columns(&info).into_iter().map(columns::form_field), 12);
+        let table_columns = columns::lines(columns::default_table_columns(&info).into_iter().map(columns::table_column), 16);
+
+        (fields, table_columns, columns::source_chain(&info, info.soft_deletes()), info.title_attribute().map(str::to_owned))
+    } else {
+        let source = if soft_deletes { ".soft_deletes()".to_owned() } else { String::new() };
+
+        ("            // TextInput::make(\"name\").required(),".to_owned(), "                // TextColumn::make(\"name\").searchable().sortable(),".to_owned(), source, None)
+    };
+
+    let title_attribute = title_attribute
+        .map(|attribute| format!("\n    fn record_title_attribute(&self) -> Option<&str> {{\n        Some({attribute:?})\n    }}\n"))
+        .unwrap_or_default();
+    let contents = render(
+        stubs::RESOURCE,
+        &[
+            ("table", &table),
+            ("path", &path),
+            ("slug", &slug),
+            ("struct", &struct_name),
+            ("label", &names.label),
+            ("plural", &names.plural),
+            ("plural_headline", &headline(&names.plural)),
+            ("title_attribute", &title_attribute),
+            ("source", &source),
+            ("fields", &fields),
+            ("columns", &table_columns),
+        ],
+    );
+
+    let file = format!("src/{panel}/{}.rs", names.module);
+    write(console, &file, &contents, force)?;
+    register(console, &module_file, &names.module, &format!(".resource({}::{struct_name})", names.module))?;
+
+    console.line(format!("  Open /{path}/{slug} (after `npm run build` and `laravel serve`)."));
+
+    Ok(0)
+}
+
+/// Adds `mod <module>;` and the builder call before `.routes(route)` in the panel module.
+fn register(console: &mut Console, module_file: &str, module: &str, call: &str) -> laravel::Result<()> {
+    let call = call.to_owned();
+
+    edit(console, module_file, |source| {
+        let with_module = add_line_after_last(source, "mod ", &format!("mod {module};"));
+        let current = with_module.as_deref().unwrap_or(source);
+
+        match insert_before(current, ".routes(route)", &call) {
+            Ok(Some(updated)) => Ok(Some(updated)),
+            Ok(None) => Ok(with_module),
+            Err(()) => Err(format!("Add `mod {module};` and `{call}` to the panel's builder.")),
+        }
+    })?;
+
+    Ok(())
+}
+
+fn quoted_after(source: &str, prefix: &str) -> Option<String> {
+    let start = source.find(prefix)? + prefix.len();
+    let end = source[start..].find('"')? + start;
+
+    Some(source[start..end].to_owned())
+}
+
+fn show_columns(console: &mut Console, info: &TableInfo) {
+    console.info(format!("Table {}", info.table));
+
+    let rows: Vec<[String; 4]> = info
+        .columns
+        .iter()
+        .map(|column: &ColumnInfo| {
+            let becomes = match (&column.kind, &column.relation) {
+                (Kind::Relation, Some(relation)) => format!("relation {} ({}.{})", relation.name, relation.table, relation.title),
+                (kind, _) => kind.as_str().to_owned(),
+            };
+
+            [column.name.clone(), column.type_name.clone(), becomes, if column.nullable { "yes".into() } else { "no".into() }]
+        })
+        .collect();
+
+    console.table(["Column", "Type", "Becomes", "Nullable"], rows);
+}
+
+/// Create a custom page (needs the pages API, being ported: the file is not registered).
+#[command("make:alfakit-page")]
+pub async fn make_page(
+    /// The page's name, such as `Reports`.
+    name: String,
+    /// The panel id.
+    #[arg(long, default_value = "admin")]
+    panel: String,
+    /// Overwrite the file if it exists.
+    #[arg(long)]
+    force: bool,
+    console: &mut Console,
+) -> laravel::Result<u8> {
+    let Some(names) = Names::new(&name, "Page") else {
+        console.error(format!("`{name}` can't be a page name: use letters and digits, such as Reports."));
+        return Ok(1);
+    };
+    let Some(module_file) = panel_module(console, &panel) else { return Ok(1) };
+    let path = read(&module_file).and_then(|source| quoted_after(&source, ".path(\"")).unwrap_or_else(|| panel.clone());
+    let struct_name = format!("{}Page", names.studly);
+    let contents = render(
+        stubs::PAGE,
+        &[("title", &headline(&names.label)), ("path", &path), ("slug", &names.module.replace('_', "-")), ("module", &names.module), ("struct", &struct_name)],
+    );
+
+    write(console, &format!("src/{panel}/{}.rs", names.module), &contents, force)?;
+    not_registered(console, "Custom pages");
+
+    Ok(0)
+}
+
+/// Create a stats widget (needs the widgets API, being ported: the file is not registered).
+#[command("make:alfakit-widget")]
+pub async fn make_widget(
+    /// The widget's name, such as `StatsOverview`.
+    name: String,
+    /// The panel id.
+    #[arg(long, default_value = "admin")]
+    panel: String,
+    /// Overwrite the file if it exists.
+    #[arg(long)]
+    force: bool,
+    console: &mut Console,
+) -> laravel::Result<u8> {
+    let Some(names) = Names::new(&name, "Widget") else {
+        console.error(format!("`{name}` can't be a widget name: use letters and digits, such as StatsOverview."));
+        return Ok(1);
+    };
+    let Some(_) = panel_module(console, &panel) else { return Ok(1) };
+    let contents = render(stubs::WIDGET, &[("id", &names.module.replace('_', "-")), ("module", &names.module), ("headline", &headline(&names.label))]);
+
+    write(console, &format!("src/{panel}/{}.rs", names.module), &contents, force)?;
+    not_registered(console, "Widgets");
+
+    Ok(0)
+}
+
+/// Create a relation manager for a resource (needs the relation managers API, being ported:
+/// the file is not registered).
+#[command("make:alfakit-relation-manager")]
+pub async fn make_relation_manager(
+    /// The resource, such as `Post` or `PostResource`.
+    resource: String,
+    /// The relationship, such as `comments`.
+    relationship: String,
+    /// The related table (default: the relationship in snake case).
+    #[arg(long)]
+    table: Option<String>,
+    /// The related table's column that points at the resource's record (default: `post_id`).
+    #[arg(long)]
+    foreign_key: Option<String>,
+    /// The panel id.
+    #[arg(long, default_value = "admin")]
+    panel: String,
+    /// Overwrite the file if it exists.
+    #[arg(long)]
+    force: bool,
+    console: &mut Console,
+) -> laravel::Result<u8> {
+    let (Some(owner), Some(related)) = (Names::new(&resource, "Resource"), Names::new(&relationship, "")) else {
+        console.error("Use letters and digits for the resource and the relationship, such as `Post comments`.");
+        return Ok(1);
+    };
+    let Some(_) = panel_module(console, &panel) else { return Ok(1) };
+    let relationship = related.module.clone();
+    let table = table.unwrap_or_else(|| relationship.clone());
+    let foreign_key = foreign_key.unwrap_or_else(|| format!("{}_id", owner.module));
+    let singular = relationship.singular().replace('_', " ");
+    let plural = relationship.replace('_', " ");
+
+    // Fields and columns from the related table when it exists, without the key to the owner.
+    let (fields, table_columns, title_attribute) = match columns::inspect(&table).await? {
+        Some(mut info) => {
+            info.columns.retain(|column| column.name != foreign_key);
+            let fields = columns::lines(columns::default_form_columns(&info).into_iter().map(columns::form_field), 16);
+            let table_columns = columns::lines(columns::default_table_columns(&info).into_iter().map(columns::table_column), 20);
+            let title = info.title_attribute().map(|attribute| format!("\n        .record_title_attribute({attribute:?})")).unwrap_or_default();
+
+            (fields, table_columns, title)
+        }
+        None => {
+            console.warn(format!("The table `{table}` doesn't exist yet: the manager gets an example field. Pass --table if it has another name."));
+
+            ("                TextInput::make(\"name\").required(),".to_owned(), "                    TextColumn::make(\"name\"),".to_owned(), String::new())
+        }
+    };
+
+    let module = format!("{}_{relationship}", owner.module);
+    let contents = render(
+        stubs::RELATION_MANAGER,
+        &[
+            ("relationship", &relationship),
+            ("resource_label", &owner.label),
+            ("table", &table),
+            ("foreign_key", &foreign_key),
+            ("module", &module),
+            ("label", &singular),
+            ("plural", &plural),
+            ("title_attribute", &title_attribute),
+            ("fields", &fields),
+            ("columns", &table_columns),
+        ],
+    );
+
+    write(console, &format!("src/{panel}/{module}.rs", ), &contents, force)?;
+    not_registered(console, "Relation managers");
+
+    Ok(0)
+}
+
+fn not_registered(console: &mut Console, what: &str) {
+    console.warn(format!(
+        "{what} are still being ported to Laravel Rust: the file is written but not added to the panel (no `mod` line), so the app keeps compiling. Its header says how to register it once the API is available."
+    ));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_derives_names() {
+        let names = Names::new("BlogPostResource", "Resource").unwrap();
+
+        assert_eq!((names.studly.as_str(), names.module.as_str(), names.label.as_str(), names.plural.as_str()), ("BlogPost", "blog_post", "blog post", "blog posts"));
+        assert_eq!(Names::new("post", "Resource").unwrap().studly, "Post");
+        assert!(Names::new("1Post", "Resource").is_none());
+        assert!(Names::new("Po st!", "Resource").is_none());
+        assert_eq!(headline("blog posts"), "Blog Posts");
+    }
+}

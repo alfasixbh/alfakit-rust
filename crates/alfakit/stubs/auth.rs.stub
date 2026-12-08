@@ -1,0 +1,41 @@
+//! Signing in to the `{{ id }}` panel. The page is a React component of the application's own
+//! (`resources/js/pages/Alfakit/Login.tsx`); AlfaKit renders everything after it.
+
+use laravel::auth::Auth;
+use laravel::hash::Password;
+use laravel::http::IntoResponse;
+use laravel::inertia::{self, Inertia, Page, props};
+use laravel::prelude::*;
+
+use crate::models::User;
+
+/// `GET` and `POST /{{ path }}/login`.
+pub fn routes(route: &mut Router) {
+    route.get("/{{ path }}/login", show);
+    route.post("/{{ path }}/login", store);
+}
+
+/// The sign-in page; guests of any signed-in-only page are sent here.
+#[laravel::auth::page(login)]
+pub async fn show() -> Page {
+    inertia::render("Alfakit/Login", props! { brand => "{{ brand }}", action => "/{{ path }}/login" })
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct Credentials {
+    #[validate(required, email)]
+    email: String,
+    #[validate(required)]
+    password: String,
+    remember: Option<bool>,
+}
+
+/// Signs in, then opens the panel with a full page load (it has its own frontend entry).
+pub async fn store(auth: Auth<User>, inertia: Inertia, Valid(credentials): Valid<Credentials>) -> laravel::Result<impl IntoResponse> {
+    let password = Password::from(credentials.password);
+
+    auth.attempt(&credentials.email, &password).remember(credentials.remember.unwrap_or(false)).await?;
+
+    Ok(inertia.location("/{{ path }}"))
+}

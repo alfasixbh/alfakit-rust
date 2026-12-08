@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Install acceptance test: a fresh Laravel Rust app, AlfaKit installed the documented way, the
+# generators run against a real table, then the panel walked in Chrome.
+#
+#   scripts/acceptance/install.sh [work-dir] [port]
+#
+# Needs the Laravel CLI (`laravel new --rust`), Rust, Node and npm (network for npm and crates),
+# and Playwright from the AlfaKit monorepo (see browser.mjs). The app is SQLite, like the
+# playground. Exits non-zero on the first failure.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+WORK="${1:-$(mktemp -d "${TMPDIR:-/tmp}/alfakit-acceptance.XXXXXX")}"
+PORT="${2:-8207}"
+APP="$WORK/app"
+SERVER_PID=""
+
+step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+fail() { printf '\033[1;31mFAIL: %s\033[0m\n' "$*"; exit 1; }
+cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true; }
+trap cleanup EXIT
+
+mkdir -p "$WORK"
+rm -rf "$APP"
+
+step "Create a fresh Laravel Rust app in $APP"
+(cd "$WORK" && laravel new app --rust </dev/null)
+cd "$APP"
+
+step "Use SQLite"
+sed -i.bak 's/"database-postgres"/"database-sqlite"/' Cargo.toml && rm Cargo.toml.bak
+sed -i.bak 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|; s|^DATABASE_URL=.*|DATABASE_URL=sqlite://database/database.sqlite?mode=rwc|' .env && rm .env.bak
+
+step "Add the crate and its service provider (the two manual steps)"
+cargo add alfakit --path "$REPO/crates/alfakit"
+perl -0pi -e 's/(    Application::configure\(\)\n)/$1        .with_providers(|providers| {\n            providers.add(alfakit::AlfakitServiceProvider);\n        })\n/' src/app.rs
+grep -q 'alfakit::AlfakitServiceProvider' src/app.rs || fail "could not register the provider in src/app.rs"
+git init -q 2>/dev/null || true
+git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "Fresh app with alfakit"
+
+step "alfakit:install"
+laravel alfakit:install
+for file in resources/js/alfakit/app.tsx resources/css/alfakit.css resources/views/alfakit.html \
+    resources/js/pages/Alfakit/Login.tsx src/admin/mod.rs src/admin/auth.rs node_modules/@alfakit/react/package.json; do
+    [ -e "$file" ] || fail "alfakit:install did not create $file"
+done
+git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "alfakit:install"
+
+step "alfakit:install again changes nothing"
+laravel alfakit:install
+[ -z "$(git status --porcelain)" ] || { git status --short; fail "a second alfakit:install changed files"; }
+
+step "Migrate and seed (test@example.com / password)"
+cp "$REPO/scripts/acceptance/fixtures/"*.rs database/migrations/
+laravel migrate
+laravel db:seed
+
+step "alfakit:doctor passes with warnings (no resource yet, not built)"
+laravel alfakit:doctor || fail "doctor failed after install"
+if laravel alfakit:doctor --strict; then fail "doctor --strict should warn: no resource, frontend not built"; fi
+
+step "make:alfakit-resource Article --generate"
+laravel make:alfakit-resource Article --generate
+grep -q 'mod article;' src/admin/mod.rs || fail "resource not declared in the panel"
+grep -q '.resource(article::ArticleResource)' src/admin/mod.rs || fail "resource not registered on the panel"
+grep -q 'Select::make("user_id").relationship("user")' src/admin/article.rs || fail "foreign key did not become a relationship select"
+grep -q '.soft_deletes()' src/admin/article.rs || fail "deleted_at did not turn on soft deletes"
+git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "Article resource"
+laravel make:alfakit-resource Article --generate
+[ -z "$(git status --porcelain)" ] || { git status --short; fail "generating the resource again changed files without --force"; }
+if laravel make:alfakit-resource Missing --generate; then fail "a resource for a missing table should fail"; fi
+
+step "The other generators and a second panel still compile"
+laravel make:alfakit-page Reports
+laravel make:alfakit-widget StatsOverview
+laravel make:alfakit-relation-manager Article comments
+laravel make:alfakit-panel team
+[ -e src/admin/reports.rs ] && [ -e src/admin/stats_overview.rs ] && [ -e src/admin/article_comments.rs ] || fail "a stub was not written"
+[ ! -e src/team/auth.rs ] || fail "the second panel should reuse the first panel's sign-in"
+grep -q '.login_url("/admin/login")' src/team/mod.rs || fail "the second panel should sign in at /admin/login"
+cargo build
+
+step "Frontend: type check and build"
+npm run types:check
+npm run build
+
+step "alfakit:doctor passes"
+laravel alfakit:doctor || fail "doctor failed on a complete setup"
+mv resources/css/alfakit.css resources/css/alfakit.css.off
+if laravel alfakit:doctor; then fail "doctor should fail without resources/css/alfakit.css"; fi
+mv resources/css/alfakit.css.off resources/css/alfakit.css
+
+step "Serve on port $PORT and walk the panel in Chrome"
+BIN="$(pwd)/target/debug/app"
+[ -x "$BIN" ] || fail "no binary at $BIN"
+"$BIN" serve --host 127.0.0.1 --port "$PORT" >"$WORK/serve.log" 2>&1 &
+SERVER_PID=$!
+for _ in $(seq 1 60); do
+    curl -fsS "http://127.0.0.1:$PORT/up" >/dev/null 2>&1 && break
+    sleep 0.5
+done
+curl -fsS "http://127.0.0.1:$PORT/up" >/dev/null || { cat "$WORK/serve.log"; fail "the server did not start"; }
+node "$REPO/scripts/acceptance/browser.mjs" "http://127.0.0.1:$PORT"
+
+step "All passed ($APP)"
