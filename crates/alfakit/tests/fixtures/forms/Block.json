@@ -1,0 +1,560 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Builder\\Block",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Builder"
+    ],
+    "note": "A Block only serialises through its Builder (blocks[] and items[]); json is the Builder's output.",
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "description(Closure|string|null $description)",
+        "group(Closure|string|null $group)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "maxItems(Closure|int|null $count)",
+        "preview(Closure|string|null $view)",
+        "previewComponent(Closure|string|null $name)",
+        "summary(Closure|string|null $summary)"
+    ],
+    "methodDetails": {
+        "description": {
+            "from": "Block",
+            "affects": [
+                "blocks.0.0"
+            ]
+        },
+        "group": {
+            "from": "Block",
+            "affects": [
+                "blocks.0.0"
+            ]
+        },
+        "icon": {
+            "from": "Block",
+            "affects": [
+                "blocks.0.0",
+                "items.0.0"
+            ]
+        },
+        "maxItems": {
+            "from": "Block",
+            "affects": [
+                "blocks.0.0"
+            ]
+        },
+        "preview": {
+            "from": "Block",
+            "affects": [
+                "items.*.preview"
+            ],
+            "when": "Builder::blockPreviews() and an item of this block"
+        },
+        "previewComponent": {
+            "from": "Block",
+            "affects": [
+                "blocks.*.previewComponent",
+                "items.*.previewComponent"
+            ],
+            "when": "Builder::blockPreviews()"
+        },
+        "summary": {
+            "from": "Block",
+            "affects": [
+                "blocks.0.0",
+                "items.0.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Builder::make('content')->blocks([Block::make('heading')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [],
+                        "state": {
+                            "type": "heading",
+                            "data": []
+                        }
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": []
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Builder::make('content')->blocks([\n    Block::make('heading')->label(fn (?array $state): string => $state === null ? 'Heading' : 'Heading: '.($state['text'] ?? ''))\n        ->icon('heroicon-o-h1')->description('A section title')->group('Text')->maxItems(2)\n        ->summary(fn (array $state): string => (string) ($state['text'] ?? ''))->columns(2)\n        ->schema([TextInput::make('text'), Select::make('level')->options(['h2' => 'H2', 'h3' => 'H3'])->default('h2')]),\n])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "heading",
+                            "data": {
+                                "text": "Intro",
+                                "level": "h2"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "heading",
+                        "label": "Heading: Intro",
+                        "summary": "Intro",
+                        "icon": "heading-1",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text"
+                            },
+                            {
+                                "type": "Select",
+                                "key": "content.0.data.level",
+                                "label": "Level",
+                                "options": [
+                                    {
+                                        "value": "h2",
+                                        "label": "H2"
+                                    },
+                                    {
+                                        "value": "h3",
+                                        "label": "H3"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "level",
+                                "statePath": "content.0.data.level"
+                            }
+                        ]
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": "heading-1",
+                        "description": "A section title",
+                        "group": "Text",
+                        "maxItems": 2,
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            },
+                            {
+                                "type": "Select",
+                                "key": "content.__INDEX__.data.level",
+                                "label": "Level",
+                                "options": [
+                                    {
+                                        "value": "h2",
+                                        "label": "H2"
+                                    },
+                                    {
+                                        "value": "h3",
+                                        "label": "H3"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "level",
+                                "statePath": "content.__INDEX__.data.level"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null,
+                                "level": "h2"
+                            }
+                        },
+                        "summary": true
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Intro",
+                            "level": "h2"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array",
+                    "InvokableValidationRule"
+                ],
+                "content.0.data.text": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0.data.level": [
+                    "nullable",
+                    "in:\"h2\",\"h3\""
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Intro",
+                            "level": "h2"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "name": "preview_html",
+            "php": "Builder::make('content')->blockPreviews()->blocks([Block::make('heading')->schema([TextInput::make('text')])->preview(fn (array $data): HtmlString => new HtmlString('<h2>'.e($data['text'] ?? '').'</h2>'))])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "heading",
+                            "data": {
+                                "text": "Hello"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text"
+                            }
+                        ],
+                        "preview": "<h2>Hello</h2>"
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "blockPreviews": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hello"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.0.data.text": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hello"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "name": "preview_component",
+            "php": "Builder::make('content')->blockPreviews()->blocks([Block::make('quote')->schema([TextInput::make('text')])->previewComponent('QuotePreview')])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "quote",
+                            "data": {
+                                "text": "q"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "quote",
+                        "label": "Quote",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text"
+                            }
+                        ],
+                        "previewComponent": "QuotePreview"
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "quote",
+                        "label": "Quote",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "quote",
+                            "data": {
+                                "text": null
+                            }
+                        },
+                        "previewComponent": "QuotePreview"
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "blockPreviews": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "quote",
+                        "data": {
+                            "text": "q"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.0.data.text": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"quote\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "quote",
+                        "data": {
+                            "text": "q"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,571 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Group",
+        "CustomText",
+        "Text",
+        "TextInput",
+        "Section"
+    ],
+    "note": "Abstract base of every component; options shown on Group (a plain container) and Text (a leaf).",
+    "methods": [
+        "columnOrder(Closure|array|int|null $order)",
+        "columnSpan(Closure|array|string|int|null $span)",
+        "columnSpanFull()",
+        "columnStart(Closure|array|string|int|null $start)",
+        "columns(Closure|array|int|null $columns = 2)",
+        "components(Closure|array $components)",
+        "dense(Closure|bool $condition = true)",
+        "disabled(Closure|bool $condition = true)",
+        "disabledOn(Operation|array|string $operations)",
+        "exposeContext(Closure|bool $condition = true, Closure|array|null $record = null, Closure|array|null $data = null)",
+        "extraAttributes(Closure|array $attributes, bool $merge = false)",
+        "gap(Closure|bool $condition = true)",
+        "grow(Closure|bool $condition = true)",
+        "hidden(Closure|bool $condition = true)",
+        "hiddenLabel(Closure|bool $condition = true)",
+        "hiddenOn(Operation|array|string $operations)",
+        "id(Closure|string|null $id)",
+        "inlineLabel(Closure|bool|null $condition = true)",
+        "key(Closure|string|null $key)",
+        "label(Closure|string|null $label)",
+        "meta(array $meta, bool $merge = true)",
+        "rootHeadingLevel(Closure|int|null $level)",
+        "schema(Closure|array $components)",
+        "type(string $type)",
+        "visible(Closure|bool $condition = true)",
+        "visibleOn(Operation|array|string $operations)"
+    ],
+    "methodDetails": {
+        "columnOrder": {
+            "from": "Component",
+            "affects": [
+                "columnOrder"
+            ]
+        },
+        "columnSpan": {
+            "from": "Component",
+            "affects": [
+                "columnSpan"
+            ]
+        },
+        "columnSpanFull": {
+            "from": "Component",
+            "affects": [
+                "columnSpan"
+            ]
+        },
+        "columnStart": {
+            "from": "Component",
+            "affects": [
+                "columnStart"
+            ]
+        },
+        "columns": {
+            "from": "Component",
+            "affects": [
+                "columns"
+            ]
+        },
+        "components": {
+            "from": "Component",
+            "affects": [
+                "schema"
+            ],
+            "when": "children"
+        },
+        "dense": {
+            "from": "Component",
+            "affects": [
+                "dense"
+            ]
+        },
+        "disabled": {
+            "from": "Component",
+            "affects": [
+                "disabled",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "disabledOn": {
+            "from": "Component",
+            "affects": [
+                "disabled",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "exposeContext": {
+            "from": "Component",
+            "affects": [
+                "context"
+            ]
+        },
+        "extraAttributes": {
+            "from": "Component",
+            "affects": [
+                "extraAttributes"
+            ]
+        },
+        "gap": {
+            "from": "Component",
+            "affects": [
+                "gap"
+            ]
+        },
+        "grow": {
+            "from": "Component",
+            "affects": [
+                "grow"
+            ]
+        },
+        "hidden": {
+            "from": "Component",
+            "affects": [
+                "(visibility)"
+            ]
+        },
+        "hiddenLabel": {
+            "from": "Component",
+            "affects": [
+                "label"
+            ],
+            "when": "removes label"
+        },
+        "hiddenOn": {
+            "from": "Component",
+            "affects": [
+                "(visibility)"
+            ]
+        },
+        "id": {
+            "from": "Component",
+            "affects": [
+                "id"
+            ]
+        },
+        "inlineLabel": {
+            "from": "Component",
+            "affects": [
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "key": {
+            "from": "Component",
+            "affects": [
+                "key"
+            ]
+        },
+        "label": {
+            "from": "Component",
+            "affects": [
+                "label"
+            ],
+            "when": "components whose type shows a label (Text, Html, Icon... never send one)"
+        },
+        "meta": {
+            "from": "Component",
+            "affects": [
+                "meta"
+            ]
+        },
+        "rootHeadingLevel": {
+            "from": "Component",
+            "affects": [
+                "schema.*.headingLevel"
+            ],
+            "when": "heading level of nested Sections"
+        },
+        "schema": {
+            "from": "Component",
+            "affects": [
+                "schema"
+            ],
+            "when": "children"
+        },
+        "type": {
+            "from": "Component",
+            "affects": [
+                "type"
+            ]
+        },
+        "visible": {
+            "from": "Component",
+            "affects": [
+                "(visibility)"
+            ]
+        },
+        "visibleOn": {
+            "from": "Component",
+            "affects": [
+                "(visibility)"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "translateLabel(bool $shouldTranslateLabel = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "group_bare",
+            "php": "Group::make([TextInput::make('a')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "group_all_base_options",
+            "php": "Group::make([TextInput::make('a'), TextInput::make('b')])\n    ->label('Group label')->key('my-group')->id('group-id')\n    ->columns(['default' => 1, 'md' => 2, 'xl' => 3])\n    ->columnSpan(['default' => 'full', 'lg' => 2])->columnStart(['lg' => 2])->columnOrder(['default' => 2, 'lg' => 1])\n    ->grow(false)->extraAttributes(['class' => 'my-class', 'data-x' => '1'])->meta(['foo' => 'bar'])\n    ->dense()->gap(false)->disabled()->inlineLabel()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "my-group",
+                "id": "group-id",
+                "disabled": true,
+                "columns": {
+                    "default": 1,
+                    "md": 2,
+                    "xl": 3
+                },
+                "columnSpan": {
+                    "default": "full",
+                    "lg": 2
+                },
+                "columnStart": {
+                    "lg": 2
+                },
+                "columnOrder": {
+                    "default": 2,
+                    "lg": 1
+                },
+                "grow": false,
+                "extraAttributes": {
+                    "class": "my-class",
+                    "data-x": "1"
+                },
+                "meta": {
+                    "foo": "bar"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "disabled": true,
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a",
+                        "inlineLabel": true
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "b",
+                        "label": "B",
+                        "disabled": true,
+                        "inputType": "text",
+                        "name": "b",
+                        "statePath": "b",
+                        "inlineLabel": true
+                    }
+                ],
+                "dense": true,
+                "gap": false
+            },
+            "payloadState": {
+                "a": null,
+                "b": null
+            }
+        },
+        {
+            "name": "group_columns_int",
+            "php": "Group::make([TextInput::make('a')])->columns(3)->columnSpan(2)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 3
+                },
+                "columnSpan": {
+                    "lg": 2
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "group_column_span_full",
+            "php": "Group::make([TextInput::make('a')])->columnSpanFull()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "text_hidden_label_and_type_override",
+            "php": "Text::make('Hello')->label('L')->hiddenLabel()->type('CustomText')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CustomText",
+                "key": "text-0",
+                "content": "Hello"
+            }
+        },
+        {
+            "name": "hidden_component_is_omitted",
+            "php": "Text::make('Hidden')->hidden()",
+            "context": {
+                "operation": "create"
+            },
+            "note": "hidden components are dropped from Schema::toSchema(); json is null",
+            "json": null
+        },
+        {
+            "name": "visible_on_edit_hidden_on_create",
+            "php": "Text::make('Edit only')->visibleOn('edit')",
+            "context": {
+                "operation": "create"
+            },
+            "note": "operation is create, so it is dropped",
+            "json": null
+        },
+        {
+            "name": "hidden_on_create_shown_on_edit",
+            "php": "Text::make('Edit only')->hiddenOn('create')",
+            "context": {
+                "operation": "edit"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "content": "Edit only"
+            }
+        },
+        {
+            "name": "disabled_on_edit",
+            "php": "TextInput::make('title')->disabledOn('edit')",
+            "context": {
+                "operation": "edit"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "disabled": true,
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            }
+        },
+        {
+            "name": "closures_against_record",
+            "php": "Text::make(fn (?Post $record): string => 'Editing '.$record?->title)\n    ->label(fn (string $operation): string => ucfirst($operation).' label')\n    ->hidden(fn (?Post $record): bool => $record === null)\n    ->extraAttributes(fn (Post $record): array => ['data-id' => $record->getKey()])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "extraAttributes": {
+                    "data-id": 1
+                },
+                "content": "Editing Hello world"
+            }
+        },
+        {
+            "name": "expose_context",
+            "php": "Text::make('Context')->exposeContext(record: ['title', 'status', 'author.name'], data: fn (?Post $record): array => ['words' => str_word_count((string) $record?->content)])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "context": {
+                    "operation": "edit",
+                    "recordKey": 1,
+                    "record": {
+                        "title": "Hello world",
+                        "status": "published",
+                        "author": {
+                            "name": "Ada Lovelace"
+                        }
+                    },
+                    "data": {
+                        "words": 4
+                    },
+                    "basePath": null
+                },
+                "content": "Context"
+            }
+        },
+        {
+            "name": "defer_loading",
+            "php": "Section::make('Lazy')->schema([TextInput::make('a')])->deferLoading()",
+            "context": {
+                "operation": "create"
+            },
+            "note": "outside a deferred-loading render the children are sent normally (deferred placeholders only render during a page render with DeferredLoading active)",
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Lazy",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ],
+                "heading": "Lazy",
+                "headingLevel": 2
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Section::make('Lazy')->schema([TextInput::make('a'), Group::make([TextInput::make('b')])->statePath('nested')])->deferLoading()",
+            "context": {
+                "operation": "create"
+            },
+            "note": "rendered inside DeferredLoading::withPlaceholders(): the first page render; children arrive in a follow-up schema request",
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Lazy",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [],
+                "deferred": true,
+                "deferredPaths": [
+                    "a",
+                    "nested.b"
+                ],
+                "heading": "Lazy",
+                "headingLevel": 2
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "nested.b": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null,
+                "nested": {
+                    "b": null
+                }
+            }
+        }
+    ]
+}

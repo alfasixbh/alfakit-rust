@@ -1,0 +1,243 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Textarea",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Textarea"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "autosize(Closure|bool $condition = true)",
+        "cols(Closure|int|null $cols)",
+        "disableGrammarly(Closure|bool $condition = true)",
+        "length(Closure|int $length)",
+        "maxLength(Closure|int|null $length)",
+        "minLength(Closure|int|null $length)",
+        "rows(Closure|int|null $rows)",
+        "translatable(Closure|bool $condition = true, Closure|array|null $locales = null)"
+    ],
+    "methodDetails": {
+        "autosize": {
+            "from": "Textarea",
+            "affects": [
+                "autosize"
+            ]
+        },
+        "cols": {
+            "from": "Textarea",
+            "affects": [
+                "cols"
+            ]
+        },
+        "disableGrammarly": {
+            "from": "Textarea",
+            "affects": [
+                "extraInputAttributes"
+            ]
+        },
+        "length": {
+            "from": "Textarea",
+            "affects": [
+                "maxLength",
+                "minLength"
+            ]
+        },
+        "maxLength": {
+            "from": "Textarea",
+            "affects": [
+                "maxLength"
+            ]
+        },
+        "minLength": {
+            "from": "Textarea",
+            "affects": [
+                "minLength"
+            ]
+        },
+        "rows": {
+            "from": "Textarea",
+            "affects": [
+                "rows"
+            ]
+        },
+        "translatable": {
+            "from": "Textarea (CanBeTranslatable)",
+            "affects": [
+                "translatable"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "requiredLocales(Closure|array|null $locales)",
+        "trim(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Textarea::make('content')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Textarea",
+                "key": "content",
+                "label": "Content",
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Textarea::make('content')->rows(6)->cols(40)->minLength(10)->maxLength(500)->autosize()->disableGrammarly()->placeholder('Write...')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Textarea",
+                "key": "content",
+                "label": "Content",
+                "rows": 6,
+                "cols": 40,
+                "minLength": 10,
+                "maxLength": 500,
+                "autosize": true,
+                "name": "content",
+                "statePath": "content",
+                "placeholder": "Write...",
+                "extraInputAttributes": {
+                    "data-gramm": "false",
+                    "data-gramm_editor": "false",
+                    "data-enable-grammarly": "false"
+                }
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "min:10",
+                    "max:500"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            }
+        },
+        {
+            "name": "length",
+            "php": "Textarea::make('content')->length(20)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Textarea",
+                "key": "content",
+                "label": "Content",
+                "minLength": 20,
+                "maxLength": 20,
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "min:20",
+                    "max:20"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            }
+        },
+        {
+            "name": "translatable",
+            "php": "Textarea::make('content')->translatable(locales: ['en', 'ar'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Textarea",
+                "key": "content",
+                "label": "Content",
+                "name": "content",
+                "statePath": "content",
+                "translatable": {
+                    "locales": [
+                        {
+                            "code": "en",
+                            "tag": "en",
+                            "label": "English",
+                            "direction": "ltr",
+                            "required": null
+                        },
+                        {
+                            "code": "ar",
+                            "tag": "ar",
+                            "label": "العربية",
+                            "direction": "rtl",
+                            "required": null
+                        }
+                    ],
+                    "defaultLocale": "en"
+                }
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.en": [
+                    "nullable",
+                    "string"
+                ],
+                "content.ar": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Textarea::make('content')->rows(fn (?Post $record): int => $record ? 10 : 3)",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Textarea",
+                "key": "content",
+                "label": "Content",
+                "rows": 10,
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": "# Title\n\nSome **bold** text."
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "content": "# Title\n\nSome **bold** text."
+            }
+        }
+    ]
+}

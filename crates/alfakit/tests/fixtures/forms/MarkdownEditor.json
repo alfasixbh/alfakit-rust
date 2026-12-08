@@ -1,0 +1,538 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\MarkdownEditor",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\RichEditor",
+    "type": [
+        "MarkdownEditor"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "customBlocksGrid(Closure|bool $condition = true)",
+        "disableAllToolbarButtons()",
+        "disableToolbarButtons(Closure|array $buttons)",
+        "fileAttachmentsAcceptedFileTypes(Closure|array|null $types)",
+        "fileAttachmentsDirectory(Closure|string|null $directory)",
+        "fileAttachmentsDisk(Closure|string|null $disk)",
+        "fileAttachmentsMaxSize(Closure|int|null $kilobytes)",
+        "linkProtocols(Closure|array|null $protocols)",
+        "maxHeight(Closure|int|null $pixels)",
+        "mergeTagLabels(Closure|array $labels)",
+        "mergeTags(Closure|array $tags)",
+        "minHeight(Closure|int|null $pixels)",
+        "minimalCustomBlockControls(Closure|bool $condition = true)",
+        "resizableImages(Closure|bool $condition = true)",
+        "searchableCustomBlocks(Closure|bool $condition = true)",
+        "stickyPanels(Closure|bool $condition = true)",
+        "stickyToolbar(Closure|bool $condition = true)",
+        "textColors(Closure|array|null $colors)",
+        "toolbarButtons(Closure|array $buttons)",
+        "translatable(Closure|bool $condition = true, Closure|array|null $locales = null)"
+    ],
+    "methodDetails": {
+        "customBlocksGrid": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "customBlocksGrid"
+            ]
+        },
+        "disableAllToolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ]
+        },
+        "disableToolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ],
+            "when": "button names"
+        },
+        "fileAttachmentsAcceptedFileTypes": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsDirectory": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsDisk": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsMaxSize": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "linkProtocols": {
+            "from": "RichEditor",
+            "affects": [
+                "linkProtocols"
+            ]
+        },
+        "maxHeight": {
+            "from": "RichEditor",
+            "affects": [
+                "maxHeight"
+            ]
+        },
+        "mergeTagLabels": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "mergeTags"
+            ],
+            "when": "mergeTags()"
+        },
+        "mergeTags": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "mergeTags",
+                "toolbarButtons"
+            ]
+        },
+        "minHeight": {
+            "from": "RichEditor",
+            "affects": [
+                "minHeight"
+            ]
+        },
+        "minimalCustomBlockControls": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "minimalCustomBlockControls"
+            ]
+        },
+        "resizableImages": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "resizableImages"
+            ]
+        },
+        "searchableCustomBlocks": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "searchableCustomBlocks"
+            ]
+        },
+        "stickyPanels": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "stickyPanels"
+            ]
+        },
+        "stickyToolbar": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "stickyToolbar"
+            ]
+        },
+        "textColors": {
+            "from": "RichEditor",
+            "affects": [
+                "textColors"
+            ],
+            "when": "a 'textColor' toolbar button"
+        },
+        "toolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ]
+        },
+        "translatable": {
+            "from": "RichEditor (CanBeTranslatable)",
+            "affects": [
+                "html",
+                "translatable"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "activePanel(Closure|string|null $panel)",
+        "customBlocks(Closure|array $blocks)",
+        "customTextColors(Closure|bool $condition = true)",
+        "fileAttachmentProvider(FileAttachmentProvider|Closure|null $provider)",
+        "fileAttachmentsVisibility(Closure|string|null $visibility)",
+        "floatingToolbars(Closure|array $toolbars)",
+        "mentions(Closure|array $providers)",
+        "plugins(Closure|array $plugins)",
+        "preventFileAttachmentTampering(Closure|bool $condition = true, ?Closure $allowFilePathUsing = null)",
+        "requiredLocales(Closure|array|null $locales)",
+        "stickyOffset(Closure|string|null $offset)",
+        "temporaryUrlExpiry(Closure|int|null $minutes)"
+    ],
+    "normalised": [
+        "fileAttachments.uploadPolicy"
+    ],
+    "keysNotCoveredByCases": [
+        "toolbarButtonGroups",
+        "floatingToolbars",
+        "customTextColors"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "MarkdownEditor::make('content')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MarkdownEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "strike",
+                    "link",
+                    "|",
+                    "heading",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "table",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "with_record_html",
+            "php": "MarkdownEditor::make('content')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "MarkdownEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "strike",
+                    "link",
+                    "|",
+                    "heading",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "table",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "html": "<h1>Title</h1>\n<p>Some <strong>bold</strong> text.</p>\n",
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": "# Title\n\nSome **bold** text."
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": "# Title\n\nSome **bold** text."
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "toolbar",
+            "php": "MarkdownEditor::make('content')->toolbarButtons(['bold', 'link', 'codeBlock', 'textColor'])->minHeight(150)->maxHeight(500)->linkProtocols(['https'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MarkdownEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "link",
+                    "codeBlock",
+                    "textColor"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "textColors": [
+                    {
+                        "value": "#dc2626",
+                        "label": "Red"
+                    },
+                    {
+                        "value": "#ea580c",
+                        "label": "Orange"
+                    },
+                    {
+                        "value": "#d97706",
+                        "label": "Amber"
+                    },
+                    {
+                        "value": "#16a34a",
+                        "label": "Green"
+                    },
+                    {
+                        "value": "#0d9488",
+                        "label": "Teal"
+                    },
+                    {
+                        "value": "#2563eb",
+                        "label": "Blue"
+                    },
+                    {
+                        "value": "#4f46e5",
+                        "label": "Indigo"
+                    },
+                    {
+                        "value": "#9333ea",
+                        "label": "Purple"
+                    },
+                    {
+                        "value": "#db2777",
+                        "label": "Pink"
+                    },
+                    {
+                        "value": "#4b5563",
+                        "label": "Gray"
+                    }
+                ],
+                "linkProtocols": [
+                    "https"
+                ],
+                "minHeight": 150,
+                "maxHeight": 500,
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "translatable_with_state",
+            "php": "MarkdownEditor::make('content')->translatable(locales: ['en', 'fr'])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": {
+                        "en": "**Hi**",
+                        "fr": ""
+                    }
+                }
+            },
+            "json": {
+                "type": "MarkdownEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "strike",
+                    "link",
+                    "|",
+                    "heading",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "table",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "html": {
+                    "en": "<p><strong>Hi</strong></p>\n",
+                    "fr": null
+                },
+                "name": "content",
+                "statePath": "content",
+                "translatable": {
+                    "locales": [
+                        {
+                            "code": "en",
+                            "tag": "en",
+                            "label": "English",
+                            "direction": "ltr",
+                            "required": null
+                        },
+                        {
+                            "code": "fr",
+                            "tag": "fr",
+                            "label": "Français",
+                            "direction": "ltr",
+                            "required": null
+                        }
+                    ],
+                    "defaultLocale": "en"
+                }
+            },
+            "payloadState": {
+                "content": {
+                    "en": "**Hi**",
+                    "fr": ""
+                }
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.en": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ],
+                "content.fr": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": {
+                    "en": "**Hi**"
+                }
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        }
+    ]
+}

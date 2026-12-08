@@ -1,0 +1,1603 @@
+{
+    "class": "AlfaSix\\Alfakit\\Notifications\\Notification",
+    "source": "src/Notifications/Notification.php:31",
+    "methods": [
+        "function __construct(?string $id = null)  // Notifications/Notification.php:69",
+        "function actions(array $actions): static  // Notifications/Notification.php:199",
+        "static function assertNotified(self|string|null $notification = null): void  // Notifications/Notification.php:419",
+        "static function assertNotNotified(self|string|null $notification = null): void  // Notifications/Notification.php:424",
+        "static function attachUndoToSent(array $undo, int $since): bool  // Notifications/Notification.php:363",
+        "function body(Htmlable|Closure|string|null $body): static  // Notifications/Notification.php:106",
+        "function broadcast(Authenticatable|Traversable|array $users): static  // Notifications/Concerns/CanBeBroadcast.php:21",
+        "static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "function color(Color|Closure|string|null $color): static  // Notifications/Notification.php:131",
+        "function configure(): static  // Support/Concerns/Configurable.php:48",
+        "static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "static function countSent(): int  // Notifications/Notification.php:352",
+        "function danger(): static  // Notifications/Notification.php:162",
+        "function date(?string $date): static  // Notifications/Notification.php:239",
+        "function duration(Closure|string|int|null $duration): static  // Notifications/Notification.php:175",
+        "function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "static function fake(): NotificationsFake  // Notifications/Notification.php:406",
+        "function forAllTenants(): static  // Notifications/Concerns/BelongsToTenant.php:25",
+        "static function fromArray(array $data): static  // Notifications/Notification.php:293",
+        "static function fromDatabase(DatabaseNotification $record): static  // Notifications/Notification.php:322",
+        "function getBody(): ?string  // Notifications/Notification.php:253",
+        "function getBroadcastMessage(): BroadcastMessage  // Notifications/Notification.php:488",
+        "function getColor(): ?string  // Notifications/Notification.php:138",
+        "function getDatabaseMessage(): array  // Notifications/Notification.php:479",
+        "static function getFlashed(): array  // Notifications/Notification.php:498",
+        "function getId(): string  // Notifications/Notification.php:94",
+        "function getStatus(): ?string  // Notifications/Notification.php:258",
+        "function getTenant(): ?Model  // Notifications/Concerns/BelongsToTenant.php:32",
+        "function getTitle(): ?string  // Notifications/Notification.php:246",
+        "function getUndo(): ?array  // Notifications/Notification.php:234",
+        "function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Notifications/Notification.php:113",
+        "function iconColor(Color|Closure|string|null $color): static  // Notifications/Notification.php:120",
+        "function id(string $id): static  // Notifications/Notification.php:87",
+        "function info(): static  // Notifications/Notification.php:167",
+        "static function make(?string $id = null): static  // Notifications/Notification.php:74",
+        "function persistent(): static  // Notifications/Notification.php:187",
+        "function seconds(int $seconds): static  // Notifications/Notification.php:182",
+        "function send(): static  // Notifications/Notification.php:334",
+        "function sendToDatabase(Authenticatable|Traversable|array $users, bool $isEventDispatched = false): static  // Notifications/Notification.php:442",
+        "static function serializeDatabaseNotifications(Collection $records): array  // Notifications/Notification.php:511",
+        "function status(Color|Closure|string|null $status): static  // Notifications/Notification.php:145",
+        "function success(): static  // Notifications/Notification.php:152",
+        "function tenant(?Model $tenant): static  // Notifications/Concerns/BelongsToTenant.php:18",
+        "function title(Htmlable|Closure|string|null $title): static  // Notifications/Notification.php:99",
+        "function toArray(): array  // Notifications/Notification.php:268",
+        "function toDatabase(): DatabaseNotification  // Notifications/Notification.php:461",
+        "function toDatabaseData(): array  // Notifications/Concerns/BelongsToTenant.php:46",
+        "function undo(?array $undo): static  // Notifications/Notification.php:224",
+        "function view(?string $component, array $data = []): static  // Notifications/Notification.php:211",
+        "function warning(): static  // Notifications/Notification.php:157"
+    ],
+    "setup": "<?php\n// Throwaway panel classes used by the action fixtures (included verbatim as \"setup\" in each file).\nnamespace FxActions;\n\nuse AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\nuse AlfaSix\\Alfakit\\Pages\\Page;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord;\nuse AlfaSix\\Alfakit\\Resources\\Resource;\nuse AlfaSix\\Alfakit\\Schemas\\Schema;\nuse AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\nuse AlfaSix\\Alfakit\\Tables\\Table;\n\n/** What the current case puts on the pages (closures returning actions). */\nfinal class Slot\n{\n    public static ?\\Closure $header = null;\n    public static ?\\Closure $record = null;\n    public static ?\\Closure $bulk = null;\n    public static ?\\Closure $toolbar = null;\n    /** Relation manager tables: comments (HasMany), tags (BelongsToMany). */\n    public static ?\\Closure $commentsHeader = null;\n    public static ?\\Closure $commentsRecord = null;\n    public static ?\\Closure $commentsBulk = null;\n    public static ?\\Closure $tagsHeader = null;\n    public static ?\\Closure $tagsRecord = null;\n    public static ?\\Closure $tagsBulk = null;\n\n    public static function reset(): void\n    {\n        self::$header = self::$record = self::$bulk = self::$toolbar = self::$commentsHeader = self::$commentsRecord = self::$commentsBulk = self::$tagsHeader = self::$tagsRecord = self::$tagsBulk = null;\n    }\n}\n\n/** A custom page: header actions = Slot::$header. */\nclass ActionsPage extends Page\n{\n    protected static ?string $slug = 'actions';\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass PostResource extends Resource\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    protected static ?string $recordTitleAttribute = 'title';\n\n    public static function form(Schema $schema): Schema\n    {\n        return $schema->components([\n            TextInput::make('title')->required()->maxLength(100),\n            TextInput::make('slug'),\n        ]);\n    }\n\n    public static function infolist(Schema $schema): Schema\n    {\n        return $schema->components([\\AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry::make('title')]);\n    }\n\n    public static function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('title')])\n            ->recordActions(Slot::$record ? (Slot::$record)() : [])\n            ->toolbarActions(Slot::$toolbar ? (Slot::$toolbar)() : [])\n            ->bulkActions(Slot::$bulk ? (Slot::$bulk)() : []);\n    }\n\n    public static function getRelations(): array\n    {\n        return [CommentsRelationManager::class, TagsRelationManager::class];\n    }\n\n    public static function getPages(): array\n    {\n        return [\n            'index' => ListPosts::route('/'),\n            'create' => CreatePost::route('/create'),\n            'view' => ViewPost::route('/{record}'),\n            'edit' => EditPost::route('/{record}/edit'),\n        ];\n    }\n}\n\nclass ListPosts extends ListRecords\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CreatePost extends CreateRecord\n{\n    protected static string $resource = PostResource::class;\n}\n\nclass EditPost extends EditRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass ViewPost extends ViewRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CommentsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'comments';\n\n    protected static ?string $recordTitleAttribute = 'body';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('body')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('body')])\n            ->headerActions(Slot::$commentsHeader ? (Slot::$commentsHeader)() : [])\n            ->recordActions(Slot::$commentsRecord ? (Slot::$commentsRecord)() : [])\n            ->bulkActions(Slot::$commentsBulk ? (Slot::$commentsBulk)() : []);\n    }\n}\n\nclass TagsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'tags';\n\n    protected static ?string $recordTitleAttribute = 'name';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('name')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('name')])\n            ->headerActions(Slot::$tagsHeader ? (Slot::$tagsHeader)() : [])\n            ->recordActions(Slot::$tagsRecord ? (Slot::$tagsRecord)() : [])\n            ->bulkActions(Slot::$tagsBulk ? (Slot::$tagsBulk)() : []);\n    }\n}\n\n/** For ImpersonateAction: users listed with Slot::$record actions. */\nclass UserResource extends Resource\n{\n    protected static ?string $model = \\Fx\\User::class;\n\n    public static function table(Table $table): Table\n    {\n        return $table->columns([TextColumn::make('name')])->recordActions(Slot::$record ? (Slot::$record)() : []);\n    }\n\n    public static function getPages(): array\n    {\n        return ['index' => ListUsers::route('/')];\n    }\n}\n\nclass ListUsers extends ListRecords\n{\n    protected static string $resource = UserResource::class;\n}\n\nclass PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('slug')->enabledByDefault(false),\n        ];\n    }\n}\n\nclass PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('slug')->guess(['permalink'])->example('hello-world'),\n        ];\n    }\n\n    public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n    {\n        return new \\Fx\\Post;\n    }\n}\n\n/** For HistoryAction: a post with record versions. */\nclass VersionedPost extends \\Fx\\Post\n{\n    use \\AlfaSix\\Alfakit\\Versions\\HasRecordVersions;\n}\n",
+    "helpers": "function fxa(FixtureApp $app, string $slot, string $name, array $o = []): array\n{\n    $configure = $o['panel'] ?? null;\n    // A second fxa() call in the same case reuses the panel, user and records.\n    $fresh = Fx\\User::query()->doesntExist();\n    if ($fresh) {\n    fx_panel('fx', static function (AlfaSix\\Alfakit\\Panel $p) use ($configure) {\n        $p = $p->login()->pages([FxActions\\ActionsPage::class])->resources([FxActions\\PostResource::class, FxActions\\UserResource::class]);\n\n        return $configure ? $configure($p) : $p;\n    });\n    $user = fx_user();\n    if (! ($o['guest'] ?? false)) {\n        $app->actingAs($user);\n    }\n    $hello = Fx\\Post::query()->create(['title' => 'Hello', 'slug' => 'hello', 'author_id' => 1]);\n    Fx\\Post::query()->create(['title' => 'World', 'slug' => 'world', 'author_id' => 1]);\n    $hello->comments()->create(['body' => 'First comment']);\n    $tag = Fx\\Tag::query()->create(['name' => 'news']);\n    Fx\\Tag::query()->create(['name' => 'tips']);\n    $hello->tags()->attach($tag->id, ['note' => 'pinned']);\n    if (isset($o['seed'])) {\n        ($o['seed'])();\n    }\n    } elseif (! ($o['guest'] ?? false)) {\n        $app->actingAs(Fx\\User::query()->findOrFail(1));\n    }\n\n    [$url, $component] = match (true) {\n        $slot === 'page' => ['/fx/actions', null],\n        $slot === 'list', $slot === 'toolbar', $slot === 'record', $slot === 'bulk' => ['/fx/posts', in_array($slot, ['list'], true) ? null : 'table'],\n        $slot === 'edit' => ['/fx/posts/1/edit', null],\n        $slot === 'view' => ['/fx/posts/1', null],\n        str_starts_with($slot, 'comments-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\CommentsRelationManager'],\n        str_starts_with($slot, 'tags-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\TagsRelationManager'],\n        $slot === 'users-record' => ['/fx/users', 'table'],\n    };\n\n    $page = json_decode($app->fxRequest('GET', $url)->getContent(), true);\n    $props = $page['props'] ?? [];\n    $token = $props['page']['token'] ?? null;\n    $table = null;\n    if (str_starts_with((string) $component, 'relationManager:')) {\n        $lazy = json_decode($app->fxRequest('GET', $url, [], ['X-Inertia-Partial-Data' => 'alfakitLazy', 'X-Inertia-Partial-Component' => 'Alfakit/Page'])->getContent(), true);\n        $table = $lazy['props']['alfakitLazy'][$component]['table'] ?? null;\n    } elseif ($component === 'table') {\n        foreach ($props['page']['content'] ?? [] as $block) {\n            if (($block['type'] ?? null) === 'Table') {\n                $table = $block;\n            }\n        }\n    }\n    $kind = preg_replace('/^(comments|tags|users)-/', '', $slot);\n    $list = match (true) {\n        $table !== null && $kind === 'header', $kind === 'toolbar' => $table['headerActions'] ?? [],\n        $table !== null && $kind === 'record' => $table['records'][0]['actions'] ?? [],\n        $table !== null && $kind === 'bulk' => $table['bulkActions'] ?? [],\n        default => $props['page']['headerActions'] ?? [],\n    };\n\n    $out = [];\n    $schema = fxa_find($list, $name);\n    $out['schema'] = $schema ?? ['<not rendered>' => $list];\n\n    $record = $o['record'] ?? (in_array($kind, ['record'], true) ? ($table['records'][0]['key'] ?? null) : null);\n    $bulk = $kind === 'bulk';\n    $base = array_filter([\n        'token' => $token,\n        'action' => $o['action'] ?? $name,\n        'component' => $component,\n        'record' => $record,\n        'bulk' => $bulk ? 1 : null,\n    ], static fn ($v) => $v !== null);\n\n    $wantsModal = $o['modal'] ?? (is_array($schema) && ! empty($schema['hasModal']));\n    if ($wantsModal) {\n        $query = [...$base, ...($bulk ? ['records' => $o['run']['records'] ?? [1]] : []), ...($o['modalQuery'] ?? [])];\n        $out['modalRequest'] = ['method' => 'GET', 'url' => '/fx/_alfakit/actions/modal', 'query' => $query, 'headers' => ['Accept' => 'application/json']];\n        $res = $app->fxRequest('GET', '/fx/_alfakit/actions/modal?'.http_build_query($query), [], [], inertia: false, json: true);\n        $out['modal'] = fxa_capture($res);\n    }\n\n    if (array_key_exists('run', $o)) {\n        $run = (array) $o['run'];\n        $body = [...$base, 'data' => $run['data'] ?? [], 'arguments' => $run['arguments'] ?? []];\n        if ($bulk) {\n            $body['records'] = $run['records'] ?? [1];\n            if (! empty($run['allRecords'])) {\n                $body['allRecords'] = 1;\n            }\n        }\n        if (isset($run['password'])) {\n            $body[AlfaSix\\Alfakit\\Actions\\Action::PASSWORD_CONFIRMATION_INPUT] = $run['password'];\n        }\n        if (isset($run['mountedData'])) {\n            $body['mountedData'] = $run['mountedData'];\n        }\n        $times = $run['times'] ?? 1;\n        $out['runRequest'] = ['method' => 'POST', 'url' => '/fx/_alfakit/actions', 'headers' => ['X-Inertia' => 'true', 'Referer' => 'http://localhost'.$url], 'body' => $body];\n        $runs = [];\n        for ($i = 0; $i < $times; $i++) {\n            $runs[] = fxa_capture($app->fxRequest('POST', '/fx/_alfakit/actions', $body, ['Referer' => 'http://localhost'.$url]));\n        }\n        $out['run'] = $times === 1 ? $runs[0] : $runs;\n        // What the page the browser lands on carries (flashed notifications, alfakitAction).\n        $last = end($runs);\n        $location = $last['headers']['Location'] ?? null;\n        $nextUrl = is_string($location) && str_starts_with($location, 'http://localhost/') ? substr($location, strlen('http://localhost')) : $url;\n        $next = json_decode($app->fxRequest('GET', $nextUrl)->getContent(), true);\n        $out['nextPage'] = $nextUrl;\n        $out['nextPageFlash'] = $next['flash'] ?? null;\n    }\n\n    if (isset($o['after'])) {\n        $out['after'] = ($o['after'])();\n    }\n\n    return $out;\n}\n\n/**\n * fx_capture() without the HTML bodies Symfony writes for redirects and error pages: a\n * redirect keeps its Location, an error keeps the exception message.\n *\n * @return array<string, mixed>\n */\nfunction fxa_capture(Illuminate\\Testing\\TestResponse $response): array\n{\n    $out = fx_capture($response);\n    if (isset($out['body']) && is_string($out['body']) && str_contains($out['body'], '<html')) {\n        if ($out['status'] >= 300 && $out['status'] < 400) {\n            unset($out['body']);\n        } else {\n            $e = $response->exception;\n            $out['body'] = '<html error page>';\n            if ($e !== null) {\n                $out['exception'] = get_class($e).': '.$e->getMessage();\n            }\n        }\n        unset($out['headers']['Content-Type']);\n    }\n\n    return $out;\n}\n\n/** @param array<int, array<string, mixed>> $list */\nfunction fxa_find(array $list, string $name): ?array\n{\n    if ($name === '*') {\n        return $list;\n    }\n    foreach ($list as $item) {\n        if (($item['type'] ?? null) === 'Action' && ($item['name'] ?? null) === $name) {\n            return $item;\n        }\n        if (($item['type'] ?? null) === 'ActionGroup' && ($item['label'] ?? null) === $name) {\n            return $item;\n        }\n        if (isset($item['actions']) && is_array($item['actions']) && ($found = fxa_find($item['actions'], $name)) !== null) {\n            return $found;\n        }\n    }\n\n    return null;\n}\n\n/** Posts left in the database (for `after`). */\nfunction fxa_posts(): array\n{\n    return Fx\\Post::withTrashed()->orderBy('id')->get(['id', 'title', 'slug', 'deleted_at'])->map(static fn ($p) => [$p->id, $p->title, $p->slug, $p->deleted_at?->toIso8601String()])->all();\n}\n\n",
+    "cases": [
+        {
+            "name": "default (title only)",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Saved');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "explicit id",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make('n-1')->title('Saved');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "n-1",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "n-1",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "n-1",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "n-1",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "id()",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->id('n-2')->title('Saved');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "n-2",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "n-2",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "n-2",
+                "title": "Saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "n-2",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Saved",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "body",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Saved')->body('Your <b>post</b> was saved');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "Your &lt;b&gt;post&lt;/b&gt; was saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "Your &lt;b&gt;post&lt;/b&gt; was saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "Your &lt;b&gt;post&lt;/b&gt; was saved",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Saved",
+                    "body": "Your &lt;b&gt;post&lt;/b&gt; was saved",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Saved",
+                    "body": "Your &lt;b&gt;post&lt;/b&gt; was saved",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "body Htmlable",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Saved')->body(new Illuminate\\Support\\HtmlString('<b>bold</b>'));\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "<b>bold</b>",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "<b>bold</b>",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Saved",
+                "body": "<b>bold</b>",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Saved",
+                    "body": "<b>bold</b>",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Saved",
+                    "body": "<b>bold</b>",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "success",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('ok')->success();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "ok",
+                "status": "success",
+                "icon": "circle-check",
+                "iconColor": "success",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "ok",
+                "status": "success",
+                "icon": "circle-check",
+                "iconColor": "success",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "ok",
+                "status": "success",
+                "icon": "circle-check",
+                "iconColor": "success",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "ok",
+                    "status": "success",
+                    "icon": "circle-check",
+                    "iconColor": "success",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "ok",
+                    "status": "success",
+                    "icon": "circle-check",
+                    "iconColor": "success",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "warning",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('w')->warning();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "w",
+                "status": "warning",
+                "icon": "triangle-alert",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "w",
+                "status": "warning",
+                "icon": "triangle-alert",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "w",
+                "status": "warning",
+                "icon": "triangle-alert",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "w",
+                    "status": "warning",
+                    "icon": "triangle-alert",
+                    "iconColor": "warning",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "w",
+                    "status": "warning",
+                    "icon": "triangle-alert",
+                    "iconColor": "warning",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "danger",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('d')->danger();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "status": "danger",
+                "icon": "circle-x",
+                "iconColor": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "status": "danger",
+                "icon": "circle-x",
+                "iconColor": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "status": "danger",
+                "icon": "circle-x",
+                "iconColor": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "d",
+                    "status": "danger",
+                    "icon": "circle-x",
+                    "iconColor": "danger",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "d",
+                    "status": "danger",
+                    "icon": "circle-x",
+                    "iconColor": "danger",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "info",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('i')->info();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "status": "info",
+                "icon": "info",
+                "iconColor": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "status": "info",
+                "icon": "info",
+                "iconColor": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "status": "info",
+                "icon": "info",
+                "iconColor": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "i",
+                    "status": "info",
+                    "icon": "info",
+                    "iconColor": "info",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "i",
+                    "status": "info",
+                    "icon": "info",
+                    "iconColor": "info",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "status string",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('s')->status('primary');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "s",
+                "status": "primary",
+                "iconColor": "primary",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "s",
+                "status": "primary",
+                "iconColor": "primary",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "s",
+                "status": "primary",
+                "iconColor": "primary",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "s",
+                    "status": "primary",
+                    "iconColor": "primary",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "s",
+                    "status": "primary",
+                    "iconColor": "primary",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "icon + iconColor",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('i')->icon('bell')->iconColor('warning');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "iconColor": "warning",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "i",
+                    "icon": "bell",
+                    "iconColor": "warning",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "i",
+                    "icon": "bell",
+                    "iconColor": "warning",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "icon alias heroicon",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('i')->icon('heroicon-o-bell');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "i",
+                "icon": "bell",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "i",
+                    "icon": "bell",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "i",
+                    "icon": "bell",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "color",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('c')->color('danger');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "danger",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "c",
+                    "color": "danger",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "c",
+                    "color": "danger",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "color enum",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('c')->color(AlfaSix\\Alfakit\\Support\\Enums\\Color::Info);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "c",
+                "color": "info",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "c",
+                    "color": "info",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "c",
+                    "color": "info",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "duration ms",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('d')->duration(1500);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 1500,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 1500,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 1500,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "d",
+                    "duration": 1500,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "d",
+                    "duration": 1500,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "seconds",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('d')->seconds(3);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 3000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 3000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 3000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "d",
+                    "duration": 3000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "d",
+                    "duration": 3000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "persistent",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('d')->persistent();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": "persistent",
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": "persistent",
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": "persistent",
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "d",
+                    "duration": "persistent",
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "d",
+                    "duration": "persistent",
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "view + data",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('v')->view('custom-toast', ['a' => 1]);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "v",
+                "duration": 6000,
+                "view": "custom-toast",
+                "viewData": {
+                    "a": 1
+                },
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "v",
+                "duration": 6000,
+                "view": "custom-toast",
+                "viewData": {
+                    "a": 1
+                },
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "v",
+                "duration": 6000,
+                "view": "custom-toast",
+                "viewData": {
+                    "a": 1
+                },
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "v",
+                    "duration": 6000,
+                    "view": "custom-toast",
+                    "viewData": {
+                        "a": 1
+                    },
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "v",
+                    "duration": 6000,
+                    "view": "custom-toast",
+                    "viewData": {
+                        "a": 1
+                    },
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "date",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('d')->date('2025-12-31T10:00:00+00:00');\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 6000,
+                "date": "2025-12-31T10:00:00+00:00",
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 6000,
+                "date": "2025-12-31T10:00:00+00:00",
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "d",
+                "duration": 6000,
+                "date": "2025-12-31T10:00:00+00:00",
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "d",
+                    "duration": 6000,
+                    "date": "2025-12-31T10:00:00+00:00",
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "d",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "undo",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('u')->undo(['token' => 't', 'seconds' => 8, 'url' => '/fx/_alfakit/actions/undo']);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "u",
+                "duration": 6000,
+                "undo": {
+                    "token": "t",
+                    "seconds": 8,
+                    "url": "/fx/_alfakit/actions/undo"
+                },
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "u",
+                "duration": 6000,
+                "undo": {
+                    "token": "t",
+                    "seconds": 8,
+                    "url": "/fx/_alfakit/actions/undo"
+                },
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "u",
+                "duration": 6000,
+                "undo": {
+                    "token": "t",
+                    "seconds": 8,
+                    "url": "/fx/_alfakit/actions/undo"
+                },
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "u",
+                    "duration": 6000,
+                    "undo": {
+                        "token": "t",
+                        "seconds": 8,
+                        "url": "/fx/_alfakit/actions/undo"
+                    },
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "u",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "closures",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title(fn () => 'Closure title')->body(fn () => 'Closure body')->status(fn () => 'success')->duration(fn () => 2000);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Closure title",
+                "body": "Closure body",
+                "status": "success",
+                "iconColor": "success",
+                "duration": 2000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Closure title",
+                "body": "Closure body",
+                "status": "success",
+                "iconColor": "success",
+                "duration": 2000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Closure title",
+                "body": "Closure body",
+                "status": "success",
+                "iconColor": "success",
+                "duration": 2000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Closure title",
+                    "body": "Closure body",
+                    "status": "success",
+                    "iconColor": "success",
+                    "duration": 2000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Closure title",
+                    "body": "Closure body",
+                    "status": "success",
+                    "iconColor": "success",
+                    "duration": 2000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "actions",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('With actions')->actions([AlfaSix\\Alfakit\\Notifications\\Actions\\Action::make('view')->url('/fx/posts/1'), AlfaSix\\Alfakit\\Notifications\\Actions\\Action::make('undo')->label('Undo')->color('danger')->button()->markAsRead()->close(), AlfaSix\\Alfakit\\Notifications\\Actions\\Action::make('ext')->url('https://example.com', shouldOpenInNewTab: true)->icon('external-link')->size(AlfaSix\\Alfakit\\Support\\Enums\\Size::Small)->link()->markAsUnread()->dispatch('post-updated', ['id' => 1])]);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "With actions",
+                "duration": 6000,
+                "actions": [
+                    {
+                        "name": "view",
+                        "label": "View",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    },
+                    {
+                        "name": "undo",
+                        "label": "Undo",
+                        "markAsRead": true,
+                        "close": true,
+                        "color": "danger",
+                        "variant": "button"
+                    },
+                    {
+                        "name": "ext",
+                        "label": "Ext",
+                        "url": "https://example.com",
+                        "openUrlInNewTab": true,
+                        "markAsUnread": true,
+                        "icon": "external-link",
+                        "size": "sm",
+                        "variant": "link",
+                        "dispatch": {
+                            "event": "post-updated",
+                            "data": {
+                                "id": 1
+                            }
+                        }
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "With actions",
+                "duration": 6000,
+                "actions": [
+                    {
+                        "name": "view",
+                        "label": "View",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    },
+                    {
+                        "name": "undo",
+                        "label": "Undo",
+                        "markAsRead": true,
+                        "close": true,
+                        "color": "danger",
+                        "variant": "button"
+                    },
+                    {
+                        "name": "ext",
+                        "label": "Ext",
+                        "url": "https://example.com",
+                        "openUrlInNewTab": true,
+                        "markAsUnread": true,
+                        "icon": "external-link",
+                        "size": "sm",
+                        "variant": "link",
+                        "dispatch": {
+                            "event": "post-updated",
+                            "data": {
+                                "id": 1
+                            }
+                        }
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "With actions",
+                "duration": 6000,
+                "actions": [
+                    {
+                        "name": "view",
+                        "label": "View",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    },
+                    {
+                        "name": "undo",
+                        "label": "Undo",
+                        "markAsRead": true,
+                        "close": true,
+                        "color": "danger",
+                        "variant": "button"
+                    },
+                    {
+                        "name": "ext",
+                        "label": "Ext",
+                        "url": "https://example.com",
+                        "openUrlInNewTab": true,
+                        "markAsUnread": true,
+                        "icon": "external-link",
+                        "size": "sm",
+                        "variant": "link",
+                        "dispatch": {
+                            "event": "post-updated",
+                            "data": {
+                                "id": 1
+                            }
+                        }
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "With actions",
+                    "duration": 6000,
+                    "actions": [
+                        {
+                            "name": "view",
+                            "label": "View",
+                            "url": "/fx/posts/1",
+                            "variant": "link"
+                        },
+                        {
+                            "name": "undo",
+                            "label": "Undo",
+                            "markAsRead": true,
+                            "close": true,
+                            "color": "danger",
+                            "variant": "button"
+                        },
+                        {
+                            "name": "ext",
+                            "label": "Ext",
+                            "url": "https://example.com",
+                            "openUrlInNewTab": true,
+                            "markAsUnread": true,
+                            "icon": "external-link",
+                            "size": "sm",
+                            "variant": "link",
+                            "dispatch": {
+                                "event": "post-updated",
+                                "data": {
+                                    "id": 1
+                                }
+                            }
+                        }
+                    ],
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "With actions",
+                    "duration": 6000,
+                    "actions": [
+                        {
+                            "name": "view",
+                            "label": "View",
+                            "url": "/fx/posts/1",
+                            "variant": "link"
+                        },
+                        {
+                            "name": "undo",
+                            "label": "Undo",
+                            "markAsRead": true,
+                            "close": true,
+                            "color": "danger",
+                            "variant": "button"
+                        },
+                        {
+                            "name": "ext",
+                            "label": "Ext",
+                            "url": "https://example.com",
+                            "openUrlInNewTab": true,
+                            "markAsUnread": true,
+                            "icon": "external-link",
+                            "size": "sm",
+                            "variant": "link",
+                            "dispatch": {
+                                "event": "post-updated",
+                                "data": {
+                                    "id": 1
+                                }
+                            }
+                        }
+                    ],
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "tenant / forAllTenants",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('t')->forAllTenants();\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "t",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "t",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "t",
+                "duration": 6000,
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "t",
+                    "duration": 6000,
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "t",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "combined",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\n$n = AlfaSix\\Alfakit\\Notifications\\Notification::make('combo')->title('Post published')->body('It is live')->success()->icon('send')->iconColor('success')->color('success')->duration(10000)->actions([AlfaSix\\Alfakit\\Notifications\\Actions\\Action::make('open')->url('/fx/posts/1')]);\nreturn fxn($app, $n);",
+            "toArray": {
+                "id": "combo",
+                "title": "Post published",
+                "body": "It is live",
+                "status": "success",
+                "icon": "send",
+                "iconColor": "success",
+                "color": "success",
+                "duration": 10000,
+                "actions": [
+                    {
+                        "name": "open",
+                        "label": "Open",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "databaseMessage": {
+                "id": "combo",
+                "title": "Post published",
+                "body": "It is live",
+                "status": "success",
+                "icon": "send",
+                "iconColor": "success",
+                "color": "success",
+                "duration": 10000,
+                "actions": [
+                    {
+                        "name": "open",
+                        "label": "Open",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "broadcastMessage": {
+                "id": "combo",
+                "title": "Post published",
+                "body": "It is live",
+                "status": "success",
+                "icon": "send",
+                "iconColor": "success",
+                "color": "success",
+                "duration": 10000,
+                "actions": [
+                    {
+                        "name": "open",
+                        "label": "Open",
+                        "url": "/fx/posts/1",
+                        "variant": "link"
+                    }
+                ],
+                "format": "alfakit"
+            },
+            "storedRow": {
+                "type": "AlfaSix\\Alfakit\\Notifications\\DatabaseNotification",
+                "notifiable_type": "Fx\\User",
+                "data": {
+                    "id": "combo",
+                    "title": "Post published",
+                    "body": "It is live",
+                    "status": "success",
+                    "icon": "send",
+                    "iconColor": "success",
+                    "color": "success",
+                    "duration": 10000,
+                    "actions": [
+                        {
+                            "name": "open",
+                            "label": "Open",
+                            "url": "/fx/posts/1",
+                            "variant": "link"
+                        }
+                    ],
+                    "format": "alfakit"
+                }
+            },
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Post published",
+                    "body": "It is live",
+                    "status": "success",
+                    "icon": "send",
+                    "iconColor": "success",
+                    "color": "success",
+                    "duration": 10000,
+                    "actions": [
+                        {
+                            "name": "open",
+                            "label": "Open",
+                            "url": "/fx/posts/1",
+                            "variant": "link"
+                        }
+                    ],
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                }
+            ]
+        },
+        {
+            "name": "fromArray of a foreign (non-alfakit) database row sanitises body",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nfx_panel('fx', fn ($p) => $p->login()->pages([FxActions\\ActionsPage::class]));\nreturn ['toArray' => AlfaSix\\Alfakit\\Notifications\\Notification::fromArray(['title' => 'Foreign', 'body' => '<script>x</script><b>ok</b>', 'actions' => [['name' => 'go', 'url' => 'javascript:alert(1)']]])->toArray()];",
+            "toArray": {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "title": "Foreign",
+                "body": "<b>ok</b>",
+                "actions": [
+                    {
+                        "name": "go",
+                        "label": "Go",
+                        "variant": "link"
+                    }
+                ],
+                "format": "alfakit"
+            }
+        },
+        {
+            "name": "flash: send() inside an action -> session + next Inertia page",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nSlot::$header = fn () => [Action::make('go')->action(function () { AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('One')->success()->send(); AlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Two')->body('second')->danger()->send(); })];\nreturn fxa($app, 'page', 'go', ['run' => []]);",
+            "schema": {
+                "type": "Action",
+                "name": "go",
+                "label": "Go",
+                "hasAction": true
+            },
+            "runRequest": {
+                "method": "POST",
+                "url": "/fx/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "Referer": "http://localhost/fx/actions"
+                },
+                "body": {
+                    "token": "<token#1>",
+                    "action": "go",
+                    "data": [],
+                    "arguments": []
+                }
+            },
+            "run": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/fx/actions",
+                    "Vary": "X-Inertia"
+                }
+            },
+            "nextPage": "/fx/actions",
+            "nextPageFlash": {
+                "alfakitNotifications": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "title": "One",
+                        "status": "success",
+                        "icon": "circle-check",
+                        "iconColor": "success",
+                        "duration": 6000,
+                        "format": "alfakit"
+                    },
+                    {
+                        "id": "00000000-0000-4000-8000-000000000002",
+                        "title": "Two",
+                        "body": "second",
+                        "status": "danger",
+                        "icon": "circle-x",
+                        "iconColor": "danger",
+                        "duration": 6000,
+                        "format": "alfakit"
+                    }
+                ],
+                "alfakitAction": {
+                    "name": "go",
+                    "status": "success",
+                    "closeModal": true
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ActionsPage",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "broadcast(): BroadcastNotification type + payload",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nfx_panel('fx', fn ($p) => $p->login()->pages([FxActions\\ActionsPage::class]));\n$user = fx_user();\nIlluminate\\Support\\Facades\\Notification::fake();\nAlfaSix\\Alfakit\\Notifications\\Notification::make('b-1')->title('Live')->success()->broadcast($user);\n$sent = [];\nIlluminate\\Support\\Facades\\Notification::assertSentTo($user, AlfaSix\\Alfakit\\Notifications\\BroadcastNotification::class, function ($n) use (&$sent, $user) { $sent[] = ['id' => $n->id, 'type' => $n->broadcastType(), 'via' => $n->via($user), 'data' => $n->toBroadcast($user)->data]; return true; });\nreturn ['broadcast' => $sent];",
+            "broadcast": [
+                {
+                    "id": "b-1",
+                    "type": "alfakit.notification",
+                    "via": [
+                        "broadcast"
+                    ],
+                    "data": {
+                        "id": "b-1",
+                        "title": "Live",
+                        "status": "success",
+                        "icon": "circle-check",
+                        "iconColor": "success",
+                        "duration": 6000,
+                        "format": "alfakit"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "bell menu: unread vs read",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nfx_panel('fx', fn ($p) => $p->login()->pages([FxActions\\ActionsPage::class]));\n$user = fx_user();\nAlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Unread')->sendToDatabase($user);\nAlfaSix\\Alfakit\\Notifications\\Notification::make()->title('Read')->sendToDatabase($user);\n$user->notifications()->where('data->title', 'Read')->update(['read_at' => now()]);\nreturn ['bellMenu' => AlfaSix\\Alfakit\\Notifications\\Notification::serializeDatabaseNotifications($user->notifications()->orderBy('id')->get())];",
+            "bellMenu": [
+                {
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "title": "Unread",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": null
+                },
+                {
+                    "id": "00000000-0000-4000-8000-000000000004",
+                    "title": "Read",
+                    "duration": 6000,
+                    "date": "2026-01-01T12:00:00+00:00",
+                    "format": "alfakit",
+                    "readAt": "2026-01-01T12:00:00+00:00"
+                }
+            ]
+        }
+    ],
+    "uncovered": [
+        "assertNotNotified",
+        "assertNotified",
+        "attachUndoToSent",
+        "clearConfigurations",
+        "countSent",
+        "fromDatabase",
+        "tenant"
+    ],
+    "normalised": [
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}

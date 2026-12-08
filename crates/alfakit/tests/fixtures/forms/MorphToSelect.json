@@ -1,0 +1,282 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\MorphToSelect",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Fieldset",
+        "Group"
+    ],
+    "note": "Serialises as a Fieldset (or Group when not contained) holding a type select and a key select; MorphToSelect\\Type is covered here.",
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "contained(Closure|bool $condition = true)",
+        "modifyKeySelectUsing(?Closure $callback)",
+        "modifyTypeSelectUsing(?Closure $callback)",
+        "native(Closure|bool $condition = true)",
+        "preload(Closure|bool $condition = true)",
+        "required(Closure|bool $condition = true)",
+        "searchable(Closure|bool $condition = true)",
+        "typeSelectToggleButtons(bool $condition = true)",
+        "types(Closure|array $types)"
+    ],
+    "methodDetails": {
+        "contained": {
+            "from": "MorphToSelect",
+            "affects": [
+                "label",
+                "type"
+            ]
+        },
+        "modifyKeySelectUsing": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.1"
+            ],
+            "when": "closure receiving the Select"
+        },
+        "modifyTypeSelectUsing": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.0"
+            ],
+            "when": "closure receiving the Select"
+        },
+        "native": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "preload": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.1.options"
+            ],
+            "when": "a type chosen and searchable()"
+        },
+        "required": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "searchable": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.1.searchable",
+                "schema.1.options"
+            ],
+            "when": "a type chosen"
+        },
+        "typeSelectToggleButtons": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "types": {
+            "from": "MorphToSelect",
+            "affects": [
+                "schema.0.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "optionsLimit(Closure|int $limit)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "MorphToSelect::make('notable')->types([Type::make(Post::class)->titleAttribute('title'), Type::make(Product::class)->titleAttribute('name')])",
+            "context": {
+                "operation": "create",
+                "setup": "Tables::create();"
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "morph-to-select-0",
+                "label": "Notable",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Select",
+                        "key": "notable_type",
+                        "label": "Type",
+                        "options": [
+                            {
+                                "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
+                                "label": "Post"
+                            },
+                            {
+                                "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\FormsMorph\\Product",
+                                "label": "Product"
+                            }
+                        ],
+                        "selectablePlaceholder": true,
+                        "name": "notable_type",
+                        "statePath": "notable_type",
+                        "live": {
+                            "onBlur": false,
+                            "debounce": 0
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "notable_type": [
+                    "nullable",
+                    "in:\"AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post\",\"AlfaSix\\Alfakit\\Tests\\Fixtures\\FormsMorph\\Product\""
+                ]
+            },
+            "dehydratedState": {
+                "notable_type": null,
+                "notable_id": null
+            }
+        },
+        {
+            "name": "all_options_with_record",
+            "php": "MorphToSelect::make('notable')->types([\n    Type::make(Post::class)->titleAttribute('title')->label('Article'),\n    Type::make(Product::class)->getOptionLabelFromRecordUsing(fn (Product $record): string => \"#{$record->id} {$record->name}\"),\n])->searchable()->preload()->native(false)->required()->optionsLimit(20)->label('Attached to')",
+            "context": {
+                "operation": "edit",
+                "setup": "Tables::create(); Product::query()->create(['name' => 'Pen']); Post::query()->create(['title' => 'Another', 'slug' => 'another']);",
+                "record": "Note::query()->create(['body' => 'n', 'notable_type' => Post::class, 'notable_id' => Post::query()->create(['title' => 'Hello', 'slug' => 'hello'])->id])"
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "morph-to-select-0",
+                "label": "Attached to",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Select",
+                        "key": "notable_type",
+                        "label": "Type",
+                        "options": [
+                            {
+                                "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
+                                "label": "Article"
+                            },
+                            {
+                                "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\FormsMorph\\Product",
+                                "label": "Product"
+                            }
+                        ],
+                        "selectablePlaceholder": true,
+                        "name": "notable_type",
+                        "statePath": "notable_type",
+                        "required": true,
+                        "live": {
+                            "onBlur": false,
+                            "debounce": 0
+                        }
+                    },
+                    {
+                        "type": "Select",
+                        "key": "notable_id",
+                        "label": "Article",
+                        "options": [
+                            {
+                                "value": "1",
+                                "label": "Another"
+                            },
+                            {
+                                "value": "2",
+                                "label": "Hello"
+                            }
+                        ],
+                        "selectedLabels": {
+                            "2": "Hello"
+                        },
+                        "searchable": true,
+                        "selectablePlaceholder": true,
+                        "searchDebounce": 300,
+                        "name": "notable_id",
+                        "statePath": "notable_id",
+                        "required": true
+                    }
+                ]
+            },
+            "payloadState": {
+                "notable_type": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
+                "notable_id": 2
+            },
+            "validationRules": {
+                "notable_type": [
+                    "required",
+                    "in:\"AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post\",\"AlfaSix\\Alfakit\\Tests\\Fixtures\\FormsMorph\\Product\""
+                ],
+                "notable_id": [
+                    "required",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "notable_type": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
+                "notable_id": 2
+            }
+        },
+        {
+            "name": "not_contained_toggle_buttons",
+            "php": "MorphToSelect::make('notable')->types([Type::make(Post::class)->titleAttribute('title')])->contained(false)->typeSelectToggleButtons()",
+            "context": {
+                "operation": "create",
+                "setup": "Tables::create();"
+            },
+            "json": {
+                "type": "Group",
+                "key": "morph-to-select-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "ToggleButtons",
+                        "key": "notable_type",
+                        "label": "Type",
+                        "options": [
+                            {
+                                "value": "AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post",
+                                "label": "Post"
+                            }
+                        ],
+                        "inline": true,
+                        "name": "notable_type",
+                        "statePath": "notable_type",
+                        "live": {
+                            "onBlur": false,
+                            "debounce": 0
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "notable_type": [
+                    "nullable",
+                    "in:\"AlfaSix\\Alfakit\\Tests\\Fixtures\\Models\\Post\""
+                ]
+            },
+            "dehydratedState": {
+                "notable_type": null,
+                "notable_id": null
+            }
+        }
+    ]
+}

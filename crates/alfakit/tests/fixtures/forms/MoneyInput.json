@@ -1,0 +1,212 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\MoneyInput",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "MoneyInput"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "currency(Closure|string|null $currency)",
+        "maxValue(Closure|int|float|null $value)",
+        "minValue(Closure|int|float|null $value)",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)"
+    ],
+    "methodDetails": {
+        "currency": {
+            "from": "MoneyInput",
+            "affects": [
+                "currency",
+                "decimals"
+            ],
+            "when": "an ISO 4217 code"
+        },
+        "maxValue": {
+            "from": "MoneyInput",
+            "affects": [
+                "max"
+            ]
+        },
+        "minValue": {
+            "from": "MoneyInput",
+            "affects": [
+                "min"
+            ]
+        },
+        "prefix": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "prefix"
+            ]
+        },
+        "prefixIcon": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "prefixIcon"
+            ]
+        },
+        "prefixIconColor": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "prefixIconColor"
+            ]
+        },
+        "suffix": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "suffix"
+            ]
+        },
+        "suffixIcon": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "suffixIcon"
+            ]
+        },
+        "suffixIconColor": {
+            "from": "MoneyInput (HasAffixes)",
+            "affects": [
+                "suffixIconColor"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "minorUnits(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "MoneyInput::make('price')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MoneyInput",
+                "key": "price",
+                "label": "Price",
+                "currency": "USD",
+                "decimals": 2,
+                "name": "price",
+                "statePath": "price"
+            },
+            "validationRules": {
+                "price": [
+                    "nullable",
+                    "numeric",
+                    "decimal:0,2"
+                ]
+            },
+            "dehydratedState": {
+                "price": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "MoneyInput::make('price')->currency('BHD')->minValue(0)->maxValue(999.999)->minorUnits()->prefixIcon('heroicon-o-banknotes')->suffix('per unit')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MoneyInput",
+                "key": "price",
+                "label": "Price",
+                "currency": "BHD",
+                "decimals": 3,
+                "min": 0,
+                "max": 999.999,
+                "suffix": "per unit",
+                "prefixIcon": "banknote",
+                "name": "price",
+                "statePath": "price"
+            },
+            "validationRules": {
+                "price": [
+                    "nullable",
+                    "numeric",
+                    "decimal:0,3",
+                    "min:0",
+                    "max:999.999"
+                ]
+            },
+            "dehydratedState": {
+                "price": null
+            }
+        },
+        {
+            "name": "zero_decimal_currency",
+            "php": "MoneyInput::make('price')->currency('JPY')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "MoneyInput",
+                "key": "price",
+                "label": "Price",
+                "currency": "JPY",
+                "decimals": 0,
+                "name": "price",
+                "statePath": "price"
+            },
+            "validationRules": {
+                "price": [
+                    "nullable",
+                    "numeric",
+                    "decimal:0,0"
+                ]
+            },
+            "dehydratedState": {
+                "price": null
+            }
+        },
+        {
+            "name": "currency_closure",
+            "php": "MoneyInput::make('price')->currency(fn (Get $get): string => (string) $get('currency'))",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "currency": "EUR",
+                    "price": 12.5
+                },
+                "siblings": [
+                    "Select::make('currency')->options(['EUR' => 'EUR'])"
+                ]
+            },
+            "json": {
+                "type": "MoneyInput",
+                "key": "price",
+                "label": "Price",
+                "currency": "EUR",
+                "decimals": 2,
+                "name": "price",
+                "statePath": "price"
+            },
+            "payloadState": {
+                "currency": "EUR",
+                "price": "12.50"
+            },
+            "validationRules": {
+                "price": [
+                    "nullable",
+                    "numeric",
+                    "decimal:0,2"
+                ],
+                "currency": [
+                    "nullable",
+                    "in:\"EUR\""
+                ]
+            },
+            "dehydratedState": {
+                "price": "12.50",
+                "currency": "EUR"
+            }
+        }
+    ]
+}

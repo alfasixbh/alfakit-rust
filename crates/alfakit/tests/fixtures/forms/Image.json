@@ -1,0 +1,129 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Image",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Image"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "alignCenter()",
+        "alignEnd()",
+        "alignStart()",
+        "alignment(Alignment|Closure|string|null $alignment)",
+        "circular(Closure|bool $condition = true)",
+        "imageHeight(Closure|string|int|null $height)",
+        "imageSize(Closure|string|int|null $size)",
+        "imageWidth(Closure|string|int|null $width)",
+        "tooltip(Closure|string|null $tooltip)"
+    ],
+    "methodDetails": {
+        "alignCenter": {
+            "from": "Image",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignEnd": {
+            "from": "Image",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignStart": {
+            "from": "Image",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignment": {
+            "from": "Image",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "circular": {
+            "from": "Image",
+            "affects": [
+                "circular"
+            ]
+        },
+        "imageHeight": {
+            "from": "Image",
+            "affects": [
+                "imageHeight"
+            ]
+        },
+        "imageSize": {
+            "from": "Image",
+            "affects": [
+                "imageHeight",
+                "imageWidth"
+            ]
+        },
+        "imageWidth": {
+            "from": "Image",
+            "affects": [
+                "imageWidth"
+            ]
+        },
+        "tooltip": {
+            "from": "Image",
+            "affects": [
+                "tooltip"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Image::make('https://example.com/a.png', 'An image')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Image",
+                "key": "image-0",
+                "url": "https://example.com/a.png",
+                "alt": "An image"
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Image::make('https://example.com/a.png', 'Alt')->imageWidth(200)->imageHeight('10rem')->alignCenter()->circular()->tooltip('Hello')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Image",
+                "key": "image-0",
+                "url": "https://example.com/a.png",
+                "alt": "Alt",
+                "imageWidth": "200px",
+                "imageHeight": "10rem",
+                "alignment": "center",
+                "circular": true,
+                "tooltip": "Hello"
+            }
+        },
+        {
+            "name": "image_size",
+            "php": "Image::make('/logo.svg')->imageSize(48)->alignment(Alignment::End)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Image",
+                "key": "image-0",
+                "url": "/logo.svg",
+                "alt": "",
+                "imageWidth": "48px",
+                "imageHeight": "48px",
+                "alignment": "end"
+            }
+        }
+    ]
+}

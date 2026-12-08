@@ -1,0 +1,512 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\CheckboxList",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "CheckboxList"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "allowHtml(Closure|bool $condition = true)",
+        "bulkToggleable(Closure|bool $condition = true)",
+        "colors(array $colors)",
+        "currencies(?array $only = null)",
+        "descriptions(array $descriptions)",
+        "deselectAllAction(?Closure $callback)",
+        "disableOptionWhen(Closure|array $options)",
+        "getOptionDescriptionFromRecordUsing(?Closure $callback)",
+        "getOptionLabelFromRecordUsing(?Closure $callback)",
+        "gridColumns(Closure|int|null $columns)",
+        "gridDirection(UnitEnum|Closure|string|null $direction)",
+        "icons(array $icons)",
+        "inline(Closure|bool $condition = true)",
+        "languages(?array $only = null)",
+        "noSearchResultsMessage(Closure|string|null $message)",
+        "options(Arrayable|Closure|array|string|null $options)",
+        "panelLocales()",
+        "relationship(Closure|string $name, Closure|string $titleAttribute = 'name', ?Closure $modifyQueryUsing = null)",
+        "searchDebounce(Closure|int|null $milliseconds)",
+        "searchPrompt(Closure|string|null $message)",
+        "searchable(Closure|bool $condition = true)",
+        "selectAllAction(?Closure $callback)",
+        "timezones(?array $only = null)"
+    ],
+    "methodDetails": {
+        "allowHtml": {
+            "from": "CheckboxList (CanAllowHtmlOptions)",
+            "affects": [
+                "allowHtml"
+            ]
+        },
+        "bulkToggleable": {
+            "from": "CheckboxList",
+            "affects": [
+                "bulkToggleable"
+            ]
+        },
+        "colors": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "currencies": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "descriptions": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "deselectAllAction": {
+            "from": "CheckboxList",
+            "affects": [
+                "deselectAllAction"
+            ],
+            "when": "bulkToggleable(); closure receiving the Action"
+        },
+        "disableOptionWhen": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options.*.disabled"
+            ],
+            "when": "options"
+        },
+        "getOptionDescriptionFromRecordUsing": {
+            "from": "CheckboxList",
+            "affects": [
+                "options.*.description"
+            ],
+            "when": "relationship()"
+        },
+        "getOptionLabelFromRecordUsing": {
+            "from": "CheckboxList",
+            "affects": [
+                "options"
+            ],
+            "when": "relationship()"
+        },
+        "gridColumns": {
+            "from": "CheckboxList (HasOptionsGrid)",
+            "affects": [
+                "gridColumns"
+            ]
+        },
+        "gridDirection": {
+            "from": "CheckboxList (HasOptionsGrid)",
+            "affects": [
+                "gridDirection"
+            ],
+            "when": "columns()/gridColumns()"
+        },
+        "icons": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "inline": {
+            "from": "CheckboxList",
+            "affects": [
+                "inline"
+            ]
+        },
+        "languages": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "noSearchResultsMessage": {
+            "from": "CheckboxList",
+            "affects": [
+                "noSearchResultsMessage"
+            ]
+        },
+        "options": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "panelLocales": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "relationship": {
+            "from": "CheckboxList",
+            "affects": [
+                "schema",
+                "items",
+                "options",
+                "selectedLabels",
+                "key"
+            ],
+            "when": "a record/model with that relationship"
+        },
+        "searchDebounce": {
+            "from": "CheckboxList",
+            "affects": [
+                "searchDebounce"
+            ]
+        },
+        "searchPrompt": {
+            "from": "CheckboxList",
+            "affects": [
+                "searchPrompt"
+            ]
+        },
+        "searchable": {
+            "from": "CheckboxList",
+            "affects": [
+                "searchable"
+            ]
+        },
+        "selectAllAction": {
+            "from": "CheckboxList",
+            "affects": [
+                "selectAllAction"
+            ],
+            "when": "bulkToggleable(); closure receiving the Action"
+        },
+        "timezones": {
+            "from": "CheckboxList (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "pivotData(Closure|array $data)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "CheckboxList::make('tags')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [],
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "options",
+            "php": "CheckboxList::make('tags')->options(['php' => 'PHP', 'rust' => 'Rust', 'go' => 'Go'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "php",
+                        "label": "PHP"
+                    },
+                    {
+                        "value": "rust",
+                        "label": "Rust"
+                    },
+                    {
+                        "value": "go",
+                        "label": "Go"
+                    }
+                ],
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "CheckboxList::make('tags')->options(['php' => 'PHP', 'rust' => 'Rust', 'go' => '<b>Go</b>'])\n    ->descriptions(['php' => 'Web', 'rust' => 'Systems'])->disableOptionWhen(fn (string $value): bool => $value === 'go')\n    ->searchable()->noSearchResultsMessage('Nothing')->searchPrompt('Search...')->searchDebounce(300)\n    ->bulkToggleable()->columns(2)->gridDirection('row')->allowHtml()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "php",
+                        "label": "PHP",
+                        "description": "Web"
+                    },
+                    {
+                        "value": "rust",
+                        "label": "Rust",
+                        "description": "Systems"
+                    },
+                    {
+                        "value": "go",
+                        "label": "<b>Go</b>",
+                        "disabled": true
+                    }
+                ],
+                "searchable": true,
+                "noSearchResultsMessage": "Nothing",
+                "searchPrompt": "Search...",
+                "searchDebounce": 300,
+                "bulkToggleable": true,
+                "gridColumns": 2,
+                "gridDirection": "row",
+                "allowHtml": true,
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "inline",
+            "php": "CheckboxList::make('tags')->options(['a' => 'A', 'b' => 'B'])->inline()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    },
+                    {
+                        "value": "b",
+                        "label": "B"
+                    }
+                ],
+                "inline": true,
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "grid_columns",
+            "php": "CheckboxList::make('tags')->options(['a' => 'A'])->gridColumns(3)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    }
+                ],
+                "gridColumns": 3,
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "custom_bulk_actions",
+            "php": "CheckboxList::make('tags')->options(['a' => 'A', 'b' => 'B'])->bulkToggleable()\n    ->selectAllAction(fn (Action $action): Action => $action->label('Everything'))\n    ->deselectAllAction(fn (Action $action): Action => $action->label('Nothing'))",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    },
+                    {
+                        "value": "b",
+                        "label": "B"
+                    }
+                ],
+                "bulkToggleable": true,
+                "selectAllAction": {
+                    "label": "Everything"
+                },
+                "deselectAllAction": {
+                    "label": "Nothing"
+                },
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "relationship",
+            "php": "CheckboxList::make('tags')->relationship('tags', 'name')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
+                "afterRecord": "$record->tags()->attach(Tag::query()->create(['name' => 'Laravel'])); Tag::query()->create(['name' => 'Rust']);"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Laravel"
+                    },
+                    {
+                        "value": "2",
+                        "label": "Rust"
+                    }
+                ],
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "payloadState": {
+                "tags": [
+                    "1"
+                ]
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ],
+                "tags.0": [
+                    "in:\"1\",\"2\""
+                ]
+            }
+        },
+        {
+            "name": "enum_like_options_closure",
+            "php": "CheckboxList::make('tags')->options(fn (?Post $record): array => ['x' => 'For '.$record?->title])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "x",
+                        "label": "For Hello world"
+                    }
+                ],
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "payloadState": {
+                "tags": []
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags": []
+            }
+        },
+        {
+            "name": "timezones_subset",
+            "php": "CheckboxList::make('tz')->timezones(['Europe/London', 'Asia/Bahrain'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CheckboxList",
+                "key": "tz",
+                "label": "Tz",
+                "options": [
+                    {
+                        "value": "Europe/London",
+                        "label": "Europe/London (UTC+00:00)"
+                    },
+                    {
+                        "value": "Asia/Bahrain",
+                        "label": "Asia/Bahrain (UTC+03:00)"
+                    }
+                ],
+                "name": "tz",
+                "statePath": "tz"
+            },
+            "validationRules": {
+                "tz": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tz": []
+            }
+        }
+    ]
+}

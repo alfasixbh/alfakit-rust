@@ -1,0 +1,213 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Actions",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Actions",
+        "Group"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "actions(Closure|array $actions)",
+        "alignBetween()",
+        "alignCenter()",
+        "alignEnd()",
+        "alignJustify()",
+        "alignStart()",
+        "alignment(Alignment|Closure|string|null $alignment)",
+        "fullWidth(Closure|bool $condition = true)",
+        "verticalAlignment(VerticalAlignment|Closure|string|null $alignment)"
+    ],
+    "methodDetails": {
+        "actions": {
+            "from": "Actions",
+            "affects": [
+                "actions"
+            ]
+        },
+        "alignBetween": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignCenter": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignEnd": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignJustify": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignStart": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignment": {
+            "from": "Actions",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "fullWidth": {
+            "from": "Actions",
+            "affects": [
+                "fullWidth"
+            ]
+        },
+        "verticalAlignment": {
+            "from": "Actions",
+            "affects": [
+                "verticalAlignment"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Actions::make([Action::make('publish')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Actions",
+                "key": "actions-0",
+                "actions": [
+                    {
+                        "type": "Action",
+                        "name": "publish",
+                        "label": "Publish"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Actions::make([Action::make('publish')->label('Publish')->color('success'), Action::make('archive')->hidden(), Action::make('delete')->color('danger')->requiresConfirmation()])->alignment(Alignment::End)->verticalAlignment(VerticalAlignment::Center)->fullWidth()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Actions",
+                "key": "actions-0",
+                "actions": [
+                    {
+                        "type": "Action",
+                        "name": "publish",
+                        "label": "Publish",
+                        "color": "success"
+                    },
+                    {
+                        "type": "Action",
+                        "name": "delete",
+                        "label": "Delete",
+                        "color": "danger",
+                        "hasModal": true
+                    }
+                ],
+                "alignment": "end",
+                "verticalAlignment": "center",
+                "fullWidth": true
+            }
+        },
+        {
+            "name": "align_helpers",
+            "php": "Group::make([Actions::make([Action::make('a')])->alignStart(), Actions::make([Action::make('b')])->alignCenter(), Actions::make([Action::make('c')])->alignBetween(), Actions::make([Action::make('d')])->alignJustify()])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "Actions",
+                        "key": "group-0.actions-0",
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "a",
+                                "label": "A"
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    {
+                        "type": "Actions",
+                        "key": "group-0.actions-1",
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "b",
+                                "label": "B"
+                            }
+                        ],
+                        "alignment": "center"
+                    },
+                    {
+                        "type": "Actions",
+                        "key": "group-0.actions-2",
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "c",
+                                "label": "C"
+                            }
+                        ],
+                        "alignment": "between"
+                    },
+                    {
+                        "type": "Actions",
+                        "key": "group-0.actions-3",
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "d",
+                                "label": "D"
+                            }
+                        ],
+                        "alignment": "justify"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "disabled_container",
+            "php": "Actions::make([Action::make('publish')])->disabled()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Actions",
+                "key": "actions-0",
+                "disabled": true,
+                "actions": [
+                    {
+                        "type": "Action",
+                        "name": "publish",
+                        "label": "Publish",
+                        "disabled": true
+                    }
+                ]
+            }
+        }
+    ]
+}

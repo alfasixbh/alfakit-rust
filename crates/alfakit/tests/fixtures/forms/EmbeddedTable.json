@@ -1,0 +1,27 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\EmbeddedTable",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "EmbeddedTable"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [],
+    "methodDetails": [],
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "EmbeddedTable::make()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmbeddedTable",
+                "key": "embedded-table-0"
+            }
+        }
+    ]
+}

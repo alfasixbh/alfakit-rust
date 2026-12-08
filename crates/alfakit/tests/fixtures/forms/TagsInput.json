@@ -1,0 +1,168 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\TagsInput",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "TagsInput"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "color(Closure|string|null $color)",
+        "reorderable(Closure|bool $condition = true)",
+        "splitKeys(Closure|array $keys)",
+        "suggestions(Closure|array $suggestions)",
+        "tagPrefix(Closure|string|null $prefix)",
+        "tagSuffix(Closure|string|null $suffix)"
+    ],
+    "methodDetails": {
+        "color": {
+            "from": "TagsInput",
+            "affects": [
+                "color"
+            ]
+        },
+        "reorderable": {
+            "from": "TagsInput",
+            "affects": [
+                "reorderable"
+            ]
+        },
+        "splitKeys": {
+            "from": "TagsInput",
+            "affects": [
+                "splitKeys"
+            ]
+        },
+        "suggestions": {
+            "from": "TagsInput",
+            "affects": [
+                "suggestions"
+            ]
+        },
+        "tagPrefix": {
+            "from": "TagsInput",
+            "affects": [
+                "tagPrefix"
+            ]
+        },
+        "tagSuffix": {
+            "from": "TagsInput",
+            "affects": [
+                "tagSuffix"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "nestedRecursiveRules(array|string $rules)",
+        "separator(Closure|string|null $separator)",
+        "trim(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "TagsInput::make('tags_list')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TagsInput",
+                "key": "tags_list",
+                "label": "Tags list",
+                "splitKeys": [
+                    "Enter",
+                    ","
+                ],
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": []
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "TagsInput::make('tags_list')->suggestions(['php', 'rust', 'go'])->splitKeys(['Tab', ','])->color('success')->reorderable()->tagPrefix('#')->tagSuffix('!')->separator(',')->trim()->nestedRecursiveRules(['min:2'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TagsInput",
+                "key": "tags_list",
+                "label": "Tags list",
+                "suggestions": [
+                    "php",
+                    "rust",
+                    "go"
+                ],
+                "splitKeys": [
+                    "Tab",
+                    ","
+                ],
+                "color": "success",
+                "reorderable": true,
+                "tagPrefix": "#",
+                "tagSuffix": "!",
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": ""
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "TagsInput::make('tags_list')->suggestions(fn (?Post $record): array => [$record?->slug])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "TagsInput",
+                "key": "tags_list",
+                "label": "Tags list",
+                "suggestions": [
+                    "hello-world"
+                ],
+                "splitKeys": [
+                    "Enter",
+                    ","
+                ],
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "payloadState": {
+                "tags_list": [
+                    "php",
+                    "rust"
+                ]
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": [
+                    "php",
+                    "rust"
+                ]
+            }
+        }
+    ]
+}

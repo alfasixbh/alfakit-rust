@@ -1,0 +1,2396 @@
+{
+    "class": "AlfaSix\\Alfakit\\Pages\\Dashboard",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "protected ?array $cachedDashboardLayout = null  // property",
+        "protected ?array $cachedLibraryWidgets = null  // property",
+        "protected ?bool $hasStoredDashboardLayout = null  // property",
+        "protected function flushCaches(): void  // Dashboard",
+        "protected function flushDashboardLayoutCaches(): void  // Dashboard via IsCustomizable",
+        "protected function getContentBlocks(): array  // Dashboard",
+        "protected function getDashboardGridColumns(): array  // Dashboard via IsCustomizable",
+        "protected function getDashboardLayoutTenantKey(): ?string  // Dashboard via IsCustomizable",
+        "protected function getDashboardLayoutUser(): ?Authenticatable  // Dashboard via IsCustomizable",
+        "protected function getDashboardMaxColumns(): int  // Dashboard via IsCustomizable",
+        "protected function getVisibleLayoutWidgets(): array  // Dashboard via IsCustomizable",
+        "protected function getWidgetDefaultSpan(Widget $widget): int  // Dashboard via IsCustomizable",
+        "protected function getWidgetSpanOptions(Widget $widget): array  // Dashboard via IsCustomizable",
+        "protected function isDefaultDashboardWidget(Widget $widget): bool  // Dashboard via IsCustomizable",
+        "protected function serializeCustomizableWidgets(): array  // Dashboard via IsCustomizable",
+        "protected function spanToColumnSpan(int $span, array $columns): array  // Dashboard via IsCustomizable",
+        "protected static ?int $navigationSort = -2  // property",
+        "protected static ?string $navigationIcon = 'layout-dashboard'  // property",
+        "protected static ?string $routePath = '/'  // property",
+        "protected static array $customizableDashboards = []  // property",
+        "protected static function getDashboardLabel(): string  // Dashboard",
+        "public function applyDashboardLayout(array $instances): array  // Dashboard via IsCustomizable",
+        "public function getAllWidgetInstances(): array  // Dashboard",
+        "public function getAvailableWidgets(): array  // Dashboard via IsCustomizable",
+        "public function getColumns(): array|int  // Dashboard",
+        "public function getDashboardLayout(): array  // Dashboard via IsCustomizable",
+        "public function getDefaultDashboardLayout(): array  // Dashboard via IsCustomizable",
+        "public function getLibraryWidgets(): array  // Dashboard via IsCustomizable",
+        "public function getTitle(): string  // Dashboard",
+        "public function getWidgets(): array  // Dashboard",
+        "public function hasCustomDashboardLayout(): bool  // Dashboard via IsCustomizable",
+        "public function isCustomizable(): bool  // Dashboard via IsCustomizable",
+        "public function normalizeDashboardLayout(array $layout): array  // Dashboard via IsCustomizable",
+        "public function saveDashboardLayout(?array $layout): void  // Dashboard via IsCustomizable",
+        "public function serializeCustomizableWidgetsWith(array $visible, bool $lazyPlaceholders): array  // Dashboard via IsCustomizable",
+        "public static function customizable(?bool $condition = true): void  // Dashboard via IsCustomizable",
+        "public static function getDashboardLayoutKey(): string  // Dashboard via IsCustomizable",
+        "public static function getNavigationLabel(): string  // Dashboard",
+        "public static function getRoutePath(): string  // Dashboard",
+        "public static function isMainDashboard(): bool  // Dashboard",
+        "protected function fillWidgetData(Widget $widget): void  // HasWidgets",
+        "protected function getFooterWidgets(): array  // HasWidgets",
+        "protected function getHeaderWidgets(): array  // HasWidgets",
+        "protected function instantiateWidgets(array $widgets): array  // HasWidgets",
+        "protected function serializeWidgets(array $widgets, array|int $columns, string $key): ?array  // HasWidgets",
+        "public function getAllWidgetInstances(): array  // HasWidgets",
+        "public function getFooterWidgetsColumns(): array|int  // HasWidgets",
+        "public function getHeaderWidgetsColumns(): array|int  // HasWidgets",
+        "public function getWidgetData(): array  // HasWidgets",
+        "public function getWidgetInstance(string $id): ?Widget  // HasWidgets"
+    ],
+    "related": {
+        "HasFiltersForm": [
+            "protected function applyLiveFilters(): void  // HasFiltersForm",
+            "protected function fillForm(): void  // HasFiltersForm",
+            "protected function getContentBlocks(): array  // HasFiltersForm",
+            "protected function getFiltersStore(): DashboardFilters  // HasFiltersForm",
+            "protected function getFormActions(): array  // HasFiltersForm",
+            "protected static bool $persistsFiltersInSession = true  // property",
+            "public function applyFilters(array $data): mixed  // HasFiltersForm",
+            "public function filtersForm(Schema $schema): Schema  // HasFiltersForm",
+            "public function form(Schema $schema): Schema  // HasFiltersForm",
+            "public function getFilters(): array  // HasFiltersForm",
+            "public function getFiltersQueryKey(): string  // HasFiltersForm",
+            "public function getFiltersSessionKey(): string  // HasFiltersForm",
+            "public function hasLiveFilters(): bool  // HasFiltersForm",
+            "public function hasOnlyLiveFilters(): bool  // HasFiltersForm",
+            "public function persistsFiltersInSession(): bool  // HasFiltersForm",
+            "public function resetFilters(): mixed  // HasFiltersForm"
+        ],
+        "HasFiltersAction": [
+            "protected function getFiltersStore(): DashboardFilters  // HasFiltersAction",
+            "protected static bool $persistsFiltersInSession = true  // property",
+            "public function applyFilters(array $data): mixed  // HasFiltersAction",
+            "public function getFilters(): array  // HasFiltersAction",
+            "public function getFiltersQueryKey(): string  // HasFiltersAction",
+            "public function getFiltersSessionKey(): string  // HasFiltersAction",
+            "public function persistsFiltersInSession(): bool  // HasFiltersAction",
+            "public function resetFilters(): mixed  // HasFiltersAction"
+        ],
+        "DashboardFilters": [
+            "protected function pageUrl(): string  // DashboardFilters",
+            "public function forget(): ?RedirectResponse  // DashboardFilters",
+            "public function get(): array  // DashboardFilters",
+            "public function store(array $data): ?RedirectResponse  // DashboardFilters",
+            "public function url(array $filters): string  // DashboardFilters"
+        ],
+        "FilterAction": [
+            "protected function getAppliedFilters(): array  // FilterAction",
+            "protected function setUp(): void  // FilterAction",
+            "public static function getDefaultName(): string  // FilterAction",
+            "public static function make(?string $name = null): static  // FilterAction"
+        ],
+        "DashboardLayout": [
+            "public function getTable(): string  // DashboardLayout",
+            "public static function findLayout(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): ?array  // DashboardLayout",
+            "public static function forget(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): void  // DashboardLayout",
+            "public static function scopeFor(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): array  // DashboardLayout",
+            "public static function store(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey, array $layout): void  // DashboardLayout"
+        ],
+        "InteractsWithPageFilters": [
+            "protected array $pageFilters = []  // property",
+            "public function getPageFilters(): array  // InteractsWithPageFilters",
+            "public function page(?Page $page): static  // InteractsWithPageFilters"
+        ],
+        "InteractsWithPageTable": [
+            "protected ?Page $tablePage = null  // property",
+            "protected function getTablePage(): ?string  // InteractsWithPageTable",
+            "public function getPageTable(): ?Table  // InteractsWithPageTable",
+            "public function getPageTableQuery(): Builder  // InteractsWithPageTable",
+            "public function getPageTableRecords(): Collection  // InteractsWithPageTable",
+            "public function getPageTableRecordsCount(): int  // InteractsWithPageTable",
+            "public function getTablePageInstance(): ?Page  // InteractsWithPageTable"
+        ],
+        "HasFiltersSchema": [
+            "protected function makeFiltersSchema(): ?Schema  // HasFiltersSchema",
+            "public function filtersSchema(Schema $schema): Schema  // HasFiltersSchema"
+        ]
+    },
+    "cases": [
+        {
+            "name": "panel_widgets_lazy_placeholders",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass HiddenStats extends StatsOverviewWidget\n{\n    public static function canView(): bool\n    {\n        return false;\n    }\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Secret', 1)];\n    }\n}\n\n// panel\n$panel->widgets([KpiStats::class, OrdersChart::class, SalesMap::class, EagerMap::class, HiddenStats::class]);\n\n// requests (as user 1)\nGET /admin (Inertia)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "deferredProps": {
+                    "alfakitLazy": [
+                        "alfakitLazy"
+                    ]
+                },
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "Chart",
+                                "key": "fx-widgets-orders-chart",
+                                "id": "fx-widgets-orders-chart",
+                                "columnSpan": {
+                                    "default": 1
+                                },
+                                "lazy": true
+                            },
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-eager-map",
+                                "id": "fx-widgets-eager-map",
+                                "component": "EagerMap",
+                                "props": [],
+                                "columnSpan": {
+                                    "default": 1
+                                }
+                            },
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-kpi-stats",
+                                "id": "fx-widgets-kpi-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "lazy": true
+                            },
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-sales-map",
+                                "id": "fx-widgets-sales-map",
+                                "component": "SalesMap",
+                                "columnSpan": {
+                                    "default": 2
+                                },
+                                "lazy": true
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "panel_widgets_deferred_lazy_load",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\n// panel\n$panel->widgets([KpiStats::class, OrdersChart::class, SalesMap::class, EagerMap::class]);\n\n// requests (as user 1)\nGET /admin, then partial reload X-Inertia-Partial-Data: alfakitLazy",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "alfakitLazy": {
+                    "widget:fx-widgets-kpi-stats": {
+                        "type": "StatsOverviewWidget",
+                        "key": "fx-widgets-kpi-stats",
+                        "id": "fx-widgets-kpi-stats",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Key figures",
+                        "description": "Last 30 days",
+                        "pollingInterval": "10s",
+                        "columns": {
+                            "default": 1,
+                            "md": 3
+                        },
+                        "stats": [
+                            {
+                                "label": "Revenue",
+                                "value": "$12,340",
+                                "description": "+12%",
+                                "descriptionIcon": "trending-up",
+                                "color": "success",
+                                "chart": [
+                                    3,
+                                    5,
+                                    2,
+                                    8
+                                ],
+                                "chartColor": "success"
+                            },
+                            {
+                                "label": "Orders",
+                                "value": 120,
+                                "description": "3% down",
+                                "descriptionIcon": "trending-down",
+                                "descriptionIconPosition": "after",
+                                "descriptionColor": "danger",
+                                "icon": "shopping-cart"
+                            },
+                            {
+                                "label": "Refunds",
+                                "value": null,
+                                "placeholder": "\u2014"
+                            }
+                        ]
+                    },
+                    "widget:fx-widgets-orders-chart": {
+                        "type": "Chart",
+                        "key": "fx-widgets-orders-chart",
+                        "id": "fx-widgets-orders-chart",
+                        "columnSpan": {
+                            "default": 1
+                        },
+                        "chartType": "line",
+                        "heading": "Orders per month",
+                        "data": {
+                            "datasets": [
+                                {
+                                    "label": "Orders",
+                                    "data": [
+                                        12,
+                                        19,
+                                        3
+                                    ]
+                                }
+                            ],
+                            "labels": [
+                                "Jan",
+                                "Feb",
+                                "Mar"
+                            ]
+                        }
+                    },
+                    "widget:fx-widgets-sales-map": {
+                        "type": "View",
+                        "key": "fx-widgets-sales-map",
+                        "id": "fx-widgets-sales-map",
+                        "component": "SalesMap",
+                        "props": {
+                            "regions": {
+                                "north": 3,
+                                "south": 1
+                            },
+                            "record": null
+                        },
+                        "columnSpan": {
+                            "default": 2
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "partial_reload_renders_lazy_in_place",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\n// panel\n$panel->widgets([KpiStats::class, SalesMap::class]);\n\n// requests (as user 1)\nGET /admin, then partial reload X-Inertia-Partial-Data: page",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-kpi-stats",
+                                "id": "fx-widgets-kpi-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "heading": "Key figures",
+                                "description": "Last 30 days",
+                                "pollingInterval": "10s",
+                                "columns": {
+                                    "default": 1,
+                                    "md": 3
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Revenue",
+                                        "value": "$12,340",
+                                        "description": "+12%",
+                                        "descriptionIcon": "trending-up",
+                                        "color": "success",
+                                        "chart": [
+                                            3,
+                                            5,
+                                            2,
+                                            8
+                                        ],
+                                        "chartColor": "success"
+                                    },
+                                    {
+                                        "label": "Orders",
+                                        "value": 120,
+                                        "description": "3% down",
+                                        "descriptionIcon": "trending-down",
+                                        "descriptionIconPosition": "after",
+                                        "descriptionColor": "danger",
+                                        "icon": "shopping-cart"
+                                    },
+                                    {
+                                        "label": "Refunds",
+                                        "value": null,
+                                        "placeholder": "\u2014"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-sales-map",
+                                "id": "fx-widgets-sales-map",
+                                "component": "SalesMap",
+                                "props": {
+                                    "regions": {
+                                        "north": 3,
+                                        "south": 1
+                                    },
+                                    "record": null
+                                },
+                                "columnSpan": {
+                                    "default": 2
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "poll_widget",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\n// panel\n$panel->widgets([KpiStats::class, SalesMap::class]);\n\n// requests (as user 1)\nGET /admin, then partial reload alfakitPoll with X-Alfakit-Poll: widget:<KpiStats id>, widget:unknown",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "alfakitPoll": {
+                    "widget:fx-widgets-kpi-stats": {
+                        "type": "StatsOverviewWidget",
+                        "key": "fx-widgets-kpi-stats",
+                        "id": "fx-widgets-kpi-stats",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Key figures",
+                        "description": "Last 30 days",
+                        "pollingInterval": "10s",
+                        "columns": {
+                            "default": 1,
+                            "md": 3
+                        },
+                        "stats": [
+                            {
+                                "label": "Revenue",
+                                "value": "$12,340",
+                                "description": "+12%",
+                                "descriptionIcon": "trending-up",
+                                "color": "success",
+                                "chart": [
+                                    3,
+                                    5,
+                                    2,
+                                    8
+                                ],
+                                "chartColor": "success"
+                            },
+                            {
+                                "label": "Orders",
+                                "value": 120,
+                                "description": "3% down",
+                                "descriptionIcon": "trending-down",
+                                "descriptionIconPosition": "after",
+                                "descriptionColor": "danger",
+                                "icon": "shopping-cart"
+                            },
+                            {
+                                "label": "Refunds",
+                                "value": null,
+                                "placeholder": "\u2014"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "dashboard_subclass_columns_header_footer_make_props",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\nclass HiddenStats extends StatsOverviewWidget\n{\n    public static function canView(): bool\n    {\n        return false;\n    }\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Secret', 1)];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass ResponsiveStats extends StatsOverviewWidget\n{\n    protected int|array|null $columns = ['md' => 2, 'xl' => 4];\n\n    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 1];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('A', 1), Stat::make('B', 2.5)];\n    }\n}\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\nclass GridDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [OrdersChart::class, OrdersOverview::make(['status' => 'paid']), HiddenStats::class];\n    }\n\n    public function getColumns(): int|array\n    {\n        return ['md' => 2, 'xl' => 3];\n    }\n\n    protected function getHeaderWidgets(): array\n    {\n        return [EagerMap::class];\n    }\n\n    protected function getFooterWidgets(): array\n    {\n        return [ResponsiveStats::class];\n    }\n\n    public function getFooterWidgetsColumns(): int|array\n    {\n        return 4;\n    }\n}\n\n// panel\n$panel->pages([GridDashboard::class]);\n\n// requests (as user 1)\nGET /admin (Inertia)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "deferredProps": {
+                    "alfakitLazy": [
+                        "alfakitLazy"
+                    ]
+                },
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "headerWidgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-eager-map",
+                                "id": "fx-widgets-eager-map",
+                                "component": "EagerMap",
+                                "props": [],
+                                "columnSpan": {
+                                    "default": 1
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "md": 2,
+                            "xl": 3
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-orders-overview--a7c7f2b0",
+                                "id": "fx-widgets-orders-overview--a7c7f2b0",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "lazy": true
+                            },
+                            {
+                                "type": "Chart",
+                                "key": "fx-widgets-orders-chart",
+                                "id": "fx-widgets-orders-chart",
+                                "columnSpan": {
+                                    "default": 1
+                                },
+                                "lazy": true
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Widgets",
+                        "key": "footerWidgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 4
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-responsive-stats",
+                                "id": "fx-widgets-responsive-stats",
+                                "columnSpan": {
+                                    "default": "full",
+                                    "lg": 1
+                                },
+                                "lazy": true
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "second_dashboard_route",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\nclass SalesDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $title = 'Sales';\n\n    public function getWidgets(): array\n    {\n        return [KpiStats::class];\n    }\n}\n\n// panel\n$panel->widgets([OrdersChart::class])->pages([\\AlfaSix\\Alfakit\\Pages\\Dashboard::class, SalesDashboard::class]);\n\n// requests (as user 1)\nGET /admin and GET /admin/sales-dashboard",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "main": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "deferredProps": {
+                        "alfakitLazy": [
+                            "alfakitLazy"
+                        ]
+                    },
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "Chart",
+                                    "key": "fx-widgets-orders-chart",
+                                    "id": "fx-widgets-orders-chart",
+                                    "columnSpan": {
+                                        "default": 1
+                                    },
+                                    "lazy": true
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                },
+                "sales": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "deferredProps": {
+                        "alfakitLazy": [
+                            "alfakitLazy"
+                        ]
+                    },
+                    "page.title": "Sales",
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-kpi-stats",
+                                    "id": "fx-widgets-kpi-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "lazy": true
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "no_widgets",
+            "php": "namespace Fx\\Widgets;\n\n\n\n// panel\n$panel;\n\n// requests (as user 1)\nGET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "customizable_default_layout",
+            "php": "namespace Fx\\Widgets;\n\nclass HeadingOnlyStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = '<b>Bold</b> &amp; heading';\n\n    protected ?string $description = 'Described';\n\n    protected int|string|array $columnSpan = 1;\n\n    protected function getStats(): array\n    {\n        return [Stat::make('H', 1)];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass LibraryStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?string $libraryLabel = 'Library stats';\n\n    protected static ?string $libraryDescription = 'Offered in the widget library';\n\n    protected static ?array $columnSpanOptions = [1, 'full'];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Library', 3)];\n    }\n}\n\nclass HiddenStats extends StatsOverviewWidget\n{\n    public static function canView(): bool\n    {\n        return false;\n    }\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Secret', 1)];\n    }\n}\n\nclass CustomDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [HeadingOnlyStats::class, EagerMap::class];\n    }\n}\n\n// panel\n$panel->pages([CustomDashboard::class])->customizableDashboards()->availableDashboardWidgets([LibraryStats::class, HiddenStats::class]);\n\n// requests (as user 1)\nGET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-eager-map",
+                                "id": "fx-widgets-eager-map",
+                                "component": "EagerMap",
+                                "props": [],
+                                "columnSpan": {
+                                    "default": 1
+                                }
+                            },
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-heading-only-stats",
+                                "id": "fx-widgets-heading-only-stats",
+                                "columnSpan": {
+                                    "default": 1
+                                },
+                                "heading": "<b>Bold</b> &amp; heading",
+                                "description": "Described",
+                                "stats": [
+                                    {
+                                        "label": "H",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        ],
+                        "customize": {
+                            "endpoint": "http://localhost/admin/_alfakit/dashboard/layout",
+                            "token": "<encrypted>",
+                            "customized": false,
+                            "layout": [
+                                {
+                                    "id": "fx-widgets-eager-map",
+                                    "span": null,
+                                    "hidden": false
+                                },
+                                {
+                                    "id": "fx-widgets-heading-only-stats",
+                                    "span": null,
+                                    "hidden": false
+                                }
+                            ],
+                            "defaultLayout": [
+                                {
+                                    "id": "fx-widgets-eager-map",
+                                    "span": null,
+                                    "hidden": false
+                                },
+                                {
+                                    "id": "fx-widgets-heading-only-stats",
+                                    "span": null,
+                                    "hidden": false
+                                }
+                            ],
+                            "library": [
+                                {
+                                    "id": "fx-widgets-heading-only-stats",
+                                    "label": "<b>Bold</b> &amp; heading",
+                                    "description": "Described",
+                                    "default": true,
+                                    "span": 1,
+                                    "spans": [
+                                        {
+                                            "value": 1,
+                                            "label": "1 column",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": 1
+                                            }
+                                        },
+                                        {
+                                            "value": 2,
+                                            "label": "Full width",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": "full"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "id": "fx-widgets-eager-map",
+                                    "label": "Eager Map",
+                                    "default": true,
+                                    "span": 1,
+                                    "spans": [
+                                        {
+                                            "value": 1,
+                                            "label": "1 column",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": 1
+                                            }
+                                        },
+                                        {
+                                            "value": 2,
+                                            "label": "Full width",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": "full"
+                                            }
+                                        }
+                                    ]
+                                },
+                                {
+                                    "id": "fx-widgets-library-stats",
+                                    "label": "Library stats",
+                                    "description": "Offered in the widget library",
+                                    "default": false,
+                                    "span": 2,
+                                    "spans": [
+                                        {
+                                            "value": 1,
+                                            "label": "1 column",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": 1
+                                            }
+                                        },
+                                        {
+                                            "value": 2,
+                                            "label": "Full width",
+                                            "columnSpan": {
+                                                "default": "full",
+                                                "lg": "full"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "customizable_save_layout",
+            "php": "namespace Fx\\Widgets;\n\nclass HeadingOnlyStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = '<b>Bold</b> &amp; heading';\n\n    protected ?string $description = 'Described';\n\n    protected int|string|array $columnSpan = 1;\n\n    protected function getStats(): array\n    {\n        return [Stat::make('H', 1)];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass LibraryStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?string $libraryLabel = 'Library stats';\n\n    protected static ?string $libraryDescription = 'Offered in the widget library';\n\n    protected static ?array $columnSpanOptions = [1, 'full'];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Library', 3)];\n    }\n}\n\nclass CustomDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [HeadingOnlyStats::class, EagerMap::class];\n    }\n}\n\n// panel\n$panel->pages([CustomDashboard::class])->customizableDashboards()->availableDashboardWidgets([LibraryStats::class]);\n\n// requests (as user 1)\nGET /admin; POST /admin/_alfakit/dashboard/layout {token, layout:[{id:LibraryStats,span:'full'},{id:EagerMap,span:1,hidden:true},{id:HeadingOnlyStats,span:2}]}; GET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "post": {
+                    "status": 200,
+                    "body": {
+                        "layout": [
+                            {
+                                "id": "fx-widgets-library-stats",
+                                "span": 2,
+                                "hidden": false
+                            },
+                            {
+                                "id": "fx-widgets-eager-map",
+                                "span": 1,
+                                "hidden": true
+                            },
+                            {
+                                "id": "fx-widgets-heading-only-stats",
+                                "span": 2,
+                                "hidden": false
+                            }
+                        ],
+                        "customized": true
+                    },
+                    "location": null
+                },
+                "stored_row": {
+                    "panel": "admin",
+                    "dashboard": "custom-dashboard",
+                    "user_type": "Fx\\User",
+                    "user_id": "1",
+                    "tenant_key": "",
+                    "layout": [
+                        {
+                            "id": "fx-widgets-library-stats",
+                            "span": 2,
+                            "hidden": false
+                        },
+                        {
+                            "id": "fx-widgets-eager-map",
+                            "span": 1,
+                            "hidden": true
+                        },
+                        {
+                            "id": "fx-widgets-heading-only-stats",
+                            "span": 2,
+                            "hidden": false
+                        }
+                    ]
+                },
+                "after": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-library-stats",
+                                    "id": "fx-widgets-library-stats",
+                                    "columnSpan": {
+                                        "default": "full",
+                                        "lg": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Library",
+                                            "value": 3
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-heading-only-stats",
+                                    "id": "fx-widgets-heading-only-stats",
+                                    "columnSpan": {
+                                        "default": "full",
+                                        "lg": "full"
+                                    },
+                                    "heading": "<b>Bold</b> &amp; heading",
+                                    "description": "Described",
+                                    "stats": [
+                                        {
+                                            "label": "H",
+                                            "value": 1
+                                        }
+                                    ]
+                                }
+                            ],
+                            "customize": {
+                                "endpoint": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "token": "<encrypted>",
+                                "customized": true,
+                                "layout": [
+                                    {
+                                        "id": "fx-widgets-library-stats",
+                                        "span": 2,
+                                        "hidden": false
+                                    },
+                                    {
+                                        "id": "fx-widgets-eager-map",
+                                        "span": 1,
+                                        "hidden": true
+                                    },
+                                    {
+                                        "id": "fx-widgets-heading-only-stats",
+                                        "span": 2,
+                                        "hidden": false
+                                    }
+                                ],
+                                "defaultLayout": [
+                                    {
+                                        "id": "fx-widgets-eager-map",
+                                        "span": null,
+                                        "hidden": false
+                                    },
+                                    {
+                                        "id": "fx-widgets-heading-only-stats",
+                                        "span": null,
+                                        "hidden": false
+                                    }
+                                ],
+                                "library": [
+                                    {
+                                        "id": "fx-widgets-heading-only-stats",
+                                        "label": "<b>Bold</b> &amp; heading",
+                                        "description": "Described",
+                                        "default": true,
+                                        "span": 2,
+                                        "spans": [
+                                            {
+                                                "value": 1,
+                                                "label": "1 column",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": 1
+                                                }
+                                            },
+                                            {
+                                                "value": 2,
+                                                "label": "Full width",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": "full"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "id": "fx-widgets-eager-map",
+                                        "label": "Eager Map",
+                                        "default": true,
+                                        "span": 1,
+                                        "spans": [
+                                            {
+                                                "value": 1,
+                                                "label": "1 column",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": 1
+                                                }
+                                            },
+                                            {
+                                                "value": 2,
+                                                "label": "Full width",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": "full"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "id": "fx-widgets-library-stats",
+                                        "label": "Library stats",
+                                        "description": "Offered in the widget library",
+                                        "default": false,
+                                        "span": 2,
+                                        "spans": [
+                                            {
+                                                "value": 1,
+                                                "label": "1 column",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": 1
+                                                }
+                                            },
+                                            {
+                                                "value": 2,
+                                                "label": "Full width",
+                                                "columnSpan": {
+                                                    "default": "full",
+                                                    "lg": "full"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "customizable_layout_validation",
+            "php": "namespace Fx\\Widgets;\n\nclass HeadingOnlyStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = '<b>Bold</b> &amp; heading';\n\n    protected ?string $description = 'Described';\n\n    protected int|string|array $columnSpan = 1;\n\n    protected function getStats(): array\n    {\n        return [Stat::make('H', 1)];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass CustomDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [HeadingOnlyStats::class, EagerMap::class];\n    }\n}\n\n// panel\n$panel->pages([CustomDashboard::class])->customizableDashboards();\n\n// requests (as user 1)\nPOST /admin/_alfakit/dashboard/layout with invalid layouts, then {reset: true}",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "unknown_id": {
+                    "status": 422,
+                    "body": {
+                        "message": "This dashboard layout is not valid.",
+                        "errors": {
+                            "layout.0": [
+                                "This dashboard layout is not valid."
+                            ]
+                        }
+                    },
+                    "location": null
+                },
+                "bad_span": {
+                    "status": 422,
+                    "body": {
+                        "message": "This dashboard layout is not valid.",
+                        "errors": {
+                            "layout.0": [
+                                "This dashboard layout is not valid."
+                            ]
+                        }
+                    },
+                    "location": null
+                },
+                "not_a_list": {
+                    "status": 422,
+                    "body": {
+                        "message": "This dashboard layout is not valid.",
+                        "errors": {
+                            "layout": [
+                                "This dashboard layout is not valid."
+                            ]
+                        }
+                    },
+                    "location": null
+                },
+                "span_out_of_range_dropped": {
+                    "status": 200,
+                    "body": {
+                        "layout": [
+                            {
+                                "id": "fx-widgets-eager-map",
+                                "span": null,
+                                "hidden": false
+                            },
+                            {
+                                "id": "fx-widgets-heading-only-stats",
+                                "span": null,
+                                "hidden": false
+                            }
+                        ],
+                        "customized": true
+                    },
+                    "location": null
+                },
+                "reset": {
+                    "status": 200,
+                    "body": {
+                        "layout": [
+                            {
+                                "id": "fx-widgets-eager-map",
+                                "span": null,
+                                "hidden": false
+                            },
+                            {
+                                "id": "fx-widgets-heading-only-stats",
+                                "span": null,
+                                "hidden": false
+                            }
+                        ],
+                        "customized": false
+                    },
+                    "location": null
+                }
+            }
+        },
+        {
+            "name": "customizable_turned_off_per_dashboard",
+            "php": "namespace Fx\\Widgets;\n\nclass HeadingOnlyStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = '<b>Bold</b> &amp; heading';\n\n    protected ?string $description = 'Described';\n\n    protected int|string|array $columnSpan = 1;\n\n    protected function getStats(): array\n    {\n        return [Stat::make('H', 1)];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\nclass CustomDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [HeadingOnlyStats::class, EagerMap::class];\n    }\n}\n\n// panel\n$panel->pages([CustomDashboard::class])->customizableDashboards();\n\n// requests (as user 1)\nCustomDashboard::customizable(false); GET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "View",
+                                "key": "fx-widgets-eager-map",
+                                "id": "fx-widgets-eager-map",
+                                "component": "EagerMap",
+                                "props": [],
+                                "columnSpan": {
+                                    "default": 1
+                                }
+                            },
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-heading-only-stats",
+                                "id": "fx-widgets-heading-only-stats",
+                                "columnSpan": {
+                                    "default": 1
+                                },
+                                "heading": "<b>Bold</b> &amp; heading",
+                                "description": "Described",
+                                "stats": [
+                                    {
+                                        "label": "H",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "filters_form_session_empty",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass FormFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n\n    protected static ?string $routePath = '/';\n\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])->columns(2);\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n\n    public function getWidgetData(): array\n    {\n        return ['fromPage' => 'page data', 'notDeclared' => 'ignored'];\n    }\n}\n\n// panel\n$panel->pages([FormFilterDashboard::class]);\n\n// requests (as user 1)\nGET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Form",
+                        "key": "form",
+                        "component": "form",
+                        "components": [
+                            {
+                                "type": "Select",
+                                "key": "status",
+                                "label": "Status",
+                                "options": [
+                                    {
+                                        "value": "paid",
+                                        "label": "Paid"
+                                    },
+                                    {
+                                        "value": "open",
+                                        "label": "Open"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "status",
+                                "statePath": "status"
+                            },
+                            {
+                                "type": "DatePicker",
+                                "key": "from",
+                                "label": "From",
+                                "format": "Y-m-d",
+                                "hasDate": true,
+                                "hasTime": false,
+                                "native": true,
+                                "timezone": "Asia/Dubai",
+                                "firstDayOfWeek": 0,
+                                "closeOnDateSelection": true,
+                                "name": "from",
+                                "statePath": "from"
+                            }
+                        ],
+                        "state": {
+                            "status": null,
+                            "from": null
+                        },
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "applyFilters",
+                                "label": "Apply filters",
+                                "icon": "filter",
+                                "iconPosition": "before",
+                                "color": "primary",
+                                "variant": "button",
+                                "hasModal": true,
+                                "hasAction": true
+                            }
+                        ],
+                        "operation": "create"
+                    },
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-filter-aware-stats",
+                                "id": "fx-widgets-filter-aware-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Status filter",
+                                        "value": "all"
+                                    },
+                                    {
+                                        "label": "Widget data",
+                                        "value": "page data"
+                                    },
+                                    {
+                                        "label": "Paid orders",
+                                        "value": 2
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "filters_form_session_applied",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass FormFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n\n    protected static ?string $routePath = '/';\n\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])->columns(2);\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n\n    public function getWidgetData(): array\n    {\n        return ['fromPage' => 'page data', 'notDeclared' => 'ignored'];\n    }\n}\n\n// panel\n$panel->pages([FormFilterDashboard::class]);\n\n// requests (as user 1)\nsession['alfakit-dashboard-filters.admin.'.md5(FormFilterDashboard::class)] = {status: paid, from: 2026-01-01}; GET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "sessionKey": "alfakit-dashboard-filters.admin.fbb4e9fa0de733e038ae376e31a47878",
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Form",
+                        "key": "form",
+                        "component": "form",
+                        "components": [
+                            {
+                                "type": "Select",
+                                "key": "status",
+                                "label": "Status",
+                                "options": [
+                                    {
+                                        "value": "paid",
+                                        "label": "Paid"
+                                    },
+                                    {
+                                        "value": "open",
+                                        "label": "Open"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "status",
+                                "statePath": "status"
+                            },
+                            {
+                                "type": "DatePicker",
+                                "key": "from",
+                                "label": "From",
+                                "format": "Y-m-d",
+                                "hasDate": true,
+                                "hasTime": false,
+                                "native": true,
+                                "timezone": "Asia/Dubai",
+                                "firstDayOfWeek": 0,
+                                "closeOnDateSelection": true,
+                                "name": "from",
+                                "statePath": "from"
+                            }
+                        ],
+                        "state": {
+                            "status": "paid",
+                            "from": "2026-01-01"
+                        },
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "applyFilters",
+                                "label": "Apply filters",
+                                "icon": "filter",
+                                "iconPosition": "before",
+                                "color": "primary",
+                                "variant": "button",
+                                "hasModal": true,
+                                "hasAction": true
+                            },
+                            {
+                                "type": "Action",
+                                "name": "resetFilters",
+                                "label": "Reset",
+                                "color": "gray",
+                                "variant": "ghost",
+                                "hasAction": true
+                            }
+                        ],
+                        "operation": "create"
+                    },
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-filter-aware-stats",
+                                "id": "fx-widgets-filter-aware-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Status filter",
+                                        "value": "paid"
+                                    },
+                                    {
+                                        "label": "Widget data",
+                                        "value": "page data"
+                                    },
+                                    {
+                                        "label": "Paid orders",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "filters_form_apply_and_reset_actions",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass FormFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n\n    protected static ?string $routePath = '/';\n\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])->columns(2);\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n\n    public function getWidgetData(): array\n    {\n        return ['fromPage' => 'page data', 'notDeclared' => 'ignored'];\n    }\n}\n\n// panel\n$panel->pages([FormFilterDashboard::class]);\n\n// requests (as user 1)\nPOST /admin/_alfakit/actions applyFilters {status: paid, from: 2026-02-03}; GET /admin; POST resetFilters; POST applyFilters {status: deleted}",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "apply": {
+                    "status": 302,
+                    "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='http://localhost/admin'\" />\n\n        <title>Redirecting to http://localhost/admin</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"http://localhost/admin\">http://localhost/admin</a>.\n    </body>\n</html>",
+                    "location": "http://localhost/admin"
+                },
+                "session_after_apply": {
+                    "status": "paid",
+                    "from": "2026-02-03"
+                },
+                "after_apply": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Form",
+                            "key": "form",
+                            "component": "form",
+                            "components": [
+                                {
+                                    "type": "Select",
+                                    "key": "status",
+                                    "label": "Status",
+                                    "options": [
+                                        {
+                                            "value": "paid",
+                                            "label": "Paid"
+                                        },
+                                        {
+                                            "value": "open",
+                                            "label": "Open"
+                                        }
+                                    ],
+                                    "selectablePlaceholder": true,
+                                    "name": "status",
+                                    "statePath": "status"
+                                },
+                                {
+                                    "type": "DatePicker",
+                                    "key": "from",
+                                    "label": "From",
+                                    "format": "Y-m-d",
+                                    "hasDate": true,
+                                    "hasTime": false,
+                                    "native": true,
+                                    "timezone": "Asia/Dubai",
+                                    "firstDayOfWeek": 0,
+                                    "closeOnDateSelection": true,
+                                    "name": "from",
+                                    "statePath": "from"
+                                }
+                            ],
+                            "state": {
+                                "status": "paid",
+                                "from": "2026-02-03"
+                            },
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "actions": [
+                                {
+                                    "type": "Action",
+                                    "name": "applyFilters",
+                                    "label": "Apply filters",
+                                    "icon": "filter",
+                                    "iconPosition": "before",
+                                    "color": "primary",
+                                    "variant": "button",
+                                    "hasModal": true,
+                                    "hasAction": true
+                                },
+                                {
+                                    "type": "Action",
+                                    "name": "resetFilters",
+                                    "label": "Reset",
+                                    "color": "gray",
+                                    "variant": "ghost",
+                                    "hasAction": true
+                                }
+                            ],
+                            "operation": "create"
+                        },
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-filter-aware-stats",
+                                    "id": "fx-widgets-filter-aware-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Status filter",
+                                            "value": "paid"
+                                        },
+                                        {
+                                            "label": "Widget data",
+                                            "value": "page data"
+                                        },
+                                        {
+                                            "label": "Paid orders",
+                                            "value": 1
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                },
+                "reset": {
+                    "status": 302,
+                    "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='http://localhost/admin'\" />\n\n        <title>Redirecting to http://localhost/admin</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"http://localhost/admin\">http://localhost/admin</a>.\n    </body>\n</html>",
+                    "location": "http://localhost/admin"
+                },
+                "invalid": {
+                    "status": 422,
+                    "body": {
+                        "message": "The selected status is invalid.",
+                        "errors": {
+                            "status": [
+                                "The selected status is invalid."
+                            ]
+                        }
+                    },
+                    "location": null
+                },
+                "session_after_reset": "(missing)"
+            }
+        },
+        {
+            "name": "filters_form_live_field",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass FormFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n\n    protected static ?string $routePath = '/';\n\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])->columns(2);\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n\n    public function getWidgetData(): array\n    {\n        return ['fromPage' => 'page data', 'notDeclared' => 'ignored'];\n    }\n}\n\nclass LiveFormFilterDashboard extends FormFilterDashboard\n{\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open'])->live()]);\n    }\n}\n\n// panel\n$panel->pages([LiveFormFilterDashboard::class]);\n\n// requests (as user 1)\nGET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Form",
+                        "key": "form",
+                        "component": "form",
+                        "components": [
+                            {
+                                "type": "Select",
+                                "key": "status",
+                                "label": "Status",
+                                "options": [
+                                    {
+                                        "value": "paid",
+                                        "label": "Paid"
+                                    },
+                                    {
+                                        "value": "open",
+                                        "label": "Open"
+                                    }
+                                ],
+                                "selectablePlaceholder": true,
+                                "name": "status",
+                                "statePath": "status",
+                                "live": {
+                                    "onBlur": false,
+                                    "debounce": 0
+                                }
+                            }
+                        ],
+                        "state": {
+                            "status": null
+                        },
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "fingerprints": {
+                            "": "c30d8fac34fb05d0",
+                            "0": "bb9b2d527f87dbe5:57f172ae8d999162"
+                        },
+                        "actions": [],
+                        "operation": "create",
+                        "liveFilters": true
+                    },
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-filter-aware-stats",
+                                "id": "fx-widgets-filter-aware-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Status filter",
+                                        "value": "all"
+                                    },
+                                    {
+                                        "label": "Widget data",
+                                        "value": "page data"
+                                    },
+                                    {
+                                        "label": "Paid orders",
+                                        "value": 2
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
+            }
+        },
+        {
+            "name": "filters_form_in_url",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass FormFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n\n    protected static ?string $routePath = '/';\n\n    public function filtersForm(Schema $schema): Schema\n    {\n        return $schema->components([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])->columns(2);\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n\n    public function getWidgetData(): array\n    {\n        return ['fromPage' => 'page data', 'notDeclared' => 'ignored'];\n    }\n}\n\nclass UrlFormFilterDashboard extends FormFilterDashboard\n{\n    protected static bool $persistsFiltersInSession = false;\n}\n\n// panel\n$panel->pages([UrlFormFilterDashboard::class]);\n\n// requests (as user 1)\nGET /admin?tab=x&filters[status]=paid&filters[0]=dropped&filters[from]=2026-01-01; POST applyFilters {status: open, from: ''} (Referer ...?tab=x&filters[status]=paid); POST resetFilters; GET /admin?filters=oops",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "with_query": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Form",
+                            "key": "form",
+                            "component": "form",
+                            "components": [
+                                {
+                                    "type": "Select",
+                                    "key": "status",
+                                    "label": "Status",
+                                    "options": [
+                                        {
+                                            "value": "paid",
+                                            "label": "Paid"
+                                        },
+                                        {
+                                            "value": "open",
+                                            "label": "Open"
+                                        }
+                                    ],
+                                    "selectablePlaceholder": true,
+                                    "name": "status",
+                                    "statePath": "status"
+                                },
+                                {
+                                    "type": "DatePicker",
+                                    "key": "from",
+                                    "label": "From",
+                                    "format": "Y-m-d",
+                                    "hasDate": true,
+                                    "hasTime": false,
+                                    "native": true,
+                                    "timezone": "Asia/Dubai",
+                                    "firstDayOfWeek": 0,
+                                    "closeOnDateSelection": true,
+                                    "name": "from",
+                                    "statePath": "from"
+                                }
+                            ],
+                            "state": {
+                                "status": "paid",
+                                "from": "2026-01-01"
+                            },
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "actions": [
+                                {
+                                    "type": "Action",
+                                    "name": "applyFilters",
+                                    "label": "Apply filters",
+                                    "icon": "filter",
+                                    "iconPosition": "before",
+                                    "color": "primary",
+                                    "variant": "button",
+                                    "hasModal": true,
+                                    "hasAction": true
+                                },
+                                {
+                                    "type": "Action",
+                                    "name": "resetFilters",
+                                    "label": "Reset",
+                                    "color": "gray",
+                                    "variant": "ghost",
+                                    "hasAction": true
+                                }
+                            ],
+                            "operation": "create"
+                        },
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-filter-aware-stats",
+                                    "id": "fx-widgets-filter-aware-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Status filter",
+                                            "value": "paid"
+                                        },
+                                        {
+                                            "label": "Widget data",
+                                            "value": "page data"
+                                        },
+                                        {
+                                            "label": "Paid orders",
+                                            "value": 1
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                },
+                "apply_redirect": {
+                    "status": 302,
+                    "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='http://localhost/admin?tab=x&amp;filters%5Bstatus%5D=open'\" />\n\n        <title>Redirecting to http://localhost/admin?tab=x&amp;filters%5Bstatus%5D=open</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"http://localhost/admin?tab=x&amp;filters%5Bstatus%5D=open\">http://localhost/admin?tab=x&amp;filters%5Bstatus%5D=open</a>.\n    </body>\n</html>",
+                    "location": "http://localhost/admin?tab=x&filters%5Bstatus%5D=open"
+                },
+                "reset_redirect": {
+                    "status": 302,
+                    "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='http://localhost/admin?tab=x'\" />\n\n        <title>Redirecting to http://localhost/admin?tab=x</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"http://localhost/admin?tab=x\">http://localhost/admin?tab=x</a>.\n    </body>\n</html>",
+                    "location": "http://localhost/admin?tab=x"
+                },
+                "malformed": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Form",
+                            "key": "form",
+                            "component": "form",
+                            "components": [
+                                {
+                                    "type": "Select",
+                                    "key": "status",
+                                    "label": "Status",
+                                    "options": [
+                                        {
+                                            "value": "paid",
+                                            "label": "Paid"
+                                        },
+                                        {
+                                            "value": "open",
+                                            "label": "Open"
+                                        }
+                                    ],
+                                    "selectablePlaceholder": true,
+                                    "name": "status",
+                                    "statePath": "status"
+                                },
+                                {
+                                    "type": "DatePicker",
+                                    "key": "from",
+                                    "label": "From",
+                                    "format": "Y-m-d",
+                                    "hasDate": true,
+                                    "hasTime": false,
+                                    "native": true,
+                                    "timezone": "Asia/Dubai",
+                                    "firstDayOfWeek": 0,
+                                    "closeOnDateSelection": true,
+                                    "name": "from",
+                                    "statePath": "from"
+                                }
+                            ],
+                            "state": {
+                                "status": null,
+                                "from": null
+                            },
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "actions": [
+                                {
+                                    "type": "Action",
+                                    "name": "applyFilters",
+                                    "label": "Apply filters",
+                                    "icon": "filter",
+                                    "iconPosition": "before",
+                                    "color": "primary",
+                                    "variant": "button",
+                                    "hasModal": true,
+                                    "hasAction": true
+                                }
+                            ],
+                            "operation": "create"
+                        },
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-filter-aware-stats",
+                                    "id": "fx-widgets-filter-aware-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Status filter",
+                                            "value": "all"
+                                        },
+                                        {
+                                            "label": "Widget data",
+                                            "value": "page data"
+                                        },
+                                        {
+                                            "label": "Paid orders",
+                                            "value": 2
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "filters_action_slide_over",
+            "php": "namespace Fx\\Widgets;\n\nclass FilterAwareStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageFilters;\n\n    protected static bool $isLazy = false;\n\n    public ?string $fromPage = null;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Status filter', $this->pageFilters['status'] ?? 'all'),\n            Stat::make('Widget data', $this->fromPage ?? 'none'),\n            Stat::make('Paid orders', Order::query()->when(($this->pageFilters['status'] ?? null) === 'paid', fn ($q) => $q->where('is_paid', true))->count()),\n        ];\n    }\n}\n\nclass ActionFilterDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    use \\AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersAction;\n\n    protected static ?string $routePath = '/';\n\n    protected function getHeaderActions(): array\n    {\n        return [\\AlfaSix\\Alfakit\\Pages\\Dashboard\\Actions\\FilterAction::make()->schema([\n            Select::make('status')->options(['paid' => 'Paid', 'open' => 'Open']),\n            DatePicker::make('from'),\n        ])];\n    }\n\n    public function getWidgets(): array\n    {\n        return [FilterAwareStats::class];\n    }\n}\n\n// panel\n$panel->pages([ActionFilterDashboard::class]);\n\n// requests (as user 1)\nGET /admin; session filters {status: paid, from: null}; GET /admin",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "without_filters": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.headerActions": [
+                        {
+                            "type": "Action",
+                            "name": "filter",
+                            "label": "Filter",
+                            "icon": "filter",
+                            "iconPosition": "before",
+                            "color": "gray",
+                            "variant": "button",
+                            "hasModal": true,
+                            "hasAction": true
+                        }
+                    ],
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-filter-aware-stats",
+                                    "id": "fx-widgets-filter-aware-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Status filter",
+                                            "value": "all"
+                                        },
+                                        {
+                                            "label": "Widget data",
+                                            "value": "none"
+                                        },
+                                        {
+                                            "label": "Paid orders",
+                                            "value": 2
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "headerActions",
+                        "content",
+                        "token"
+                    ]
+                },
+                "with_session_filters": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "page.title": "Dashboard",
+                    "page.headerActions": [
+                        {
+                            "type": "Action",
+                            "name": "filter",
+                            "label": "Filter",
+                            "icon": "filter",
+                            "iconPosition": "before",
+                            "color": "gray",
+                            "variant": "button",
+                            "badge": 1,
+                            "hasModal": true,
+                            "hasAction": true
+                        }
+                    ],
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "StatsOverviewWidget",
+                                    "key": "fx-widgets-filter-aware-stats",
+                                    "id": "fx-widgets-filter-aware-stats",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "stats": [
+                                        {
+                                            "label": "Status filter",
+                                            "value": "paid"
+                                        },
+                                        {
+                                            "label": "Widget data",
+                                            "value": "none"
+                                        },
+                                        {
+                                            "label": "Paid orders",
+                                            "value": 1
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "headerActions",
+                        "content",
+                        "token"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "chart_and_table_widgets_with_query",
+            "php": "namespace Fx\\Widgets;\n\nclass LatestOrders extends TableWidget\n{\n    protected ?string $heading = 'Latest orders';\n\n    public function table(\\AlfaSix\\Alfakit\\Tables\\Table $table): \\AlfaSix\\Alfakit\\Tables\\Table\n    {\n        return $table\n            ->query(Order::query())\n            ->columns([\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('number'),\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('total_cents')->money('USD', inMinorUnits: true),\n            ])\n            ->paginated(false);\n    }\n}\n\nclass FilteredChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getFilters(): ?array\n    {\n        return ['week' => 'Last week', 'month' => 'Last month', 'year' => 'This year'];\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Filter: '.$this->filter, 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\nclass TableDashboard extends \\AlfaSix\\Alfakit\\Pages\\Dashboard\n{\n    protected static ?string $routePath = '/';\n\n    public function getWidgets(): array\n    {\n        return [LatestOrders::class, FilteredChart::class, FormFiltersChart::class];\n    }\n}\n\n// panel\n$panel->pages([TableDashboard::class]);\n\n// requests (as user 1)\nGET /admin?widgetFilters[<FilteredChart id>]=month&chartFilters[<FormFiltersChart id>][range]=w; partial alfakitLazy",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "first": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "deferredProps": {
+                        "alfakitLazy": [
+                            "alfakitLazy"
+                        ]
+                    },
+                    "page.title": "Dashboard",
+                    "page.content": [
+                        {
+                            "type": "Widgets",
+                            "key": "widgets",
+                            "columns": {
+                                "default": 1,
+                                "lg": 2
+                            },
+                            "widgets": [
+                                {
+                                    "type": "TableWidget",
+                                    "key": "fx-widgets-latest-orders",
+                                    "id": "fx-widgets-latest-orders",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "lazy": true
+                                },
+                                {
+                                    "type": "Chart",
+                                    "key": "fx-widgets-filtered-chart",
+                                    "id": "fx-widgets-filtered-chart",
+                                    "columnSpan": {
+                                        "default": 1
+                                    },
+                                    "lazy": true
+                                },
+                                {
+                                    "type": "Chart",
+                                    "key": "fx-widgets-form-filters-chart",
+                                    "id": "fx-widgets-form-filters-chart",
+                                    "columnSpan": {
+                                        "default": 1
+                                    },
+                                    "lazy": true
+                                }
+                            ]
+                        }
+                    ],
+                    "page.keys": [
+                        "class",
+                        "layout",
+                        "title",
+                        "heading",
+                        "content",
+                        "token"
+                    ]
+                },
+                "lazy": {
+                    "status": 200,
+                    "component": "Alfakit/Page",
+                    "alfakitLazy": {
+                        "widget:fx-widgets-latest-orders": {
+                            "type": "TableWidget",
+                            "key": "fx-widgets-latest-orders",
+                            "id": "fx-widgets-latest-orders",
+                            "component": "widget:fx-widgets-latest-orders",
+                            "columnSpan": {
+                                "default": "full"
+                            },
+                            "table": {
+                                "type": "Table",
+                                "identifier": "fx-widgets-latest-orders",
+                                "heading": "Latest orders",
+                                "modelLabel": "order",
+                                "pluralModelLabel": "orders",
+                                "columns": [
+                                    {
+                                        "type": "TextColumn",
+                                        "name": "number",
+                                        "label": "Number"
+                                    },
+                                    {
+                                        "type": "TextColumn",
+                                        "name": "total_cents",
+                                        "label": "Total cents"
+                                    }
+                                ],
+                                "visibleColumns": [
+                                    "number",
+                                    "total_cents"
+                                ],
+                                "filtersLayout": "dropdown",
+                                "recordActionsPosition": "after-columns",
+                                "records": [
+                                    {
+                                        "key": 2,
+                                        "selectable": true,
+                                        "cells": {
+                                            "number": {
+                                                "state": "ORD-0002"
+                                            },
+                                            "total_cents": []
+                                        }
+                                    },
+                                    {
+                                        "key": 1,
+                                        "selectable": true,
+                                        "cells": {
+                                            "number": {
+                                                "state": "ORD-0001"
+                                            },
+                                            "total_cents": {
+                                                "state": "$1,234.56"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "searchPlaceholder": "Search",
+                                "searchDebounce": 500,
+                                "emptyState": {
+                                    "heading": "No orders",
+                                    "description": null,
+                                    "icon": "inbox",
+                                    "actions": null
+                                },
+                                "virtualize": {
+                                    "threshold": 50
+                                }
+                            }
+                        },
+                        "widget:fx-widgets-filtered-chart": {
+                            "type": "Chart",
+                            "key": "fx-widgets-filtered-chart",
+                            "id": "fx-widgets-filtered-chart",
+                            "columnSpan": {
+                                "default": 1
+                            },
+                            "chartType": "bar",
+                            "data": {
+                                "datasets": [
+                                    {
+                                        "label": "Filter: month",
+                                        "data": [
+                                            1
+                                        ]
+                                    }
+                                ],
+                                "labels": [
+                                    "x"
+                                ]
+                            },
+                            "filters": [
+                                {
+                                    "value": "week",
+                                    "label": "Last week"
+                                },
+                                {
+                                    "value": "month",
+                                    "label": "Last month"
+                                },
+                                {
+                                    "value": "year",
+                                    "label": "This year"
+                                }
+                            ],
+                            "filter": "month"
+                        },
+                        "widget:fx-widgets-form-filters-chart": {
+                            "type": "Chart",
+                            "key": "fx-widgets-form-filters-chart",
+                            "id": "fx-widgets-form-filters-chart",
+                            "columnSpan": {
+                                "default": 1
+                            },
+                            "chartType": "line",
+                            "heading": "Filtered",
+                            "data": {
+                                "datasets": [
+                                    {
+                                        "label": "{\"startDate\":\"2026-11-01\",\"range\":\"w\"}",
+                                        "data": [
+                                            1
+                                        ]
+                                    }
+                                ],
+                                "labels": [
+                                    "x"
+                                ]
+                            },
+                            "filtersForm": {
+                                "components": [
+                                    {
+                                        "type": "DatePicker",
+                                        "key": "startDate",
+                                        "label": "Start date",
+                                        "format": "Y-m-d",
+                                        "hasDate": true,
+                                        "hasTime": false,
+                                        "native": true,
+                                        "timezone": "Asia/Dubai",
+                                        "firstDayOfWeek": 0,
+                                        "closeOnDateSelection": true,
+                                        "name": "startDate",
+                                        "statePath": "startDate"
+                                    },
+                                    {
+                                        "type": "Select",
+                                        "key": "range",
+                                        "label": "Range",
+                                        "options": [
+                                            {
+                                                "value": "d",
+                                                "label": "Daily"
+                                            },
+                                            {
+                                                "value": "w",
+                                                "label": "Weekly"
+                                            }
+                                        ],
+                                        "selectablePlaceholder": true,
+                                        "name": "range",
+                                        "statePath": "range",
+                                        "required": true
+                                    }
+                                ],
+                                "state": {
+                                    "startDate": "2026-11-01",
+                                    "range": "w"
+                                },
+                                "columns": {
+                                    "default": 1,
+                                    "lg": 2
+                                },
+                                "deferred": null,
+                                "queryKey": "chartFilters",
+                                "triggerActions": null
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": [
+        "customizable_default_layout: $.page.content.0.customize.token",
+        "customizable_save_layout: $.after.page.content.0.customize.token"
+    ]
+}

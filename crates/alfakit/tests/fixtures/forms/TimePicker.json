@@ -1,0 +1,313 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\TimePicker",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\DatePicker",
+    "type": [
+        "TimePicker"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "closeOnDateSelection(Closure|bool $condition = true)",
+        "datalist(Closure|array|null $options)",
+        "disabledDates(Closure|array $dates)",
+        "displayFormat(Closure|string|null $format)",
+        "firstDayOfWeek(Closure|int|null $day)",
+        "format(Closure|string|null $format)",
+        "hoursStep(Closure|int|null $step)",
+        "locale(Closure|string|null $locale)",
+        "maxDate(DateTimeInterface|Closure|string|null $date)",
+        "minDate(DateTimeInterface|Closure|string|null $date)",
+        "minutesStep(Closure|int|null $step)",
+        "native(Closure|bool $condition = true)",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "seconds(Closure|bool $condition = true)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)",
+        "timezone(Closure|string|null $timezone)",
+        "weekStartsOnMonday()"
+    ],
+    "methodDetails": {
+        "closeOnDateSelection": {
+            "from": "DatePicker",
+            "affects": [
+                "closeOnDateSelection"
+            ]
+        },
+        "datalist": {
+            "from": "DatePicker",
+            "affects": [
+                "datalist"
+            ]
+        },
+        "disabledDates": {
+            "from": "DatePicker",
+            "affects": [
+                "disabledDates"
+            ]
+        },
+        "displayFormat": {
+            "from": "DatePicker",
+            "affects": [
+                "displayFormat"
+            ]
+        },
+        "firstDayOfWeek": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek"
+            ]
+        },
+        "format": {
+            "from": "DatePicker",
+            "affects": [
+                "format"
+            ]
+        },
+        "hoursStep": {
+            "from": "DatePicker",
+            "affects": [
+                "hoursStep"
+            ]
+        },
+        "locale": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek",
+                "locale"
+            ]
+        },
+        "maxDate": {
+            "from": "DatePicker",
+            "affects": [
+                "maxDate"
+            ]
+        },
+        "minDate": {
+            "from": "DatePicker",
+            "affects": [
+                "minDate"
+            ]
+        },
+        "minutesStep": {
+            "from": "DatePicker",
+            "affects": [
+                "minutesStep"
+            ]
+        },
+        "native": {
+            "from": "DatePicker",
+            "affects": [
+                "native"
+            ]
+        },
+        "prefix": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefix"
+            ]
+        },
+        "prefixIcon": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefixIcon"
+            ]
+        },
+        "prefixIconColor": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefixIconColor"
+            ]
+        },
+        "seconds": {
+            "from": "DatePicker",
+            "affects": [
+                "format",
+                "hasSeconds"
+            ]
+        },
+        "suffix": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffix"
+            ]
+        },
+        "suffixIcon": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffixIcon"
+            ]
+        },
+        "suffixIconColor": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffixIconColor"
+            ]
+        },
+        "timezone": {
+            "from": "DatePicker",
+            "affects": [
+                "timezone"
+            ]
+        },
+        "weekStartsOnMonday": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
+        "secondsStep(Closure|int|null $step)",
+        "weekStartsOnSunday()"
+    ],
+    "normalised": [],
+    "keysNotCoveredByCases": [
+        "hoursStep",
+        "defaultFocusedDate"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "TimePicker::make('starts_at')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TimePicker",
+                "key": "starts_at",
+                "label": "Starts at",
+                "format": "H:i",
+                "hasDate": false,
+                "hasTime": true,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "closeOnDateSelection": true,
+                "name": "starts_at",
+                "statePath": "starts_at"
+            },
+            "validationRules": {
+                "starts_at": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "starts_at": null
+            }
+        },
+        {
+            "name": "seconds",
+            "php": "TimePicker::make('starts_at')->seconds()->minutesStep(5)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TimePicker",
+                "key": "starts_at",
+                "label": "Starts at",
+                "format": "H:i:s",
+                "hasDate": false,
+                "hasTime": true,
+                "hasSeconds": true,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "minutesStep": 5,
+                "closeOnDateSelection": true,
+                "name": "starts_at",
+                "statePath": "starts_at"
+            },
+            "validationRules": {
+                "starts_at": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "starts_at": null
+            }
+        },
+        {
+            "name": "format",
+            "php": "TimePicker::make('starts_at')->format('H:i')->seconds(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TimePicker",
+                "key": "starts_at",
+                "label": "Starts at",
+                "format": "H:i",
+                "hasDate": false,
+                "hasTime": true,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "closeOnDateSelection": true,
+                "name": "starts_at",
+                "statePath": "starts_at"
+            },
+            "validationRules": {
+                "starts_at": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "starts_at": null
+            }
+        },
+        {
+            "name": "bounds_and_steps",
+            "php": "TimePicker::make('starts_at')->displayFormat('g:i A')->minDate('09:00')->maxDate('17:30')->hoursStep(1)->secondsStep(15)->seconds()->locale('de')->datalist(['09:00', '12:00'])->defaultFocusedDate('10:00')->disabledDates(['2026-01-05'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TimePicker",
+                "key": "starts_at",
+                "label": "Starts at",
+                "format": "H:i:s",
+                "displayFormat": "g:i A",
+                "hasDate": false,
+                "hasTime": true,
+                "hasSeconds": true,
+                "minDate": "09:00",
+                "maxDate": "17:30",
+                "disabledDates": [
+                    "00:00:00"
+                ],
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 1,
+                "secondsStep": 15,
+                "closeOnDateSelection": true,
+                "locale": "de",
+                "datalist": [
+                    "09:00",
+                    "12:00"
+                ],
+                "name": "starts_at",
+                "statePath": "starts_at"
+            },
+            "payloadState": {
+                "starts_at": null
+            },
+            "validationRules": {
+                "starts_at": [
+                    "nullable",
+                    "after_or_equal:09:00",
+                    "before_or_equal:17:30",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "starts_at": null
+            }
+        }
+    ]
+}

@@ -1,0 +1,341 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\DatePicker",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "DatePicker"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "closeOnDateSelection(Closure|bool $condition = true)",
+        "datalist(Closure|array|null $options)",
+        "disabledDates(Closure|array $dates)",
+        "displayFormat(Closure|string|null $format)",
+        "firstDayOfWeek(Closure|int|null $day)",
+        "format(Closure|string|null $format)",
+        "locale(Closure|string|null $locale)",
+        "maxDate(DateTimeInterface|Closure|string|null $date)",
+        "minDate(DateTimeInterface|Closure|string|null $date)",
+        "native(Closure|bool $condition = true)",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "seconds(Closure|bool $condition = true)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)",
+        "timezone(Closure|string|null $timezone)",
+        "weekStartsOnMonday()"
+    ],
+    "methodDetails": {
+        "closeOnDateSelection": {
+            "from": "DatePicker",
+            "affects": [
+                "closeOnDateSelection"
+            ]
+        },
+        "datalist": {
+            "from": "DatePicker",
+            "affects": [
+                "datalist"
+            ]
+        },
+        "disabledDates": {
+            "from": "DatePicker",
+            "affects": [
+                "disabledDates"
+            ]
+        },
+        "displayFormat": {
+            "from": "DatePicker",
+            "affects": [
+                "displayFormat"
+            ]
+        },
+        "firstDayOfWeek": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek"
+            ]
+        },
+        "format": {
+            "from": "DatePicker",
+            "affects": [
+                "format"
+            ]
+        },
+        "locale": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek",
+                "locale"
+            ]
+        },
+        "maxDate": {
+            "from": "DatePicker",
+            "affects": [
+                "maxDate"
+            ]
+        },
+        "minDate": {
+            "from": "DatePicker",
+            "affects": [
+                "minDate"
+            ]
+        },
+        "native": {
+            "from": "DatePicker",
+            "affects": [
+                "native"
+            ]
+        },
+        "prefix": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefix"
+            ]
+        },
+        "prefixIcon": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefixIcon"
+            ]
+        },
+        "prefixIconColor": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "prefixIconColor"
+            ]
+        },
+        "seconds": {
+            "from": "DatePicker",
+            "affects": [
+                "hasSeconds"
+            ]
+        },
+        "suffix": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffix"
+            ]
+        },
+        "suffixIcon": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffixIcon"
+            ]
+        },
+        "suffixIconColor": {
+            "from": "DatePicker (HasAffixes)",
+            "affects": [
+                "suffixIconColor"
+            ]
+        },
+        "timezone": {
+            "from": "DatePicker",
+            "affects": [
+                "timezone"
+            ]
+        },
+        "weekStartsOnMonday": {
+            "from": "DatePicker",
+            "affects": [
+                "firstDayOfWeek"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "defaultFocusedDate(DateTimeInterface|Closure|string|null $date)",
+        "hoursStep(Closure|int|null $step)",
+        "minutesStep(Closure|int|null $step)",
+        "secondsStep(Closure|int|null $step)",
+        "weekStartsOnSunday()"
+    ],
+    "normalised": [],
+    "keysNotCoveredByCases": [
+        "hasSeconds",
+        "hoursStep",
+        "minutesStep",
+        "secondsStep"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "DatePicker::make('published_at')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "DatePicker",
+                "key": "published_at",
+                "label": "Published at",
+                "format": "Y-m-d",
+                "hasDate": true,
+                "hasTime": false,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "closeOnDateSelection": true,
+                "name": "published_at",
+                "statePath": "published_at"
+            },
+            "validationRules": {
+                "published_at": [
+                    "nullable",
+                    "date"
+                ]
+            },
+            "dehydratedState": {
+                "published_at": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "DatePicker::make('published_at')->format('Y-m-d')->displayFormat('d/m/Y')->minDate('2026-01-01')->maxDate(Carbon::parse('2026-12-31'))\n    ->disabledDates(['2026-01-05', '2026-01-06'])->native(false)->timezone('Asia/Bahrain')->firstDayOfWeek(6)\n    ->defaultFocusedDate('2026-03-01')->closeOnDateSelection()->locale('ar')->datalist(['2026-01-01'])\n    ->prefix('On')->suffixIcon('heroicon-o-calendar')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "DatePicker",
+                "key": "published_at",
+                "label": "Published at",
+                "format": "Y-m-d",
+                "displayFormat": "d/m/Y",
+                "hasDate": true,
+                "hasTime": false,
+                "minDate": "2026-01-01",
+                "maxDate": "2026-12-31",
+                "disabledDates": [
+                    "2026-01-05",
+                    "2026-01-06"
+                ],
+                "native": false,
+                "timezone": "Asia/Bahrain",
+                "firstDayOfWeek": 6,
+                "defaultFocusedDate": "2026-03-01",
+                "closeOnDateSelection": true,
+                "locale": "ar",
+                "datalist": [
+                    "2026-01-01"
+                ],
+                "prefix": "On",
+                "suffixIcon": "calendar",
+                "name": "published_at",
+                "statePath": "published_at"
+            },
+            "payloadState": {
+                "published_at": null
+            },
+            "validationRules": {
+                "published_at": [
+                    "nullable",
+                    "after_or_equal:2026-01-01",
+                    "before_or_equal:2026-12-31",
+                    "ClosureValidationRule",
+                    "date"
+                ]
+            },
+            "dehydratedState": {
+                "published_at": null
+            }
+        },
+        {
+            "name": "week_starts_on_monday",
+            "php": "DatePicker::make('d')->weekStartsOnMonday()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "DatePicker",
+                "key": "d",
+                "label": "D",
+                "format": "Y-m-d",
+                "hasDate": true,
+                "hasTime": false,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 1,
+                "closeOnDateSelection": true,
+                "name": "d",
+                "statePath": "d"
+            },
+            "validationRules": {
+                "d": [
+                    "nullable",
+                    "date"
+                ]
+            },
+            "dehydratedState": {
+                "d": null
+            }
+        },
+        {
+            "name": "week_starts_on_sunday",
+            "php": "DatePicker::make('d')->weekStartsOnSunday()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "DatePicker",
+                "key": "d",
+                "label": "D",
+                "format": "Y-m-d",
+                "hasDate": true,
+                "hasTime": false,
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "closeOnDateSelection": true,
+                "name": "d",
+                "statePath": "d"
+            },
+            "validationRules": {
+                "d": [
+                    "nullable",
+                    "date"
+                ]
+            },
+            "dehydratedState": {
+                "d": null
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "DatePicker::make('published_at')->minDate(fn (Post $record) => $record->published_at)",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "DatePicker",
+                "key": "published_at",
+                "label": "Published at",
+                "format": "Y-m-d",
+                "hasDate": true,
+                "hasTime": false,
+                "minDate": "2026-01-10",
+                "native": true,
+                "timezone": "UTC",
+                "firstDayOfWeek": 0,
+                "closeOnDateSelection": true,
+                "name": "published_at",
+                "statePath": "published_at"
+            },
+            "payloadState": {
+                "published_at": "2026-01-10"
+            },
+            "validationRules": {
+                "published_at": [
+                    "nullable",
+                    "after_or_equal:2026-01-10",
+                    "date"
+                ]
+            },
+            "dehydratedState": {
+                "published_at": "2026-01-10"
+            }
+        }
+    ]
+}

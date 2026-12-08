@@ -1,0 +1,996 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\FileUpload",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "FileUpload"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "acceptedFileTypes(Closure|array|null $types)",
+        "appendFiles(Closure|bool $condition = true)",
+        "automaticallyCropImagesToAspectRatio(Closure|string|null $ratio = null)",
+        "automaticallyResizeImagesMode(Closure|string|null $mode)",
+        "automaticallyResizeImagesToHeight(Closure|string|int|null $height)",
+        "automaticallyResizeImagesToWidth(Closure|string|int|null $width)",
+        "avatar()",
+        "circleCropper(Closure|bool $condition = true)",
+        "deletable(Closure|bool $condition = true)",
+        "directory(Closure|string|null $directory)",
+        "disk(Closure|string|null $disk)",
+        "downloadable(Closure|bool $condition = true)",
+        "fetchFileInformation(Closure|bool $condition = true)",
+        "getDownloadableFileUrlUsing(?Closure $callback)",
+        "getOpenableFileUrlUsing(?Closure $callback)",
+        "image(Closure|bool $condition = true)",
+        "imageAspectRatio(Closure|array|string|null $ratio)",
+        "imageCropAspectRatio(Closure|string|null $ratio)",
+        "imageDimensions(Closure|int|null $minWidth = null, Closure|int|null $minHeight = null, Closure|int|null $maxWidth = null, Closure|int|null $maxHeight = null)",
+        "imageEditor(Closure|bool $condition = true)",
+        "imageEditorAspectRatioOptions(Closure|array|null $ratios)",
+        "imageEditorAspectRatios(Closure|array|null $ratios)",
+        "imageEditorEmptyFillColor(Closure|string|null $color)",
+        "imageEditorMode(Closure|int|null $mode)",
+        "imageEditorViewportHeight(Closure|string|int|null $height)",
+        "imageEditorViewportWidth(Closure|string|int|null $width)",
+        "imagePreviewHeight(Closure|string|int|null $height)",
+        "imageResizeMode(Closure|string|null $mode)",
+        "imageResizeTargetHeight(Closure|int|null $height)",
+        "imageResizeTargetWidth(Closure|int|null $width)",
+        "loadingIndicatorPosition(Closure|string|null $position)",
+        "maxFiles(Closure|int|null $count)",
+        "maxParallelUploads(Closure|int|null $count)",
+        "maxSize(Closure|int|null $kilobytes)",
+        "mimeTypeMap(Closure|array $map)",
+        "minFiles(Closure|int|null $count)",
+        "minSize(Closure|int|null $kilobytes)",
+        "multiple(Closure|bool $condition = true)",
+        "openable(Closure|bool $condition = true)",
+        "orientImagesFromExif(Closure|bool $condition = true)",
+        "panelAspectRatio(Closure|string|null $ratio)",
+        "panelLayout(Closure|string $layout)",
+        "pasteable(Closure|bool $condition = true)",
+        "previewable(Closure|bool $condition = true)",
+        "removeUploadedFileButtonPosition(Closure|string|null $position)",
+        "reorderable(Closure|bool $condition = true)",
+        "storeFileNamesIn(Closure|string|null $statePath)",
+        "uploadButtonPosition(Closure|string|null $position)",
+        "uploadProgressIndicatorPosition(Closure|string|null $position)",
+        "uploadingMessage(Closure|string|null $message)",
+        "visibility(Closure|string|null $visibility)"
+    ],
+    "methodDetails": {
+        "acceptedFileTypes": {
+            "from": "FileUpload",
+            "affects": [
+                "acceptedFileTypes",
+                "acceptedFileTypesLabel",
+                "uploadPolicy"
+            ]
+        },
+        "appendFiles": {
+            "from": "FileUpload",
+            "affects": [
+                "appendFiles"
+            ]
+        },
+        "automaticallyCropImagesToAspectRatio": {
+            "from": "FileUpload",
+            "affects": [
+                "imageCropAspectRatio"
+            ]
+        },
+        "automaticallyResizeImagesMode": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeMode"
+            ]
+        },
+        "automaticallyResizeImagesToHeight": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeTargetHeight"
+            ]
+        },
+        "automaticallyResizeImagesToWidth": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeTargetWidth"
+            ]
+        },
+        "avatar": {
+            "from": "FileUpload",
+            "affects": [
+                "acceptedFileTypes",
+                "acceptedFileTypesLabel",
+                "avatar",
+                "image",
+                "imageCropAspectRatio",
+                "panelLayout",
+                "uploadPolicy"
+            ]
+        },
+        "circleCropper": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "deletable": {
+            "from": "FileUpload",
+            "affects": [
+                "deletable"
+            ]
+        },
+        "directory": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.url"
+            ],
+            "when": "stored files"
+        },
+        "disk": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.url"
+            ],
+            "when": "stored files"
+        },
+        "downloadable": {
+            "from": "FileUpload",
+            "affects": [
+                "downloadable"
+            ]
+        },
+        "fetchFileInformation": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.size",
+                "files.*.missing"
+            ],
+            "when": "stored files"
+        },
+        "getDownloadableFileUrlUsing": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.downloadUrl"
+            ],
+            "when": "stored files"
+        },
+        "getOpenableFileUrlUsing": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.openUrl"
+            ],
+            "when": "stored files"
+        },
+        "image": {
+            "from": "FileUpload",
+            "affects": [
+                "acceptedFileTypes",
+                "acceptedFileTypesLabel",
+                "image",
+                "uploadPolicy"
+            ]
+        },
+        "imageAspectRatio": {
+            "from": "FileUpload",
+            "affects": [
+                "imageAspectRatio"
+            ],
+            "when": "image()"
+        },
+        "imageCropAspectRatio": {
+            "from": "FileUpload",
+            "affects": [
+                "imageCropAspectRatio"
+            ]
+        },
+        "imageDimensions": {
+            "from": "FileUpload",
+            "affects": [
+                "imageDimensions"
+            ]
+        },
+        "imageEditor": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "imageEditorAspectRatioOptions": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "imageEditorAspectRatios": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "imageEditorEmptyFillColor": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "imageEditorMode": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ]
+        },
+        "imageEditorViewportHeight": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ],
+            "when": "imageEditor()"
+        },
+        "imageEditorViewportWidth": {
+            "from": "FileUpload",
+            "affects": [
+                "imageEditor"
+            ],
+            "when": "imageEditor()"
+        },
+        "imagePreviewHeight": {
+            "from": "FileUpload",
+            "affects": [
+                "imagePreviewHeight"
+            ]
+        },
+        "imageResizeMode": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeMode"
+            ]
+        },
+        "imageResizeTargetHeight": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeTargetHeight"
+            ]
+        },
+        "imageResizeTargetWidth": {
+            "from": "FileUpload",
+            "affects": [
+                "imageResizeTargetWidth"
+            ]
+        },
+        "loadingIndicatorPosition": {
+            "from": "FileUpload",
+            "affects": [
+                "positions"
+            ],
+            "when": "'left'|'right'|..."
+        },
+        "maxFiles": {
+            "from": "FileUpload",
+            "affects": [
+                "maxFiles"
+            ]
+        },
+        "maxParallelUploads": {
+            "from": "FileUpload",
+            "affects": [
+                "maxParallelUploads"
+            ]
+        },
+        "maxSize": {
+            "from": "FileUpload",
+            "affects": [
+                "maxSize",
+                "uploadPolicy"
+            ]
+        },
+        "mimeTypeMap": {
+            "from": "FileUpload",
+            "affects": [
+                "mimeTypeMap",
+                "uploadPolicy"
+            ]
+        },
+        "minFiles": {
+            "from": "FileUpload",
+            "affects": [
+                "minFiles"
+            ]
+        },
+        "minSize": {
+            "from": "FileUpload",
+            "affects": [
+                "minSize"
+            ]
+        },
+        "multiple": {
+            "from": "FileUpload",
+            "affects": [
+                "maxFiles",
+                "multiple"
+            ]
+        },
+        "openable": {
+            "from": "FileUpload",
+            "affects": [
+                "openable"
+            ]
+        },
+        "orientImagesFromExif": {
+            "from": "FileUpload",
+            "affects": [
+                "orientImagesFromExif"
+            ],
+            "when": "only when the server cannot orient (no GD/exif)"
+        },
+        "panelAspectRatio": {
+            "from": "FileUpload",
+            "affects": [
+                "panelAspectRatio"
+            ],
+            "when": "a valid 'w:h' ratio"
+        },
+        "panelLayout": {
+            "from": "FileUpload",
+            "affects": [
+                "panelLayout"
+            ]
+        },
+        "pasteable": {
+            "from": "FileUpload",
+            "affects": [
+                "pasteable"
+            ]
+        },
+        "previewable": {
+            "from": "FileUpload",
+            "affects": [
+                "previewable"
+            ]
+        },
+        "removeUploadedFileButtonPosition": {
+            "from": "FileUpload",
+            "affects": [
+                "positions"
+            ],
+            "when": "'left'|'right'|..."
+        },
+        "reorderable": {
+            "from": "FileUpload",
+            "affects": [
+                "reorderable"
+            ]
+        },
+        "storeFileNamesIn": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.name"
+            ],
+            "when": "stored files"
+        },
+        "uploadButtonPosition": {
+            "from": "FileUpload",
+            "affects": [
+                "positions"
+            ],
+            "when": "'left'|'center'|'right'|..."
+        },
+        "uploadProgressIndicatorPosition": {
+            "from": "FileUpload",
+            "affects": [
+                "positions"
+            ],
+            "when": "'left'|'right'|..."
+        },
+        "uploadingMessage": {
+            "from": "FileUpload",
+            "affects": [
+                "uploadingMessage"
+            ]
+        },
+        "visibility": {
+            "from": "FileUpload",
+            "affects": [
+                "files.*.url"
+            ],
+            "when": "stored files (temporary URLs on private disks)"
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "deleteRemovedFiles(Closure|bool $condition = true)",
+        "getUploadedFileNameForStorageUsing(?Closure $callback)",
+        "preserveFilenames(Closure|bool $condition = true)",
+        "preventFilePathTampering(Closure|bool $condition = true, ?Closure $allowFilePathUsing = null)",
+        "storeFiles(Closure|bool $condition = true)",
+        "temporaryUrlExpiry(Closure|int|null $minutes)"
+    ],
+    "normalised": [
+        "uploadPolicy"
+    ],
+    "keysNotCoveredByCases": [
+        "orientImagesFromExif"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "FileUpload::make('attachment')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "attachment",
+                "label": "Attachment",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "files": [],
+                "name": "attachment",
+                "statePath": "attachment"
+            },
+            "validationRules": {
+                "attachment": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "attachment": null
+            }
+        },
+        {
+            "name": "image_all_options",
+            "php": "FileUpload::make('images')->image()->multiple()->maxFiles(5)->minFiles(1)->maxSize(2048)->minSize(10)\n    ->acceptedFileTypes(['image/png', 'image/jpeg'])->downloadable()->openable()->reorderable()->previewable(false)\n    ->deletable(false)->pasteable(false)->appendFiles(false)->panelLayout('grid')->panelAspectRatio('16:9')\n    ->imagePreviewHeight('200px')->imageCropAspectRatio('1:1')->imageResizeMode('cover')\n    ->imageResizeTargetWidth(800)->imageResizeTargetHeight(600)->uploadingMessage('Uploading...')\n    ->imageEditor()->imageEditorAspectRatios(['16:9', '4:3', null])->imageDimensions(minWidth: 100, maxWidth: 4000)\n    ->maxParallelUploads(2)->removeUploadedFileButtonPosition('right')->uploadProgressIndicatorPosition('left')->uploadButtonPosition('center')\n    ->disk('public')->directory('posts')->visibility('public')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "images",
+                "label": "Images",
+                "multiple": true,
+                "image": true,
+                "acceptedFileTypes": [
+                    "image/png",
+                    "image/jpeg"
+                ],
+                "acceptedFileTypesLabel": "PNG, JPG",
+                "maxSize": 2048,
+                "minSize": 10,
+                "maxFiles": 5,
+                "minFiles": 1,
+                "downloadable": true,
+                "openable": true,
+                "previewable": false,
+                "reorderable": true,
+                "deletable": false,
+                "panelLayout": "grid",
+                "panelAspectRatio": "16:9",
+                "imagePreviewHeight": 200,
+                "imageCropAspectRatio": "1:1",
+                "imageResizeMode": "cover",
+                "imageResizeTargetWidth": 800,
+                "imageResizeTargetHeight": 600,
+                "uploadingMessage": "Uploading...",
+                "imageEditor": {
+                    "aspectRatios": [
+                        "16:9",
+                        "4:3",
+                        null
+                    ],
+                    "circle": false
+                },
+                "imageDimensions": {
+                    "minWidth": 100,
+                    "maxWidth": 4000
+                },
+                "pasteable": false,
+                "maxParallelUploads": 2,
+                "uploadPolicy": "<encrypted>",
+                "appendFiles": false,
+                "positions": {
+                    "removeButton": "end",
+                    "progressIndicator": "start",
+                    "uploadButton": "center"
+                },
+                "files": [],
+                "name": "images",
+                "statePath": "images"
+            },
+            "validationRules": {
+                "images": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "max:5"
+                ]
+            },
+            "dehydratedState": {
+                "images": []
+            },
+            "decrypted": {
+                "uploadPolicy": {
+                    "max": 2048,
+                    "types": [
+                        "image/png",
+                        "image/jpeg"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "avatar",
+            "php": "FileUpload::make('avatar_url')->avatar()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "avatar_url",
+                "label": "Avatar URL",
+                "image": true,
+                "avatar": true,
+                "acceptedFileTypes": [
+                    "image/*"
+                ],
+                "acceptedFileTypesLabel": "Images",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "circle",
+                "imageCropAspectRatio": "1:1",
+                "pasteable": true,
+                "uploadPolicy": "<encrypted>",
+                "files": [],
+                "name": "avatar_url",
+                "statePath": "avatar_url"
+            },
+            "validationRules": {
+                "avatar_url": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "avatar_url": null
+            },
+            "decrypted": {
+                "uploadPolicy": {
+                    "max": null,
+                    "types": [
+                        "image/*"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "mime_type_map",
+            "php": "FileUpload::make('doc')->acceptedFileTypes(['application/x-custom'])->mimeTypeMap(['cst' => 'application/x-custom'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "doc",
+                "label": "Doc",
+                "acceptedFileTypes": [
+                    "application/x-custom"
+                ],
+                "acceptedFileTypesLabel": "CST",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "mimeTypeMap": {
+                    "cst": "application/x-custom"
+                },
+                "files": [],
+                "name": "doc",
+                "statePath": "doc"
+            },
+            "validationRules": {
+                "doc": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "doc": null
+            }
+        },
+        {
+            "name": "with_stored_files",
+            "php": "FileUpload::make('images')->multiple()->disk('public')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "note": "stored paths that do not exist on the disk are reported as missing",
+            "json": {
+                "type": "FileUpload",
+                "key": "images",
+                "label": "Images",
+                "multiple": true,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "files": [
+                    {
+                        "path": "posts/a.png",
+                        "name": "a.png",
+                        "url": "http://localhost/storage/posts/a.png",
+                        "missing": true
+                    },
+                    {
+                        "path": "posts/b.png",
+                        "name": "b.png",
+                        "url": "http://localhost/storage/posts/b.png",
+                        "missing": true
+                    }
+                ],
+                "name": "images",
+                "statePath": "images"
+            },
+            "payloadState": {
+                "images": [
+                    "posts/a.png",
+                    "posts/b.png"
+                ]
+            },
+            "validationRules": {
+                "images": [
+                    "nullable",
+                    "array"
+                ],
+                "images.0": [
+                    "string",
+                    "ClosureValidationRule"
+                ],
+                "images.1": [
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "images": [
+                    "posts/a.png",
+                    "posts/b.png"
+                ]
+            }
+        },
+        {
+            "name": "stored_file_with_name_map",
+            "php": "FileUpload::make('attachment')->disk('public')->storeFileNamesIn('attachment_name')",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "attachment": "docs/report.pdf",
+                    "attachment_name": "Quarterly report.pdf"
+                },
+                "siblings": [
+                    "Hidden::make('attachment_name')"
+                ]
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "attachment",
+                "label": "Attachment",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "files": [
+                    {
+                        "path": "docs/report.pdf",
+                        "name": "Quarterly report.pdf",
+                        "url": "http://localhost/storage/docs/report.pdf",
+                        "missing": true
+                    }
+                ],
+                "name": "attachment",
+                "statePath": "attachment"
+            },
+            "payloadState": {
+                "attachment": [
+                    "docs/report.pdf"
+                ],
+                "attachment_name": "Quarterly report.pdf"
+            },
+            "validationRules": {
+                "attachment": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ],
+                "attachment_name": [
+                    "nullable"
+                ],
+                "attachment.0": [
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "attachment": "docs/report.pdf",
+                "attachment_name": "Quarterly report.pdf"
+            }
+        },
+        {
+            "name": "image_editor_options",
+            "php": "FileUpload::make('photo')->image()->imageEditor()->imageEditorMode(2)->imageEditorEmptyFillColor('#000000')->imageEditorViewportWidth(1920)->imageEditorViewportHeight(1080)->circleCropper()->imageEditorAspectRatioOptions(['1:1'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "photo",
+                "label": "Photo",
+                "image": true,
+                "acceptedFileTypes": [
+                    "image/*"
+                ],
+                "acceptedFileTypesLabel": "Images",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "imageEditor": {
+                    "aspectRatios": [
+                        "1:1"
+                    ],
+                    "circle": true,
+                    "mode": 2,
+                    "emptyFillColor": "#000000",
+                    "viewportWidth": 1920,
+                    "viewportHeight": 1080
+                },
+                "pasteable": true,
+                "uploadPolicy": "<encrypted>",
+                "files": [],
+                "name": "photo",
+                "statePath": "photo"
+            },
+            "validationRules": {
+                "photo": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "photo": null
+            },
+            "decrypted": {
+                "uploadPolicy": {
+                    "max": null,
+                    "types": [
+                        "image/*"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "stored_file_on_disk",
+            "php": "FileUpload::make('attachment')->disk('public')->downloadable()->openable()->getOpenableFileUrlUsing(fn (string $file): string => 'https://cdn.example.com/open/'.$file)->getDownloadableFileUrlUsing(fn (string $file): string => 'https://cdn.example.com/download/'.$file)",
+            "context": {
+                "operation": "create",
+                "setup": "Storage::disk('public')->put('docs/real.pdf', str_repeat('x', 2048));",
+                "state": {
+                    "attachment": "docs/real.pdf"
+                }
+            },
+            "note": "the file exists on the disk: size is read from it; custom open/download URLs differ from url so they are sent",
+            "json": {
+                "type": "FileUpload",
+                "key": "attachment",
+                "label": "Attachment",
+                "maxFiles": 1,
+                "downloadable": true,
+                "openable": true,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "files": [
+                    {
+                        "path": "docs/real.pdf",
+                        "name": "real.pdf",
+                        "size": 2048,
+                        "url": "http://localhost/storage/docs/real.pdf",
+                        "openUrl": "https://cdn.example.com/open/docs/real.pdf",
+                        "downloadUrl": "https://cdn.example.com/download/docs/real.pdf"
+                    }
+                ],
+                "name": "attachment",
+                "statePath": "attachment"
+            },
+            "payloadState": {
+                "attachment": [
+                    "docs/real.pdf"
+                ]
+            },
+            "validationRules": {
+                "attachment": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ],
+                "attachment.0": [
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "attachment": "docs/real.pdf"
+            }
+        },
+        {
+            "name": "temporary_upload_key",
+            "php": "FileUpload::make('attachment')",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "attachment": "tmp:01HZZZZZZZZZZZZZZZZZZZZZZZ.pdf"
+                }
+            },
+            "note": "a temporary-upload key (tmp: prefix) sent back by a live refresh before saving",
+            "json": {
+                "type": "FileUpload",
+                "key": "attachment",
+                "label": "Attachment",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "pasteable": true,
+                "files": [
+                    {
+                        "path": "tmp:01HZZZZZZZZZZZZZZZZZZZZZZZ.pdf",
+                        "name": "tmp:01HZZZZZZZZZZZZZZZZZZZZZZZ.pdf",
+                        "missing": true,
+                        "temporary": true
+                    }
+                ],
+                "name": "attachment",
+                "statePath": "attachment"
+            },
+            "payloadState": {
+                "attachment": [
+                    "tmp:01HZZZZZZZZZZZZZZZZZZZZZZZ.pdf"
+                ]
+            },
+            "validationRules": {
+                "attachment": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ],
+                "attachment.0": [
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "attachment": null
+            }
+        },
+        {
+            "name": "image_aspect_ratio",
+            "php": "FileUpload::make('photo')->image()->imageAspectRatio(['16:9', '4:3'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "photo",
+                "label": "Photo",
+                "image": true,
+                "acceptedFileTypes": [
+                    "image/*"
+                ],
+                "acceptedFileTypesLabel": "Images",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "imageAspectRatio": [
+                    "16:9",
+                    "4:3"
+                ],
+                "pasteable": true,
+                "uploadPolicy": "<encrypted>",
+                "files": [],
+                "name": "photo",
+                "statePath": "photo"
+            },
+            "validationRules": {
+                "photo": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "photo": null
+            },
+            "decrypted": {
+                "uploadPolicy": {
+                    "max": null,
+                    "types": [
+                        "image/*"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "automatic_resize",
+            "php": "FileUpload::make('photo')->image()->automaticallyResizeImagesToWidth(1024)->automaticallyResizeImagesToHeight(768)->automaticallyResizeImagesMode('contain')->automaticallyCropImagesToAspectRatio('4:3')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FileUpload",
+                "key": "photo",
+                "label": "Photo",
+                "image": true,
+                "acceptedFileTypes": [
+                    "image/*"
+                ],
+                "acceptedFileTypesLabel": "Images",
+                "maxFiles": 1,
+                "previewable": true,
+                "deletable": true,
+                "panelLayout": "compact",
+                "imageCropAspectRatio": "4:3",
+                "imageResizeMode": "contain",
+                "imageResizeTargetWidth": 1024,
+                "imageResizeTargetHeight": 768,
+                "pasteable": true,
+                "uploadPolicy": "<encrypted>",
+                "files": [],
+                "name": "photo",
+                "statePath": "photo"
+            },
+            "validationRules": {
+                "photo": [
+                    "nullable",
+                    "array",
+                    "max:1"
+                ]
+            },
+            "dehydratedState": {
+                "photo": null
+            },
+            "decrypted": {
+                "uploadPolicy": {
+                    "max": null,
+                    "types": [
+                        "image/*"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        }
+    ]
+}

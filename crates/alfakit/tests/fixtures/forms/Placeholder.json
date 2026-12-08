@@ -1,0 +1,85 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Placeholder",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Placeholder"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "content(Htmlable|Closure|string|null $content)",
+        "helperText(Closure|string|null $text)"
+    ],
+    "methodDetails": {
+        "content": {
+            "from": "Placeholder",
+            "affects": [
+                "content"
+            ]
+        },
+        "helperText": {
+            "from": "Placeholder",
+            "affects": [
+                "helperText"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Placeholder::make('created_at')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Placeholder",
+                "key": "created_at",
+                "label": "Created at"
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Placeholder::make('note')->label('Note')->content('Static text')->helperText('Helper')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Placeholder",
+                "key": "note",
+                "label": "Note",
+                "content": "Static text",
+                "helperText": "Helper"
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Placeholder::make('created')->content(fn (Post $record): string => 'Created by '.$record->author->name)",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Placeholder",
+                "key": "created",
+                "label": "Created",
+                "content": "Created by Ada Lovelace"
+            }
+        },
+        {
+            "name": "html_content",
+            "php": "Placeholder::make('x')->content(new HtmlString('<b>bold</b>'))",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Placeholder",
+                "key": "x",
+                "label": "X",
+                "content": "<b>bold</b>"
+            }
+        }
+    ]
+}

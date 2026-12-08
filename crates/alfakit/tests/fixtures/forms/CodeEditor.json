@@ -1,0 +1,150 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\CodeEditor",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "CodeEditor"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "language(Language|Closure|string|null $language)",
+        "lineNumbers(Closure|bool $condition = true)",
+        "maxHeight(Closure|int|null $pixels)",
+        "maxLength(Closure|int|null $length)",
+        "minHeight(Closure|int|null $pixels)",
+        "tabSize(Closure|int $size)",
+        "wrap(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "language": {
+            "from": "CodeEditor",
+            "affects": [
+                "language"
+            ]
+        },
+        "lineNumbers": {
+            "from": "CodeEditor",
+            "affects": [
+                "lineNumbers"
+            ]
+        },
+        "maxHeight": {
+            "from": "CodeEditor",
+            "affects": [
+                "maxHeight"
+            ]
+        },
+        "maxLength": {
+            "from": "CodeEditor",
+            "affects": [
+                "maxLength"
+            ]
+        },
+        "minHeight": {
+            "from": "CodeEditor",
+            "affects": [
+                "minHeight"
+            ]
+        },
+        "tabSize": {
+            "from": "CodeEditor",
+            "affects": [
+                "tabSize"
+            ]
+        },
+        "wrap": {
+            "from": "CodeEditor",
+            "affects": [
+                "wrap"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "CodeEditor::make('code')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CodeEditor",
+                "key": "code",
+                "label": "Code",
+                "lineNumbers": true,
+                "tabSize": 4,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "CodeEditor::make('code')->language(Language::JavaScript)->lineNumbers(false)->wrap()->tabSize(2)->minHeight(100)->maxHeight(400)->maxLength(5000)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CodeEditor",
+                "key": "code",
+                "label": "Code",
+                "language": "javascript",
+                "lineNumbers": false,
+                "wrap": true,
+                "tabSize": 2,
+                "minHeight": 100,
+                "maxHeight": 400,
+                "maxLength": 5000,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "string",
+                    "max:5000"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        },
+        {
+            "name": "language_string",
+            "php": "CodeEditor::make('code')->language('php')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "CodeEditor",
+                "key": "code",
+                "label": "Code",
+                "language": "php",
+                "lineNumbers": true,
+                "tabSize": 4,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        }
+    ]
+}

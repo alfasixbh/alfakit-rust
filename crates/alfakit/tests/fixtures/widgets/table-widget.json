@@ -1,0 +1,213 @@
+{
+    "class": "AlfaSix\\Alfakit\\Widgets\\TableWidget",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "protected ?Table $cachedTable = null  // property",
+        "protected ?string $heading = null  // property",
+        "protected array|string|int $columnSpan = 'full'  // property",
+        "protected function getSchemaProps(): array  // TableWidget",
+        "public function getTable(): Table  // TableWidget",
+        "public function getType(): string  // TableWidget",
+        "public function table(Table $table): Table  // TableWidget"
+    ],
+    "notes": [
+        "The `table` key is a full Table schema (see the tables fixtures); only the widget envelope is specific to TableWidget."
+    ],
+    "cases": [
+        {
+            "name": "table_widget",
+            "php": "namespace Fx\\Widgets;\n\nclass LatestOrders extends TableWidget\n{\n    protected ?string $heading = 'Latest orders';\n\n    public function table(\\AlfaSix\\Alfakit\\Tables\\Table $table): \\AlfaSix\\Alfakit\\Tables\\Table\n    {\n        return $table\n            ->query(Order::query())\n            ->columns([\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('number'),\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('total_cents')->money('USD', inMinorUnits: true),\n            ])\n            ->paginated(false);\n    }\n}\n\n// case\nLatestOrders::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "TableWidget",
+                "key": "fx-widgets-latest-orders",
+                "id": "fx-widgets-latest-orders",
+                "component": "widget:fx-widgets-latest-orders",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "table": {
+                    "type": "Table",
+                    "identifier": "fx-widgets-latest-orders",
+                    "heading": "Latest orders",
+                    "modelLabel": "order",
+                    "pluralModelLabel": "orders",
+                    "columns": [
+                        {
+                            "type": "TextColumn",
+                            "name": "number",
+                            "label": "Number"
+                        },
+                        {
+                            "type": "TextColumn",
+                            "name": "total_cents",
+                            "label": "Total cents"
+                        }
+                    ],
+                    "visibleColumns": [
+                        "number",
+                        "total_cents"
+                    ],
+                    "filtersLayout": "dropdown",
+                    "recordActionsPosition": "after-columns",
+                    "records": [
+                        {
+                            "key": 2,
+                            "selectable": true,
+                            "cells": {
+                                "number": {
+                                    "state": "ORD-0002"
+                                },
+                                "total_cents": []
+                            }
+                        },
+                        {
+                            "key": 1,
+                            "selectable": true,
+                            "cells": {
+                                "number": {
+                                    "state": "ORD-0001"
+                                },
+                                "total_cents": {
+                                    "state": "$1,234.56"
+                                }
+                            }
+                        }
+                    ],
+                    "searchPlaceholder": "Search",
+                    "searchDebounce": 500,
+                    "emptyState": {
+                        "heading": "No orders",
+                        "description": null,
+                        "icon": "inbox",
+                        "actions": null
+                    },
+                    "virtualize": {
+                        "threshold": 50
+                    }
+                }
+            }
+        },
+        {
+            "name": "lazy_placeholder",
+            "php": "namespace Fx\\Widgets;\n\nclass LatestOrders extends TableWidget\n{\n    protected ?string $heading = 'Latest orders';\n\n    public function table(\\AlfaSix\\Alfakit\\Tables\\Table $table): \\AlfaSix\\Alfakit\\Tables\\Table\n    {\n        return $table\n            ->query(Order::query())\n            ->columns([\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('number'),\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('total_cents')->money('USD', inMinorUnits: true),\n            ])\n            ->paginated(false);\n    }\n}\n\n// case\nLatestOrders::make()->toLazySchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "TableWidget",
+                "key": "fx-widgets-latest-orders",
+                "id": "fx-widgets-latest-orders",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "lazy": true
+            }
+        },
+        {
+            "name": "live_moves_to_table",
+            "php": "namespace Fx\\Widgets;\n\nclass LatestOrders extends TableWidget\n{\n    protected ?string $heading = 'Latest orders';\n\n    public function table(\\AlfaSix\\Alfakit\\Tables\\Table $table): \\AlfaSix\\Alfakit\\Tables\\Table\n    {\n        return $table\n            ->query(Order::query())\n            ->columns([\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('number'),\n                \\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('total_cents')->money('USD', inMinorUnits: true),\n            ])\n            ->paginated(false);\n    }\n}\n\n// case\nLatestOrders::make()->live(debounce: 100)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "TableWidget",
+                "key": "fx-widgets-latest-orders",
+                "id": "fx-widgets-latest-orders",
+                "component": "widget:fx-widgets-latest-orders",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "table": {
+                    "type": "Table",
+                    "identifier": "fx-widgets-latest-orders",
+                    "heading": "Latest orders",
+                    "modelLabel": "order",
+                    "pluralModelLabel": "orders",
+                    "columns": [
+                        {
+                            "type": "TextColumn",
+                            "name": "number",
+                            "label": "Number"
+                        },
+                        {
+                            "type": "TextColumn",
+                            "name": "total_cents",
+                            "label": "Total cents"
+                        }
+                    ],
+                    "visibleColumns": [
+                        "number",
+                        "total_cents"
+                    ],
+                    "filtersLayout": "dropdown",
+                    "recordActionsPosition": "after-columns",
+                    "records": [
+                        {
+                            "key": 2,
+                            "selectable": true,
+                            "cells": {
+                                "number": {
+                                    "state": "ORD-0002"
+                                },
+                                "total_cents": []
+                            }
+                        },
+                        {
+                            "key": 1,
+                            "selectable": true,
+                            "cells": {
+                                "number": {
+                                    "state": "ORD-0001"
+                                },
+                                "total_cents": {
+                                    "state": "$1,234.56"
+                                }
+                            }
+                        }
+                    ],
+                    "searchPlaceholder": "Search",
+                    "searchDebounce": 500,
+                    "live": {
+                        "channels": [],
+                        "debounce": 100,
+                        "newRecordsIndicator": true
+                    },
+                    "emptyState": {
+                        "heading": "No orders",
+                        "description": null,
+                        "icon": "inbox",
+                        "actions": null
+                    },
+                    "virtualize": {
+                        "threshold": 50
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

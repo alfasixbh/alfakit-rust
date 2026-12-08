@@ -1,0 +1,677 @@
+{
+    "class": "AlfaSix\\Alfakit\\Widgets\\Widget",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "protected ?Model $record = null  // property",
+        "protected ?Page $page = null  // property",
+        "protected ?array $allowedColumnSpans = null  // property",
+        "protected Closure|array|null $liveModels = null  // property",
+        "protected Closure|bool $hasLiveUpdates = false  // property",
+        "protected Closure|int $liveDebounce = 500  // property",
+        "protected Closure|string|null $liveFallbackPollingInterval = '30s'  // property",
+        "protected array $makeProperties = []  // property",
+        "protected array|string|int $columnSpan = 1  // property",
+        "protected function configureLiveUpdates(Closure|bool $condition, Closure|int $debounce, Closure|string|null $fallbackPollingInterval, Closure|array|null $models = null): void  // Widget via HasLiveUpdates",
+        "protected function evaluateUserAuthorization(mixed $value): bool  // Widget via EvaluatesClosures",
+        "protected function fillMakeProperties(array $properties): static  // Widget",
+        "protected function getDefaultLiveModels(): array  // Widget",
+        "protected function getEvaluationIdentifier(): string  // Widget",
+        "protected function getSchemaProps(): array  // Widget",
+        "protected function getViewData(): array  // Widget",
+        "protected function resolveClosureDependencyForEvaluation(ReflectionParameter $parameter, array $namedInjections, array $typedInjections): mixed  // Widget via EvaluatesClosures",
+        "protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): array  // Widget",
+        "protected function resolveDefaultClosureDependencyForEvaluationByType(string $parameterType): array  // Widget via EvaluatesClosures",
+        "protected function setUp(): void  // Widget via Configurable",
+        "protected static ?array $columnSpanOptions = null  // property",
+        "protected static ?int $sort = null  // property",
+        "protected static ?string $component = null  // property",
+        "protected static ?string $libraryDescription = null  // property",
+        "protected static ?string $libraryLabel = null  // property",
+        "protected static array $configurations = []  // property",
+        "protected static bool $isDiscovered = true  // property",
+        "protected static bool $isLazy = true  // property",
+        "protected static function fingerprint(mixed $value): mixed  // Widget",
+        "public function allowedColumnSpans(?array $spans): static  // Widget",
+        "public function columnSpan(array|string|int $span): static  // Widget",
+        "public function configure(): static  // Widget via Configurable",
+        "public function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Widget via EvaluatesClosures",
+        "public function getAllowedColumnSpans(): ?array  // Widget",
+        "public function getColumnSpan(): array  // Widget",
+        "public function getId(): string  // Widget",
+        "public function getLibraryDescription(): ?string  // Widget",
+        "public function getLibraryLabel(): string  // Widget",
+        "public function getLiveModels(): array  // Widget via HasLiveUpdates",
+        "public function getLiveUpdatesSchema(): ?array  // Widget via HasLiveUpdates",
+        "public function getMakeProperties(): array  // Widget",
+        "public function getPage(): ?Page  // Widget",
+        "public function getRecord(): ?Model  // Widget",
+        "public function getSort(): int  // Widget",
+        "public function getType(): string  // Widget",
+        "public function hasLiveUpdates(): bool  // Widget via HasLiveUpdates",
+        "public function live(Closure|array|string|null $models = null, Closure|bool $condition = true, Closure|int $debounce = 1000, Closure|string|null $fallbackPollingInterval = null): static  // Widget",
+        "public function page(?Page $page): static  // Widget",
+        "public function record(?Model $record): static  // Widget",
+        "public function toLazySchema(): array  // Widget",
+        "public function toSchema(): array  // Widget",
+        "public static function canView(): bool  // Widget",
+        "public static function clearConfigurations(): void  // Widget via Configurable",
+        "public static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Widget via Configurable",
+        "public static function idFromClass(string $class): string  // Widget",
+        "public static function isDiscovered(): bool  // Widget",
+        "public static function isLazy(): bool  // Widget",
+        "public static function make(array $properties = []): static  // Widget"
+    ],
+    "cases": [
+        {
+            "name": "id_from_class",
+            "php": "[Widget::idFromClass('Fx\\\\Widgets\\\\OrdersOverview'), Widget::idFromClass('App\\\\Filament\\\\Widgets\\\\StatsOverview'), Widget::idFromClass('ABCWidget')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                "fx-widgets-orders-overview",
+                "app-filament-widgets-stats-overview",
+                "a-b-c-widget"
+            ]
+        },
+        {
+            "name": "plain_subclass_type_is_class_basename",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": 1
+                }
+            }
+        },
+        {
+            "name": "custom_component_view",
+            "php": "namespace Fx\\Widgets;\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\n// case\nSalesMap::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "View",
+                "key": "fx-widgets-sales-map",
+                "id": "fx-widgets-sales-map",
+                "component": "SalesMap",
+                "props": {
+                    "regions": {
+                        "north": 3,
+                        "south": 1
+                    },
+                    "record": null
+                },
+                "columnSpan": {
+                    "default": 2
+                }
+            }
+        },
+        {
+            "name": "custom_component_with_record",
+            "php": "namespace Fx\\Widgets;\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\n// case\nSalesMap::make()->record(Order::query()->find(1))->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "View",
+                "key": "fx-widgets-sales-map",
+                "id": "fx-widgets-sales-map",
+                "component": "SalesMap",
+                "props": {
+                    "regions": {
+                        "north": 3,
+                        "south": 1
+                    },
+                    "record": 1
+                },
+                "columnSpan": {
+                    "default": 2
+                }
+            }
+        },
+        {
+            "name": "lazy_placeholder",
+            "php": "namespace Fx\\Widgets;\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\n// case\nSalesMap::make()->toLazySchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "View",
+                "key": "fx-widgets-sales-map",
+                "id": "fx-widgets-sales-map",
+                "component": "SalesMap",
+                "columnSpan": {
+                    "default": 2
+                },
+                "lazy": true
+            }
+        },
+        {
+            "name": "lazy_placeholder_plain",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::make()->toLazySchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": 1
+                },
+                "lazy": true
+            }
+        },
+        {
+            "name": "is_lazy_and_sort_defaults",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\nclass SalesMap extends Widget\n{\n    protected static ?string $component = 'SalesMap';\n\n    protected static ?int $sort = 3;\n\n    protected int|string|array $columnSpan = 2;\n\n    protected function getViewData(): array\n    {\n        return ['regions' => ['north' => 3, 'south' => 1], 'record' => $this->record?->getKey()];\n    }\n}\n\nclass EagerMap extends Widget\n{\n    protected static ?string $component = 'EagerMap';\n\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 1;\n}\n\n// case\n[PlainWidget::isLazy(), PlainWidget::make()->getSort(), SalesMap::make()->getSort(), EagerMap::isLazy(), PlainWidget::isDiscovered(), PlainWidget::canView()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                true,
+                -1,
+                3,
+                false,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "column_span_int",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::make()->columnSpan(2)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": 2
+                }
+            }
+        },
+        {
+            "name": "column_span_full",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::make()->columnSpan('full')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": "full"
+                }
+            }
+        },
+        {
+            "name": "column_span_array",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::make()->columnSpan(['default' => 'full', 'md' => 1, 'xl' => null])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": "full",
+                    "md": 1,
+                    "xl": null
+                }
+            }
+        },
+        {
+            "name": "make_properties_id_suffix",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\n[OrdersOverview::make()->getId(), OrdersOverview::make(['status' => 'paid'])->getId(), OrdersOverview::make(['status' => 'open'])->getId(), OrdersOverview::make(['status' => 'paid'])->getMakeProperties()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                "fx-widgets-orders-overview",
+                "fx-widgets-orders-overview--a7c7f2b0",
+                "fx-widgets-orders-overview--59411af9",
+                {
+                    "status": "paid"
+                }
+            ]
+        },
+        {
+            "name": "make_properties_fingerprints",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\n[\n                'slash_unicode' => OrdersOverview::make(['status' => 'a/b Zo\u00eb \u20ac'])->getId(),\n                'int' => OrdersOverview::make(['extra' => 5])->getId(),\n                'float' => OrdersOverview::make(['extra' => 1.5])->getId(),\n                'bool_null' => OrdersOverview::make(['extra' => [true, null]])->getId(),\n                'nested' => OrdersOverview::make(['extra' => ['a' => ['b' => [1, 2]], 'c' => 'x']])->getId(),\n                'model' => OrdersOverview::make(['extra' => Order::query()->find(1)])->getId(),\n                'enum' => OrdersOverview::make(['extra' => Status::Draft])->getId(),\n                'pure_enum' => OrdersOverview::make(['extra' => Size::Small])->getId(),\n                'closure' => OrdersOverview::make(['extra' => fn () => 1])->getId(),\n                'object' => OrdersOverview::make(['extra' => new \\stdClass])->getId(),\n                'two_props_order' => OrdersOverview::make(['status' => 'a', 'extra' => 'b'])->getId(),\n                'two_props_reversed' => OrdersOverview::make(['extra' => 'b', 'status' => 'a'])->getId(),\n            ]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "slash_unicode": "fx-widgets-orders-overview--6282ed70",
+                "int": "fx-widgets-orders-overview--3dce07d1",
+                "float": "fx-widgets-orders-overview--e5aa0250",
+                "bool_null": "fx-widgets-orders-overview--5b4d80da",
+                "nested": "fx-widgets-orders-overview--ca955aaa",
+                "model": "fx-widgets-orders-overview--49d496e6",
+                "enum": "fx-widgets-orders-overview--7d85d7d4",
+                "pure_enum": "fx-widgets-orders-overview--a27aa0c6",
+                "closure": "fx-widgets-orders-overview--a77fa60e",
+                "object": "fx-widgets-orders-overview--296fc859",
+                "two_props_order": "fx-widgets-orders-overview--1cf5c663",
+                "two_props_reversed": "fx-widgets-orders-overview--54c0c91d"
+            }
+        },
+        {
+            "name": "make_properties_json_preimage",
+            "php": "['status' => 'a/b Zo\u00eb \u20ac'] + ['json' => json_encode(['status' => 'a/b Zo\u00eb \u20ac']), 'md5' => md5(json_encode(['status' => 'a/b Zo\u00eb \u20ac']))]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "status": "a/b Zo\u00eb \u20ac",
+                "json": "{\"status\":\"a\\/b Zo\\u00eb \\u20ac\"}",
+                "md5": "6282ed70a429ddcadbaf5776eceb037b"
+            }
+        },
+        {
+            "name": "make_properties_schema",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make(['status' => 'paid'])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview--a7c7f2b0",
+                "id": "fx-widgets-orders-overview--a7c7f2b0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "paid"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "make_unknown_property_throws",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make(['nope' => 1])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin",
+                "throws": true
+            },
+            "json": {
+                "exception": "InvalidArgumentException",
+                "message": "Widget [Fx\\Widgets\\OrdersOverview] has no property [nope]; declare it as a public property to pass it to make()."
+            }
+        },
+        {
+            "name": "make_protected_property_throws",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make(['heading' => 'x'])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin",
+                "throws": true
+            },
+            "json": {
+                "exception": "InvalidArgumentException",
+                "message": "Property [heading] of widget [Fx\\Widgets\\OrdersOverview] must be public, non-static and writable to be passed to make()."
+            }
+        },
+        {
+            "name": "live_without_realtime",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make()->live()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview",
+                "id": "fx-widgets-orders-overview",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "live": {
+                    "channels": [],
+                    "debounce": 1000
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "all"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live_options",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make()->live(Order::class, debounce: 250, fallbackPollingInterval: '15s')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview",
+                "id": "fx-widgets-orders-overview",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "live": {
+                    "channels": [],
+                    "debounce": 250,
+                    "fallbackPollingInterval": "15s"
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "all"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live_negative_debounce_and_no_fallback",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make()->live(debounce: -5, fallbackPollingInterval: '')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview",
+                "id": "fx-widgets-orders-overview",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "live": {
+                    "channels": [],
+                    "debounce": 0
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "all"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live_condition_false",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make()->live(condition: false)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview",
+                "id": "fx-widgets-orders-overview",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "all"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live_property_declared",
+            "php": "namespace Fx\\Widgets;\n\nclass LiveOrdersStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected bool|\\Closure $hasLiveUpdates = true;\n\n    protected array|\\Closure|null $liveModels = [Order::class];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nLiveOrdersStats::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-live-orders-stats",
+                "id": "fx-widgets-live-orders-stats",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "live": {
+                    "channels": [],
+                    "debounce": 500,
+                    "fallbackPollingInterval": "30s"
+                },
+                "stats": [
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live_models_resolved",
+            "php": "namespace Fx\\Widgets;\n\nclass LiveOrdersStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected bool|\\Closure $hasLiveUpdates = true;\n\n    protected array|\\Closure|null $liveModels = [Order::class];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Orders', Order::query()->count())];\n    }\n}\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\n[LiveOrdersStats::make()->getLiveModels(), OrdersOverview::make()->live(['Fx\\\\Order', 'NotAClass', '\\\\Fx\\\\User'])->getLiveModels(), OrdersOverview::make()->record(Order::query()->find(1))->getLiveModels(), OrdersOverview::make()->getLiveModels()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                [
+                    "Fx\\Order"
+                ],
+                [
+                    "Fx\\Order",
+                    "Fx\\User"
+                ],
+                [
+                    "Fx\\Order"
+                ],
+                []
+            ]
+        },
+        {
+            "name": "allowed_column_spans",
+            "php": "namespace Fx\\Widgets;\n\nclass LibraryStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?string $libraryLabel = 'Library stats';\n\n    protected static ?string $libraryDescription = 'Offered in the widget library';\n\n    protected static ?array $columnSpanOptions = [1, 'full'];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Library', 3)];\n    }\n}\n\nclass PlainWidget extends Widget {}\n\n// case\n[LibraryStats::make()->getAllowedColumnSpans(), PlainWidget::make()->getAllowedColumnSpans(), PlainWidget::make()->allowedColumnSpans([1, 2, 'full'])->getAllowedColumnSpans()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                [
+                    1,
+                    "full"
+                ],
+                null,
+                [
+                    1,
+                    2,
+                    "full"
+                ]
+            ]
+        },
+        {
+            "name": "library_label_and_description",
+            "php": "namespace Fx\\Widgets;\n\nclass LibraryStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?string $libraryLabel = 'Library stats';\n\n    protected static ?string $libraryDescription = 'Offered in the widget library';\n\n    protected static ?array $columnSpanOptions = [1, 'full'];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Library', 3)];\n    }\n}\n\nclass HeadingOnlyStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = '<b>Bold</b> &amp; heading';\n\n    protected ?string $description = 'Described';\n\n    protected int|string|array $columnSpan = 1;\n\n    protected function getStats(): array\n    {\n        return [Stat::make('H', 1)];\n    }\n}\n\nclass PlainWidget extends Widget {}\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\n// case\n[LibraryStats::make()->getLibraryLabel(), LibraryStats::make()->getLibraryDescription(), HeadingOnlyStats::make()->getLibraryLabel(), HeadingOnlyStats::make()->getLibraryDescription(), PlainWidget::make()->getLibraryLabel(), PlainWidget::make()->getLibraryDescription(), KpiStats::make()->getLibraryLabel()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                "Library stats",
+                "Offered in the widget library",
+                "<b>Bold</b> &amp; heading",
+                "Described",
+                "Plain Widget",
+                null,
+                "Key figures"
+            ]
+        },
+        {
+            "name": "configure_using",
+            "php": "namespace Fx\\Widgets;\n\nclass PlainWidget extends Widget {}\n\n// case\nPlainWidget::configureUsing(fn (PlainWidget $w) => $w->columnSpan(3), during: fn () => PlainWidget::make()->toSchema())",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "PlainWidget",
+                "key": "fx-widgets-plain-widget",
+                "id": "fx-widgets-plain-widget",
+                "columnSpan": {
+                    "default": 3
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

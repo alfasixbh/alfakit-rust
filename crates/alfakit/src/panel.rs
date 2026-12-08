@@ -1,0 +1,165 @@
+//! A panel: its path, brand and resources. An application may have several (`/admin`,
+//! `/team`); each registers its own routes with [`Panel::routes`].
+
+use std::marker::PhantomData;
+use std::sync::Arc;
+
+use laravel::auth::Authenticatable;
+use serde_json::{Value, json};
+
+use crate::resource::Resource;
+use crate::scope::PanelUser;
+
+/// What a panel shows of a user: implement it for the application's user model.
+pub trait HasPanelUser: Authenticatable {
+    fn panel_user(&self) -> PanelUser;
+}
+
+pub struct Panel<U> {
+    pub(crate) id: String,
+    pub(crate) path: String,
+    pub(crate) brand: String,
+    pub(crate) resources: Vec<Arc<dyn Resource>>,
+    pub(crate) root_view: String,
+    pub(crate) login_url: Option<String>,
+    user: PhantomData<fn() -> U>,
+}
+
+impl<U: HasPanelUser> Panel<U> {
+    pub fn new(id: impl Into<String>) -> Self {
+        let id = id.into();
+
+        Self {
+            path: id.clone(),
+            id,
+            brand: "AlfaKit".into(),
+            resources: Vec::new(),
+            root_view: "app".into(),
+            login_url: None,
+            user: PhantomData,
+        }
+    }
+
+    #[must_use]
+    pub fn path(mut self, path: impl Into<String>) -> Self {
+        self.path = path.into().trim_matches('/').to_owned();
+        self
+    }
+
+    #[must_use]
+    pub fn brand(mut self, brand: impl Into<String>) -> Self {
+        self.brand = brand.into();
+        self
+    }
+
+    #[must_use]
+    pub fn resource(mut self, resource: impl Resource) -> Self {
+        self.resources.push(Arc::new(resource));
+        self
+    }
+
+    /// The view the panel's pages render in on a first visit (default `app`): it must load the
+    /// frontend entry that calls `createAlfakit()`.
+    #[must_use]
+    pub fn root_view(mut self, view: impl Into<String>) -> Self {
+        self.root_view = view.into();
+        self
+    }
+
+    /// Where guests sign in (the application's login page).
+    #[must_use]
+    pub fn login_url(mut self, url: impl Into<String>) -> Self {
+        self.login_url = Some(url.into());
+        self
+    }
+
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn find(&self, slug: &str) -> Option<&Arc<dyn Resource>> {
+        self.resources.iter().find(|resource| resource.slug() == slug)
+    }
+
+    /// `/admin/…`
+    pub fn url(&self, path: &str) -> String {
+        let path = path.trim_start_matches('/');
+
+        if path.is_empty() { format!("/{}", self.path) } else { format!("/{}/{path}", self.path) }
+    }
+
+    /// The `alfakit` prop: the panel as the renderers read it (`PanelSchema`).
+    pub(crate) fn shared(&self, current_url: &str, user: &PanelUser) -> Value {
+        let current_path = current_url.split('?').next().unwrap_or(current_url);
+        let mut groups: Vec<(Option<String>, Vec<Value>)> = Vec::new();
+        let mut resources: Vec<&Arc<dyn Resource>> = self.resources.iter().collect();
+
+        resources.sort_by_key(|resource| resource.navigation_sort());
+
+        for resource in resources {
+            let url = self.url(resource.slug());
+            let active = current_path == url || current_path.starts_with(&format!("{url}/"));
+            let item = json!({
+                "label": crate::support::headline(resource.plural_model_label()),
+                "icon": resource.navigation_icon(),
+                "url": url,
+                "active": active,
+            });
+            let group = resource.navigation_group().map(str::to_owned);
+
+            match groups.iter_mut().find(|(name, _)| *name == group) {
+                Some((_, items)) => items.push(item),
+                None => groups.push((group, vec![item])),
+            }
+        }
+
+        let navigation: Vec<Value> = groups
+            .into_iter()
+            .map(|(label, items)| {
+                let mut group = json!({ "collapsible": true, "items": items });
+
+                if let Some(label) = label {
+                    group["label"] = json!(label);
+                }
+
+                group
+            })
+            .collect();
+
+        json!({
+            "id": self.id,
+            "schemaContract": "1.0",
+            "path": self.path,
+            "url": current_url,
+            "brandName": self.brand,
+            "theme": {
+                "name": "alfakit", "attribute": "alfakit", "sidebar": "inset", "density": "comfortable", "radius": "0.625rem",
+                "design": { "layout": "sidebar", "nav": "soft", "header": "plain", "surfaces": "bordered", "inputs": "outline", "buttons": "rounded", "tables": "lined", "mobile": "drawer" }
+            },
+            "darkMode": { "enabled": true, "forced": false },
+            "sidebarCollapsibleOnDesktop": true,
+            "breadcrumbs": true,
+            "navigation": navigation,
+            "user": { "id": user.key, "name": user.name, "email": user.email, "avatar": user.avatar },
+            "userMenu": { "items": [], "logoutUrl": self.url("logout") },
+            "endpoints": {
+                "action": self.url("_alfakit/actions"),
+                "modal": self.url("_alfakit/actions/modal"),
+                "logout": self.url("logout"),
+                // Not served yet: @alfakit/react before 0.2.13 re-renders forever without them.
+                "notifications": self.url("_alfakit/notifications"),
+                "notificationsReadAll": self.url("_alfakit/notifications/read-all"),
+                "notificationsDestroyAll": self.url("_alfakit/notifications/destroy-all"),
+            },
+            "auth": { "login": self.login_url.clone().unwrap_or_else(|| self.url("login")), "register": null, "passwordReset": null },
+            "flashKey": "alfakitNotifications",
+            "localization": {
+                "code": "en", "tag": "en", "label": "English", "direction": "ltr", "fallbackLocale": "en",
+                "firstDayOfWeek": 0, "currency": "USD", "timezone": "UTC", "switcher": false,
+                "switcherPosition": "user-menu", "locales": []
+            },
+            "csrf": "",
+            "translations": {},
+        })
+    }
+}

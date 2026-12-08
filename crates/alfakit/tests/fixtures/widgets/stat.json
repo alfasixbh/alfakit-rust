@@ -1,0 +1,567 @@
+{
+    "class": "AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "protected BackedEnum|Htmlable|Closure|string|null $descriptionIcon = null  // property",
+        "protected BackedEnum|Htmlable|Closure|string|null $icon = null  // property",
+        "protected Closure|array|null $chart = null  // property",
+        "protected Closure|bool $shouldOpenUrlInNewTab = false  // property",
+        "protected Closure|string|null $chartColor = null  // property",
+        "protected Closure|string|null $color = null  // property",
+        "protected Closure|string|null $description = null  // property",
+        "protected Closure|string|null $descriptionColor = null  // property",
+        "protected Closure|string|null $placeholder = null  // property",
+        "protected Closure|string|null $url = null  // property",
+        "protected Htmlable|Closure|string $label  // property",
+        "protected IconPosition|Closure|string|null $descriptionIconPosition = null  // property",
+        "protected array $extraAttributes = []  // property",
+        "protected function evaluateUserAuthorization(mixed $value): bool  // Stat via EvaluatesClosures",
+        "protected function getEvaluationIdentifier(): string  // Stat via EvaluatesClosures",
+        "protected function resolveClosureDependencyForEvaluation(ReflectionParameter $parameter, array $namedInjections, array $typedInjections): mixed  // Stat via EvaluatesClosures",
+        "protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): array  // Stat via EvaluatesClosures",
+        "protected function resolveDefaultClosureDependencyForEvaluationByType(string $parameterType): array  // Stat via EvaluatesClosures",
+        "protected function setUp(): void  // Stat via Configurable",
+        "protected mixed $value  // property",
+        "protected static array $configurations = []  // property",
+        "public function chart(Closure|array|null $data): static  // Stat",
+        "public function chartColor(Closure|string|null $color): static  // Stat",
+        "public function color(Closure|string|null $color): static  // Stat",
+        "public function configure(): static  // Stat via Configurable",
+        "public function description(Closure|string|null $description): static  // Stat",
+        "public function descriptionColor(Closure|string|null $color): static  // Stat",
+        "public function descriptionIcon(BackedEnum|Htmlable|Closure|string|null $icon, IconPosition|Closure|string|null $position = null): static  // Stat",
+        "public function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Stat via EvaluatesClosures",
+        "public function extraAttributes(array $attributes): static  // Stat",
+        "public function getDescriptionIconPosition(): IconPosition  // Stat",
+        "public function getPlaceholder(): ?string  // Stat",
+        "public function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Stat",
+        "public function placeholder(Closure|string|null $placeholder): static  // Stat",
+        "public function toSchema(): array  // Stat",
+        "public function url(Closure|string|null $url, Closure|bool $shouldOpenInNewTab = false): static  // Stat",
+        "public static function clearConfigurations(): void  // Stat via Configurable",
+        "public static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Stat via Configurable",
+        "public static function make(Htmlable|Closure|string $label, mixed $value): static  // Stat"
+    ],
+    "cases": [
+        {
+            "name": "minimal_int",
+            "php": "Stat::make('Orders', 120)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Orders",
+                "value": 120
+            }
+        },
+        {
+            "name": "float_value",
+            "php": "Stat::make('Ratio', 0.25)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Ratio",
+                "value": 0.25
+            }
+        },
+        {
+            "name": "bool_value",
+            "php": "Stat::make('Paid', true)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Paid",
+                "value": true
+            }
+        },
+        {
+            "name": "null_value_kept",
+            "php": "Stat::make('Refunds', null)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Refunds",
+                "value": null
+            }
+        },
+        {
+            "name": "null_value_placeholder",
+            "php": "Stat::make('Refunds', null)->placeholder('\u2014')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Refunds",
+                "value": null,
+                "placeholder": "\u2014"
+            }
+        },
+        {
+            "name": "empty_string_placeholder",
+            "php": "Stat::make('Refunds', '')->placeholder('n/a')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Refunds",
+                "value": "",
+                "placeholder": "n/a"
+            }
+        },
+        {
+            "name": "placeholder_ignored_when_value",
+            "php": "Stat::make('Refunds', 0)->placeholder('n/a')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Refunds",
+                "value": 0
+            }
+        },
+        {
+            "name": "htmlable_value_stringified",
+            "php": "Stat::make('Revenue', new HtmlString('<b>$1</b>'))->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Revenue",
+                "value": "<b>$1</b>"
+            }
+        },
+        {
+            "name": "stringable_value",
+            "php": "Stat::make('Revenue', str('x')->upper())->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Revenue",
+                "value": "X"
+            }
+        },
+        {
+            "name": "htmlable_label",
+            "php": "Stat::make(new HtmlString('<i>Rev</i>'), 1)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "<i>Rev</i>",
+                "value": 1
+            }
+        },
+        {
+            "name": "closure_label_value",
+            "php": "Stat::make(fn () => 'Label', fn () => 42)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Label",
+                "value": 42
+            }
+        },
+        {
+            "name": "description_icon_color",
+            "php": "Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->descriptionColor('success')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Revenue",
+                "value": "$12,340",
+                "description": "+12%",
+                "descriptionIcon": "trending-up",
+                "descriptionColor": "success"
+            }
+        },
+        {
+            "name": "description_icon_after_string",
+            "php": "Stat::make('A', 1)->description('x')->descriptionIcon('arrow-down', 'after')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "description": "x",
+                "descriptionIcon": "arrow-down",
+                "descriptionIconPosition": "after"
+            }
+        },
+        {
+            "name": "description_icon_after_enum",
+            "php": "Stat::make('A', 1)->descriptionIcon('arrow-down', IconPosition::After)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "descriptionIcon": "arrow-down",
+                "descriptionIconPosition": "after"
+            }
+        },
+        {
+            "name": "description_icon_before_not_sent",
+            "php": "Stat::make('A', 1)->descriptionIcon('arrow-up', IconPosition::Before)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "descriptionIcon": "arrow-up"
+            }
+        },
+        {
+            "name": "description_icon_bad_position",
+            "php": "Stat::make('A', 1)->descriptionIcon('arrow-up', 'sideways')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "descriptionIcon": "arrow-up"
+            }
+        },
+        {
+            "name": "icon_alias_resolved",
+            "php": "return (function () { \\AlfaSix\\Alfakit\\Support\\Icons::register(['app::money' => 'banknote']); return Stat::make('A', 1)->icon('app::money')->descriptionIcon('app::money')->toSchema(); })();",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "descriptionIcon": "banknote",
+                "icon": "banknote"
+            }
+        },
+        {
+            "name": "color_also_chart_color",
+            "php": "Stat::make('A', 1)->color('success')->chart([1, 2, 3])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "color": "success",
+                "chart": [
+                    1,
+                    2,
+                    3
+                ],
+                "chartColor": "success"
+            }
+        },
+        {
+            "name": "chart_color_override",
+            "php": "Stat::make('A', 1)->color('success')->chart([1, 2])->chartColor('danger')->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "color": "success",
+                "chart": [
+                    1,
+                    2
+                ],
+                "chartColor": "danger"
+            }
+        },
+        {
+            "name": "chart_keyed_becomes_list",
+            "php": "Stat::make('A', 1)->chart(['Jan' => 3, 'Feb' => 5, 'Mar' => 1.5])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "chart": [
+                    3,
+                    5,
+                    1.5
+                ]
+            }
+        },
+        {
+            "name": "chart_gaps_reindexed",
+            "php": "Stat::make('A', 1)->chart([0 => 1, 2 => 3, 5 => 4])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "chart": [
+                    1,
+                    3,
+                    4
+                ]
+            }
+        },
+        {
+            "name": "chart_closure",
+            "php": "Stat::make('A', 1)->chart(fn () => [4, 2])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "chart": [
+                    4,
+                    2
+                ]
+            }
+        },
+        {
+            "name": "chart_empty_array",
+            "php": "Stat::make('A', 1)->chart([])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "chart": []
+            }
+        },
+        {
+            "name": "url_new_tab",
+            "php": "Stat::make('A', 1)->url('https://example.com', true)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "url": "https://example.com",
+                "openUrlInNewTab": true
+            }
+        },
+        {
+            "name": "url_unsafe_dropped",
+            "php": "Stat::make('A', 1)->url('javascript:alert(1)', true)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "openUrlInNewTab": true
+            }
+        },
+        {
+            "name": "extra_attributes",
+            "php": "Stat::make('A', 1)->extraAttributes(['class' => 'ring-1', 'data-x' => 'y'])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": 1,
+                "extraAttributes": {
+                    "class": "ring-1",
+                    "data-x": "y"
+                }
+            }
+        },
+        {
+            "name": "everything",
+            "php": "Stat::make('Revenue', 1234)->placeholder('\u2014')->description('Up')->descriptionIcon('trending-up', 'after')->descriptionColor('success')->color('primary')->icon('dollar-sign')->chart([1, 2])->chartColor('info')->url('/r')->extraAttributes(['id' => 'rev'])->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "Revenue",
+                "value": 1234,
+                "description": "Up",
+                "descriptionIcon": "trending-up",
+                "descriptionIconPosition": "after",
+                "descriptionColor": "success",
+                "color": "primary",
+                "icon": "dollar-sign",
+                "chart": [
+                    1,
+                    2
+                ],
+                "chartColor": "info",
+                "url": "/r",
+                "extraAttributes": {
+                    "id": "rev"
+                }
+            }
+        },
+        {
+            "name": "configure_using_placeholder",
+            "php": "Stat::configureUsing(fn (Stat $s) => $s->placeholder('\u2014'), during: fn () => Stat::make('A', null)->toSchema())",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "label": "A",
+                "value": null,
+                "placeholder": "\u2014"
+            }
+        }
+    ],
+    "normalised": []
+}

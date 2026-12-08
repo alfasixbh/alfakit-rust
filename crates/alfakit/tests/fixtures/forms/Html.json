@@ -1,0 +1,100 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Html",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Html"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "sanitize(Closure|bool|null $condition = true)"
+    ],
+    "methodDetails": {
+        "sanitize": {
+            "from": "Html",
+            "affects": [
+                "content"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Html::make('<p>Hello <strong>world</strong></p>')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Html",
+                "key": "html-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "content": "<p>Hello <strong>world</strong></p>"
+            }
+        },
+        {
+            "name": "sanitized_by_default",
+            "php": "Html::make('<p onclick=\"x()\">Hi</p><script>alert(1)</script>')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Html",
+                "key": "html-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "content": "<p>Hi</p>"
+            }
+        },
+        {
+            "name": "htmlable_not_sanitized",
+            "php": "Html::make(new HtmlString('<p onclick=\"x()\">Trusted</p>'))",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Html",
+                "key": "html-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "content": "<p onclick=\"x()\">Trusted</p>"
+            }
+        },
+        {
+            "name": "sanitize_false",
+            "php": "Html::make('<p onclick=\"x()\">Raw</p>')->sanitize(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Html",
+                "key": "html-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "content": "<p onclick=\"x()\">Raw</p>"
+            }
+        },
+        {
+            "name": "htmlable_sanitize_true",
+            "php": "Html::make(new HtmlString('<p onclick=\"x()\">Forced</p>'))->sanitize()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Html",
+                "key": "html-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "content": "<p>Forced</p>"
+            }
+        }
+    ]
+}

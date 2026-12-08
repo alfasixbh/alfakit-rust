@@ -1,0 +1,40 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\EmbeddedSchema",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "EmbeddedSchema"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [],
+    "methodDetails": [],
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "EmbeddedSchema::make()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmbeddedSchema",
+                "key": "embedded-schema-0",
+                "label": "Form"
+            }
+        },
+        {
+            "name": "infolist",
+            "php": "EmbeddedSchema::make('infolist')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmbeddedSchema",
+                "key": "embedded-schema-0",
+                "label": "Infolist"
+            }
+        }
+    ]
+}

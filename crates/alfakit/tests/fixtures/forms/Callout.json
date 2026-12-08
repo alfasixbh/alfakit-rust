@@ -1,0 +1,310 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Callout",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Callout",
+        "Group"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "actions(Closure|array $actions)",
+        "color(Color|Closure|string|null $color)",
+        "controlActions(Closure|array $actions)",
+        "controls(mixed $components)",
+        "danger()",
+        "description(Htmlable|Closure|string|null $description)",
+        "footer(mixed $content)",
+        "footerActionsAlignment(Alignment|Closure|string|null $alignment)",
+        "heading(Closure|string|null $heading)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "iconColor(Color|Closure|string|null $color)",
+        "iconSize(Size|Closure|string|null $size)",
+        "info()",
+        "status(Color|string $status)",
+        "success()",
+        "warning()"
+    ],
+    "methodDetails": {
+        "actions": {
+            "from": "Callout (HasEmbeddedActions)",
+            "affects": [
+                "actions"
+            ],
+            "when": "Actions"
+        },
+        "color": {
+            "from": "Callout (HasColor)",
+            "affects": [
+                "color"
+            ]
+        },
+        "controlActions": {
+            "from": "Callout",
+            "affects": [
+                "controls"
+            ]
+        },
+        "controls": {
+            "from": "Callout",
+            "affects": [
+                "controls"
+            ]
+        },
+        "danger": {
+            "from": "Callout",
+            "affects": [
+                "color",
+                "icon",
+                "status"
+            ]
+        },
+        "description": {
+            "from": "Callout",
+            "affects": [
+                "description"
+            ]
+        },
+        "footer": {
+            "from": "Callout",
+            "affects": [
+                "footer"
+            ]
+        },
+        "footerActionsAlignment": {
+            "from": "Callout",
+            "affects": [
+                "footerActionsAlignment"
+            ]
+        },
+        "heading": {
+            "from": "Callout",
+            "affects": [
+                "heading"
+            ]
+        },
+        "icon": {
+            "from": "Callout (HasIcon)",
+            "affects": [
+                "icon"
+            ]
+        },
+        "iconColor": {
+            "from": "Callout",
+            "affects": [
+                "iconColor"
+            ]
+        },
+        "iconSize": {
+            "from": "Callout",
+            "affects": [
+                "iconSize"
+            ]
+        },
+        "info": {
+            "from": "Callout",
+            "affects": [
+                "color",
+                "icon",
+                "status"
+            ]
+        },
+        "status": {
+            "from": "Callout",
+            "affects": [
+                "color",
+                "icon",
+                "status"
+            ]
+        },
+        "success": {
+            "from": "Callout",
+            "affects": [
+                "color",
+                "icon",
+                "status"
+            ]
+        },
+        "warning": {
+            "from": "Callout",
+            "affects": [
+                "color",
+                "icon",
+                "status"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "iconPosition(IconPosition|Closure|null $position)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Callout::make('Heads up')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Callout",
+                "key": "callout-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Heads up"
+            }
+        },
+        {
+            "name": "statuses",
+            "php": "Group::make([Callout::make('Info')->info(), Callout::make('Ok')->success(), Callout::make('Careful')->warning(), Callout::make('Bad')->danger()])",
+            "context": {
+                "operation": "create"
+            },
+            "note": "four callouts inside a Group",
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "Callout",
+                        "key": "group-0.callout-0",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Info",
+                        "icon": "info",
+                        "color": "info",
+                        "status": "info"
+                    },
+                    {
+                        "type": "Callout",
+                        "key": "group-0.callout-1",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Ok",
+                        "icon": "circle-check",
+                        "color": "success",
+                        "status": "success"
+                    },
+                    {
+                        "type": "Callout",
+                        "key": "group-0.callout-2",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Careful",
+                        "icon": "triangle-alert",
+                        "color": "warning",
+                        "status": "warning"
+                    },
+                    {
+                        "type": "Callout",
+                        "key": "group-0.callout-3",
+                        "columnSpan": {
+                            "default": "full"
+                        },
+                        "heading": "Bad",
+                        "icon": "circle-x",
+                        "color": "danger",
+                        "status": "danger"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Callout::make('Order locked')->description('Paid orders cannot change.')->icon('heroicon-o-lock-closed')->color('warning')\n    ->iconColor('danger')->iconSize(Size::Large)->actions([Action::make('unlock')->label('Unlock')])->footerActionsAlignment(Alignment::End)\n    ->controls([Text::make('v2')])->controlActions([Action::make('dismiss')->icon('heroicon-o-x-mark')])->footer('Contact support')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Callout",
+                "key": "callout-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Order locked",
+                "description": "Paid orders cannot change.",
+                "icon": "lock",
+                "color": "warning",
+                "iconColor": "danger",
+                "iconSize": "lg",
+                "actions": [
+                    {
+                        "type": "Action",
+                        "name": "unlock",
+                        "label": "Unlock"
+                    }
+                ],
+                "footerActionsAlignment": "end",
+                "controls": [
+                    {
+                        "component": {
+                            "type": "Text",
+                            "key": "callout-0::controls.0",
+                            "content": "v2"
+                        }
+                    },
+                    {
+                        "action": {
+                            "type": "Action",
+                            "name": "dismiss",
+                            "label": "Dismiss",
+                            "icon": "x",
+                            "iconPosition": "before"
+                        }
+                    }
+                ],
+                "footer": [
+                    {
+                        "component": {
+                            "type": "Text",
+                            "key": "callout-0::footer.0",
+                            "content": "Contact support"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "name": "status_string",
+            "php": "Callout::make('Hi')->status('info')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Callout",
+                "key": "callout-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Hi",
+                "icon": "info",
+                "color": "info",
+                "status": "info"
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Callout::make(fn (Post $record): string => 'Post '.$record->title)->description(fn (?Post $record): ?string => $record?->status)",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Callout",
+                "key": "callout-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Post Hello world",
+                "description": "published"
+            }
+        }
+    ]
+}

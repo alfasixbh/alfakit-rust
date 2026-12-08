@@ -1,0 +1,62 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Hidden",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Hidden"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [],
+    "methodDetails": [],
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Hidden::make('token')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Hidden",
+                "key": "token",
+                "name": "token",
+                "statePath": "token"
+            },
+            "validationRules": {
+                "token": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "token": null
+            }
+        },
+        {
+            "name": "default",
+            "php": "Hidden::make('token')->default('abc')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Hidden",
+                "key": "token",
+                "name": "token",
+                "statePath": "token"
+            },
+            "payloadState": {
+                "token": "abc"
+            },
+            "validationRules": {
+                "token": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "token": "abc"
+            }
+        }
+    ]
+}

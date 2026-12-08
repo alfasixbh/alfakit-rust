@@ -1,0 +1,378 @@
+{
+    "class": "AlfaSix\\Alfakit\\Infolists\\Components\\CodeEntry",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "public function copyMessage(Closure|string|null $message): static  // CodeEntry",
+        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // CodeEntry",
+        "public function copyable(Closure|bool $condition = true): static  // CodeEntry",
+        "public function darkTheme(BackedEnum|Closure|string|null $theme): static  // CodeEntry",
+        "public function getGrammar(): ?string  // CodeEntry",
+        "public function grammar(BackedEnum|Closure|string|null $grammar): static  // CodeEntry",
+        "public function jsonFlags(Closure|int $flags): static  // CodeEntry",
+        "public function lightTheme(BackedEnum|Closure|string|null $theme): static  // CodeEntry"
+    ],
+    "notes": null,
+    "cases": [
+        {
+            "name": "json_cast_array_pretty",
+            "php": "CodeEntry::make('payload')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "grammar": "json",
+                "name": "payload",
+                "state": "{\n    \"id\": 7,\n    \"path\": \"/a/b\",\n    \"name\": \"Zo\u00eb\",\n    \"list\": [\n        1,\n        2.5,\n        null\n    ]\n}"
+            }
+        },
+        {
+            "name": "array_cast_unicode_and_slashes",
+            "php": "CodeEntry::make('meta')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "meta",
+                "label": "Meta",
+                "grammar": "json",
+                "name": "meta",
+                "state": "{\n    \"color\": \"red\",\n    \"size\": \"XL\",\n    \"nested\": {\n        \"a\": 1\n    }\n}"
+            }
+        },
+        {
+            "name": "collection_state",
+            "php": "CodeEntry::make('options')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "options",
+                "label": "Options",
+                "grammar": "json",
+                "name": "options",
+                "state": "{\n    \"gift\": true,\n    \"wrap\": \"blue\"\n}"
+            }
+        },
+        {
+            "name": "json_flags_compact",
+            "php": "CodeEntry::make('payload')->jsonFlags(0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "grammar": "json",
+                "name": "payload",
+                "state": "{\"id\":7,\"path\":\"\\/a\\/b\",\"name\":\"Zo\\u00eb\",\"list\":[1,2.5,null]}"
+            }
+        },
+        {
+            "name": "string_state_no_grammar",
+            "php": "CodeEntry::make('notes')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "notes",
+                "label": "Notes",
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "grammar_string_lowercased",
+            "php": "CodeEntry::make('notes')->grammar('PHP')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "notes",
+                "label": "Notes",
+                "grammar": "php",
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "grammar_enum",
+            "php": "CodeEntry::make('notes')->grammar(\\AlfaSix\\Alfakit\\Forms\\Components\\CodeEditor\\Enums\\Language::Markdown)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "notes",
+                "label": "Notes",
+                "grammar": "markdown",
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "explicit_grammar_on_array",
+            "php": "CodeEntry::make('payload')->grammar('yaml')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "grammar": "yaml",
+                "name": "payload",
+                "state": "{\n    \"id\": 7,\n    \"path\": \"/a/b\",\n    \"name\": \"Zo\u00eb\",\n    \"list\": [\n        1,\n        2.5,\n        null\n    ]\n}"
+            }
+        },
+        {
+            "name": "themes",
+            "php": "CodeEntry::make('payload')->lightTheme('github-light')->darkTheme('github-dark')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "grammar": "json",
+                "lightTheme": "github-light",
+                "darkTheme": "github-dark",
+                "name": "payload",
+                "state": "{\n    \"id\": 7,\n    \"path\": \"/a/b\",\n    \"name\": \"Zo\u00eb\",\n    \"list\": [\n        1,\n        2.5,\n        null\n    ]\n}"
+            }
+        },
+        {
+            "name": "copyable",
+            "php": "CodeEntry::make('payload')->copyable()->copyMessage('Copied JSON')->copyMessageDuration(1200)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "grammar": "json",
+                "copyable": true,
+                "copyMessage": "Copied JSON",
+                "copyMessageDuration": 1200,
+                "name": "payload",
+                "state": "{\n    \"id\": 7,\n    \"path\": \"/a/b\",\n    \"name\": \"Zo\u00eb\",\n    \"list\": [\n        1,\n        2.5,\n        null\n    ]\n}"
+            }
+        },
+        {
+            "name": "null_state",
+            "php": "CodeEntry::make('payload')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "payload",
+                "label": "Payload",
+                "name": "payload"
+            }
+        },
+        {
+            "name": "backed_enum_state",
+            "php": "CodeEntry::make('status')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "status",
+                "label": "Status",
+                "name": "status",
+                "state": "review"
+            }
+        },
+        {
+            "name": "int_state",
+            "php": "CodeEntry::make('total_cents')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "123456"
+            }
+        },
+        {
+            "name": "empty_array_state",
+            "php": "CodeEntry::make('x')->state([])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "CodeEntry",
+                "key": "x",
+                "label": "X",
+                "grammar": "json",
+                "name": "x",
+                "state": "[]"
+            }
+        }
+    ],
+    "normalised": []
+}

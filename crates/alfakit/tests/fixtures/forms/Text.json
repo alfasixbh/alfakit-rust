@@ -1,0 +1,151 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Text",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Text"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "badge(Closure|bool $condition = true)",
+        "color(Color|Closure|string|null $color)",
+        "copyMessage(Closure|string|null $message)",
+        "copyMessageDuration(Closure|int|null $duration)",
+        "copyable(Closure|bool $condition = true, Closure|string|null $copyMessage = null, Closure|int|null $copyMessageDuration = null)",
+        "fontFamily(Closure|string|null $family)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "size(Closure|string|null $size)",
+        "tooltip(Closure|string|null $tooltip)",
+        "weight(Closure|string|null $weight)"
+    ],
+    "methodDetails": {
+        "badge": {
+            "from": "Text",
+            "affects": [
+                "badge"
+            ]
+        },
+        "color": {
+            "from": "Text (HasColor)",
+            "affects": [
+                "color"
+            ]
+        },
+        "copyMessage": {
+            "from": "Text",
+            "affects": [
+                "copyMessage"
+            ]
+        },
+        "copyMessageDuration": {
+            "from": "Text",
+            "affects": [
+                "copyMessageDuration"
+            ]
+        },
+        "copyable": {
+            "from": "Text",
+            "affects": [
+                "copyable"
+            ]
+        },
+        "fontFamily": {
+            "from": "Text",
+            "affects": [
+                "fontFamily"
+            ]
+        },
+        "icon": {
+            "from": "Text (HasIcon)",
+            "affects": [
+                "icon"
+            ]
+        },
+        "size": {
+            "from": "Text",
+            "affects": [
+                "size"
+            ]
+        },
+        "tooltip": {
+            "from": "Text",
+            "affects": [
+                "tooltip"
+            ]
+        },
+        "weight": {
+            "from": "Text",
+            "affects": [
+                "weight"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "iconPosition(IconPosition|Closure|null $position)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Text::make('Hello')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "content": "Hello"
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Text::make('Hello')->color('danger')->icon('heroicon-o-star')->size('sm')->weight('bold')->badge()->fontFamily('mono')->tooltip('A tip')->copyable(copyMessage: 'Copied', copyMessageDuration: 1000)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "fontFamily": "mono",
+                "tooltip": "A tip",
+                "copyable": true,
+                "copyMessage": "Copied",
+                "copyMessageDuration": 1000,
+                "content": "Hello",
+                "color": "danger",
+                "icon": "star",
+                "size": "sm",
+                "weight": "bold",
+                "badge": true
+            }
+        },
+        {
+            "name": "copyable_only",
+            "php": "Text::make('abc')->copyable()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "copyable": true,
+                "content": "abc"
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Text::make(fn (Post $record): string => $record->title)->color(fn (Post $record): string => $record->is_published ? 'success' : 'gray')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Text",
+                "key": "text-0",
+                "content": "Hello world",
+                "color": "success"
+            }
+        }
+    ]
+}

@@ -1,0 +1,329 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Tabs\\Tab",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Group",
+    "type": [
+        "Tabs"
+    ],
+    "note": "A Tab serialises inside Tabs; json is the Tabs output.",
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "badge(Closure|string|int|null $badge)",
+        "badgeColor(Closure|string|null $color)",
+        "badgeTooltip(Closure|string|null $tooltip)",
+        "deferBadge(Closure|bool $condition = true)",
+        "deferLoading(Closure|bool $condition = true)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "iconPosition(IconPosition|Closure|null $position)",
+        "relationship(Closure|string $name, Closure|bool|null $condition = null, Closure|string|null $relatedModel = null)",
+        "statePath(?string $path)"
+    ],
+    "methodDetails": {
+        "badge": {
+            "from": "Tab",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "badgeColor": {
+            "from": "Tab",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "badgeTooltip": {
+            "from": "Tab",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "deferBadge": {
+            "from": "Tab (CanModifyQuery)",
+            "affects": [
+                "badgeDeferred"
+            ],
+            "when": "a badge, while DeferredLoading renders placeholders"
+        },
+        "deferLoading": {
+            "from": "Group (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "icon": {
+            "from": "Tab (HasIcon)",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "iconPosition": {
+            "from": "Tab (HasIcon)",
+            "affects": [
+                "iconPosition"
+            ],
+            "when": "an icon (other components do not serialise iconPosition)"
+        },
+        "relationship": {
+            "from": "Group (EntanglesStateWithSingularRelationship)",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "statePath": {
+            "from": "Group",
+            "affects": [
+                "schema.0.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "excludeQueryWhenResolvingRecord(Closure|bool $condition = true)",
+        "modifyQueryUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Tabs::make()->tabs([Tab::make('General')->schema([TextInput::make('title')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "General",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title"
+                            }
+                        ]
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Tabs::make()->persistTabInQueryString()->tabs([\n    Tab::make('Comments')->icon('heroicon-o-chat-bubble-left')->iconPosition(IconPosition::After)\n        ->badge(5)->badgeColor('danger')->badgeTooltip('Unread')->columns(2)->schema([TextInput::make('a')]),\n    Tab::make('Author')->relationship('author')->schema([TextInput::make('name')]),\n])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "Comments",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ],
+                        "queryValue": "comments",
+                        "icon": "message-square",
+                        "iconPosition": "after",
+                        "badge": 5,
+                        "badgeColor": "danger",
+                        "badgeTooltip": "Unread"
+                    },
+                    {
+                        "type": "Tab",
+                        "key": "author",
+                        "label": "Author",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "author.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "author.name"
+                            }
+                        ],
+                        "queryValue": "author"
+                    }
+                ],
+                "activeTab": 1,
+                "queryStringKey": "tab"
+            },
+            "payloadState": {
+                "author": {
+                    "name": "Ada Lovelace"
+                },
+                "a": null
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "author.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "deferred_badge_placeholder",
+            "php": "Tabs::make()->tabs([Tab::make('Tags')->badge(3)->deferBadge()->schema([TextInput::make('a')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "Tags",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ],
+                        "badgeDeferred": true
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "badge_closure",
+            "php": "Tabs::make()->tabs([Tab::make('Tags')->badge(fn (Post $record): int => count($record->tags_list ?? []))->schema([TextInput::make('a')])])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "Tags",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ],
+                        "badge": 2
+                    }
+                ],
+                "activeTab": 1
+            },
+            "payloadState": {
+                "a": null
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        }
+    ]
+}

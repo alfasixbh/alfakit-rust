@@ -1,0 +1,285 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\KeyValue",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "KeyValue"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "addAction(?Closure $callback)",
+        "addActionLabel(Closure|string|null $label)",
+        "addable(Closure|bool $condition = true)",
+        "deletable(Closure|bool $condition = true)",
+        "deleteAction(?Closure $callback)",
+        "editableKeys(Closure|bool $condition = true)",
+        "editableValues(Closure|bool $condition = true)",
+        "keyLabel(Closure|string|null $label)",
+        "keyPlaceholder(Closure|string|null $placeholder)",
+        "reorderAction(?Closure $callback)",
+        "reorderable(Closure|bool $condition = true)",
+        "valueLabel(Closure|string|null $label)",
+        "valuePlaceholder(Closure|string|null $placeholder)"
+    ],
+    "methodDetails": {
+        "addAction": {
+            "from": "KeyValue",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "addActionLabel": {
+            "from": "KeyValue",
+            "affects": [
+                "addActionLabel"
+            ]
+        },
+        "addable": {
+            "from": "KeyValue",
+            "affects": [
+                "addable"
+            ]
+        },
+        "deletable": {
+            "from": "KeyValue",
+            "affects": [
+                "deletable"
+            ]
+        },
+        "deleteAction": {
+            "from": "KeyValue",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "editableKeys": {
+            "from": "KeyValue",
+            "affects": [
+                "editableKeys"
+            ]
+        },
+        "editableValues": {
+            "from": "KeyValue",
+            "affects": [
+                "editableValues"
+            ]
+        },
+        "keyLabel": {
+            "from": "KeyValue",
+            "affects": [
+                "keyLabel"
+            ]
+        },
+        "keyPlaceholder": {
+            "from": "KeyValue",
+            "affects": [
+                "keyPlaceholder"
+            ]
+        },
+        "reorderAction": {
+            "from": "KeyValue",
+            "affects": [
+                "itemActions.reorder"
+            ],
+            "when": "reorderable()"
+        },
+        "reorderable": {
+            "from": "KeyValue",
+            "affects": [
+                "reorderable"
+            ]
+        },
+        "valueLabel": {
+            "from": "KeyValue",
+            "affects": [
+                "valueLabel"
+            ]
+        },
+        "valuePlaceholder": {
+            "from": "KeyValue",
+            "affects": [
+                "valuePlaceholder"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "runtimeStateMethods": [
+        "addRow(string $key = '', mixed $value = '')",
+        "deleteRow(mixed $key)",
+        "reorderRows(array $keys)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "KeyValue::make('meta')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "KeyValue",
+                "key": "meta",
+                "label": "Meta",
+                "keyLabel": "Key",
+                "valueLabel": "Value",
+                "addActionLabel": "Add row",
+                "addable": true,
+                "deletable": true,
+                "reorderable": false,
+                "editableKeys": true,
+                "editableValues": true,
+                "name": "meta",
+                "statePath": "meta"
+            },
+            "validationRules": {
+                "meta": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "meta": []
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "KeyValue::make('meta')->keyLabel('Name')->valueLabel('Content')->keyPlaceholder('key')->valuePlaceholder('value')\n    ->addActionLabel('Add row')->addable(false)->deletable(false)->reorderable()->editableKeys(false)->editableValues(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "KeyValue",
+                "key": "meta",
+                "label": "Meta",
+                "keyLabel": "Name",
+                "valueLabel": "Content",
+                "keyPlaceholder": "key",
+                "valuePlaceholder": "value",
+                "addActionLabel": "Add row",
+                "addable": false,
+                "deletable": false,
+                "reorderable": true,
+                "editableKeys": false,
+                "editableValues": false,
+                "name": "meta",
+                "statePath": "meta"
+            },
+            "validationRules": {
+                "meta": [
+                    "nullable",
+                    "array",
+                    "InvokableValidationRule.php:71$2c0"
+                ]
+            },
+            "dehydratedState": {
+                "meta": []
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "KeyValue::make('meta')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "KeyValue",
+                "key": "meta",
+                "label": "Meta",
+                "keyLabel": "Key",
+                "valueLabel": "Value",
+                "addActionLabel": "Add row",
+                "addable": true,
+                "deletable": true,
+                "reorderable": false,
+                "editableKeys": true,
+                "editableValues": true,
+                "name": "meta",
+                "statePath": "meta"
+            },
+            "payloadState": {
+                "meta": {
+                    "seo": "yes",
+                    "lang": "en"
+                }
+            },
+            "validationRules": {
+                "meta": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "meta": {
+                    "seo": "yes",
+                    "lang": "en"
+                }
+            }
+        },
+        {
+            "name": "custom_item_actions",
+            "php": "KeyValue::make('meta')->addAction(fn (Action $action): Action => $action->label('New'))->deleteAction(fn (Action $action): Action => $action->icon('heroicon-o-trash'))->reorderable()->reorderAction(fn (Action $action): Action => $action->label('Drag'))",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "KeyValue",
+                "key": "meta",
+                "label": "Meta",
+                "keyLabel": "Key",
+                "valueLabel": "Value",
+                "addActionLabel": "Add row",
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "editableKeys": true,
+                "editableValues": true,
+                "itemActions": {
+                    "add": {
+                        "type": "Action",
+                        "name": "add",
+                        "label": "New",
+                        "icon": "plus",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "ghost",
+                        "hasAction": true
+                    },
+                    "delete": {
+                        "type": "Action",
+                        "name": "delete",
+                        "label": "Delete row",
+                        "icon": "trash-2",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "reorder": {
+                        "type": "Action",
+                        "name": "reorder",
+                        "label": "Drag",
+                        "icon": "grip-vertical",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    }
+                },
+                "name": "meta",
+                "statePath": "meta"
+            },
+            "validationRules": {
+                "meta": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "meta": []
+            }
+        }
+    ]
+}

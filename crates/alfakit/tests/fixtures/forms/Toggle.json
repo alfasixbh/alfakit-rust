@@ -1,0 +1,146 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Toggle",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Toggle"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "fixIndistinctState(Closure|bool $condition = true)",
+        "inline(Closure|bool $condition = true)",
+        "offColor(Closure|string|null $color)",
+        "offIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "onColor(Closure|string|null $color)",
+        "onIcon(BackedEnum|Htmlable|Closure|string|null $icon)"
+    ],
+    "methodDetails": {
+        "fixIndistinctState": {
+            "from": "Toggle (CanFixIndistinctState)",
+            "affects": [
+                "live"
+            ]
+        },
+        "inline": {
+            "from": "Toggle",
+            "affects": [
+                "inline"
+            ]
+        },
+        "offColor": {
+            "from": "Toggle",
+            "affects": [
+                "offColor"
+            ]
+        },
+        "offIcon": {
+            "from": "Toggle",
+            "affects": [
+                "offIcon"
+            ]
+        },
+        "onColor": {
+            "from": "Toggle",
+            "affects": [
+                "onColor"
+            ]
+        },
+        "onIcon": {
+            "from": "Toggle",
+            "affects": [
+                "onIcon"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "accepted(Closure|bool $condition = true)",
+        "declined(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Toggle::make('is_published')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Toggle",
+                "key": "is_published",
+                "label": "Is published",
+                "inline": true,
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": false
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Toggle::make('is_published')->inline(false)->onIcon('heroicon-o-check')->offIcon('heroicon-o-x-mark')->onColor('success')->offColor('danger')->declined()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Toggle",
+                "key": "is_published",
+                "label": "Is published",
+                "inline": false,
+                "onIcon": "check",
+                "offIcon": "x",
+                "onColor": "success",
+                "offColor": "danger",
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean",
+                    "declined"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": false
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Toggle::make('is_published')->onColor(fn (Post $record): string => $record->is_published ? 'success' : 'gray')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Toggle",
+                "key": "is_published",
+                "label": "Is published",
+                "inline": true,
+                "onColor": "success",
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "payloadState": {
+                "is_published": true
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": true
+            }
+        }
+    ]
+}

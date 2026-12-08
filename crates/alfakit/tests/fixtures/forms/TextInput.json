@@ -1,0 +1,730 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\TextInput",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "TextInput"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "autocapitalize(Closure|string|bool|null $autocapitalize = 'on')",
+        "autocomplete(Closure|string|bool|null $autocomplete = true)",
+        "copyMessage(Closure|string|null $message)",
+        "copyMessageDuration(Closure|int|null $duration)",
+        "copyable(Closure|bool $condition = true, Closure|string|null $copyMessage = null, Closure|int|null $copyMessageDuration = null)",
+        "datalist(Closure|array|null $options)",
+        "email(Closure|bool $condition = true)",
+        "inputMode(Closure|string|null $mode)",
+        "integer(Closure|bool $condition = true)",
+        "length(Closure|int $length)",
+        "mask(Closure|string|null $mask)",
+        "maxLength(Closure|int|null $length)",
+        "maxValue(Closure|int|float|null $value)",
+        "minLength(Closure|int|null $length)",
+        "minValue(Closure|int|float|null $value)",
+        "numeric(Closure|bool $condition = true)",
+        "password(Closure|bool $condition = true)",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "revealable(Closure|bool $condition = true)",
+        "step(Closure|string|int|float|null $step)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)",
+        "tel(Closure|bool $condition = true)",
+        "translatable(Closure|bool $condition = true, Closure|array|null $locales = null)",
+        "url(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "autocapitalize": {
+            "from": "TextInput",
+            "affects": [
+                "autocapitalize"
+            ]
+        },
+        "autocomplete": {
+            "from": "TextInput",
+            "affects": [
+                "autocomplete"
+            ]
+        },
+        "copyMessage": {
+            "from": "TextInput",
+            "affects": [
+                "copyMessage"
+            ]
+        },
+        "copyMessageDuration": {
+            "from": "TextInput",
+            "affects": [
+                "copyMessageDuration"
+            ]
+        },
+        "copyable": {
+            "from": "TextInput",
+            "affects": [
+                "copyable"
+            ]
+        },
+        "datalist": {
+            "from": "TextInput",
+            "affects": [
+                "datalist"
+            ]
+        },
+        "email": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        },
+        "inputMode": {
+            "from": "TextInput",
+            "affects": [
+                "inputMode"
+            ]
+        },
+        "integer": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        },
+        "length": {
+            "from": "TextInput",
+            "affects": [
+                "maxLength",
+                "minLength"
+            ]
+        },
+        "mask": {
+            "from": "TextInput",
+            "affects": [
+                "mask"
+            ]
+        },
+        "maxLength": {
+            "from": "TextInput",
+            "affects": [
+                "maxLength"
+            ]
+        },
+        "maxValue": {
+            "from": "TextInput",
+            "affects": [
+                "max"
+            ]
+        },
+        "minLength": {
+            "from": "TextInput",
+            "affects": [
+                "minLength"
+            ]
+        },
+        "minValue": {
+            "from": "TextInput",
+            "affects": [
+                "min"
+            ]
+        },
+        "numeric": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        },
+        "password": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        },
+        "prefix": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "prefix"
+            ]
+        },
+        "prefixIcon": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "prefixIcon"
+            ]
+        },
+        "prefixIconColor": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "prefixIconColor"
+            ]
+        },
+        "revealable": {
+            "from": "TextInput",
+            "affects": [
+                "revealable"
+            ]
+        },
+        "step": {
+            "from": "TextInput",
+            "affects": [
+                "step"
+            ]
+        },
+        "suffix": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "suffix"
+            ]
+        },
+        "suffixIcon": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "suffixIcon"
+            ]
+        },
+        "suffixIconColor": {
+            "from": "TextInput (HasAffixes)",
+            "affects": [
+                "suffixIconColor"
+            ]
+        },
+        "tel": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        },
+        "translatable": {
+            "from": "TextInput (CanBeTranslatable)",
+            "affects": [
+                "translatable"
+            ]
+        },
+        "url": {
+            "from": "TextInput",
+            "affects": [
+                "inputType"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "requiredLocales(Closure|array|null $locales)",
+        "stripCharacters(Closure|array|string|null $characters)",
+        "telRegex(Closure|string|null $regex)",
+        "trim(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "TextInput::make('title')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "TextInput::make('title')->minLength(3)->maxLength(120)->autocomplete('off')->autocapitalize('words')\n    ->prefix('https://')->prefixIcon('heroicon-o-globe-alt')->prefixIconColor('primary')\n    ->suffix('.com')->suffixIcon('heroicon-o-check')->suffixIconColor('success')\n    ->datalist(['alpha', 'beta'])->mask('99-99')->inputMode('text')\n    ->copyable(copyMessage: 'Copied!', copyMessageDuration: 1500)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "minLength": 3,
+                "maxLength": 120,
+                "mask": "99-99",
+                "autocomplete": "off",
+                "copyable": true,
+                "copyMessage": "Copied!",
+                "copyMessageDuration": 1500,
+                "inputMode": "text",
+                "datalist": [
+                    "alpha",
+                    "beta"
+                ],
+                "autocapitalize": "words",
+                "prefix": "https://",
+                "suffix": ".com",
+                "prefixIcon": "globe",
+                "suffixIcon": "check",
+                "prefixIconColor": "primary",
+                "suffixIconColor": "success",
+                "name": "title",
+                "statePath": "title"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string",
+                    "min:3",
+                    "max:120"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "numeric",
+            "php": "TextInput::make('price')->numeric()->minValue(0)->maxValue(1000.5)->step(0.5)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "price",
+                "label": "Price",
+                "inputType": "number",
+                "min": 0,
+                "max": 1000.5,
+                "step": 0.5,
+                "name": "price",
+                "statePath": "price"
+            },
+            "validationRules": {
+                "price": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:1000.5"
+                ]
+            },
+            "dehydratedState": {
+                "price": null
+            }
+        },
+        {
+            "name": "integer",
+            "php": "TextInput::make('qty')->integer()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "qty",
+                "label": "Qty",
+                "inputType": "number",
+                "name": "qty",
+                "statePath": "qty"
+            },
+            "validationRules": {
+                "qty": [
+                    "nullable",
+                    "integer"
+                ]
+            },
+            "dehydratedState": {
+                "qty": null
+            }
+        },
+        {
+            "name": "email",
+            "php": "TextInput::make('email')->email()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "email",
+                "label": "Email",
+                "inputType": "email",
+                "name": "email",
+                "statePath": "email"
+            },
+            "validationRules": {
+                "email": [
+                    "nullable",
+                    "email",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "email": null
+            }
+        },
+        {
+            "name": "tel",
+            "php": "TextInput::make('phone')->tel()->telRegex('/^[0-9]+$/')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "phone",
+                "label": "Phone",
+                "inputType": "tel",
+                "name": "phone",
+                "statePath": "phone"
+            },
+            "validationRules": {
+                "phone": [
+                    "nullable",
+                    "string",
+                    "regex:/^[0-9]+$/"
+                ]
+            },
+            "dehydratedState": {
+                "phone": null
+            }
+        },
+        {
+            "name": "url",
+            "php": "TextInput::make('website')->url()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "website",
+                "label": "Website",
+                "inputType": "url",
+                "name": "website",
+                "statePath": "website"
+            },
+            "validationRules": {
+                "website": [
+                    "nullable",
+                    "string",
+                    "url"
+                ]
+            },
+            "dehydratedState": {
+                "website": null
+            }
+        },
+        {
+            "name": "password_revealable",
+            "php": "TextInput::make('password')->password()->revealable()->autocomplete('new-password')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "password",
+                "label": "Password",
+                "inputType": "password",
+                "revealable": true,
+                "autocomplete": "new-password",
+                "name": "password",
+                "statePath": "password"
+            },
+            "validationRules": {
+                "password": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "password": null
+            }
+        },
+        {
+            "name": "length",
+            "php": "TextInput::make('code')->length(6)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "code",
+                "label": "Code",
+                "inputType": "text",
+                "minLength": 6,
+                "maxLength": 6,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "string",
+                    "min:6",
+                    "max:6"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        },
+        {
+            "name": "autocomplete_false",
+            "php": "TextInput::make('x')->autocomplete(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "x",
+                "label": "X",
+                "inputType": "text",
+                "autocomplete": "off",
+                "name": "x",
+                "statePath": "x"
+            },
+            "validationRules": {
+                "x": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "x": null
+            }
+        },
+        {
+            "name": "masked_numeric",
+            "php": "TextInput::make('amount')->numeric()->mask('9,999.99')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "amount",
+                "label": "Amount",
+                "inputType": "text",
+                "mask": "9,999.99",
+                "inputMode": "decimal",
+                "name": "amount",
+                "statePath": "amount"
+            },
+            "validationRules": {
+                "amount": [
+                    "nullable",
+                    "numeric"
+                ]
+            },
+            "dehydratedState": {
+                "amount": null
+            }
+        },
+        {
+            "name": "copyable_without_message",
+            "php": "TextInput::make('token')->copyable()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "token",
+                "label": "Token",
+                "inputType": "text",
+                "copyable": true,
+                "name": "token",
+                "statePath": "token"
+            },
+            "validationRules": {
+                "token": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "token": null
+            }
+        },
+        {
+            "name": "translatable",
+            "php": "TextInput::make('title')->translatable(locales: ['en', 'ar'])->requiredLocales(['en'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "translatable": {
+                    "locales": [
+                        {
+                            "code": "en",
+                            "tag": "en",
+                            "label": "English",
+                            "direction": "ltr",
+                            "required": null
+                        },
+                        {
+                            "code": "ar",
+                            "tag": "ar",
+                            "label": "العربية",
+                            "direction": "rtl",
+                            "required": null
+                        }
+                    ],
+                    "defaultLocale": "en"
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "array"
+                ],
+                "title.en": [
+                    "nullable",
+                    "string"
+                ],
+                "title.ar": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "translatable_with_record_state",
+            "php": "TextInput::make('title')->translatable(locales: ['en', 'fr'])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "title": {
+                        "en": "Hello",
+                        "fr": "Bonjour"
+                    }
+                }
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "translatable": {
+                    "locales": [
+                        {
+                            "code": "en",
+                            "tag": "en",
+                            "label": "English",
+                            "direction": "ltr",
+                            "required": null
+                        },
+                        {
+                            "code": "fr",
+                            "tag": "fr",
+                            "label": "Français",
+                            "direction": "ltr",
+                            "required": null
+                        }
+                    ],
+                    "defaultLocale": "en"
+                }
+            },
+            "payloadState": {
+                "title": {
+                    "en": "Hello",
+                    "fr": "Bonjour"
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "array"
+                ],
+                "title.en": [
+                    "nullable",
+                    "string"
+                ],
+                "title.fr": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": {
+                    "en": "Hello",
+                    "fr": "Bonjour"
+                }
+            }
+        },
+        {
+            "name": "closures",
+            "php": "TextInput::make('title')->maxLength(fn (?Post $record): int => $record ? 50 : 100)->prefix(fn (Get $get): string => (string) $get('slug'))",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
+                "siblings": [
+                    "TextInput::make('slug')"
+                ]
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "maxLength": 50,
+                "prefix": "hello-world",
+                "name": "title",
+                "statePath": "title"
+            },
+            "payloadState": {
+                "title": "Hello world",
+                "slug": "hello-world"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string",
+                    "max:50"
+                ],
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": "Hello world",
+                "slug": "hello-world"
+            }
+        },
+        {
+            "name": "trim_and_strip_characters",
+            "php": "TextInput::make('amount')->trim()->stripCharacters([','])",
+            "context": {
+                "operation": "create"
+            },
+            "note": "server-side state normalisation only",
+            "json": {
+                "type": "TextInput",
+                "key": "amount",
+                "label": "Amount",
+                "inputType": "text",
+                "name": "amount",
+                "statePath": "amount"
+            },
+            "validationRules": {
+                "amount": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "amount": null
+            }
+        }
+    ]
+}

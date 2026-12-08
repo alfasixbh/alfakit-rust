@@ -1,0 +1,4040 @@
+{
+    "class": "AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "public function applyRelationshipAggregate(Builder $query): Builder  // TextEntry via HasRelationshipAggregates",
+        "public function avg(array|string $relationships, Expression|string $column): static  // TextEntry via HasRelationshipAggregates",
+        "public function badge(Closure|bool $condition = true): static  // TextEntry via HasTextStyles",
+        "public function boolean(Closure|bool $condition = true): static  // TextEntry via CanFormatState",
+        "public function bulleted(Closure|bool $condition = true): static  // TextEntry via CanFormatState",
+        "public function color(Color|Closure|string|null $color): static  // TextEntry via HasColor",
+        "public function copyMessage(Closure|string|null $message): static  // TextEntry via HasTextStyles",
+        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // TextEntry via HasTextStyles",
+        "public function copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static  // TextEntry via HasTextStyles",
+        "public function counts(array|string $relationships): static  // TextEntry via HasRelationshipAggregates",
+        "public function date(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via CanFormatState",
+        "public function dateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via CanFormatState",
+        "public function dateTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function dateTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function enum(Closure|string|null $enum): static  // TextEntry via HasEnumState",
+        "public function exists(array|string $relationships): static  // TextEntry via HasRelationshipAggregates",
+        "public function expandableLimitedList(Closure|bool $condition = true): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function fontFamily(Closure|string|null $family): static  // TextEntry via HasTextStyles",
+        "public function formatPlaceholder(Closure|string|null $placeholder): static  // TextEntry",
+        "public function formatState(mixed $state, ?Model $relatedRecord = null): mixed  // TextEntry via CanFormatState",
+        "public function formatStateForDisplay(mixed $state): mixed  // TextEntry via CanFormatState",
+        "public function formatStateUsing(?Closure $callback): static  // TextEntry via CanFormatState",
+        "public function getCharacterLimit(): ?int  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function getCharacterLimitEnd(): string  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function getColor(): ?string  // TextEntry via HasColor",
+        "public function getCurrency(): string  // TextEntry via CanFormatState",
+        "public function getDateTooltip(): ?string  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function getEnum(): ?string  // TextEntry via HasEnumState",
+        "public function getIcon(): ?string  // TextEntry via HasIcon",
+        "public function getIconPosition(): IconPosition  // TextEntry via HasIcon",
+        "public function getPlaceholder(): ?string  // TextEntry via CanFormatState",
+        "public function getRelatedRecordItems(): ?array  // TextEntry via EvaluatesPerRelatedRecord",
+        "public function getRelationshipAggregateQuery(Builder $query): ?Builder  // TextEntry via HasRelationshipAggregates",
+        "public function getState(): mixed  // TextEntry",
+        "public function getUrl(): ?string  // TextEntry",
+        "public function hasRelationshipAggregate(): bool  // TextEntry via HasRelationshipAggregates",
+        "public function html(Closure|bool $condition = true, Closure|bool $sanitize = true): static  // TextEntry via CanFormatState",
+        "public function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // TextEntry via HasIcon",
+        "public function iconColor(Closure|string|null $color): static  // TextEntry",
+        "public function iconPosition(IconPosition|Closure|null $position): static  // TextEntry via HasIcon",
+        "public function isLimitedListExpandable(): bool  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoDate(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoDateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoDateTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoDateTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function isoTimeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function limit(Closure|int|null $length = 100, Closure|string $end = '\u2026'): static  // TextEntry via CanFormatState",
+        "public function limitList(Closure|int|null $limit = 3): static  // TextEntry via CanFormatState",
+        "public function lineClamp(Closure|int|null $lines): static  // TextEntry via HasTextStyles",
+        "public function listWithLineBreaks(Closure|bool $condition = true): static  // TextEntry via CanFormatState",
+        "public function markdown(Closure|bool $condition = true): static  // TextEntry via CanFormatState",
+        "public function max(array|string $relationships, Expression|string $column): static  // TextEntry via HasRelationshipAggregates",
+        "public function min(array|string $relationships, Expression|string $column): static  // TextEntry via HasRelationshipAggregates",
+        "public function money(Closure|string|null $currency = null, Closure|int|null $divideBy = null, BackedEnum|Closure|string|null $locale = null, Closure|int|bool $inMinorUnits = false, Closure|int|null $decimalPlaces = null): static  // TextEntry via CanFormatState",
+        "public function numeric(Closure|int|null $decimalPlaces = null, Closure|string|null $decimalSeparator = null, Closure|string|null $thousandsSeparator = null, Closure|int|null $maxDecimalPlaces = null, BackedEnum|Closure|string|null $locale = null): static  // TextEntry via CanFormatState",
+        "public function placeholder(Closure|string|null $placeholder): static  // TextEntry via CanFormatState",
+        "public function prefix(Closure|string|null $prefix): static  // TextEntry via CanFormatState",
+        "public function prose(Closure|bool $condition = true): static  // TextEntry",
+        "public function resolveEnumCase(mixed $state): ?UnitEnum  // TextEntry via HasEnumState",
+        "public function separator(Closure|string|null $separator = ','): static  // TextEntry via CanFormatState",
+        "public function since(Closure|string|null $timezone = null): static  // TextEntry via CanFormatState",
+        "public function sinceTooltip(Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function size(Closure|string|null $size): static  // TextEntry via HasTextStyles",
+        "public function suffix(Closure|string|null $suffix): static  // TextEntry via CanFormatState",
+        "public function sum(array|string $relationships, Expression|string $column): static  // TextEntry via HasRelationshipAggregates",
+        "public function time(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via CanFormatState",
+        "public function timeTooltip(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // TextEntry via HasDateTooltipsAndIsoFormats",
+        "public function timezone(Closure|string|null $timezone): static  // TextEntry via CanFormatState",
+        "public function toSchema(): array  // TextEntry",
+        "public function weight(Closure|string|null $weight): static  // TextEntry via HasTextStyles",
+        "public function words(Closure|int|null $words = 100, Closure|string $end = '\u2026'): static  // TextEntry via CanFormatState",
+        "public function wrap(Closure|bool $condition = true): static  // TextEntry via HasTextStyles"
+    ],
+    "notes": null,
+    "cases": [
+        {
+            "name": "plain",
+            "php": "TextEntry::make('title')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick brown fox jumps over the lazy dog"
+            }
+        },
+        {
+            "name": "limit",
+            "php": "TextEntry::make('title')->limit(10)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick\u2026"
+            }
+        },
+        {
+            "name": "limit_custom_end",
+            "php": "TextEntry::make('title')->limit(10, '...')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick..."
+            }
+        },
+        {
+            "name": "limit_longer_than_state",
+            "php": "TextEntry::make('number')->limit(50)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "limit_multibyte",
+            "php": "TextEntry::make('x')->state('Zo\u00eb \u2013 na\u00efve caf\u00e9 \u2615 d\u00e9j\u00e0 vu')->limit(8)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "Zo\u00eb \u2013 na\u2026"
+            }
+        },
+        {
+            "name": "words",
+            "php": "TextEntry::make('title')->words(3)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick brown\u2026"
+            }
+        },
+        {
+            "name": "words_custom_end",
+            "php": "TextEntry::make('title')->words(3, ' [more]')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick brown [more]"
+            }
+        },
+        {
+            "name": "limit_closure",
+            "php": "TextEntry::make('title')->limit(fn ($state) => strlen($state) > 20 ? 5 : null)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The q\u2026"
+            }
+        },
+        {
+            "name": "prefix_suffix",
+            "php": "TextEntry::make('number')->prefix('#')->suffix(' (EUR)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "#ORD-0001 (EUR)"
+            }
+        },
+        {
+            "name": "prefix_closure_state",
+            "php": "TextEntry::make('number')->prefix(fn ($state) => strlen($state).':')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "8:ORD-0001"
+            }
+        },
+        {
+            "name": "format_state_using",
+            "php": "TextEntry::make('number')->formatStateUsing(fn (string $state) => strtolower($state))",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ord-0001"
+            }
+        },
+        {
+            "name": "format_state_using_record",
+            "php": "TextEntry::make('number')->formatStateUsing(fn ($state, Order $record) => $state.' for '.$record->customer->name)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001 for Ada Lovelace"
+            }
+        },
+        {
+            "name": "format_state_using_returns_null",
+            "php": "TextEntry::make('number')->formatStateUsing(fn () => null)->placeholder('n/a')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "placeholder": "n/a",
+                "name": "number"
+            }
+        },
+        {
+            "name": "integer_state_becomes_string",
+            "php": "TextEntry::make('total_cents')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "123456"
+            }
+        },
+        {
+            "name": "float_state_becomes_string",
+            "php": "TextEntry::make('ratio')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ratio",
+                "label": "Ratio",
+                "name": "ratio",
+                "state": "0.4567"
+            }
+        },
+        {
+            "name": "decimal_cast_state",
+            "php": "TextEntry::make('amount')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "1234.50"
+            }
+        },
+        {
+            "name": "bool_true_state_plain",
+            "php": "TextEntry::make('is_paid')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "is_paid",
+                "label": "Is paid",
+                "name": "is_paid",
+                "state": "1"
+            }
+        },
+        {
+            "name": "bool_false_state_plain",
+            "php": "TextEntry::make('is_paid')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "is_paid",
+                "label": "Is paid",
+                "name": "is_paid",
+                "state": ""
+            }
+        },
+        {
+            "name": "empty_string_state_is_null",
+            "php": "TextEntry::make('x')->state('')->placeholder('\u2014')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "placeholder": "\u2014",
+                "name": "x"
+            }
+        },
+        {
+            "name": "zero_state_kept",
+            "php": "TextEntry::make('x')->state(0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "0"
+            }
+        },
+        {
+            "name": "placeholder",
+            "php": "TextEntry::make('title')->placeholder('No title')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "placeholder": "No title",
+                "name": "title"
+            }
+        },
+        {
+            "name": "datetime_cast_raw_carbon",
+            "php": "TextEntry::make('shipped_at')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "2026-03-02 22:30:00"
+            }
+        },
+        {
+            "name": "date_cast_raw_carbon",
+            "php": "TextEntry::make('ordered_on')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ordered_on",
+                "label": "Ordered on",
+                "name": "ordered_on",
+                "state": "2026-03-01 00:00:00"
+            }
+        },
+        {
+            "name": "immutable_datetime_raw",
+            "php": "TextEntry::make('paid_at')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "paid_at",
+                "label": "Paid at",
+                "name": "paid_at",
+                "state": "2026-12-08 11:15:00"
+            }
+        },
+        {
+            "name": "created_at_raw",
+            "php": "TextEntry::make('created_at')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "created_at",
+                "label": "Created at",
+                "name": "created_at",
+                "state": "2026-12-08 12:00:00"
+            }
+        },
+        {
+            "name": "date_default_format",
+            "php": "TextEntry::make('shipped_at')->date()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026"
+            }
+        },
+        {
+            "name": "date_on_date_cast_shifts_to_panel_tz",
+            "php": "TextEntry::make('ordered_on')->date()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ordered_on",
+                "label": "Ordered on",
+                "name": "ordered_on",
+                "state": "Mar 1, 2026"
+            }
+        },
+        {
+            "name": "date_custom_format",
+            "php": "TextEntry::make('shipped_at')->date('Y-m-d')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "2026-03-03"
+            }
+        },
+        {
+            "name": "date_explicit_timezone",
+            "php": "TextEntry::make('shipped_at')->date('Y-m-d H:i T', 'America/New_York')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "2026-03-02 17:30 EST"
+            }
+        },
+        {
+            "name": "datetime_default",
+            "php": "TextEntry::make('shipped_at')->dateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026 02:30"
+            }
+        },
+        {
+            "name": "datetime_custom",
+            "php": "TextEntry::make('shipped_at')->dateTime('d/m/Y H:i:s')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "03/03/2026 02:30:00"
+            }
+        },
+        {
+            "name": "datetime_then_timezone",
+            "php": "TextEntry::make('shipped_at')->dateTime()->timezone('Asia/Tokyo')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026 07:30"
+            }
+        },
+        {
+            "name": "timezone_closure",
+            "php": "TextEntry::make('shipped_at')->dateTime()->timezone(fn () => 'UTC')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 2, 2026 22:30"
+            }
+        },
+        {
+            "name": "time_default",
+            "php": "TextEntry::make('shipped_at')->time()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "02:30"
+            }
+        },
+        {
+            "name": "time_on_time_string",
+            "php": "TextEntry::make('cutoff')->time()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "cutoff",
+                "label": "Cutoff",
+                "name": "cutoff",
+                "state": "21:45"
+            }
+        },
+        {
+            "name": "date_on_plain_string",
+            "php": "TextEntry::make('x')->state('2026-01-15 08:00:00')->dateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "Jan 15, 2026 12:00"
+            }
+        },
+        {
+            "name": "date_on_unix_int",
+            "php": "TextEntry::make('x')->state(1767225600)->dateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1767225600"
+            }
+        },
+        {
+            "name": "date_on_unparsable_string_unchanged",
+            "php": "TextEntry::make('title')->date()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "name": "title",
+                "state": "The quick brown fox jumps over the lazy dog"
+            }
+        },
+        {
+            "name": "date_on_null_placeholder",
+            "php": "TextEntry::make('shipped_at')->date()->placeholder('Not shipped')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "placeholder": "Not shipped",
+                "name": "shipped_at"
+            }
+        },
+        {
+            "name": "since_minutes",
+            "php": "TextEntry::make('paid_at')->since()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "paid_at",
+                "label": "Paid at",
+                "name": "paid_at",
+                "state": "45 minutes ago"
+            }
+        },
+        {
+            "name": "since_months",
+            "php": "TextEntry::make('shipped_at')->since()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "9 months ago"
+            }
+        },
+        {
+            "name": "since_future",
+            "php": "TextEntry::make('x')->state('2027-01-01 00:00:00')->since()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "3 weeks from now"
+            }
+        },
+        {
+            "name": "since_locale_fr",
+            "php": "TextEntry::make('shipped_at')->since()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "fr",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "il y a 9 mois"
+            }
+        },
+        {
+            "name": "iso_date_default",
+            "php": "TextEntry::make('shipped_at')->isoDate()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "03/03/2026"
+            }
+        },
+        {
+            "name": "iso_datetime_default",
+            "php": "TextEntry::make('shipped_at')->isoDateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "March 3, 2026 2:30 AM"
+            }
+        },
+        {
+            "name": "iso_time_default",
+            "php": "TextEntry::make('shipped_at')->isoTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "2:30 AM"
+            }
+        },
+        {
+            "name": "iso_custom",
+            "php": "TextEntry::make('shipped_at')->isoDate('dddd D MMMM YYYY')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Tuesday 3 March 2026"
+            }
+        },
+        {
+            "name": "iso_datetime_locale_de",
+            "php": "TextEntry::make('shipped_at')->isoDateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "de",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "3. M\u00e4rz 2026 02:30"
+            }
+        },
+        {
+            "name": "iso_datetime_locale_ar",
+            "php": "TextEntry::make('shipped_at')->isoDateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "ar",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "3 \u0645\u0627\u0631\u0633 2026 02:30"
+            }
+        },
+        {
+            "name": "datetime_translated_locale_de",
+            "php": "TextEntry::make('shipped_at')->dateTime('l j F Y H:i')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "de",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Dienstag 3 M\u00e4rz 2026 02:30"
+            }
+        },
+        {
+            "name": "datetime_translated_locale_ar",
+            "php": "TextEntry::make('shipped_at')->dateTime()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "ar",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "\u0645\u0627\u0631\u0633 3, 2026 02:30"
+            }
+        },
+        {
+            "name": "date_tooltip",
+            "php": "TextEntry::make('shipped_at')->since()->dateTooltip()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "9 months ago",
+                "tooltip": "Mar 3, 2026"
+            }
+        },
+        {
+            "name": "datetime_tooltip_custom",
+            "php": "TextEntry::make('shipped_at')->since()->dateTimeTooltip('Y-m-d H:i')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "9 months ago",
+                "tooltip": "2026-03-03 02:30"
+            }
+        },
+        {
+            "name": "time_tooltip",
+            "php": "TextEntry::make('shipped_at')->date()->timeTooltip()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026",
+                "tooltip": "02:30"
+            }
+        },
+        {
+            "name": "iso_datetime_tooltip",
+            "php": "TextEntry::make('shipped_at')->date()->isoDateTimeTooltip()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026",
+                "tooltip": "March 3, 2026 2:30 AM"
+            }
+        },
+        {
+            "name": "since_tooltip",
+            "php": "TextEntry::make('shipped_at')->dateTime()->sinceTooltip()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026 02:30",
+                "tooltip": "9 months ago"
+            }
+        },
+        {
+            "name": "tooltip_wins_over_date_tooltip",
+            "php": "TextEntry::make('shipped_at')->date()->dateTooltip()->tooltip('Explicit')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at",
+                "state": "Mar 3, 2026",
+                "tooltip": "Explicit"
+            }
+        },
+        {
+            "name": "date_tooltip_on_null",
+            "php": "TextEntry::make('shipped_at')->dateTooltip()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "name": "shipped_at"
+            }
+        },
+        {
+            "name": "money_panel_currency",
+            "php": "TextEntry::make('amount')->money()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "$1,234.50"
+            }
+        },
+        {
+            "name": "money_eur",
+            "php": "TextEntry::make('amount')->money('EUR')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u20ac1,234.50"
+            }
+        },
+        {
+            "name": "money_lowercase_code",
+            "php": "TextEntry::make('amount')->money('eur')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u20ac1,234.50"
+            }
+        },
+        {
+            "name": "money_jpy_rounds",
+            "php": "TextEntry::make('amount')->money('JPY')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u00a51,234"
+            }
+        },
+        {
+            "name": "money_bhd_three_decimals",
+            "php": "TextEntry::make('amount')->money('BHD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "BHD\u00a01,234.500"
+            }
+        },
+        {
+            "name": "money_divide_by",
+            "php": "TextEntry::make('total_cents')->money('USD', divideBy: 100)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "$1,234.56"
+            }
+        },
+        {
+            "name": "money_minor_units_usd",
+            "php": "TextEntry::make('total_cents')->money('USD', inMinorUnits: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "$1,234.56"
+            }
+        },
+        {
+            "name": "money_minor_units_jpy",
+            "php": "TextEntry::make('total_cents')->money('JPY', inMinorUnits: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "\u00a5123,456"
+            }
+        },
+        {
+            "name": "money_minor_units_bhd",
+            "php": "TextEntry::make('total_cents')->money('BHD', inMinorUnits: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "BHD\u00a0123.456"
+            }
+        },
+        {
+            "name": "money_locale_de",
+            "php": "TextEntry::make('amount')->money('EUR', locale: 'de')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "1.234,50\u00a0\u20ac"
+            }
+        },
+        {
+            "name": "money_locale_fr",
+            "php": "TextEntry::make('amount')->money('EUR', locale: 'fr')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "1\u202f234,50\u00a0\u20ac"
+            }
+        },
+        {
+            "name": "money_locale_ar",
+            "php": "TextEntry::make('amount')->money('USD', locale: 'ar')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u200f1,234.50\u00a0US$"
+            }
+        },
+        {
+            "name": "money_locale_hi_in",
+            "php": "TextEntry::make('x')->state(12345678.9)->money('INR', locale: 'hi_IN')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "\u20b91,23,45,678.90"
+            }
+        },
+        {
+            "name": "money_app_locale_de",
+            "php": "TextEntry::make('amount')->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "de",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "1.234,50\u00a0$"
+            }
+        },
+        {
+            "name": "money_decimal_places_zero",
+            "php": "TextEntry::make('amount')->money('USD', decimalPlaces: 0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "$1,234"
+            }
+        },
+        {
+            "name": "money_decimal_places_three",
+            "php": "TextEntry::make('amount')->money('USD', decimalPlaces: 3)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "$1,234.500"
+            }
+        },
+        {
+            "name": "money_filament_positional_int_decimals",
+            "php": "TextEntry::make('total_cents')->money('USD', 100, null, 0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "$1,235"
+            }
+        },
+        {
+            "name": "money_minor_units_with_decimal_places",
+            "php": "TextEntry::make('total_cents')->money('USD', inMinorUnits: true, decimalPlaces: 0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "total_cents",
+                "label": "Total cents",
+                "name": "total_cents",
+                "state": "$1,235"
+            }
+        },
+        {
+            "name": "money_currency_closure_record",
+            "php": "TextEntry::make('amount')->money(fn (Order $record) => $record->currency)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u20ac1,234.50"
+            }
+        },
+        {
+            "name": "money_negative",
+            "php": "TextEntry::make('x')->state(-1234.5)->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "-$1,234.50"
+            }
+        },
+        {
+            "name": "money_negative_rounds_to_zero",
+            "php": "TextEntry::make('x')->state(-0.001)->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "$0.00"
+            }
+        },
+        {
+            "name": "money_numeric_string",
+            "php": "TextEntry::make('x')->state('99.999')->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "$100.00"
+            }
+        },
+        {
+            "name": "money_invalid_currency_throws",
+            "php": "TextEntry::make('amount')->money('US')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "throws": true,
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "exception": "InvalidArgumentException",
+                "message": "[US] is not an ISO 4217 currency code."
+            }
+        },
+        {
+            "name": "money_non_numeric_unchanged",
+            "php": "TextEntry::make('number')->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "money_locale_closure_nl",
+            "php": "TextEntry::make('amount')->money('EUR', locale: fn () => 'nl')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "amount",
+                "label": "Amount",
+                "name": "amount",
+                "state": "\u20ac\u00a01.234,50"
+            }
+        },
+        {
+            "name": "numeric_default",
+            "php": "TextEntry::make('ratio')->numeric()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ratio",
+                "label": "Ratio",
+                "name": "ratio",
+                "state": "0.457"
+            }
+        },
+        {
+            "name": "numeric_large_default",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1,234,567.891"
+            }
+        },
+        {
+            "name": "numeric_two_places",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1,234,567.89"
+            }
+        },
+        {
+            "name": "numeric_zero_places",
+            "php": "TextEntry::make('x')->state(1234567.5)->numeric(0)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1,234,568"
+            }
+        },
+        {
+            "name": "numeric_fixed_places_pads",
+            "php": "TextEntry::make('x')->state(3)->numeric(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "3.00"
+            }
+        },
+        {
+            "name": "numeric_max_places",
+            "php": "TextEntry::make('x')->state(3.10)->numeric(maxDecimalPlaces: 2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "3.1"
+            }
+        },
+        {
+            "name": "numeric_max_places_rounds",
+            "php": "TextEntry::make('ratio')->numeric(maxDecimalPlaces: 2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ratio",
+                "label": "Ratio",
+                "name": "ratio",
+                "state": "0.46"
+            }
+        },
+        {
+            "name": "numeric_separators",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(2, ',', '.')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1.234.567,89"
+            }
+        },
+        {
+            "name": "numeric_space_thousands",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(decimalSeparator: ',', thousandsSeparator: ' ')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1 234 568"
+            }
+        },
+        {
+            "name": "numeric_separators_max_places_trims",
+            "php": "TextEntry::make('x')->state(12.5)->numeric(decimalSeparator: ',', maxDecimalPlaces: 3)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "12,5"
+            }
+        },
+        {
+            "name": "numeric_separators_max_places_integer",
+            "php": "TextEntry::make('x')->state(12.0)->numeric(decimalSeparator: ',', maxDecimalPlaces: 3)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "12"
+            }
+        },
+        {
+            "name": "numeric_locale_positional",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(2, 'de')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1.234.567,89"
+            }
+        },
+        {
+            "name": "numeric_locale_named_ar",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(locale: 'ar')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1,234,567.891"
+            }
+        },
+        {
+            "name": "numeric_locale_fr",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(2, locale: 'fr')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1\u202f234\u202f567,89"
+            }
+        },
+        {
+            "name": "numeric_locale_hi_in",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric(locale: 'hi_IN')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "12,34,567.891"
+            }
+        },
+        {
+            "name": "numeric_app_locale_de",
+            "php": "TextEntry::make('x')->state(1234567.891)->numeric()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "de",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "1.234.567,891"
+            }
+        },
+        {
+            "name": "numeric_negative_zero",
+            "php": "TextEntry::make('x')->state(-0.0001)->numeric(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "0.00"
+            }
+        },
+        {
+            "name": "numeric_non_numeric_unchanged",
+            "php": "TextEntry::make('number')->numeric()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "numeric_with_suffix",
+            "php": "TextEntry::make('ratio')->numeric(1)->suffix(' %')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "ratio",
+                "label": "Ratio",
+                "name": "ratio",
+                "state": "0.5 %"
+            }
+        },
+        {
+            "name": "boolean_true",
+            "php": "TextEntry::make('is_paid')->boolean()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "is_paid",
+                "label": "Is paid",
+                "boolean": true,
+                "name": "is_paid",
+                "state": true
+            }
+        },
+        {
+            "name": "boolean_false",
+            "php": "TextEntry::make('is_paid')->boolean()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "is_paid",
+                "label": "Is paid",
+                "boolean": true,
+                "name": "is_paid",
+                "state": false
+            }
+        },
+        {
+            "name": "boolean_string_state",
+            "php": "TextEntry::make('number')->boolean()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "boolean": true,
+                "name": "number",
+                "state": true
+            }
+        },
+        {
+            "name": "html_sanitised",
+            "php": "TextEntry::make('notes')->html()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "name": "notes",
+                "state": "**Bold** note with  and <a rel=\"noopener noreferrer nofollow\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "html_unsanitised",
+            "php": "TextEntry::make('notes')->html(sanitize: false)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "plain_text_not_sanitised",
+            "php": "TextEntry::make('notes')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "markdown",
+            "php": "TextEntry::make('notes')->markdown()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "name": "notes",
+                "state": "<p><strong>Bold</strong> note with &lt;script&gt;alert(1)&lt;/script&gt; and &lt;a href&#61;&#34;javascript:alert(1)&#34; onclick&#61;&#34;x()&#34;&gt;link&lt;/a&gt;</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n"
+            }
+        },
+        {
+            "name": "markdown_prose",
+            "php": "TextEntry::make('notes')->markdown()->prose()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "prose": true,
+                "name": "notes",
+                "state": "<p><strong>Bold</strong> note with &lt;script&gt;alert(1)&lt;/script&gt; and &lt;a href&#61;&#34;javascript:alert(1)&#34; onclick&#61;&#34;x()&#34;&gt;link&lt;/a&gt;</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n"
+            }
+        },
+        {
+            "name": "markdown_prefix_escaped",
+            "php": "TextEntry::make('number')->markdown()->prefix('<b>')->suffix(' & co')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "html": true,
+                "name": "number",
+                "state": "&lt;b&gt;<p>ORD-0001</p>\n &amp; co"
+            }
+        },
+        {
+            "name": "html_prefix_sanitised_together",
+            "php": "TextEntry::make('number')->html()->prefix('<em>')->suffix('</em><script>x</script>')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "html": true,
+                "name": "number",
+                "state": "<em>ORD-0001</em>"
+            }
+        },
+        {
+            "name": "html_htmlable_from_format_trusted",
+            "php": "TextEntry::make('number')->html()->formatStateUsing(fn ($state) => new HtmlString('<b onclick=\"x()\">'.$state.'</b>'))",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "html": true,
+                "name": "number",
+                "state": "<b onclick=\"x()\">ORD-0001</b>"
+            }
+        },
+        {
+            "name": "htmlable_without_html_flag",
+            "php": "TextEntry::make('number')->formatStateUsing(fn ($state) => new HtmlString('<b>'.$state.'</b>'))",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "<b>ORD-0001</b>"
+            }
+        },
+        {
+            "name": "markdown_wins_over_html",
+            "php": "TextEntry::make('notes')->html()->markdown()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "name": "notes",
+                "state": "<p><strong>Bold</strong> note with &lt;script&gt;alert(1)&lt;/script&gt; and &lt;a href&#61;&#34;javascript:alert(1)&#34; onclick&#61;&#34;x()&#34;&gt;link&lt;/a&gt;</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n"
+            }
+        },
+        {
+            "name": "markdown_limit_before_render",
+            "php": "TextEntry::make('notes')->markdown()->limit(20)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "html": true,
+                "name": "notes",
+                "state": "<p><strong>Bold</strong> note with &lt;\u2026</p>\n"
+            }
+        },
+        {
+            "name": "html_false_closure",
+            "php": "TextEntry::make('notes')->html(fn () => false)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "notes",
+                "label": "Notes",
+                "name": "notes",
+                "state": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+            }
+        },
+        {
+            "name": "list_json_array",
+            "php": "TextEntry::make('tags_list')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_line_breaks",
+            "php": "TextEntry::make('tags_list')->listWithLineBreaks()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "listWithLineBreaks": true,
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_bulleted",
+            "php": "TextEntry::make('tags_list')->bulleted()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "listWithLineBreaks": true,
+                "bulleted": true,
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_limit",
+            "php": "TextEntry::make('tags_list')->limitList(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "and 3 more"
+                ]
+            }
+        },
+        {
+            "name": "list_limit_not_exceeded",
+            "php": "TextEntry::make('tags_list')->limitList(10)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_limit_expandable",
+            "php": "TextEntry::make('tags_list')->limitList(2)->expandableLimitedList()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "expandableLimitedList": true,
+                "listLimit": 2,
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_expandable_without_limit",
+            "php": "TextEntry::make('tags_list')->expandableLimitedList()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "beta",
+                    "gamma",
+                    "delta",
+                    "epsilon"
+                ]
+            }
+        },
+        {
+            "name": "list_item_formatting",
+            "php": "TextEntry::make('tags_list')->formatStateUsing(fn ($state) => ucfirst($state))->limit(3)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "Alp\u2026",
+                    "Bet\u2026",
+                    "Gam\u2026",
+                    "Del\u2026",
+                    "Eps\u2026"
+                ]
+            }
+        },
+        {
+            "name": "list_separator_string",
+            "php": "TextEntry::make('x')->state('red, green,,blue ')->separator(',')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "red",
+                    "green",
+                    "blue"
+                ]
+            }
+        },
+        {
+            "name": "list_separator_custom",
+            "php": "TextEntry::make('x')->state('a|b')->separator('|')->badge()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "badge": true,
+                "name": "x",
+                "state": [
+                    "a",
+                    "b"
+                ]
+            }
+        },
+        {
+            "name": "list_nulls_and_blanks_dropped",
+            "php": "TextEntry::make('x')->state(['a', null, '', 'b', 0])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "a",
+                    "b",
+                    "0"
+                ]
+            }
+        },
+        {
+            "name": "list_empty_array",
+            "php": "TextEntry::make('x')->state([])->placeholder('none')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "placeholder": "none",
+                "name": "x",
+                "state": []
+            }
+        },
+        {
+            "name": "list_nested_array_state",
+            "php": "TextEntry::make('meta')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "meta",
+                "label": "Meta",
+                "name": "meta",
+                "state": [
+                    "red",
+                    "XL",
+                    {
+                        "a": 1
+                    }
+                ]
+            }
+        },
+        {
+            "name": "list_collection_state",
+            "php": "TextEntry::make('options')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "options",
+                "label": "Options",
+                "name": "options",
+                "state": [
+                    "1",
+                    "blue"
+                ]
+            }
+        },
+        {
+            "name": "list_numbers_money",
+            "php": "TextEntry::make('x')->state([1, 2.5, 1000])->money('USD')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "$1.00",
+                    "$2.50",
+                    "$1,000.00"
+                ]
+            }
+        },
+        {
+            "name": "list_locale_more_label",
+            "php": "TextEntry::make('tags_list')->limitList(1)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "de",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_list",
+                "label": "Tags list",
+                "name": "tags_list",
+                "state": [
+                    "alpha",
+                    "und 4 weitere"
+                ]
+            }
+        },
+        {
+            "name": "belongs_to_attribute",
+            "php": "TextEntry::make('customer.name')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "customer.name",
+                "label": "Customer",
+                "name": "customer.name",
+                "state": "Ada Lovelace"
+            }
+        },
+        {
+            "name": "has_one_through_relation",
+            "php": "TextEntry::make('customer.profile.twitter')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "customer.profile.twitter",
+                "label": "Customer profile twitter",
+                "name": "customer.profile.twitter",
+                "state": "@ada"
+            }
+        },
+        {
+            "name": "belongs_to_missing",
+            "php": "TextEntry::make('customer.name')->placeholder('Guest')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "customer.name",
+                "label": "Customer",
+                "placeholder": "Guest",
+                "name": "customer.name"
+            }
+        },
+        {
+            "name": "belongs_to_many_list",
+            "php": "TextEntry::make('tags.name')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "has_many_list_money_minor",
+            "php": "TextEntry::make('items.price_cents')->money('USD', inMinorUnits: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "items.price_cents",
+                "label": "Items price cents",
+                "name": "items.price_cents",
+                "state": [
+                    "$19.99",
+                    "$2.50"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_badge_color_per_item",
+            "php": "TextEntry::make('tags.name')->badge()->color(fn (Tag $relatedRecord) => $relatedRecord->color)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "badge": true,
+                "itemColors": [
+                    "info",
+                    "gray",
+                    "gray"
+                ],
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_color_same_for_all",
+            "php": "TextEntry::make('tags.name')->badge()->color(fn () => 'primary')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "badge": true,
+                "color": "primary",
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_icon_per_item",
+            "php": "TextEntry::make('tags.name')->icon(fn ($state) => $state === 'go' ? 'zap' : 'tag')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "iconPosition": "before",
+                "itemIcons": [
+                    "tag",
+                    "tag",
+                    "zap"
+                ],
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_url_per_item",
+            "php": "TextEntry::make('tags.name')->url(fn (Tag $relatedRecord) => '/tags/'.$relatedRecord->id)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "itemUrls": [
+                    "/tags/1",
+                    "/tags/2",
+                    "/tags/3"
+                ],
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_url_unsafe_item",
+            "php": "TextEntry::make('tags.name')->url(fn ($state) => $state === 'php' ? 'javascript:x' : '/t/'.$state)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "itemUrls": [
+                    null,
+                    "/t/rust",
+                    "/t/go"
+                ],
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_url_same_for_all",
+            "php": "TextEntry::make('tags.name')->url(fn () => '/tags')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "itemUrls": [
+                    "/tags",
+                    "/tags",
+                    "/tags"
+                ],
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_format_related_record",
+            "php": "TextEntry::make('tags.name')->formatStateUsing(fn ($state, Tag $relatedRecord) => $relatedRecord->id.':'.$state)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "name": "tags.name",
+                "state": [
+                    "1:php",
+                    "2:rust",
+                    "3:go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_limit_list",
+            "php": "TextEntry::make('tags.name')->limitList(1)->expandableLimitedList()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "expandableLimitedList": true,
+                "listLimit": 1,
+                "name": "tags.name",
+                "state": [
+                    "php",
+                    "rust",
+                    "go"
+                ]
+            }
+        },
+        {
+            "name": "relationship_list_with_get_state_using_not_per_item",
+            "php": "TextEntry::make('tags.name')->state(['x', 'y'])->color(fn ($state) => is_array($state) ? 'info' : 'gray')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags.name",
+                "label": "Tags",
+                "color": "info",
+                "name": "tags.name",
+                "state": [
+                    "x",
+                    "y"
+                ]
+            }
+        },
+        {
+            "name": "counts",
+            "php": "TextEntry::make('tags_count')->counts('tags')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_count",
+                "label": "Tags count",
+                "name": "tags_count",
+                "state": "3"
+            }
+        },
+        {
+            "name": "counts_constrained",
+            "php": "TextEntry::make('tags_count')->counts(['tags' => fn ($query) => $query->where('name', '!=', 'go')])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_count",
+                "label": "Tags count",
+                "name": "tags_count",
+                "state": "2"
+            }
+        },
+        {
+            "name": "exists",
+            "php": "TextEntry::make('tags_exists')->exists('tags')->boolean()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "tags_exists",
+                "label": "Tags exists",
+                "boolean": true,
+                "name": "tags_exists",
+                "state": true
+            }
+        },
+        {
+            "name": "sum",
+            "php": "TextEntry::make('items_sum_qty')->sum('items', 'qty')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "items_sum_qty",
+                "label": "Items sum qty",
+                "name": "items_sum_qty",
+                "state": "12"
+            }
+        },
+        {
+            "name": "avg",
+            "php": "TextEntry::make('items_avg_price_cents')->avg('items', 'price_cents')->numeric(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "items_avg_price_cents",
+                "label": "Items avg price cents",
+                "name": "items_avg_price_cents",
+                "state": "1,124.50"
+            }
+        },
+        {
+            "name": "max_money",
+            "php": "TextEntry::make('items_max_price_cents')->max('items', 'price_cents')->money('USD', inMinorUnits: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "items_max_price_cents",
+                "label": "Items max price cents",
+                "name": "items_max_price_cents",
+                "state": "$19.99"
+            }
+        },
+        {
+            "name": "min",
+            "php": "TextEntry::make('items_min_qty')->min('items', 'qty')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "items_min_qty",
+                "label": "Items min qty",
+                "name": "items_min_qty",
+                "state": "2"
+            }
+        },
+        {
+            "name": "enum_cast_label_color_icon",
+            "php": "TextEntry::make('status')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "status",
+                "label": "Status",
+                "color": "warning",
+                "icon": "eye",
+                "iconPosition": "before",
+                "name": "status",
+                "state": "In review"
+            }
+        },
+        {
+            "name": "enum_cast_badge",
+            "php": "TextEntry::make('status')->badge()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "status",
+                "label": "Status",
+                "badge": true,
+                "color": "warning",
+                "icon": "eye",
+                "iconPosition": "before",
+                "name": "status",
+                "state": "In review"
+            }
+        },
+        {
+            "name": "enum_color_override",
+            "php": "TextEntry::make('status')->badge()->color('danger')->icon('flag')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "status",
+                "label": "Status",
+                "badge": true,
+                "color": "danger",
+                "icon": "flag",
+                "iconPosition": "before",
+                "name": "status",
+                "state": "In review"
+            }
+        },
+        {
+            "name": "enum_int_backed_headline_label",
+            "php": "TextEntry::make('priority')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "priority",
+                "label": "Priority",
+                "name": "priority",
+                "state": "Very High"
+            }
+        },
+        {
+            "name": "enum_option_on_raw_string",
+            "php": "TextEntry::make('size')->enum(Size::class)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "size",
+                "label": "Size",
+                "name": "size",
+                "state": "Extra Large"
+            }
+        },
+        {
+            "name": "enum_option_backed_string_value",
+            "php": "TextEntry::make('x')->state('published')->enum(Status::class)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "color": "success",
+                "icon": "circle-check",
+                "iconPosition": "before",
+                "name": "x",
+                "state": "Live"
+            }
+        },
+        {
+            "name": "enum_option_unknown_value",
+            "php": "TextEntry::make('x')->state('archived')->enum(Status::class)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "archived"
+            }
+        },
+        {
+            "name": "enum_list_mixed_colors",
+            "php": "TextEntry::make('x')->state(['draft', 'published'])->enum(Status::class)->badge()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "badge": true,
+                "iconPosition": "before",
+                "itemColors": [
+                    "gray",
+                    "success"
+                ],
+                "itemIcons": [
+                    "pencil",
+                    "circle-check"
+                ],
+                "name": "x",
+                "state": [
+                    "Draft copy",
+                    "Live"
+                ]
+            }
+        },
+        {
+            "name": "enum_list_same_color",
+            "php": "TextEntry::make('x')->state([Status::Draft, Status::Draft])->badge()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "x",
+                "label": "X",
+                "badge": true,
+                "color": "gray",
+                "icon": "pencil",
+                "iconPosition": "before",
+                "name": "x",
+                "state": [
+                    "Draft copy",
+                    "Draft copy"
+                ]
+            }
+        },
+        {
+            "name": "enum_case_state_format_using",
+            "php": "TextEntry::make('status')->formatStateUsing(fn (Status $state) => $state->name)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "status",
+                "label": "Status",
+                "color": "warning",
+                "icon": "eye",
+                "iconPosition": "before",
+                "name": "status",
+                "state": "Review"
+            }
+        },
+        {
+            "name": "badge_color_string",
+            "php": "TextEntry::make('number')->badge()->color('success')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "badge": true,
+                "color": "success",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "color_enum",
+            "php": "TextEntry::make('number')->color(Color::Danger)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "color": "danger",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "color_closure_state",
+            "php": "TextEntry::make('is_paid')->color(fn (bool $state) => $state ? 'success' : 'danger')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "is_paid",
+                "label": "Is paid",
+                "color": "success",
+                "name": "is_paid",
+                "state": "1"
+            }
+        },
+        {
+            "name": "icon_and_position",
+            "php": "TextEntry::make('number')->icon('hash')->iconPosition(IconPosition::After)->iconColor('primary')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "icon": "hash",
+                "iconPosition": "after",
+                "iconColor": "primary",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "icon_default_position",
+            "php": "TextEntry::make('number')->icon('hash')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "icon": "hash",
+                "iconPosition": "before",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "size_weight_font_clamp",
+            "php": "TextEntry::make('title')->size('lg')->weight('bold')->fontFamily('mono')->lineClamp(2)->wrap()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "title",
+                "label": "Title",
+                "size": "lg",
+                "weight": "bold",
+                "fontFamily": "mono",
+                "lineClamp": 2,
+                "wrap": true,
+                "name": "title",
+                "state": "The quick brown fox jumps over the lazy dog"
+            }
+        },
+        {
+            "name": "copyable",
+            "php": "TextEntry::make('number')->copyable()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "copyable": true,
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "copyable_message_duration",
+            "php": "TextEntry::make('number')->copyable(message: 'Copied!', duration: 2000)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "copyable": true,
+                "copyMessage": "Copied!",
+                "copyMessageDuration": 2000,
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "copy_message_methods",
+            "php": "TextEntry::make('number')->copyable()->copyMessage('Done')->copyMessageDuration(500)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "copyable": true,
+                "copyMessage": "Done",
+                "copyMessageDuration": 500,
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "copyable_false",
+            "php": "TextEntry::make('number')->copyable(false)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "prose_without_html",
+            "php": "TextEntry::make('number')->prose()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "TextEntry",
+                "key": "number",
+                "label": "Number",
+                "prose": true,
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        }
+    ],
+    "normalised": []
+}

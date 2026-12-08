@@ -1,0 +1,118 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\View",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "View"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "props(Closure|array $props)"
+    ],
+    "methodDetails": {
+        "props": {
+            "from": "View",
+            "affects": [
+                "props"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "View::make('my-widget')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "View",
+                "key": "view-0",
+                "meta": {
+                    "component": "my-widget"
+                },
+                "component": "my-widget"
+            }
+        },
+        {
+            "name": "props",
+            "php": "View::make('my-widget')->props(['count' => 3, 'items' => ['a', 'b']])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "View",
+                "key": "view-0",
+                "meta": {
+                    "component": "my-widget"
+                },
+                "component": "my-widget",
+                "props": {
+                    "count": 3,
+                    "items": [
+                        "a",
+                        "b"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "props_closure",
+            "php": "View::make('my-widget')->props(fn (Post $record): array => ['title' => $record->title])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "View",
+                "key": "view-0",
+                "meta": {
+                    "component": "my-widget"
+                },
+                "component": "my-widget",
+                "props": {
+                    "title": "Hello world"
+                }
+            }
+        },
+        {
+            "name": "with_children",
+            "php": "View::make('my-wrapper')->schema([TextInput::make('a')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "View",
+                "key": "view-0",
+                "columns": {
+                    "default": 1
+                },
+                "meta": {
+                    "component": "my-wrapper"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ],
+                "component": "my-wrapper"
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        }
+    ]
+}

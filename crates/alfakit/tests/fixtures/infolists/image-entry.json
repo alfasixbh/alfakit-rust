@@ -1,0 +1,722 @@
+{
+    "class": "AlfaSix\\Alfakit\\Infolists\\Components\\ImageEntry",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "public function alt(Closure|string|null $alt): static  // ImageEntry",
+        "public function checkFileExistence(Closure|bool $condition = true): static  // ImageEntry",
+        "public function circular(Closure|bool $condition = true): static  // ImageEntry",
+        "public function defaultImageUrl(Closure|string|null $url): static  // ImageEntry",
+        "public function disk(Closure|string|null $disk): static  // ImageEntry",
+        "public function extraImgAttributes(Closure|array $attributes, bool $merge = false): static  // ImageEntry via HasImageStackStyles",
+        "public function getExtraImgAttributes(): array  // ImageEntry via HasImageStackStyles",
+        "public function getImageUrl(?string $path): ?string  // ImageEntry",
+        "public function getOverlap(): ?int  // ImageEntry via HasImageStackStyles",
+        "public function getRing(): ?int  // ImageEntry via HasImageStackStyles",
+        "public function getTemporaryUrlExpiration(): CarbonInterface  // ImageEntry via HasTemporaryUrlExpiry",
+        "public function getTemporaryUrlExpiryMinutes(): int  // ImageEntry via HasTemporaryUrlExpiry",
+        "public function height(Closure|string|int|null $height): static  // ImageEntry",
+        "public function imageHeight(Closure|string|int|null $height): static  // ImageEntry",
+        "public function imageSize(Closure|string|int|null $size): static  // ImageEntry",
+        "public function imageWidth(Closure|string|int|null $width): static  // ImageEntry",
+        "public function limit(Closure|int|null $limit = 3): static  // ImageEntry",
+        "public function limitedRemainingText(Closure|bool $condition = true, BackedEnum|Closure|string|null $size = null): static  // ImageEntry",
+        "public function overlap(Closure|int|null $overlap): static  // ImageEntry via HasImageStackStyles",
+        "public function ring(Closure|int|null $ring): static  // ImageEntry via HasImageStackStyles",
+        "public function size(Closure|string|int|null $size): static  // ImageEntry",
+        "public function square(Closure|bool $condition = true): static  // ImageEntry",
+        "public function stacked(Closure|bool $condition = true): static  // ImageEntry",
+        "public function temporaryUrlExpiry(Closure|int|null $minutes): static  // ImageEntry via HasTemporaryUrlExpiry",
+        "public function visibility(Closure|string|null $visibility): static  // ImageEntry",
+        "public function width(Closure|string|int|null $width): static  // ImageEntry"
+    ],
+    "notes": null,
+    "cases": [
+        {
+            "name": "array_public_disk",
+            "php": "ImageEntry::make('images')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "single_path",
+            "php": "ImageEntry::make('x')->state('avatars/ada.png')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "http://localhost/storage/avatars/ada.png"
+                ]
+            }
+        },
+        {
+            "name": "absolute_url_kept",
+            "php": "ImageEntry::make('website')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "website",
+                "label": "Website",
+                "name": "website",
+                "state": [
+                    "https://example.com/a?b=1"
+                ]
+            }
+        },
+        {
+            "name": "empty_state",
+            "php": "ImageEntry::make('images')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "name": "images",
+                "state": []
+            }
+        },
+        {
+            "name": "default_image_url",
+            "php": "ImageEntry::make('images')->defaultImageUrl('/img/placeholder.png')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "name": "images",
+                "state": [
+                    "/img/placeholder.png"
+                ]
+            }
+        },
+        {
+            "name": "default_image_url_closure",
+            "php": "ImageEntry::make('images')->defaultImageUrl(fn (Order $record) => '/img/'.$record->number.'.png')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "name": "images",
+                "state": [
+                    "/img/ORD-0002.png"
+                ]
+            }
+        },
+        {
+            "name": "check_file_existence_falls_back",
+            "php": "ImageEntry::make('images')->checkFileExistence()->defaultImageUrl('/img/missing.png')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "name": "images",
+                "state": [
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "private_disk_temporary_url",
+            "php": "ImageEntry::make('x')->state('secret/a.png')->disk('private')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "http://localhost/storage/secret/a.png?expires=1796734799&signature=e838a889728d67f33c6a88926f39cbc6b1ce6f799836b2e6332af1dd12e9f5d8"
+                ]
+            }
+        },
+        {
+            "name": "visibility_private_on_public_disk",
+            "php": "ImageEntry::make('x')->state('a.png')->visibility('private')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": []
+            }
+        },
+        {
+            "name": "visibility_public_on_private_disk",
+            "php": "ImageEntry::make('x')->state('a.png')->disk('private')->visibility('public')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "/storage/a.png"
+                ]
+            }
+        },
+        {
+            "name": "circular_square",
+            "php": "ImageEntry::make('images')->circular()->square()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "circular": true,
+                "square": true,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "size_height_width",
+            "php": "ImageEntry::make('images')->size(40)->height('3rem')->width(120)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "size": 40,
+                "height": "3rem",
+                "width": 120,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "filament_size_aliases",
+            "php": "ImageEntry::make('images')->imageSize('2rem')->imageHeight(30)->imageWidth('4rem')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "size": "2rem",
+                "height": 30,
+                "width": "4rem",
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "stacked_limit",
+            "php": "ImageEntry::make('images')->stacked()->limit(2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "stacked": true,
+                "limit": 2,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "limited_remaining_text",
+            "php": "ImageEntry::make('images')->stacked()->limit(1)->limitedRemainingText()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "stacked": true,
+                "limit": 1,
+                "limitedRemainingText": true,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "limited_remaining_text_size",
+            "php": "ImageEntry::make('images')->limit(1)->limitedRemainingText(true, 'md')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "limit": 1,
+                "limitedRemainingText": true,
+                "limitedRemainingTextSize": "md",
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "limited_remaining_text_hidden",
+            "php": "ImageEntry::make('images')->limit(1)->limitedRemainingText(false)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "limit": 1,
+                "limitedRemainingText": false,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "ring_overlap_clamped",
+            "php": "ImageEntry::make('images')->stacked()->ring(3)->overlap(12)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "stacked": true,
+                "ring": 3,
+                "overlap": 8,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "ring_negative_clamped",
+            "php": "ImageEntry::make('images')->ring(-2)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "ring": 0,
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "alt_string",
+            "php": "ImageEntry::make('images')->alt('Product photo')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "alt": "Product photo",
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "alt_closure_per_image",
+            "php": "ImageEntry::make('images')->alt(fn (?string $state) => 'Photo '.basename((string) $state))",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "alts": [
+                    "Photo a.png",
+                    "Photo b.jpg",
+                    "Photo c.webp"
+                ],
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "alt_closure_same_for_all",
+            "php": "ImageEntry::make('images')->alt(fn () => 'Same')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "alt": "Same",
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "alt_closure_default_image",
+            "php": "ImageEntry::make('images')->defaultImageUrl('/p.png')->alt(fn (?string $state) => $state ?? 'placeholder')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "alt": "placeholder",
+                "name": "images",
+                "state": [
+                    "/p.png"
+                ]
+            }
+        },
+        {
+            "name": "extra_img_attributes",
+            "php": "ImageEntry::make('images')->extraImgAttributes(['loading' => 'lazy'])->extraImgAttributes(['class' => 'rounded'], merge: true)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "images",
+                "label": "Images",
+                "extraImgAttributes": {
+                    "loading": "lazy",
+                    "class": "rounded"
+                },
+                "name": "images",
+                "state": [
+                    "http://localhost/storage/orders/a.png",
+                    "http://localhost/storage/orders/b.jpg",
+                    "https://cdn.example.com/c.webp"
+                ]
+            }
+        },
+        {
+            "name": "collection_state",
+            "php": "ImageEntry::make('x')->state(collect(['a.png', '', null, 'b.png']))",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ImageEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "http://localhost/storage/a.png",
+                    "http://localhost/storage/b.png"
+                ]
+            }
+        }
+    ],
+    "normalised": []
+}

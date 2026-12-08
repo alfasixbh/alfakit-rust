@@ -1,0 +1,169 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\ColorPicker",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "ColorPicker"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "format(Closure|string $format)",
+        "hsl()",
+        "rgb()",
+        "rgba()"
+    ],
+    "methodDetails": {
+        "format": {
+            "from": "ColorPicker",
+            "affects": [
+                "format"
+            ]
+        },
+        "hsl": {
+            "from": "ColorPicker",
+            "affects": [
+                "format"
+            ]
+        },
+        "rgb": {
+            "from": "ColorPicker",
+            "affects": [
+                "format"
+            ]
+        },
+        "rgba": {
+            "from": "ColorPicker",
+            "affects": [
+                "format"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "hex()"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "ColorPicker::make('color')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ColorPicker",
+                "key": "color",
+                "label": "Color",
+                "format": "hex",
+                "name": "color",
+                "statePath": "color"
+            },
+            "validationRules": {
+                "color": [
+                    "nullable",
+                    "hex_color"
+                ]
+            },
+            "dehydratedState": {
+                "color": null
+            }
+        },
+        {
+            "name": "hsl",
+            "php": "ColorPicker::make('color')->hsl()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ColorPicker",
+                "key": "color",
+                "label": "Color",
+                "format": "hsl",
+                "name": "color",
+                "statePath": "color"
+            },
+            "validationRules": {
+                "color": [
+                    "nullable",
+                    "regex:/^hsl\\(\\s*(360|3[0-5]\\d|[12]?\\d?\\d)\\s*,\\s*(100|[1-9]?\\d)%\\s*,\\s*(100|[1-9]?\\d)%\\s*\\)$/i"
+                ]
+            },
+            "dehydratedState": {
+                "color": null
+            }
+        },
+        {
+            "name": "rgb",
+            "php": "ColorPicker::make('color')->rgb()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ColorPicker",
+                "key": "color",
+                "label": "Color",
+                "format": "rgb",
+                "name": "color",
+                "statePath": "color"
+            },
+            "validationRules": {
+                "color": [
+                    "nullable",
+                    "regex:/^rgb\\(\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*\\)$/i"
+                ]
+            },
+            "dehydratedState": {
+                "color": null
+            }
+        },
+        {
+            "name": "rgba",
+            "php": "ColorPicker::make('color')->rgba()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ColorPicker",
+                "key": "color",
+                "label": "Color",
+                "format": "rgba",
+                "name": "color",
+                "statePath": "color"
+            },
+            "validationRules": {
+                "color": [
+                    "nullable",
+                    "regex:/^rgba\\(\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(0|1|0?\\.\\d+|1\\.0+)\\s*\\)$/i"
+                ]
+            },
+            "dehydratedState": {
+                "color": null
+            }
+        },
+        {
+            "name": "format_closure",
+            "php": "ColorPicker::make('color')->format(fn (): string => 'rgb')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ColorPicker",
+                "key": "color",
+                "label": "Color",
+                "format": "rgb",
+                "name": "color",
+                "statePath": "color"
+            },
+            "validationRules": {
+                "color": [
+                    "nullable",
+                    "regex:/^rgb\\(\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*,\\s*(25[0-5]|2[0-4]\\d|1?\\d?\\d)\\s*\\)$/i"
+                ]
+            },
+            "dehydratedState": {
+                "color": null
+            }
+        }
+    ]
+}

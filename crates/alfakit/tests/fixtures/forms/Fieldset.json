@@ -1,0 +1,188 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Fieldset",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Group",
+    "type": [
+        "Fieldset"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "contained(Closure|bool $condition = true)",
+        "deferLoading(Closure|bool $condition = true)",
+        "relationship(Closure|string $name, Closure|bool|null $condition = null, Closure|string|null $relatedModel = null)",
+        "statePath(?string $path)"
+    ],
+    "methodDetails": {
+        "contained": {
+            "from": "Fieldset",
+            "affects": [
+                "contained"
+            ]
+        },
+        "deferLoading": {
+            "from": "Group (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "relationship": {
+            "from": "Group (EntanglesStateWithSingularRelationship)",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "statePath": {
+            "from": "Group",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Fieldset::make('Address')->schema([TextInput::make('street')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "fieldset-0",
+                "label": "Address",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "street",
+                        "label": "Street",
+                        "inputType": "text",
+                        "name": "street",
+                        "statePath": "street"
+                    }
+                ]
+            },
+            "validationRules": {
+                "street": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "street": null
+            }
+        },
+        {
+            "name": "not_contained_columns",
+            "php": "Fieldset::make('Address')->contained(false)->columns(3)->schema([TextInput::make('street'), TextInput::make('city')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "fieldset-0",
+                "label": "Address",
+                "columns": {
+                    "default": 1,
+                    "lg": 3
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "street",
+                        "label": "Street",
+                        "inputType": "text",
+                        "name": "street",
+                        "statePath": "street"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "city",
+                        "label": "City",
+                        "inputType": "text",
+                        "name": "city",
+                        "statePath": "city"
+                    }
+                ],
+                "contained": false
+            },
+            "validationRules": {
+                "street": [
+                    "nullable",
+                    "string"
+                ],
+                "city": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "street": null,
+                "city": null
+            }
+        },
+        {
+            "name": "relationship",
+            "php": "Fieldset::make('Category')->relationship('category')->schema([TextInput::make('name')])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Fieldset",
+                "key": "category",
+                "label": "Category",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "category.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "category.name"
+                    }
+                ]
+            },
+            "payloadState": {
+                "category": {
+                    "name": "News"
+                }
+            },
+            "validationRules": {
+                "category.name": [
+                    "nullable",
+                    "string"
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,198 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Group",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Group"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "deferLoading(Closure|bool $condition = true)",
+        "relationship(Closure|string $name, Closure|bool|null $condition = null, Closure|string|null $relatedModel = null)",
+        "statePath(?string $path)"
+    ],
+    "methodDetails": {
+        "deferLoading": {
+            "from": "Group (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "relationship": {
+            "from": "Group (EntanglesStateWithSingularRelationship)",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "statePath": {
+            "from": "Group",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Group::make([TextInput::make('a')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "relationship",
+            "php": "Group::make([TextInput::make('name')])->relationship('author')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Group",
+                "key": "author",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "author.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "author.name"
+                    }
+                ]
+            },
+            "payloadState": {
+                "author": {
+                    "name": "Ada Lovelace"
+                }
+            },
+            "validationRules": {
+                "author.name": [
+                    "nullable",
+                    "string"
+                ]
+            }
+        },
+        {
+            "name": "state_path",
+            "php": "Group::make([TextInput::make('seo')])->statePath('meta')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Group",
+                "key": "meta",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "meta.seo",
+                        "label": "SEO",
+                        "inputType": "text",
+                        "name": "seo",
+                        "statePath": "meta.seo"
+                    }
+                ]
+            },
+            "payloadState": {
+                "meta": {
+                    "seo": "yes",
+                    "lang": "en"
+                }
+            },
+            "validationRules": {
+                "meta.seo": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "meta": {
+                    "seo": "yes"
+                }
+            }
+        },
+        {
+            "name": "closure_schema",
+            "php": "Group::make(fn (?Post $record): array => [TextInput::make($record ? 'title' : 'slug')])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Group",
+                "key": "group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    }
+                ]
+            },
+            "payloadState": {
+                "title": "Hello world"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": "Hello world"
+            }
+        }
+    ]
+}

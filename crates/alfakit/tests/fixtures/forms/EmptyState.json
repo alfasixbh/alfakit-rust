@@ -1,0 +1,122 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\EmptyState",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "EmptyState"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "actions(Closure|array $actions)",
+        "color(Color|Closure|string|null $color)",
+        "contained(Closure|bool $condition = true)",
+        "description(Htmlable|Closure|string|null $description)",
+        "footer(mixed $content)",
+        "heading(Closure|string|null $heading)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)"
+    ],
+    "methodDetails": {
+        "actions": {
+            "from": "EmptyState (HasEmbeddedActions)",
+            "affects": [
+                "actions"
+            ],
+            "when": "Actions"
+        },
+        "color": {
+            "from": "EmptyState (HasColor)",
+            "affects": [
+                "color"
+            ]
+        },
+        "contained": {
+            "from": "EmptyState",
+            "affects": [
+                "contained"
+            ]
+        },
+        "description": {
+            "from": "EmptyState",
+            "affects": [
+                "description"
+            ]
+        },
+        "footer": {
+            "from": "EmptyState",
+            "affects": [
+                "footer"
+            ]
+        },
+        "heading": {
+            "from": "EmptyState",
+            "affects": [
+                "heading"
+            ]
+        },
+        "icon": {
+            "from": "EmptyState (HasIcon)",
+            "affects": [
+                "icon"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "iconPosition(IconPosition|Closure|null $position)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "EmptyState::make('No posts')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmptyState",
+                "key": "empty-state-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "No posts",
+                "icon": "inbox",
+                "contained": true
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "EmptyState::make('No posts')->description('Create the first one.')->icon('heroicon-o-document')->color('primary')->contained(false)->actions([Action::make('create')->label('New post')])->footer('Or import some')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmptyState",
+                "key": "empty-state-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "No posts",
+                "description": "Create the first one.",
+                "icon": "file",
+                "color": "primary",
+                "contained": false,
+                "actions": [
+                    {
+                        "type": "Action",
+                        "name": "create",
+                        "label": "New post"
+                    }
+                ],
+                "footer": [
+                    {
+                        "component": {
+                            "type": "Text",
+                            "key": "empty-state-0::footer.0",
+                            "content": "Or import some"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

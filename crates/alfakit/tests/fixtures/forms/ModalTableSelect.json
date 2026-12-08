@@ -1,0 +1,271 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\ModalTableSelect",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Select",
+    "type": [
+        "ModalTableSelect"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "boolean(?string $trueLabel = null, ?string $falseLabel = null, ?string $placeholder = null)",
+        "disableOptionsWhenSelectedInSiblingRepeaterItems()",
+        "getOptionLabelFromRecordUsing(?Closure $callback)",
+        "getOptionLabelUsing(?Closure $callback)",
+        "getOptionLabelsUsing(?Closure $callback)",
+        "maxItems(Closure|int|null $count)",
+        "minItems(Closure|int|null $count)",
+        "modalHeading(Closure|string|null $heading)",
+        "multiple(Closure|bool $condition = true)",
+        "recordTitleAttribute(Closure|string|null $attribute)",
+        "relationship(Closure|string|null $name = null, Closure|string|null $titleAttribute = null, ?Closure $modifyQueryUsing = null, Closure|bool $ignoreRecord = false)",
+        "selectAction(?Closure $callback)",
+        "selectActionLabel(Closure|string|null $label)"
+    ],
+    "methodDetails": {
+        "boolean": {
+            "from": "Select",
+            "affects": [
+                "placeholder"
+            ]
+        },
+        "disableOptionsWhenSelectedInSiblingRepeaterItems": {
+            "from": "Select",
+            "affects": [
+                "live"
+            ]
+        },
+        "getOptionLabelFromRecordUsing": {
+            "from": "Select",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "a value"
+        },
+        "getOptionLabelUsing": {
+            "from": "Select",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "a value"
+        },
+        "getOptionLabelsUsing": {
+            "from": "Select",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "multiple() with values"
+        },
+        "maxItems": {
+            "from": "Select",
+            "affects": [
+                "maxItems"
+            ]
+        },
+        "minItems": {
+            "from": "Select",
+            "affects": [
+                "minItems"
+            ]
+        },
+        "modalHeading": {
+            "from": "ModalTableSelect",
+            "affects": [
+                "modalHeading"
+            ]
+        },
+        "multiple": {
+            "from": "Select",
+            "affects": [
+                "multiple"
+            ]
+        },
+        "recordTitleAttribute": {
+            "from": "ModalTableSelect",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "a value"
+        },
+        "relationship": {
+            "from": "Select",
+            "affects": [
+                "schema",
+                "items",
+                "options",
+                "selectedLabels",
+                "key"
+            ],
+            "when": "a record/model with that relationship"
+        },
+        "selectAction": {
+            "from": "ModalTableSelect",
+            "affects": [
+                "selectActionLabel",
+                "selectActionIcon"
+            ],
+            "when": "closure receiving the Action"
+        },
+        "selectActionLabel": {
+            "from": "ModalTableSelect",
+            "affects": [
+                "selectActionLabel"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "allowHtml(Closure|bool $condition = true)",
+        "colors(array $colors)",
+        "createOptionAction(?Closure $callback)",
+        "createOptionForm(Closure|array|null $schema)",
+        "createOptionModalHeading(Closure|string|null $heading)",
+        "createOptionUsing(?Closure $callback)",
+        "currencies(?array $only = null)",
+        "descriptions(array $descriptions)",
+        "disableOptionWhen(Closure|array $options)",
+        "editOptionAction(?Closure $callback)",
+        "editOptionForm(Closure|array|null $schema)",
+        "editOptionModalHeading(Closure|string|null $heading)",
+        "getSearchResultsUsing(?Closure $callback)",
+        "icons(array $icons)",
+        "languages(?array $only = null)",
+        "loadingMessage(Closure|string|null $message)",
+        "native(Closure|bool $condition = true)",
+        "noOptionsMessage(Closure|string|null $message)",
+        "noSearchResultsMessage(Closure|string|null $message)",
+        "options(Arrayable|Closure|array|string|null $options)",
+        "optionsLimit(Closure|int $limit)",
+        "panelLocales()",
+        "pivotData(Closure|array $data)",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "preload(Closure|bool $condition = true)",
+        "reorderable(Closure|bool $condition = true)",
+        "searchDebounce(Closure|int $milliseconds)",
+        "searchPrompt(Closure|string|null $message)",
+        "searchable(Closure|array|bool $condition = true)",
+        "searchingMessage(Closure|string|null $message)",
+        "selectablePlaceholder(Closure|bool $condition = true)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)",
+        "tableArguments(Closure|array|null $arguments)",
+        "tableConfiguration(Closure|string|null $configuration)",
+        "timezones(?array $only = null)",
+        "updateOptionUsing(?Closure $callback)",
+        "wrapOptionLabels(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare_relationship",
+            "php": "ModalTableSelect::make('author_id')->relationship('author', 'name')->tableConfiguration(fn (Table $table): Table => $table->columns([TextColumn::make('name')]))",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "ModalTableSelect",
+                "key": "author_id",
+                "label": "Author",
+                "selectedLabels": {
+                    "1": "Ada Lovelace"
+                },
+                "modalHeading": "Select author",
+                "modalSubmitActionLabel": "Select",
+                "selectActionLabel": "Select",
+                "tableStateIdentifier": "table",
+                "name": "author_id",
+                "statePath": "author_id"
+            },
+            "payloadState": {
+                "author_id": 1
+            },
+            "validationRules": {
+                "author_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "author_id": 1
+            }
+        },
+        {
+            "name": "multiple_all_options",
+            "php": "ModalTableSelect::make('post_ids')->multiple()->minItems(1)->maxItems(2)->recordTitleAttribute('title')\n    ->modalHeading('Pick posts')->selectActionLabel('Choose posts')\n    ->tableConfiguration(fn (Table $table): Table => $table->query(Post::query())->columns([TextColumn::make('title')]))",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "post_ids": []
+                }
+            },
+            "json": {
+                "type": "ModalTableSelect",
+                "key": "post_ids",
+                "label": "Post ids",
+                "multiple": true,
+                "selectedLabels": [],
+                "maxItems": 2,
+                "minItems": 1,
+                "modalHeading": "Pick posts",
+                "modalSubmitActionLabel": "Select",
+                "selectActionLabel": "Choose posts",
+                "tableStateIdentifier": "table",
+                "name": "post_ids",
+                "statePath": "post_ids"
+            },
+            "payloadState": {
+                "post_ids": []
+            },
+            "validationRules": {
+                "post_ids": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "max:2"
+                ]
+            },
+            "dehydratedState": {
+                "post_ids": []
+            }
+        },
+        {
+            "name": "custom_select_action",
+            "php": "ModalTableSelect::make('author_id')->relationship('author', 'name')\n    ->selectAction(fn (Action $action): Action => $action->label('Browse')->icon('heroicon-o-magnifying-glass'))\n    ->tableConfiguration(fn (Table $table): Table => $table->columns([TextColumn::make('name')]))",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "ModalTableSelect",
+                "key": "author_id",
+                "label": "Author",
+                "selectedLabels": {
+                    "1": "Ada Lovelace"
+                },
+                "modalHeading": "Select author",
+                "modalSubmitActionLabel": "Select",
+                "selectActionLabel": "Browse",
+                "selectActionIcon": "search",
+                "tableStateIdentifier": "table",
+                "name": "author_id",
+                "statePath": "author_id"
+            },
+            "payloadState": {
+                "author_id": 1
+            },
+            "validationRules": {
+                "author_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "author_id": 1
+            }
+        }
+    ]
+}

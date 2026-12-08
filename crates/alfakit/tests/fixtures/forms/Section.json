@@ -1,0 +1,526 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Section",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Group",
+    "type": [
+        "Section"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "afterHeader(mixed $content)",
+        "aside(Closure|bool $condition = true)",
+        "collapsed(Closure|bool $condition = true)",
+        "collapsible(Closure|bool $condition = true)",
+        "compact(Closure|bool $condition = true)",
+        "deferLoading(Closure|bool $condition = true)",
+        "description(Htmlable|Closure|string|null $description)",
+        "footer(mixed $content)",
+        "footerActions(Closure|array $actions)",
+        "footerActionsAlignment(Alignment|Closure|string|null $alignment)",
+        "headerActions(Closure|array $actions)",
+        "heading(Htmlable|Closure|string|null $heading)",
+        "headingLevel(Closure|int|null $level)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "persistCollapsed(Closure|bool $condition = true)",
+        "relationship(Closure|string $name, Closure|bool|null $condition = null, Closure|string|null $relatedModel = null)",
+        "secondary(Closure|bool $condition = true)",
+        "statePath(?string $path)"
+    ],
+    "methodDetails": {
+        "afterHeader": {
+            "from": "Section",
+            "affects": [
+                "afterHeader"
+            ]
+        },
+        "aside": {
+            "from": "Section",
+            "affects": [
+                "aside"
+            ]
+        },
+        "collapsed": {
+            "from": "Section",
+            "affects": [
+                "collapsed",
+                "collapsible"
+            ]
+        },
+        "collapsible": {
+            "from": "Section",
+            "affects": [
+                "collapsible"
+            ]
+        },
+        "compact": {
+            "from": "Section",
+            "affects": [
+                "compact"
+            ]
+        },
+        "deferLoading": {
+            "from": "Group (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "description": {
+            "from": "Section",
+            "affects": [
+                "description"
+            ]
+        },
+        "footer": {
+            "from": "Section",
+            "affects": [
+                "footer"
+            ]
+        },
+        "footerActions": {
+            "from": "Section",
+            "affects": [
+                "footerActions"
+            ],
+            "when": "Actions"
+        },
+        "footerActionsAlignment": {
+            "from": "Section",
+            "affects": [
+                "footerActionsAlignment"
+            ]
+        },
+        "headerActions": {
+            "from": "Section",
+            "affects": [
+                "headerActions"
+            ],
+            "when": "Actions"
+        },
+        "heading": {
+            "from": "Section",
+            "affects": [
+                "heading",
+                "headingLevel",
+                "label"
+            ]
+        },
+        "headingLevel": {
+            "from": "Section",
+            "affects": [
+                "headingLevel"
+            ]
+        },
+        "icon": {
+            "from": "Section (HasIcon)",
+            "affects": [
+                "icon"
+            ]
+        },
+        "persistCollapsed": {
+            "from": "Section",
+            "affects": [
+                "collapsible",
+                "persistCollapsed"
+            ]
+        },
+        "relationship": {
+            "from": "Group (EntanglesStateWithSingularRelationship)",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        },
+        "secondary": {
+            "from": "Section",
+            "affects": [
+                "secondary"
+            ]
+        },
+        "statePath": {
+            "from": "Group",
+            "affects": [
+                "key",
+                "schema.0.0",
+                "schema.1.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "iconPosition(IconPosition|Closure|null $position)",
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Section::make('Details')->schema([TextInput::make('title')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Details",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    }
+                ],
+                "heading": "Details",
+                "headingLevel": 2
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "no_heading",
+            "php": "Section::make()->schema([TextInput::make('title')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    }
+                ]
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Section::make('Details')->description('About the post')->icon('heroicon-o-document')->iconPosition(IconPosition::After)\n    ->collapsible()->collapsed()->persistCollapsed()->compact()->aside()->secondary()->headingLevel(3)\n    ->afterHeader([Text::make('Draft')->badge()])->headerActions([Action::make('reset')->label('Reset')])\n    ->footerActions([Action::make('save')->label('Save')])->footerActionsAlignment(Alignment::End)->footer('Footer text')\n    ->columns(2)->schema([TextInput::make('title'), TextInput::make('slug')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Details",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "slug",
+                        "label": "Slug",
+                        "inputType": "text",
+                        "name": "slug",
+                        "statePath": "slug"
+                    }
+                ],
+                "heading": "Details",
+                "headingLevel": 3,
+                "description": "About the post",
+                "icon": "file",
+                "collapsible": true,
+                "collapsed": true,
+                "persistCollapsed": "alfakit.section.details",
+                "afterHeader": [
+                    {
+                        "component": {
+                            "type": "Text",
+                            "key": "section-0::afterHeader.0",
+                            "content": "Draft",
+                            "badge": true
+                        }
+                    }
+                ],
+                "compact": true,
+                "aside": true,
+                "secondary": true,
+                "headerActions": [
+                    {
+                        "type": "Action",
+                        "name": "reset",
+                        "label": "Reset"
+                    }
+                ],
+                "footerActions": [
+                    {
+                        "type": "Action",
+                        "name": "save",
+                        "label": "Save"
+                    }
+                ],
+                "footerActionsAlignment": "end",
+                "footer": [
+                    {
+                        "component": {
+                            "type": "Text",
+                            "key": "section-0::footer.0",
+                            "content": "Footer text"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ],
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null,
+                "slug": null
+            }
+        },
+        {
+            "name": "relationship",
+            "php": "Section::make('Author')->relationship('author')->schema([TextInput::make('name'), TextInput::make('email')])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Section",
+                "key": "author",
+                "label": "Author",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "author.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "author.name"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "author.email",
+                        "label": "Email",
+                        "inputType": "text",
+                        "name": "email",
+                        "statePath": "author.email"
+                    }
+                ],
+                "heading": "Author",
+                "headingLevel": 2
+            },
+            "payloadState": {
+                "author": {
+                    "name": "Ada Lovelace",
+                    "email": "ada@example.com"
+                }
+            },
+            "validationRules": {
+                "author.name": [
+                    "nullable",
+                    "string"
+                ],
+                "author.email": [
+                    "nullable",
+                    "string"
+                ]
+            }
+        },
+        {
+            "name": "state_path",
+            "php": "Section::make('Meta')->statePath('meta')->schema([TextInput::make('seo')])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Section",
+                "key": "meta",
+                "label": "Meta",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "meta.seo",
+                        "label": "SEO",
+                        "inputType": "text",
+                        "name": "seo",
+                        "statePath": "meta.seo"
+                    }
+                ],
+                "heading": "Meta",
+                "headingLevel": 2
+            },
+            "payloadState": {
+                "meta": {
+                    "seo": "yes",
+                    "lang": "en"
+                }
+            },
+            "validationRules": {
+                "meta.seo": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "meta": {
+                    "seo": "yes"
+                }
+            }
+        },
+        {
+            "name": "closures",
+            "php": "Section::make(fn (?Post $record): string => 'Editing '.$record?->title)->description(fn (string $operation): string => $operation)->collapsed(fn (Post $record): bool => $record->is_published)->schema([TextInput::make('title')])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "Editing Hello world",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    }
+                ],
+                "heading": "Editing Hello world",
+                "headingLevel": 2,
+                "description": "edit",
+                "collapsible": true,
+                "collapsed": true
+            },
+            "payloadState": {
+                "title": "Hello world"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": "Hello world"
+            }
+        },
+        {
+            "name": "html_heading",
+            "php": "Section::make(new HtmlString('<b>Bold</b>'))->schema([TextInput::make('title')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Section",
+                "key": "section-0",
+                "label": "<b>Bold</b>",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "title",
+                        "label": "Title",
+                        "inputType": "text",
+                        "name": "title",
+                        "statePath": "title"
+                    }
+                ],
+                "heading": "<b>Bold</b>",
+                "headingLevel": 2
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        }
+    ]
+}

@@ -1,0 +1,741 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Slider",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Slider"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "behavior(Behavior|Closure|array|null $behavior)",
+        "decimalPlaces(Closure|int|null $places)",
+        "fillTrack(Closure|array|bool $condition = true)",
+        "maxDifference(Closure|int|float|null $difference)",
+        "maxValue(Closure|int|float $value)",
+        "minDifference(Closure|int|float|null $difference)",
+        "minValue(Closure|int|float $value)",
+        "multiple(Closure|bool $condition = true)",
+        "nonLinearPoints(Closure|array $points)",
+        "pips(PipsMode|Closure|bool $condition = true, Closure|int|float|null $density = null)",
+        "pipsDensity(Closure|int|float|null $density)",
+        "pipsFilter(?Closure $callback)",
+        "pipsMode(PipsMode|Closure|null $mode)",
+        "pipsValues(Closure|array|int|null $values)",
+        "range(Closure|int|float $minValue, Closure|int|float $maxValue)",
+        "rangePadding(Closure|array|int|float|null $padding)",
+        "rtl(Closure|bool|null $condition = true)",
+        "step(Closure|int|float|null $step)",
+        "steppedPips(Closure|bool $condition = true)",
+        "tooltips(Closure|array|bool $condition = true)",
+        "vertical(Closure|bool $condition = true, Closure|bool $isTopToBottom = false)"
+    ],
+    "methodDetails": {
+        "behavior": {
+            "from": "Slider",
+            "affects": [
+                "behavior"
+            ]
+        },
+        "decimalPlaces": {
+            "from": "Slider",
+            "affects": [
+                "decimalPlaces",
+                "pipList",
+                "step"
+            ]
+        },
+        "fillTrack": {
+            "from": "Slider",
+            "affects": [
+                "fillTrack"
+            ]
+        },
+        "maxDifference": {
+            "from": "Slider",
+            "affects": [
+                "maxDifference"
+            ]
+        },
+        "maxValue": {
+            "from": "Slider",
+            "affects": [
+                "max",
+                "pipList"
+            ]
+        },
+        "minDifference": {
+            "from": "Slider",
+            "affects": [
+                "minDifference"
+            ]
+        },
+        "minValue": {
+            "from": "Slider",
+            "affects": [
+                "min",
+                "pipList"
+            ]
+        },
+        "multiple": {
+            "from": "Slider",
+            "affects": [
+                "multiple"
+            ]
+        },
+        "nonLinearPoints": {
+            "from": "Slider",
+            "affects": [
+                "nonLinearPoints"
+            ],
+            "when": "['50%' => value]"
+        },
+        "pips": {
+            "from": "Slider",
+            "affects": [
+                "pipList",
+                "pips"
+            ]
+        },
+        "pipsDensity": {
+            "from": "Slider",
+            "affects": [
+                "pipList",
+                "pipsDensity"
+            ]
+        },
+        "pipsFilter": {
+            "from": "Slider",
+            "affects": [
+                "pipList"
+            ]
+        },
+        "pipsMode": {
+            "from": "Slider",
+            "affects": [
+                "pipList"
+            ]
+        },
+        "pipsValues": {
+            "from": "Slider",
+            "affects": [
+                "pipList"
+            ],
+            "when": "pips()"
+        },
+        "range": {
+            "from": "Slider",
+            "affects": [
+                "min",
+                "max"
+            ],
+            "when": "min < max"
+        },
+        "rangePadding": {
+            "from": "Slider",
+            "affects": [
+                "rangePadding"
+            ]
+        },
+        "rtl": {
+            "from": "Slider",
+            "affects": [
+                "rtl"
+            ]
+        },
+        "step": {
+            "from": "Slider",
+            "affects": [
+                "pipList",
+                "step"
+            ]
+        },
+        "steppedPips": {
+            "from": "Slider",
+            "affects": [
+                "pipList"
+            ],
+            "when": "pips()"
+        },
+        "tooltips": {
+            "from": "Slider",
+            "affects": [
+                "tooltips"
+            ]
+        },
+        "vertical": {
+            "from": "Slider",
+            "affects": [
+                "vertical"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Slider::make('rating')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "rating",
+                "label": "Rating",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "name": "rating",
+                "statePath": "rating"
+            },
+            "validationRules": {
+                "rating": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ]
+            },
+            "dehydratedState": {
+                "rating": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Slider::make('rating')->range(0, 10)->step(0.5)->decimalPlaces(1)->tooltips()->fillTrack()\n    ->pips(PipsMode::Steps, density: 5)->rangePadding([1, 1])->rtl()->behavior([Behavior::Tap, Behavior::Drag])\n    ->vertical(isTopToBottom: true)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "rating",
+                "label": "Rating",
+                "min": 0,
+                "max": 10,
+                "step": 0.5,
+                "decimalPlaces": 1,
+                "tooltips": true,
+                "pips": true,
+                "pipsDensity": 5,
+                "pipList": [
+                    {
+                        "value": 0,
+                        "percent": 0,
+                        "type": 1
+                    },
+                    {
+                        "value": 0.5,
+                        "percent": 5,
+                        "type": 2
+                    },
+                    {
+                        "value": 1,
+                        "percent": 10,
+                        "type": 2
+                    },
+                    {
+                        "value": 1.5,
+                        "percent": 15,
+                        "type": 2
+                    },
+                    {
+                        "value": 2,
+                        "percent": 20,
+                        "type": 2
+                    },
+                    {
+                        "value": 2.5,
+                        "percent": 25,
+                        "type": 2
+                    },
+                    {
+                        "value": 3,
+                        "percent": 30,
+                        "type": 2
+                    },
+                    {
+                        "value": 3.5,
+                        "percent": 35,
+                        "type": 2
+                    },
+                    {
+                        "value": 4,
+                        "percent": 40,
+                        "type": 2
+                    },
+                    {
+                        "value": 4.5,
+                        "percent": 45,
+                        "type": 2
+                    },
+                    {
+                        "value": 5,
+                        "percent": 50,
+                        "type": 2
+                    },
+                    {
+                        "value": 5.5,
+                        "percent": 55,
+                        "type": 2
+                    },
+                    {
+                        "value": 6,
+                        "percent": 60,
+                        "type": 2
+                    },
+                    {
+                        "value": 6.5,
+                        "percent": 65,
+                        "type": 2
+                    },
+                    {
+                        "value": 7,
+                        "percent": 70,
+                        "type": 2
+                    },
+                    {
+                        "value": 7.5,
+                        "percent": 75,
+                        "type": 2
+                    },
+                    {
+                        "value": 8,
+                        "percent": 80,
+                        "type": 2
+                    },
+                    {
+                        "value": 8.5,
+                        "percent": 85,
+                        "type": 2
+                    },
+                    {
+                        "value": 9,
+                        "percent": 90,
+                        "type": 2
+                    },
+                    {
+                        "value": 9.5,
+                        "percent": 95,
+                        "type": 2
+                    },
+                    {
+                        "value": 10,
+                        "percent": 100,
+                        "type": 1
+                    }
+                ],
+                "rangePadding": [
+                    1,
+                    1
+                ],
+                "rtl": true,
+                "behavior": [
+                    "tap",
+                    "drag"
+                ],
+                "fillTrack": true,
+                "vertical": true,
+                "topToBottom": true,
+                "name": "rating",
+                "statePath": "rating"
+            },
+            "validationRules": {
+                "rating": [
+                    "nullable",
+                    "numeric",
+                    "min:1",
+                    "max:9"
+                ]
+            },
+            "dehydratedState": {
+                "rating": null
+            }
+        },
+        {
+            "name": "multiple_range",
+            "php": "Slider::make('price_range')->multiple()->minValue(0)->maxValue(100)->minDifference(10)->maxDifference(50)->tooltips([true, false])->fillTrack([false, true, false])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "price_range": [
+                        20,
+                        60
+                    ]
+                }
+            },
+            "json": {
+                "type": "Slider",
+                "key": "price_range",
+                "label": "Price range",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "multiple": true,
+                "tooltips": [
+                    true,
+                    false
+                ],
+                "fillTrack": [
+                    false,
+                    true,
+                    false
+                ],
+                "minDifference": 10,
+                "maxDifference": 50,
+                "name": "price_range",
+                "statePath": "price_range"
+            },
+            "payloadState": {
+                "price_range": [
+                    20,
+                    60
+                ]
+            },
+            "validationRules": {
+                "price_range": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "ClosureValidationRule"
+                ],
+                "price_range.0": [
+                    "required",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ],
+                "price_range.1": [
+                    "required",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ]
+            },
+            "dehydratedState": {
+                "price_range": [
+                    20,
+                    60
+                ]
+            }
+        },
+        {
+            "name": "pips_values",
+            "php": "Slider::make('r')->range(0, 100)->pips(PipsMode::Values)->pipsValues([0, 25, 50, 75, 100])->pipsDensity(4)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "r",
+                "label": "R",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "pips": true,
+                "pipsDensity": 4,
+                "pipList": [
+                    {
+                        "value": 0,
+                        "percent": 0,
+                        "type": 1
+                    },
+                    {
+                        "value": 4,
+                        "percent": 4,
+                        "type": 0
+                    },
+                    {
+                        "value": 8,
+                        "percent": 8,
+                        "type": 0
+                    },
+                    {
+                        "value": 12,
+                        "percent": 12,
+                        "type": 0
+                    },
+                    {
+                        "value": 16,
+                        "percent": 16,
+                        "type": 0
+                    },
+                    {
+                        "value": 20,
+                        "percent": 20,
+                        "type": 0
+                    },
+                    {
+                        "value": 24,
+                        "percent": 24,
+                        "type": 0
+                    },
+                    {
+                        "value": 25,
+                        "percent": 25,
+                        "type": 1
+                    },
+                    {
+                        "value": 28,
+                        "percent": 28,
+                        "type": 0
+                    },
+                    {
+                        "value": 32,
+                        "percent": 32,
+                        "type": 0
+                    },
+                    {
+                        "value": 36,
+                        "percent": 36,
+                        "type": 0
+                    },
+                    {
+                        "value": 40,
+                        "percent": 40,
+                        "type": 0
+                    },
+                    {
+                        "value": 44,
+                        "percent": 44,
+                        "type": 0
+                    },
+                    {
+                        "value": 48,
+                        "percent": 48,
+                        "type": 0
+                    },
+                    {
+                        "value": 50,
+                        "percent": 50,
+                        "type": 1
+                    },
+                    {
+                        "value": 52,
+                        "percent": 52,
+                        "type": 0
+                    },
+                    {
+                        "value": 56,
+                        "percent": 56,
+                        "type": 0
+                    },
+                    {
+                        "value": 60,
+                        "percent": 60,
+                        "type": 0
+                    },
+                    {
+                        "value": 64,
+                        "percent": 64,
+                        "type": 0
+                    },
+                    {
+                        "value": 68,
+                        "percent": 68,
+                        "type": 0
+                    },
+                    {
+                        "value": 72,
+                        "percent": 72,
+                        "type": 0
+                    },
+                    {
+                        "value": 75,
+                        "percent": 75,
+                        "type": 1
+                    },
+                    {
+                        "value": 76,
+                        "percent": 76,
+                        "type": 0
+                    },
+                    {
+                        "value": 80,
+                        "percent": 80,
+                        "type": 0
+                    },
+                    {
+                        "value": 84,
+                        "percent": 84,
+                        "type": 0
+                    },
+                    {
+                        "value": 88,
+                        "percent": 88,
+                        "type": 0
+                    },
+                    {
+                        "value": 92,
+                        "percent": 92,
+                        "type": 0
+                    },
+                    {
+                        "value": 96,
+                        "percent": 96,
+                        "type": 0
+                    },
+                    {
+                        "value": 100,
+                        "percent": 100,
+                        "type": 1
+                    }
+                ],
+                "name": "r",
+                "statePath": "r"
+            },
+            "validationRules": {
+                "r": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ]
+            },
+            "dehydratedState": {
+                "r": null
+            }
+        },
+        {
+            "name": "pips_count_stepped",
+            "php": "Slider::make('r')->range(0, 100)->step(10)->pips(PipsMode::Count)->pipsValues(5)->steppedPips()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "r",
+                "label": "R",
+                "min": 0,
+                "max": 100,
+                "step": 10,
+                "pips": true,
+                "pipList": [
+                    {
+                        "value": 0,
+                        "percent": 0,
+                        "type": 1
+                    },
+                    {
+                        "value": 30,
+                        "percent": 30,
+                        "type": 1
+                    },
+                    {
+                        "value": 50,
+                        "percent": 50,
+                        "type": 1
+                    },
+                    {
+                        "value": 80,
+                        "percent": 80,
+                        "type": 1
+                    },
+                    {
+                        "value": 100,
+                        "percent": 100,
+                        "type": 1
+                    }
+                ],
+                "name": "r",
+                "statePath": "r"
+            },
+            "validationRules": {
+                "r": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ]
+            },
+            "dehydratedState": {
+                "r": null
+            }
+        },
+        {
+            "name": "pips_positions_filter",
+            "php": "Slider::make('r')->range(0, 100)->pips(PipsMode::Positions)->pipsValues([0, 50, 100])->pipsFilter(fn ($value): int => $value === 50 ? 2 : 1)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "r",
+                "label": "R",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "pips": true,
+                "pipList": [
+                    {
+                        "value": 0,
+                        "percent": 0,
+                        "type": 1
+                    },
+                    {
+                        "value": 50,
+                        "percent": 50,
+                        "type": 2
+                    },
+                    {
+                        "value": 100,
+                        "percent": 100,
+                        "type": 1
+                    }
+                ],
+                "name": "r",
+                "statePath": "r"
+            },
+            "validationRules": {
+                "r": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:100"
+                ]
+            },
+            "dehydratedState": {
+                "r": null
+            }
+        },
+        {
+            "name": "non_linear",
+            "php": "Slider::make('r')->range(0, 1000)->nonLinearPoints(['50%' => 100])->behavior(Behavior::Snap)->rtl(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Slider",
+                "key": "r",
+                "label": "R",
+                "min": 0,
+                "max": 1000,
+                "step": 1,
+                "rtl": false,
+                "behavior": [
+                    "snap"
+                ],
+                "nonLinearPoints": [
+                    {
+                        "percent": 50,
+                        "value": 100
+                    }
+                ],
+                "name": "r",
+                "statePath": "r"
+            },
+            "validationRules": {
+                "r": [
+                    "nullable",
+                    "numeric",
+                    "min:0",
+                    "max:1000"
+                ]
+            },
+            "dehydratedState": {
+                "r": null
+            }
+        }
+    ]
+}

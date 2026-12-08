@@ -1,0 +1,27 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\EmbeddedRelationManagers",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "EmbeddedRelationManagers"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [],
+    "methodDetails": [],
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "EmbeddedRelationManagers::make()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "EmbeddedRelationManagers",
+                "key": "embedded-relation-managers-0"
+            }
+        }
+    ]
+}

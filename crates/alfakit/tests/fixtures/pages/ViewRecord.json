@@ -1,0 +1,800 @@
+{
+    "class": "AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord",
+    "setup": "namespace FxPages {\n    use AlfaSix\\Alfakit\\Actions\\Action;\n    use AlfaSix\\Alfakit\\Actions\\CreateAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\DeleteBulkAction;\n    use AlfaSix\\Alfakit\\Actions\\EditAction;\n    use AlfaSix\\Alfakit\\Actions\\ForceDeleteAction;\n    use AlfaSix\\Alfakit\\Actions\\RestoreAction;\n    use AlfaSix\\Alfakit\\Actions\\ViewAction;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\AppAuthentication;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Contracts\\HasAppAuthentication;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\App\\Contracts\\HasAppAuthenticationRecovery;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithAppAuthentication;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithAppAuthenticationRecovery;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\Concerns\\InteractsWithEmailAuthentication;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\Contracts\\HasEmailAuthentication;\n    use AlfaSix\\Alfakit\\Auth\\MultiFactor\\Email\\EmailAuthentication;\n    use AlfaSix\\Alfakit\\Clusters\\Cluster;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Select;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Textarea;\n    use AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\n    use AlfaSix\\Alfakit\\Forms\\Components\\Toggle;\n    use AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry;\n    use AlfaSix\\Alfakit\\Navigation\\NavigationItem;\n    use AlfaSix\\Alfakit\\Navigation\\SubNavigationPosition;\n    use AlfaSix\\Alfakit\\Pages\\Dashboard;\n    use AlfaSix\\Alfakit\\Pages\\Dashboard\\Concerns\\HasFiltersForm;\n    use AlfaSix\\Alfakit\\Pages\\Page;\n    use AlfaSix\\Alfakit\\Panel;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ManageRelatedRecords;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ManageSingularRecord;\n    use AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord;\n    use AlfaSix\\Alfakit\\Resources\\ParentResourceRegistration;\n    use AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationGroup;\n    use AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager;\n    use AlfaSix\\Alfakit\\Resources\\Resource;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Section;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Tabs\\Tab;\n    use AlfaSix\\Alfakit\\Schemas\\Components\\Text;\n    use AlfaSix\\Alfakit\\Schemas\\Schema;\n    use AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\n    use AlfaSix\\Alfakit\\Tables\\Filters\\TernaryFilter;\n    use AlfaSix\\Alfakit\\Tables\\Filters\\TrashedFilter;\n    use AlfaSix\\Alfakit\\Tables\\Table;\n    use AlfaSix\\Alfakit\\Widgets\\ChartWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget;\n    use AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget\\Stat;\n    use AlfaSix\\Alfakit\\Widgets\\TableWidget;\n    use AlfaSix\\Alfakit\\Contracts\\CanAccessPanel;\n    use Fx\\Category;\n    use Fx\\Comment;\n    use Fx\\Post;\n    use Fx\\Tag;\n    use Illuminate\\Database\\Eloquent\\Builder;\n    use Illuminate\\Database\\Eloquent\\Model;\n\n    /** The panel of every case; $more adds options. */\n    function panel(?\\Closure $more = null): Panel\n    {\n        return fx_panel('admin', function (Panel $panel) use ($more): Panel {\n            $panel = $panel\n                ->login()\n                ->registration()\n                ->passwordReset()\n                ->emailVerification()\n                ->profile()\n                ->brandName('Fixture')\n                ->navigationGroups(['Content', 'Settings'])\n                ->pages([Dashboard::class, ReportsPage::class, SecretPage::class, SettingsCluster::class, GeneralSettings::class, SecuritySettings::class])\n                ->resources([PostResource::class, CommentResource::class, CategoryResource::class, TagSettingsResource::class]);\n\n            return $more ? $more($panel) : $panel;\n        });\n    }\n\n    /** Deterministic records: 2 categories, 2 tags, 3 posts (one soft-deleted), 2 comments. */\n    function seed(): void\n    {\n        $news = Category::query()->create(['name' => 'News']);\n        Category::query()->create(['name' => 'Tech']);\n        $php = Tag::query()->create(['name' => 'php']);\n        $rust = Tag::query()->create(['name' => 'rust']);\n        $first = Post::query()->create(['title' => 'Hello world', 'slug' => 'hello-world', 'body' => 'First post', 'status' => 'published', 'is_published' => true, 'rating' => 5, 'category_id' => $news->id, 'author_id' => 1, 'published_at' => now()->subDay()]);\n        Post::query()->create(['title' => 'Draft notes', 'slug' => 'draft-notes', 'status' => 'draft', 'category_id' => $news->id, 'author_id' => 1]);\n        Post::query()->create(['title' => 'Old news', 'slug' => 'old-news', 'status' => 'archived', 'author_id' => 1])->delete();\n        $first->tags()->attach($php->id, ['note' => 'main']);\n        $first->tags()->attach($rust->id);\n        Comment::query()->create(['post_id' => $first->id, 'body' => 'Nice post']);\n        Comment::query()->create(['post_id' => $first->id, 'body' => 'Thanks']);\n    }\n\n    class MfaUser extends \\Fx\\User implements CanAccessPanel, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication\n    {\n        use InteractsWithAppAuthentication;\n        use InteractsWithAppAuthenticationRecovery;\n        use InteractsWithEmailAuthentication;\n\n        public function canAccessPanel(Panel $panel): bool\n        {\n            return $this->getAttribute('email') !== 'banned@example.com';\n        }\n    }\n\n    class VerifiableUser extends \\Fx\\User implements \\Illuminate\\Contracts\\Auth\\MustVerifyEmail\n    {\n        use \\Illuminate\\Auth\\MustVerifyEmail;\n    }\n\n    class DenyAllPolicy\n    {\n        public function viewAny($user): bool { return false; }\n        public function view($user, $record): bool { return false; }\n        public function create($user): bool { return false; }\n        public function update($user, $record): bool { return false; }\n        public function delete($user, $record): bool { return false; }\n    }\n\n    class ReadOnlyPolicy\n    {\n        public function viewAny($user): bool { return true; }\n        public function view($user, $record): bool { return true; }\n        public function create($user): bool { return false; }\n        public function update($user, $record): bool { return false; }\n        public function delete($user, $record): bool { return false; }\n    }\n\n    // ------------------------------------------------------------ custom pages\n\n    class ReportsPage extends Page\n    {\n        protected static ?string $slug = 'reports';\n        protected static ?string $title = 'Reports';\n        protected static ?string $navigationIcon = 'chart-bar';\n        protected static ?string $navigationGroup = 'Content';\n        protected static ?int $navigationSort = 3;\n\n        public static function getNavigationBadge(): string|int|null { return 4; }\n\n        public function getSubheading(): ?string { return 'Monthly figures'; }\n\n        protected function getHeaderActions(): array\n        {\n            return [\n                Action::make('refresh')->label('Refresh')->icon('refresh-cw')->action(fn () => null),\n                Action::make('docs')->label('Docs')->url('https://alfakit.dev')->openUrlInNewTab(),\n            ];\n        }\n\n        public function content(Schema $schema): Schema\n        {\n            return $schema->components([\n                Section::make('Summary')->description('This month')->schema([\n                    Text::make('Revenue is up 12%.'),\n                ]),\n            ]);\n        }\n    }\n\n    class SecretPage extends Page\n    {\n        protected static ?string $slug = 'secret';\n        public static function canAccess(): bool { return false; }\n    }\n\n    class PublicPage extends Page\n    {\n        protected static ?string $slug = 'public';\n        protected static bool $isGuestAccessible = true;\n    }\n\n    class SettingsCluster extends Cluster\n    {\n        protected static ?string $navigationIcon = 'settings';\n        protected static ?int $navigationSort = 9;\n    }\n\n    class GeneralSettings extends Page\n    {\n        protected static ?string $cluster = SettingsCluster::class;\n        protected static ?string $title = 'General';\n        protected static ?string $navigationIcon = 'sliders';\n        protected static ?int $navigationSort = 1;\n    }\n\n    class SecuritySettings extends Page\n    {\n        protected static ?string $cluster = SettingsCluster::class;\n        protected static ?string $title = 'Security';\n        protected static ?string $navigationIcon = 'lock';\n        protected static ?int $navigationSort = 2;\n    }\n\n    // ------------------------------------------------------------ dashboard\n\n    class PostStats extends StatsOverviewWidget\n    {\n        protected function getStats(): array\n        {\n            return [\n                Stat::make('Posts', Post::query()->count())->description('All time')->icon('file-text')->color('primary'),\n                Stat::make('Published', Post::query()->where('is_published', true)->count())->color('success'),\n            ];\n        }\n    }\n\n    class PostsChart extends ChartWidget\n    {\n        protected ?string $heading = 'Posts per status';\n\n        protected function getChartType(): string { return 'bar'; }\n\n        protected function getData(): array\n        {\n            return ['datasets' => [['label' => 'Posts', 'data' => [1, 1, 1]]], 'labels' => ['published', 'draft', 'archived']];\n        }\n    }\n\n    class LatestPosts extends TableWidget\n    {\n        protected int|string|array $columnSpan = 'full';\n\n        public function table(Table $table): Table\n        {\n            return $table->query(Post::query())->columns([TextColumn::make('title'), TextColumn::make('status')->badge()])->paginated(false);\n        }\n    }\n\n    class FilteredDashboard extends Dashboard\n    {\n        use HasFiltersForm;\n\n        public function filtersForm(Schema $schema): Schema\n        {\n            return $schema->components([\n                Select::make('status')->options(['draft' => 'Draft', 'published' => 'Published']),\n                TextInput::make('search')->maxLength(20),\n            ]);\n        }\n\n        public function getWidgets(): array { return [PostStats::class, PostsChart::class, LatestPosts::class]; }\n\n        public function getColumns(): int|array { return 2; }\n    }\n\n    // ------------------------------------------------------------ resources\n\n    class PostResource extends Resource\n    {\n        protected static ?string $model = Post::class;\n        protected static ?string $navigationIcon = 'file-text';\n        protected static ?string $navigationGroup = 'Content';\n        protected static ?string $recordTitleAttribute = 'title';\n        protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Top;\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([\n                Section::make('Content')->schema([\n                    TextInput::make('title')->required()->maxLength(100),\n                    TextInput::make('slug'),\n                    Select::make('category_id')->label('Category')->relationship('category', 'name'),\n                    Toggle::make('is_published'),\n                    Textarea::make('body'),\n                ]),\n            ]);\n        }\n\n        public static function infolist(Schema $schema): Schema\n        {\n            return $schema->components([\n                TextEntry::make('title'),\n                TextEntry::make('category.name')->label('Category'),\n                TextEntry::make('status')->badge(),\n            ]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            return $table\n                ->columns([\n                    TextColumn::make('title')->searchable()->sortable(),\n                    TextColumn::make('category.name')->label('Category'),\n                    TextColumn::make('status')->badge(),\n                ])\n                ->filters([TernaryFilter::make('is_published'), TrashedFilter::make()])\n                ->recordActions([ViewAction::make(), EditAction::make(), DeleteAction::make()])\n                ->toolbarActions([DeleteBulkAction::make()]);\n        }\n\n        public static function getRelations(): array\n        {\n            return [\n                CommentsRelationManager::class,\n                RelationGroup::make('Taxonomy', [TagsRelationManager::class]),\n            ];\n        }\n\n        public static function getGloballySearchableAttributes(): array { return ['title', 'slug']; }\n\n        public static function getGlobalSearchResultDetails(Model $record): array { return ['Status' => $record->status]; }\n\n        public static function getRecordSubNavigation(\\AlfaSix\\Alfakit\\Resources\\Pages\\Page $page): array\n        {\n            return $page->generateNavigationItems([ViewPost::class, EditPost::class, ManagePostComments::class]);\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListPosts::route('/'),\n                'create' => CreatePost::route('/create'),\n                'view' => ViewPost::route('/{record}'),\n                'edit' => EditPost::route('/{record}/edit'),\n                'comments' => ManagePostComments::route('/{record}/discussion'),\n            ];\n        }\n    }\n\n    class ListPosts extends ListRecords\n    {\n        protected static string $resource = PostResource::class;\n\n        protected function getHeaderActions(): array { return [CreateAction::make()]; }\n\n        public function getTabs(): array\n        {\n            return [\n                'all' => Tab::make('All'),\n                'published' => Tab::make('Published')->icon('check')->badge(1)->modifyQueryUsing(fn (Builder $query) => $query->where('is_published', true)),\n                'drafts' => Tab::make('Drafts')->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'draft')),\n            ];\n        }\n    }\n\n    class CreatePost extends CreateRecord\n    {\n        protected static string $resource = PostResource::class;\n    }\n\n    class EditPost extends EditRecord\n    {\n        protected static string $resource = PostResource::class;\n\n        protected function getHeaderActions(): array\n        {\n            return [ViewAction::make(), DeleteAction::make(), ForceDeleteAction::make(), RestoreAction::make()];\n        }\n    }\n\n    class ViewPost extends ViewRecord\n    {\n        protected static string $resource = PostResource::class;\n\n        protected function getHeaderActions(): array { return [EditAction::make()]; }\n    }\n\n    class ManagePostComments extends ManageRelatedRecords\n    {\n        protected static string $resource = PostResource::class;\n        protected static string $relationship = 'comments';\n        protected static ?string $navigationIcon = 'message-square';\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([Textarea::make('body')->required()]);\n        }\n\n        public function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('body')])->headerActions([CreateAction::make()])->recordActions([EditAction::make(), DeleteAction::make()]);\n        }\n    }\n\n    class CommentsRelationManager extends RelationManager\n    {\n        protected static string $relationship = 'comments';\n\n        public function form(Schema $schema): Schema\n        {\n            return $schema->components([Textarea::make('body')->required()]);\n        }\n\n        public function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('body')])->headerActions([CreateAction::make()])->recordActions([EditAction::make(), DeleteAction::make()]);\n        }\n    }\n\n    class TagsRelationManager extends RelationManager\n    {\n        protected static string $relationship = 'tags';\n\n        public function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('name'), TextColumn::make('note')]);\n        }\n    }\n\n    /** Nested under posts: /admin/posts/{parent}/comments… */\n    class CommentResource extends Resource\n    {\n        protected static ?string $model = Comment::class;\n        protected static ?string $slug = 'comments';\n        protected static ?string $recordTitleAttribute = 'body';\n\n        public static function getParentResourceRegistration(): ?ParentResourceRegistration\n        {\n            return PostResource::asParent()->relationship('comments')->inverseRelationship('post');\n        }\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([Textarea::make('body')->required()]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('body')])->recordActions([EditAction::make()]);\n        }\n\n        public static function getPages(): array\n        {\n            return [\n                'index' => ListComments::route('/'),\n                'create' => CreateComment::route('/create'),\n                'edit' => EditComment::route('/{record}/edit'),\n            ];\n        }\n    }\n\n    class ListComments extends ListRecords\n    {\n        protected static string $resource = CommentResource::class;\n\n        protected function getHeaderActions(): array { return [CreateAction::make()]; }\n    }\n\n    class CreateComment extends CreateRecord\n    {\n        protected static string $resource = CommentResource::class;\n    }\n\n    class EditComment extends EditRecord\n    {\n        protected static string $resource = CommentResource::class;\n    }\n\n    /** \"Manage records\": one list page, create and edit in modals (Filament's ManageRecords). */\n    class CategoryResource extends Resource\n    {\n        protected static ?string $model = Category::class;\n        protected static ?string $navigationIcon = 'folder';\n        protected static ?string $navigationGroup = 'Content';\n        protected static ?string $recordTitleAttribute = 'name';\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n\n        public static function table(Table $table): Table\n        {\n            return $table->columns([TextColumn::make('name')->searchable()])->recordActions([EditAction::make(), DeleteAction::make()]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ManageCategories::route('/')];\n        }\n    }\n\n    class ManageCategories extends ListRecords\n    {\n        protected static string $resource = CategoryResource::class;\n\n        protected function getHeaderActions(): array { return [CreateAction::make()]; }\n    }\n\n    /** A resource for one record (ManageSingularRecord). */\n    class TagSettingsResource extends Resource\n    {\n        protected static ?string $model = Tag::class;\n        protected static ?string $slug = 'tag-settings';\n        protected static ?string $navigationGroup = 'Settings';\n        protected static ?string $navigationLabel = 'Tag settings';\n\n        public static function form(Schema $schema): Schema\n        {\n            return $schema->components([TextInput::make('name')->required()]);\n        }\n\n        public static function getPages(): array\n        {\n            return ['index' => ManageTagSettings::route('/')];\n        }\n    }\n\n    class ManageTagSettings extends ManageSingularRecord\n    {\n        protected static string $resource = TagSettingsResource::class;\n    }\n}",
+    "routes": [
+        "GET /admin/login  alfakit.admin.auth.login",
+        "GET /admin/register  alfakit.admin.auth.register",
+        "GET /admin/password-reset/request  alfakit.admin.auth.password-reset.request",
+        "GET /admin/password-reset/reset  alfakit.admin.auth.password-reset.reset",
+        "POST /admin/logout  alfakit.admin.auth.logout",
+        "POST /admin/impersonation/leave  alfakit.admin.auth.impersonation.leave",
+        "GET /admin/email-verification/prompt  alfakit.admin.auth.email-verification.prompt",
+        "GET /admin/email-verification/verify/{id}/{hash}  alfakit.admin.auth.email-verification.verify",
+        "GET /admin/profile  alfakit.admin.auth.profile",
+        "GET /admin  alfakit.admin.pages.dashboard",
+        "GET /admin/reports  alfakit.admin.pages.reports",
+        "GET /admin/secret  alfakit.admin.pages.secret",
+        "GET /admin/settings  alfakit.admin.pages.settings",
+        "GET /admin/settings/general-settings  alfakit.admin.pages.general-settings",
+        "GET /admin/settings/security-settings  alfakit.admin.pages.security-settings",
+        "GET /admin/posts  alfakit.admin.resources.posts.index",
+        "GET /admin/posts/create  alfakit.admin.resources.posts.create",
+        "GET /admin/posts/{record}  alfakit.admin.resources.posts.view",
+        "GET /admin/posts/{record}/edit  alfakit.admin.resources.posts.edit",
+        "GET /admin/posts/{record}/discussion  alfakit.admin.resources.posts.comments",
+        "GET /admin/posts/{post}/comments  alfakit.admin.resources.posts.comments.index",
+        "GET /admin/posts/{post}/comments/create  alfakit.admin.resources.posts.comments.create",
+        "GET /admin/posts/{post}/comments/{record}/edit  alfakit.admin.resources.posts.comments.edit",
+        "GET /admin/categories  alfakit.admin.resources.categories.index",
+        "GET /admin/tag-settings  alfakit.admin.resources.tag-settings.index"
+    ],
+    "methods": [
+        "static function buildNavigationItems(): array  // Pages/Page.php:486",
+        "static function canAccess(): bool  // Pages/Page.php:426",
+        "static function canAccessRecord(?Model $record): bool  // Resources/Pages/Page.php:431",
+        "function content(Schema $schema): Schema  // Pages/Page.php:752",
+        "function disabledErrorNotification(?int $statusCode = null): static  // Panel/Concerns/RegistersErrorNotifications.php:47",
+        "static function flushNavigationOverrides(?string $class = null): void  // Navigation/Concerns/HasNavigationSetters.php:55",
+        "function form(Schema $schema): Schema  // Resources/Pages/ViewRecord.php:61",
+        "static function fromContext(SchemaContext $context): static  // Resources/Pages/Concerns/InteractsWithRecord.php:51",
+        "function generateNavigationItems(array $pages): array  // Resources/Pages/Page.php:396",
+        "function getAction(string $name): ?Action  // Pages/Concerns/HasActions.php:119",
+        "function getActions(): array  // Pages/Concerns/HasActions.php:60",
+        "static function getActiveNavigationIcon(): ?string  // Pages/Page.php:354",
+        "function getAllRelationManagers(): array  // Resources/Pages/Concerns/HasRelationManagers.php:116",
+        "function getAllWidgetInstances(): array  // Pages/Concerns/HasWidgets.php:108",
+        "function getBreadcrumb(): string  // Resources/Pages/ViewRecord.php:48",
+        "function getBreadcrumbs(): array  // Resources/Pages/Page.php:207",
+        "function getCachedFormActions(): array  // Pages/Concerns/HasActions.php:50",
+        "function getCachedHeaderActions(): array  // Resources/Pages/Page.php:91",
+        "static function getCluster(): ?string  // Resources/Pages/Page.php:361",
+        "static function getClusterRoutePrefix(): string  // Clusters/Concerns/BelongsToCluster.php:29",
+        "function getCombinedTabComponents(): array  // Resources/Pages/Concerns/HasRelationManagers.php:188",
+        "static function getConfiguration(): ?PageConfiguration  // Pages/Page.php:208",
+        "static function getConfiguredSubNavigationPosition(): ?SubNavigationPosition  // Pages/Concerns/HasSubNavigation.php:35",
+        "function getContentTabComponent(): Tab  // Resources/Pages/Concerns/HasRelationManagers.php:153",
+        "function getContentTabIcon(): ?string  // Resources/Pages/Concerns/HasRelationManagers.php:144",
+        "function getContentTabLabel(): ?string  // Resources/Pages/Concerns/HasRelationManagers.php:139",
+        "function getContentTabPosition(): ?ContentTabPosition  // Resources/Pages/Concerns/HasRelationManagers.php:162",
+        "function getContextToken(?string $component = null): string  // Pages/Page.php:646",
+        "function getDefaultAction(): ?string  // Pages/Concerns/HasDefaultAction.php:59",
+        "function getDefaultActionArguments(): array  // Pages/Concerns/HasDefaultAction.php:67",
+        "function getDefaultActionContext(): array  // Pages/Concerns/HasDefaultAction.php:75",
+        "function getDefaultActionSchema(): ?array  // Pages/Concerns/HasDefaultAction.php:134",
+        "function getDeferredBadgeRelationGroups(): array  // Resources/Pages/Concerns/HasRelationManagers.php:373",
+        "function getExitUrl(): ?string  // Pages/Page.php:699",
+        "static function getExposedMethod(string $name): ?array  // Pages/Concerns/HasExposedMethods.php:34",
+        "static function getExposedMethodNames(): array  // Pages/Concerns/HasExposedMethods.php:59",
+        "function getExtraBodyAttributes(): array  // Pages/Page.php:715",
+        "function getFooterWidgetsColumns(): array|int  // Pages/Concerns/HasWidgets.php:42",
+        "function getForm(): ?Schema  // Pages/Concerns/InteractsWithSchemas.php:56",
+        "function getFormContentComponent(): EmbeddedSchema  // Resources/Pages/ViewRecord.php:114",
+        "function getHeaderActionsAlignment(): ?Alignment  // Pages/Page.php:704",
+        "function getHeaderWidgetsColumns(): array|int  // Pages/Concerns/HasWidgets.php:34",
+        "function getHeading(): ?string  // Pages/Page.php:658",
+        "function getInfolist(): ?Schema  // Pages/Concerns/InteractsWithSchemas.php:74",
+        "function getInfolistContentComponent(): EmbeddedSchema  // Resources/Pages/ViewRecord.php:106",
+        "static function getLayout(): string  // Pages/Page.php:686",
+        "function getLazyComponentTargets(): array  // Pages/Page.php:882",
+        "function getMaxContentWidth(): ?string  // Pages/Page.php:742",
+        "function getModel(): string  // Resources/Pages/Page.php:178",
+        "function getNamedForm(string $name): ?Schema  // Pages/Concerns/HasSchemaBlocks.php:159",
+        "function getNamedInfolist(string $name): ?Schema  // Pages/Concerns/HasSchemaBlocks.php:173",
+        "function getNamedTable(string $name): ?Table  // Pages/Concerns/HasSchemaBlocks.php:166",
+        "static function getNavigationBadge(): string|int|null  // Pages/Page.php:396",
+        "static function getNavigationBadgeColor(): ?string  // Pages/Page.php:401",
+        "static function getNavigationBadgeTooltip(): ?string  // Pages/Page.php:406",
+        "static function getNavigationGroup(): UnitEnum|string|null  // Pages/Page.php:363",
+        "static function getNavigationIcon(): ?string  // Pages/Page.php:349",
+        "static function getNavigationItems(): array  // Pages/Page.php:471",
+        "static function getNavigationLabel(): Htmlable|string  // Pages/Page.php:342",
+        "static function getNavigationParentItem(): ?string  // Pages/Page.php:374",
+        "static function getNavigationSort(): ?int  // Pages/Page.php:385",
+        "function getPanel(): Panel  // Pages/Page.php:641",
+        "static function getPanelAuthMiddleware(Panel $panel): array  // Pages/Page.php:463",
+        "function getPanelTenant(): ?Model  // Resources/Pages/Page.php:351",
+        "function getParentRecord(): ?Model  // Resources/Pages/Page.php:283",
+        "function getPolledComponents(array $targets): array  // Pages/Page.php:943",
+        "function getRecord(): ?Model  // Resources/Pages/Concerns/InteractsWithRecord.php:30",
+        "function getRecordTitle(): ?string  // Resources/Pages/Concerns/InteractsWithRecord.php:35",
+        "function getRefreshedFormData(): array  // Resources/Pages/Concerns/CanRefreshFormData.php:57",
+        "function getRelationManager(string $id): ?RelationManager  // Resources/Pages/Concerns/HasRelationManagers.php:417",
+        "function getRelationManagers(): array  // Resources/Pages/Concerns/HasRelationManagers.php:390",
+        "function getRelationManagersContentComponent(): EmbeddedRelationManagers  // Resources/Pages/ViewRecord.php:122",
+        "function getRelationManagerTabComponent(string|int $key): ?Tab  // Resources/Pages/Concerns/HasRelationManagers.php:222",
+        "function getRelationManagerTabComponents(array $except = []): array  // Resources/Pages/Concerns/HasRelationManagers.php:205",
+        "static function getRelativeRouteName(): string  // Resources/Pages/Page.php:183",
+        "static function getResource(): string  // Resources/Pages/Page.php:43",
+        "function getResourceClass(): ?string  // Resources/Pages/Page.php:170",
+        "static function getResourcePageName(): ?string  // Resources/Pages/Page.php:196",
+        "function getRouteParameters(): array  // Resources/Pages/Concerns/InteractsWithRecord.php:40",
+        "static function getRoutePath(): string  // Pages/Page.php:275",
+        "function getSchema(string $name): ?Schema  // Pages/Concerns/InteractsWithSchemas.php:137",
+        "function getSchemaBlock(string $component): Schema|Table|null  // Pages/Concerns/HasSchemaBlocks.php:110",
+        "static function getSchemaBlockMethods(): array  // Pages/Concerns/HasSchemaBlocks.php:65",
+        "static function getSlug(): string  // Pages/Page.php:266",
+        "function getSubheading(): ?string  // Pages/Page.php:663",
+        "function getSubNavigation(): array  // Resources/Pages/Page.php:369",
+        "static function getSubNavigationLabel(): string  // Resources/Pages/Page.php:446",
+        "function getSubNavigationPosition(): SubNavigationPosition  // Resources/Pages/Page.php:382",
+        "function getTable(): ?Table  // Pages/Concerns/InteractsWithTable.php:22",
+        "function getTitle(): string  // Resources/Pages/ViewRecord.php:43",
+        "static function getUrl(array $parameters = [], bool $isAbsolute = true, ?Panel $panel = null): string  // Pages/Page.php:326",
+        "function getWidgetData(): array  // Pages/Concerns/HasWidgets.php:53",
+        "function getWidgetInstance(string $id): ?Widget  // Pages/Concerns/HasWidgets.php:117",
+        "function halt(): never  // Pages/Page.php:1004",
+        "function hasCombinedRelationManagerTabsWithContent(): bool  // Resources/Pages/Concerns/HasRelationManagers.php:133",
+        "static function hasConfiguration(): bool  // Pages/Page.php:213",
+        "function hasDatabaseTransactions(): ?bool  // Pages/Page.php:411",
+        "function hasErrorNotifications(): bool  // Pages/Concerns/HasErrorNotifications.php:23",
+        "static function hasFullscreenHeader(): bool  // Pages/Page.php:691",
+        "static function hasRequiredRouteParameters(): bool  // Pages/Page.php:284",
+        "function hasTable(): bool  // Pages/Concerns/InteractsWithTable.php:39",
+        "function hiddenErrorNotification(?int $statusCode = null): static  // Panel/Concerns/RegistersErrorNotifications.php:36",
+        "function infolist(Schema $schema): Schema  // Resources/Pages/ViewRecord.php:53",
+        "static function isAccessibleToCurrentVisitor(): bool  // Pages/Page.php:440",
+        "static function isDiscovered(): bool  // Pages/Page.php:416",
+        "static function isGuestAccessible(): bool  // Resources/Pages/Page.php:147",
+        "static function isResourceGuestAccessible(string $resource): bool  // Resources/Pages/Page.php:155",
+        "static function isTenantSubscriptionRequired(Panel $panel): bool  // Resources/Pages/Page.php:38",
+        "static function makeConfiguration(string $key): PageConfiguration  // Pages/Page.php:186",
+        "function mount(mixed ...$parameters): void  // Resources/Pages/ViewRecord.php:21",
+        "static function navigationGroup(UnitEnum|string|null $group): void  // Navigation/Concerns/HasNavigationSetters.php:22",
+        "static function navigationIcon(BackedEnum|string|null $icon): void  // Navigation/Concerns/HasNavigationSetters.php:37",
+        "static function navigationLabel(?string $label): void  // Navigation/Concerns/HasNavigationSetters.php:27",
+        "static function navigationParentItem(?string $item): void  // Navigation/Concerns/HasNavigationSetters.php:45",
+        "static function navigationSort(?int $sort): void  // Navigation/Concerns/HasNavigationSetters.php:32",
+        "static function pollTargets(Request $request): array  // Pages/Page.php:928",
+        "function pullPropsToReload(): array|bool|null  // Pages/Concerns/HasExposedMethods.php:91",
+        "function refreshFormData(array $statePaths): void  // Resources/Pages/Concerns/CanRefreshFormData.php:27",
+        "function registerErrorNotification(Closure|string $title, Closure|string|null $body = null, ?int $statusCode = null): static  // Panel/Concerns/RegistersErrorNotifications.php:26",
+        "static function registerRoutes(Panel $panel): void  // Pages/Page.php:299",
+        "function render(): Response  // Pages/Page.php:844",
+        "function rendersLazyPlaceholders(): bool  // Pages/Page.php:918",
+        "static function requiresAuthentication(): bool  // Pages/Page.php:451",
+        "function resolveAction(?string $component, string $name, bool $isBulk = false): Action  // Pages/Concerns/HasActions.php:128",
+        "static function route(string $path): PageRegistration  // Pages/Page.php:333",
+        "function setClientFormStates(array $states): void  // Pages/Concerns/HasSchemaBlocks.php:236",
+        "static function setConfiguration(?PageConfiguration $configuration): void  // Pages/Page.php:218",
+        "static function shouldRegisterNavigation(): bool  // Pages/Page.php:421",
+        "function table(Table $table): Table  // Pages/Concerns/InteractsWithTable.php:17",
+        "function toProps(): array  // Resources/Pages/ViewRecord.php:33",
+        "static function withConfiguration(PageConfiguration|string|null $configuration, Closure $callback, ?Panel $panel = null): mixed  // Pages/Page.php:232"
+    ],
+    "cases": [
+        {
+            "name": "view page: infolist, relation managers, sub-navigation",
+            "php": "\\FxPages\\panel();\n$app->actingAs(fx_user());\n\\FxPages\\seed();\nreturn ['request' => array (\n  'method' => 'GET',\n  'url' => '/admin/posts/1',\n  'headers' => \n  array (\n    'X-Inertia' => 'true',\n  ),\n), 'response' => fxp_capture($app->fxRequest('GET', '/admin/posts/1', array (\n), array (\n), inertia: true))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin/posts/1",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakit": {
+                            "id": "admin",
+                            "schemaContract": "1.0",
+                            "path": "admin",
+                            "url": "http://localhost/admin",
+                            "brandName": "Fixture",
+                            "theme": {
+                                "name": "neutral",
+                                "attribute": "neutral",
+                                "sidebar": "inset",
+                                "density": "comfortable",
+                                "radius": "0.625rem",
+                                "font": "Instrument Sans",
+                                "fontCss": "'Instrument Sans'",
+                                "headingFontCss": null,
+                                "fontUrl": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap",
+                                "fontUrls": [
+                                    "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700&display=swap"
+                                ],
+                                "design": {
+                                    "layout": "sidebar",
+                                    "nav": "soft",
+                                    "header": "plain",
+                                    "surfaces": "bordered",
+                                    "inputs": "outline",
+                                    "buttons": "rounded",
+                                    "tables": "lined",
+                                    "mobile": "drawer"
+                                },
+                                "icons": null
+                            },
+                            "slots": {
+                                "footer": [
+                                    {
+                                        "type": "html",
+                                        "html": "<footer data-slot=\"credit\"><a href=\"https://alfasixbh.com\" target=\"_blank\" rel=\"noopener noreferrer\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 608 453\" aria-hidden=\"true\" focusable=\"false\"><g fill=\"currentColor\" ><g id=\"simplified-emblem\" transform=\"translate(64 64) scale(1)\"><path d=\"M402 0 H460 L358 105 C429 101 478 145 478 208 C478 274 431 321 377 323 C357 325 343 322 335 314 C328 306 323 294 316 281 L259 174 C244 145 226 110 204 94 C185 80 162 75 140 78 C118 80 99 89 83 103 C59 122 46 148 44 176 C40 211 56 246 90 265 C126 286 171 283 205 257 C225 240 245 217 260 196 L284 239 C265 259 244 283 223 298 C180 329 113 331 65 305 C24 282 2 239 0 199 C-2 155 17 116 47 85 C87 43 132 25 174 34 C233 45 268 85 294 135 L371 277 C409 272 433 245 431 214 C430 177 405 149 369 150 C351 149 338 155 325 166 L294 111 L381 12 C387 4 392 0 402 0 Z\"/></g></g></svg><span>Developed by <strong>Alfa Six</strong></span></a></footer>"
+                                    }
+                                ]
+                            },
+                            "darkMode": {
+                                "enabled": true,
+                                "forced": false
+                            },
+                            "sidebarCollapsibleOnDesktop": true,
+                            "breadcrumbs": true,
+                            "navigation": [
+                                {
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Dashboard",
+                                            "icon": "layout-dashboard",
+                                            "url": "http://localhost/admin"
+                                        },
+                                        {
+                                            "label": "Settings",
+                                            "icon": "settings",
+                                            "url": "http://localhost/admin/settings"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "label": "Content",
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Posts",
+                                            "icon": "file-text",
+                                            "url": "http://localhost/admin/posts"
+                                        },
+                                        {
+                                            "label": "Categories",
+                                            "icon": "folder",
+                                            "url": "http://localhost/admin/categories"
+                                        },
+                                        {
+                                            "label": "Reports",
+                                            "icon": "chart-bar",
+                                            "url": "http://localhost/admin/reports"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "label": "Settings",
+                                    "collapsible": true,
+                                    "items": [
+                                        {
+                                            "label": "Tag settings",
+                                            "url": "http://localhost/admin/tag-settings"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "user": {
+                                "id": 1,
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "avatar": null
+                            },
+                            "userMenu": {
+                                "items": [],
+                                "profileUrl": "http://localhost/admin/profile",
+                                "logoutUrl": "http://localhost/admin/logout"
+                            },
+                            "globalSearch": {
+                                "keyBindings": [
+                                    "mod+k"
+                                ],
+                                "placeholder": "Search…"
+                            },
+                            "endpoints": {
+                                "action": "http://localhost/admin/_alfakit/actions",
+                                "modal": "http://localhost/admin/_alfakit/actions/modal",
+                                "schemaRefresh": "http://localhost/admin/_alfakit/schema/refresh",
+                                "schemaOptions": "http://localhost/admin/_alfakit/schema/options",
+                                "schemaValidate": "http://localhost/admin/_alfakit/schema/validate",
+                                "schemaDeferred": "http://localhost/admin/_alfakit/schema/deferred",
+                                "tableCell": "http://localhost/admin/_alfakit/table/cell",
+                                "tableReorder": "http://localhost/admin/_alfakit/table/reorder",
+                                "tableColumns": "http://localhost/admin/_alfakit/table/columns",
+                                "tableTotals": "http://localhost/admin/_alfakit/table/totals",
+                                "tableViews": "http://localhost/admin/_alfakit/table/views",
+                                "tableCells": "http://localhost/admin/_alfakit/table/cells",
+                                "locale": "http://localhost/admin/_alfakit/locale",
+                                "pageCall": "http://localhost/admin/_alfakit/pages/call",
+                                "undo": "http://localhost/admin/_alfakit/actions/undo",
+                                "dashboardLayout": "http://localhost/admin/_alfakit/dashboard/layout",
+                                "conflicts": "http://localhost/admin/_alfakit/conflicts",
+                                "upload": "http://localhost/admin/_alfakit/uploads",
+                                "uploadDestroy": "http://localhost/admin/_alfakit/uploads",
+                                "uploadChunks": "http://localhost/admin/_alfakit/uploads/chunks",
+                                "globalSearch": "http://localhost/admin/_alfakit/global-search",
+                                "commandPalette": "http://localhost/admin/_alfakit/command-palette",
+                                "shortcuts": "http://localhost/admin/_alfakit/shortcuts",
+                                "notifications": "http://localhost/admin/_alfakit/notifications",
+                                "notificationsReadAll": "http://localhost/admin/_alfakit/notifications/read-all",
+                                "notificationsDestroyAll": "http://localhost/admin/_alfakit/notifications",
+                                "logout": "http://localhost/admin/logout"
+                            },
+                            "uploadChunkSize": 5242880,
+                            "auth": {
+                                "login": "http://localhost/admin/login",
+                                "register": "http://localhost/admin/register",
+                                "passwordReset": "http://localhost/admin/password-reset/request"
+                            },
+                            "flashKey": "alfakitNotifications",
+                            "commandPalette": {
+                                "commands": [],
+                                "recentRecords": true,
+                                "placeholder": "Type a command or search…"
+                            },
+                            "keyboardShortcuts": {
+                                "customizable": true
+                            },
+                            "errorNotifications": {
+                                "default": {
+                                    "title": "Something went wrong",
+                                    "body": "The request could not be completed. Please try again.",
+                                    "icon": "circle-x"
+                                },
+                                "403": {
+                                    "title": "Access denied",
+                                    "body": "You are not allowed to do that.",
+                                    "icon": "circle-x"
+                                },
+                                "404": {
+                                    "title": "Not found",
+                                    "body": "The page or record you are looking for does not exist.",
+                                    "icon": "circle-x"
+                                }
+                            },
+                            "localization": {
+                                "code": "en",
+                                "tag": "en",
+                                "label": "English",
+                                "direction": "ltr",
+                                "fallbackLocale": "en",
+                                "firstDayOfWeek": 0,
+                                "currency": "USD",
+                                "timezone": "UTC",
+                                "switcher": false,
+                                "switcherPosition": "user-menu",
+                                "locales": []
+                            },
+                            "csrf": "<csrf>",
+                            "translations": "<translations>",
+                            "navigationState": {
+                                "active": [
+                                    "1.0"
+                                ],
+                                "badges": {
+                                    "1.2": {
+                                        "badge": 4
+                                    }
+                                }
+                            }
+                        },
+                        "alfakitAppearance": "system",
+                        "alfakitSidebarOpen": null,
+                        "page": {
+                            "class": "FxPages\\ViewPost",
+                            "layout": "app",
+                            "title": "Hello world",
+                            "heading": "Hello world",
+                            "breadcrumbs": [
+                                {
+                                    "label": "Posts",
+                                    "url": "http://localhost/admin/posts"
+                                },
+                                {
+                                    "label": "Hello world"
+                                }
+                            ],
+                            "subNavigation": {
+                                "position": "top",
+                                "groups": [
+                                    {
+                                        "collapsible": false,
+                                        "items": [
+                                            {
+                                                "label": "View",
+                                                "url": "http://localhost/admin/posts/1",
+                                                "active": true
+                                            },
+                                            {
+                                                "label": "Edit",
+                                                "url": "http://localhost/admin/posts/1/edit"
+                                            },
+                                            {
+                                                "label": "Comments",
+                                                "icon": "message-square",
+                                                "url": "http://localhost/admin/posts/1/discussion"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "headerActions": [
+                                {
+                                    "type": "Action",
+                                    "name": "edit",
+                                    "label": "Edit",
+                                    "icon": "pencil",
+                                    "iconPosition": "before",
+                                    "color": "primary",
+                                    "url": "http://localhost/admin/posts/1/edit",
+                                    "record": 1
+                                }
+                            ],
+                            "content": [
+                                {
+                                    "type": "Infolist",
+                                    "key": "infolist",
+                                    "components": [
+                                        {
+                                            "type": "TextEntry",
+                                            "key": "title",
+                                            "label": "Title",
+                                            "name": "title",
+                                            "state": "Hello world"
+                                        },
+                                        {
+                                            "type": "TextEntry",
+                                            "key": "category.name",
+                                            "label": "Category",
+                                            "name": "category.name",
+                                            "state": "News"
+                                        },
+                                        {
+                                            "type": "TextEntry",
+                                            "key": "status",
+                                            "label": "Status",
+                                            "badge": true,
+                                            "name": "status",
+                                            "state": "published"
+                                        }
+                                    ],
+                                    "columns": {
+                                        "default": 1,
+                                        "lg": 2
+                                    }
+                                },
+                                {
+                                    "type": "RelationManagers",
+                                    "key": "relationManagers",
+                                    "groups": [
+                                        {
+                                            "key": "relationGroup:2f7e0c92562b",
+                                            "title": "Taxonomy",
+                                            "managers": [
+                                                "relationManager:FxPages\\TagsRelationManager"
+                                            ]
+                                        }
+                                    ],
+                                    "managers": [
+                                        {
+                                            "type": "RelationManager",
+                                            "key": "relationManager:FxPages\\CommentsRelationManager",
+                                            "component": "relationManager:FxPages\\CommentsRelationManager",
+                                            "title": "Comments",
+                                            "lazy": true
+                                        },
+                                        {
+                                            "type": "RelationManager",
+                                            "key": "relationManager:FxPages\\TagsRelationManager",
+                                            "component": "relationManager:FxPages\\TagsRelationManager",
+                                            "title": "Tags",
+                                            "lazy": true
+                                        }
+                                    ]
+                                }
+                            ],
+                            "token": "<token#1>",
+                            "record": 1
+                        }
+                    },
+                    "url": "/admin/posts/1",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ],
+                    "deferredProps": {
+                        "alfakitLazy": [
+                            "alfakitLazy"
+                        ]
+                    },
+                    "onceProps": {
+                        "alfakit.theme:eced334111aa3465": {
+                            "prop": "alfakit.theme",
+                            "expiresAt": null
+                        },
+                        "alfakit.navigation:db476ed08596b94e": {
+                            "prop": "alfakit.navigation",
+                            "expiresAt": null
+                        },
+                        "alfakit.endpoints:048130bafaff6f82": {
+                            "prop": "alfakit.endpoints",
+                            "expiresAt": null
+                        },
+                        "alfakit.commandPalette:3357a41b0c2f28b1": {
+                            "prop": "alfakit.commandPalette",
+                            "expiresAt": null
+                        },
+                        "alfakit.localization:cfcf7afc8240476c": {
+                            "prop": "alfakit.localization",
+                            "expiresAt": null
+                        },
+                        "alfakit.translations:22c9ad5c2681729e": {
+                            "prop": "alfakit.translations",
+                            "expiresAt": null
+                        }
+                    }
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "body.props.page.token",
+                    "payload": {
+                        "panel": "admin",
+                        "page": "FxPages\\ViewPost",
+                        "parameters": {
+                            "record": 1
+                        },
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "view page: infolist, relation managers, sub-navigation — partial reload of deferred group 'alfakitLazy'",
+            "php": "\\FxPages\\panel();\n$app->actingAs(fx_user());\n\\FxPages\\seed();\nreturn ['request' => array (\n  'method' => 'GET',\n  'url' => '/admin/posts/1',\n  'headers' => \n  array (\n    'X-Inertia-Partial-Component' => 'Alfakit/Page',\n    'X-Inertia-Partial-Data' => 'alfakitLazy',\n    'X-Inertia' => 'true',\n  ),\n), 'response' => fxp_capture($app->fxRequest('GET', '/admin/posts/1', array (\n), array ('X-Inertia-Partial-Component' => 'Alfakit/Page', 'X-Inertia-Partial-Data' => 'alfakitLazy'), inertia: true))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin/posts/1",
+                "headers": {
+                    "X-Inertia-Partial-Component": "Alfakit/Page",
+                    "X-Inertia-Partial-Data": "alfakitLazy",
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "X-Inertia": "true",
+                    "Content-Type": "application/json",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "component": "Alfakit/Page",
+                    "props": {
+                        "errors": {},
+                        "alfakitLazy": {
+                            "relationManager:FxPages\\CommentsRelationManager": {
+                                "type": "RelationManager",
+                                "key": "relationManager:FxPages\\CommentsRelationManager",
+                                "component": "relationManager:FxPages\\CommentsRelationManager",
+                                "title": "Comments",
+                                "table": {
+                                    "type": "Table",
+                                    "identifier": "comments-relation-manager",
+                                    "heading": "Comments",
+                                    "modelLabel": "comment",
+                                    "pluralModelLabel": "comments",
+                                    "columns": [
+                                        {
+                                            "type": "TextColumn",
+                                            "name": "body",
+                                            "label": "Body"
+                                        }
+                                    ],
+                                    "visibleColumns": [
+                                        "body"
+                                    ],
+                                    "filtersLayout": "dropdown",
+                                    "recordActionsPosition": "after-columns",
+                                    "records": [
+                                        {
+                                            "key": 2,
+                                            "selectable": true,
+                                            "cells": {
+                                                "body": {
+                                                    "state": "Thanks"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "key": 1,
+                                            "selectable": true,
+                                            "cells": {
+                                                "body": {
+                                                    "state": "Nice post"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "currentPage": 1,
+                                        "lastPage": 1,
+                                        "perPage": 10,
+                                        "total": 2,
+                                        "from": 1,
+                                        "to": 2,
+                                        "pageOptions": [
+                                            10,
+                                            25,
+                                            50,
+                                            100
+                                        ]
+                                    },
+                                    "searchPlaceholder": "Search",
+                                    "searchDebounce": 500,
+                                    "emptyState": {
+                                        "heading": "No comments",
+                                        "description": null,
+                                        "icon": "inbox",
+                                        "actions": null
+                                    },
+                                    "virtualize": {
+                                        "threshold": 50
+                                    }
+                                }
+                            },
+                            "relationManager:FxPages\\TagsRelationManager": {
+                                "type": "RelationManager",
+                                "key": "relationManager:FxPages\\TagsRelationManager",
+                                "component": "relationManager:FxPages\\TagsRelationManager",
+                                "title": "Tags",
+                                "table": {
+                                    "type": "Table",
+                                    "identifier": "tags-relation-manager",
+                                    "heading": "Tags",
+                                    "modelLabel": "tag",
+                                    "pluralModelLabel": "tags",
+                                    "columns": [
+                                        {
+                                            "type": "TextColumn",
+                                            "name": "name",
+                                            "label": "Name"
+                                        },
+                                        {
+                                            "type": "TextColumn",
+                                            "name": "note",
+                                            "label": "Note"
+                                        }
+                                    ],
+                                    "visibleColumns": [
+                                        "name",
+                                        "note"
+                                    ],
+                                    "filtersLayout": "dropdown",
+                                    "recordActionsPosition": "after-columns",
+                                    "records": [
+                                        {
+                                            "key": 2,
+                                            "selectable": true,
+                                            "cells": {
+                                                "name": {
+                                                    "state": "rust"
+                                                },
+                                                "note": []
+                                            }
+                                        },
+                                        {
+                                            "key": 1,
+                                            "selectable": true,
+                                            "cells": {
+                                                "name": {
+                                                    "state": "php"
+                                                },
+                                                "note": {
+                                                    "state": "main"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "pagination": {
+                                        "currentPage": 1,
+                                        "lastPage": 1,
+                                        "perPage": 10,
+                                        "total": 2,
+                                        "from": 1,
+                                        "to": 2,
+                                        "pageOptions": [
+                                            10,
+                                            25,
+                                            50,
+                                            100
+                                        ]
+                                    },
+                                    "searchPlaceholder": "Search",
+                                    "searchDebounce": 500,
+                                    "emptyState": {
+                                        "heading": "No tags",
+                                        "description": null,
+                                        "icon": "inbox",
+                                        "actions": null
+                                    },
+                                    "virtualize": {
+                                        "threshold": 50
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "url": "/admin/posts/1",
+                    "version": "",
+                    "sharedProps": [
+                        "errors",
+                        "alfakit",
+                        "alfakitAppearance",
+                        "alfakitSidebarOpen"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "view page, view denied by policy: 403",
+            "php": "\\FxPages\\panel();\n$app->actingAs(fx_user());\n\\FxPages\\seed();\nIlluminate\\Support\\Facades\\Gate::policy(Fx\\Post::class, \\FxPages\\DenyAllPolicy::class);\nreturn ['request' => array (\n  'method' => 'GET',\n  'url' => '/admin/posts/1',\n  'headers' => \n  array (\n    'X-Inertia' => 'true',\n  ),\n), 'response' => fxp_capture($app->fxRequest('GET', '/admin/posts/1', array (\n), array (\n), inertia: true))];",
+            "request": {
+                "method": "GET",
+                "url": "/admin/posts/1",
+                "headers": {
+                    "X-Inertia": "true"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "Content-Type": "text/html; charset=utf-8",
+                    "Vary": "X-Inertia"
+                },
+                "body": "<error page html>",
+                "exception": "Symfony\\Component\\HttpKernel\\Exception\\HttpException"
+            }
+        }
+    ],
+    "uncovered": [
+        "buildNavigationItems",
+        "content",
+        "disabledErrorNotification",
+        "form",
+        "fromContext",
+        "halt",
+        "hiddenErrorNotification",
+        "infolist",
+        "makeConfiguration",
+        "navigationGroup",
+        "navigationIcon",
+        "navigationLabel",
+        "navigationParentItem",
+        "navigationSort",
+        "pollTargets",
+        "pullPropsToReload",
+        "refreshFormData",
+        "registerErrorNotification",
+        "registerRoutes",
+        "render",
+        "rendersLazyPlaceholders",
+        "requiresAuthentication",
+        "setClientFormStates",
+        "setConfiguration",
+        "table",
+        "withConfiguration"
+    ],
+    "normalised": [
+        "alfakit.csrf: session CSRF token replaced by \"<csrf>\"",
+        "props.alfakit.translations: the full ui.php bundle (see panel/translations.json) replaced by \"<translations>\"",
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}

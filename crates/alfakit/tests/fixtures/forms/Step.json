@@ -1,0 +1,218 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Wizard\\Step",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Group",
+    "type": [
+        "Wizard"
+    ],
+    "note": "A Step serialises inside Wizard; json is the Wizard output.",
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "completedIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "deferLoading(Closure|bool $condition = true)",
+        "description(Closure|string|null $description)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "relationship(Closure|string $name, Closure|bool|null $condition = null, Closure|string|null $relatedModel = null)",
+        "statePath(?string $path)"
+    ],
+    "methodDetails": {
+        "completedIcon": {
+            "from": "Step",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "deferLoading": {
+            "from": "Group (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "description": {
+            "from": "Step",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "icon": {
+            "from": "Step (HasIcon)",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "relationship": {
+            "from": "Group (EntanglesStateWithSingularRelationship)",
+            "affects": [
+                "schema.0.0"
+            ]
+        },
+        "statePath": {
+            "from": "Group",
+            "affects": [
+                "schema.0.0"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "afterValidation(Closure $callback)",
+        "beforeValidation(Closure $callback)",
+        "iconPosition(IconPosition|Closure|null $position)",
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Wizard::make([Step::make('Account')->schema([TextInput::make('email')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Wizard",
+                "key": "wizard-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Step",
+                        "key": "wizard-0.step-0",
+                        "label": "Account",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "email",
+                                "label": "Email",
+                                "inputType": "text",
+                                "name": "email",
+                                "statePath": "email"
+                            }
+                        ]
+                    }
+                ],
+                "startStep": 1,
+                "nextActionLabel": "Next",
+                "previousActionLabel": "Back"
+            },
+            "validationRules": {
+                "email": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "email": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Wizard::make([Step::make('Account')->description('Your login')->icon('heroicon-o-user')->completedIcon('heroicon-o-check')->columns(2)->schema([TextInput::make('email'), TextInput::make('password')]), Step::make('Author')->relationship('author')->schema([TextInput::make('name')])])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Wizard",
+                "key": "wizard-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Step",
+                        "key": "wizard-0.step-0",
+                        "label": "Account",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "email",
+                                "label": "Email",
+                                "inputType": "text",
+                                "name": "email",
+                                "statePath": "email"
+                            },
+                            {
+                                "type": "TextInput",
+                                "key": "password",
+                                "label": "Password",
+                                "inputType": "text",
+                                "name": "password",
+                                "statePath": "password"
+                            }
+                        ],
+                        "description": "Your login",
+                        "icon": "user",
+                        "completedIcon": "check"
+                    },
+                    {
+                        "type": "Step",
+                        "key": "author",
+                        "label": "Author",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "author.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "author.name"
+                            }
+                        ]
+                    }
+                ],
+                "startStep": 1,
+                "nextActionLabel": "Next",
+                "previousActionLabel": "Back"
+            },
+            "payloadState": {
+                "author": {
+                    "name": "Ada Lovelace"
+                },
+                "email": null,
+                "password": null
+            },
+            "validationRules": {
+                "email": [
+                    "nullable",
+                    "string"
+                ],
+                "password": [
+                    "nullable",
+                    "string"
+                ],
+                "author.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "email": null,
+                "password": null
+            }
+        }
+    ]
+}

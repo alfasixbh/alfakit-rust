@@ -1,0 +1,1456 @@
+{
+    "class": "AlfaSix\\Alfakit\\Widgets\\ChartWidget",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "private ?Schema $resolvedFiltersSchema = null  // property",
+        "private ?array $cachedData = null  // property",
+        "private ?array $cachedEmptyStateActions = null  // property",
+        "protected ?array $options = null  // property",
+        "protected ?string $color = null  // property",
+        "protected ?string $description = null  // property",
+        "protected ?string $emptyStateDescription = null  // property",
+        "protected ?string $emptyStateHeading = null  // property",
+        "protected ?string $emptyStateIcon = null  // property",
+        "protected ?string $emptyStateView = null  // property",
+        "protected ?string $filter = null  // property",
+        "protected ?string $heading = null  // property",
+        "protected ?string $maxHeight = null  // property",
+        "protected ?string $pollingInterval = null  // property",
+        "protected bool $hasDeferredFilters = false  // property",
+        "protected bool $isCollapsible = false  // property",
+        "protected function getCachedData(): array  // ChartWidget",
+        "protected function getChartAssistiveContent(): Htmlable|string|null  // ChartWidget",
+        "protected function getChartType(): string  // ChartWidget",
+        "protected function getData(): array  // ChartWidget",
+        "protected function getDescription(): ?string  // ChartWidget",
+        "protected function getEmptyStateActions(): array  // ChartWidget",
+        "protected function getEmptyStateViewData(): array  // ChartWidget",
+        "protected function getFilters(): ?array  // ChartWidget",
+        "protected function getHeading(): ?string  // ChartWidget",
+        "protected function getMaxHeight(): ?string  // ChartWidget",
+        "protected function getOptions(): ?array  // ChartWidget",
+        "protected function getPollingInterval(): ?string  // ChartWidget",
+        "protected function getSchemaProps(): array  // ChartWidget",
+        "protected function makeFiltersSchema(): ?Schema  // ChartWidget",
+        "protected function serializeEmptyState(): ?array  // ChartWidget",
+        "protected function serializeFiltersTriggerActions(): array  // ChartWidget",
+        "protected static function pageQuery(string $key): mixed  // ChartWidget",
+        "public array $filters = []  // property",
+        "public function filtersApplyAction(Action $action): Action  // ChartWidget",
+        "public function filtersResetAction(Action $action): Action  // ChartWidget",
+        "public function getAction(string $name): ?Action  // ChartWidget",
+        "public function getColor(): ?string  // ChartWidget",
+        "public function getEmptyStateDescription(): ?string  // ChartWidget",
+        "public function getEmptyStateHeading(): ?string  // ChartWidget",
+        "public function getEmptyStateIcon(): ?string  // ChartWidget",
+        "public function getEmptyStateView(): ?string  // ChartWidget",
+        "public function getFilter(): ?string  // ChartWidget",
+        "public function getFiltersSchema(): ?Schema  // ChartWidget",
+        "public function getPreparedEmptyStateActions(): array  // ChartWidget",
+        "public function getType(): string  // ChartWidget",
+        "public function hasDeferredFilters(): bool  // ChartWidget",
+        "public function isCollapsible(): bool  // ChartWidget",
+        "public function isEmpty(): bool  // ChartWidget"
+    ],
+    "cases": [
+        {
+            "name": "minimal_line",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\n// case\nOrdersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-orders-chart",
+                "id": "fx-widgets-orders-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Orders per month",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Orders",
+                            "data": [
+                                12,
+                                19,
+                                3
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "Jan",
+                        "Feb",
+                        "Mar"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_line",
+            "php": "namespace Fx\\Widgets;\n\nclass LineTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nLineTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-line-type-chart",
+                "id": "fx-widgets-line-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_bar",
+            "php": "namespace Fx\\Widgets;\n\nclass BarTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nBarTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-bar-type-chart",
+                "id": "fx-widgets-bar-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_pie",
+            "php": "namespace Fx\\Widgets;\n\nclass PieTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'pie';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nPieTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-pie-type-chart",
+                "id": "fx-widgets-pie-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "pie",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_doughnut",
+            "php": "namespace Fx\\Widgets;\n\nclass DoughnutTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'doughnut';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nDoughnutTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-doughnut-type-chart",
+                "id": "fx-widgets-doughnut-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "doughnut",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_radar",
+            "php": "namespace Fx\\Widgets;\n\nclass RadarTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'radar';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nRadarTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-radar-type-chart",
+                "id": "fx-widgets-radar-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "radar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_polarArea",
+            "php": "namespace Fx\\Widgets;\n\nclass PolarAreaTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'polarArea';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Sales', 'data' => [10, 20, 30]]], 'labels' => ['A', 'B', 'C']];\n    }\n}\n\n// case\nPolarAreaTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-polar-area-type-chart",
+                "id": "fx-widgets-polar-area-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "polarArea",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Sales",
+                            "data": [
+                                10,
+                                20,
+                                30
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "A",
+                        "B",
+                        "C"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_bubble",
+            "php": "namespace Fx\\Widgets;\n\nclass BubbleTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bubble';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Points', 'data' => [['x' => 1, 'y' => 2, 'r' => 5], ['x' => 2.5, 'y' => -1, 'r' => 10]]]]];\n    }\n}\n\n// case\nBubbleTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-bubble-type-chart",
+                "id": "fx-widgets-bubble-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bubble",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Points",
+                            "data": [
+                                {
+                                    "x": 1,
+                                    "y": 2,
+                                    "r": 5
+                                },
+                                {
+                                    "x": 2.5,
+                                    "y": -1,
+                                    "r": 10
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "type_scatter",
+            "php": "namespace Fx\\Widgets;\n\nclass ScatterTypeChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'scatter';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Points', 'data' => [['x' => 1, 'y' => 2, 'r' => 5], ['x' => 2.5, 'y' => -1, 'r' => 10]]]]];\n    }\n}\n\n// case\nScatterTypeChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-scatter-type-chart",
+                "id": "fx-widgets-scatter-type-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "scatter",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Points",
+                            "data": [
+                                {
+                                    "x": 1,
+                                    "y": 2,
+                                    "r": 5
+                                },
+                                {
+                                    "x": 2.5,
+                                    "y": -1,
+                                    "r": 10
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "options_and_display",
+            "php": "namespace Fx\\Widgets;\n\nclass OptionsChart extends ChartWidget\n{\n    protected ?string $heading = 'Revenue';\n\n    protected ?string $description = 'Gross, in USD';\n\n    protected ?string $pollingInterval = '5s';\n\n    protected ?string $maxHeight = '300px';\n\n    protected ?string $color = 'success';\n\n    protected bool $isCollapsible = true;\n\n    protected ?array $options = ['plugins' => ['legend' => ['display' => false]], 'scales' => ['y' => ['beginAtZero' => true]]];\n\n    protected int|string|array $columnSpan = 'full';\n\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [\n                ['label' => 'Gross', 'data' => [1.5, 2, 0], 'backgroundColor' => '#36A2EB'],\n                ['label' => 'Net', 'data' => ['Jan' => 1, 'Feb' => 1.2], 'stack' => 'a'],\n            ],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\n// case\nOptionsChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-options-chart",
+                "id": "fx-widgets-options-chart",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "chartType": "bar",
+                "heading": "Revenue",
+                "description": "Gross, in USD",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Gross",
+                            "data": [
+                                1.5,
+                                2,
+                                0
+                            ],
+                            "backgroundColor": "#36A2EB"
+                        },
+                        {
+                            "label": "Net",
+                            "data": {
+                                "Jan": 1,
+                                "Feb": 1.2
+                            },
+                            "stack": "a"
+                        }
+                    ],
+                    "labels": [
+                        "Jan",
+                        "Feb",
+                        "Mar"
+                    ]
+                },
+                "options": {
+                    "plugins": {
+                        "legend": {
+                            "display": false
+                        }
+                    },
+                    "scales": {
+                        "y": {
+                            "beginAtZero": true
+                        }
+                    }
+                },
+                "pollingInterval": "5s",
+                "maxHeight": "300px",
+                "color": "success",
+                "collapsible": true
+            }
+        },
+        {
+            "name": "lazy_placeholder",
+            "php": "namespace Fx\\Widgets;\n\nclass OptionsChart extends ChartWidget\n{\n    protected ?string $heading = 'Revenue';\n\n    protected ?string $description = 'Gross, in USD';\n\n    protected ?string $pollingInterval = '5s';\n\n    protected ?string $maxHeight = '300px';\n\n    protected ?string $color = 'success';\n\n    protected bool $isCollapsible = true;\n\n    protected ?array $options = ['plugins' => ['legend' => ['display' => false]], 'scales' => ['y' => ['beginAtZero' => true]]];\n\n    protected int|string|array $columnSpan = 'full';\n\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [\n                ['label' => 'Gross', 'data' => [1.5, 2, 0], 'backgroundColor' => '#36A2EB'],\n                ['label' => 'Net', 'data' => ['Jan' => 1, 'Feb' => 1.2], 'stack' => 'a'],\n            ],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\n// case\nOptionsChart::make()->toLazySchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-options-chart",
+                "id": "fx-widgets-options-chart",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "lazy": true
+            }
+        },
+        {
+            "name": "select_filters_default_first",
+            "php": "namespace Fx\\Widgets;\n\nclass FilteredChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getFilters(): ?array\n    {\n        return ['week' => 'Last week', 'month' => 'Last month', 'year' => 'This year'];\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Filter: '.$this->filter, 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFilteredChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-filtered-chart",
+                "id": "fx-widgets-filtered-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Filter: week",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filters": [
+                    {
+                        "value": "week",
+                        "label": "Last week"
+                    },
+                    {
+                        "value": "month",
+                        "label": "Last month"
+                    },
+                    {
+                        "value": "year",
+                        "label": "This year"
+                    }
+                ],
+                "filter": "week"
+            }
+        },
+        {
+            "name": "select_filter_from_query",
+            "php": "namespace Fx\\Widgets;\n\nclass FilteredChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getFilters(): ?array\n    {\n        return ['week' => 'Last week', 'month' => 'Last month', 'year' => 'This year'];\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Filter: '.$this->filter, 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFilteredChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?widgetFilters[fx-widgets-filtered-chart]=year"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-filtered-chart",
+                "id": "fx-widgets-filtered-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Filter: year",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filters": [
+                    {
+                        "value": "week",
+                        "label": "Last week"
+                    },
+                    {
+                        "value": "month",
+                        "label": "Last month"
+                    },
+                    {
+                        "value": "year",
+                        "label": "This year"
+                    }
+                ],
+                "filter": "year"
+            }
+        },
+        {
+            "name": "select_filter_unknown_value_falls_back",
+            "php": "namespace Fx\\Widgets;\n\nclass FilteredChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getFilters(): ?array\n    {\n        return ['week' => 'Last week', 'month' => 'Last month', 'year' => 'This year'];\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Filter: '.$this->filter, 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFilteredChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?widgetFilters[fx-widgets-filtered-chart]=decade"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-filtered-chart",
+                "id": "fx-widgets-filtered-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Filter: week",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filters": [
+                    {
+                        "value": "week",
+                        "label": "Last week"
+                    },
+                    {
+                        "value": "month",
+                        "label": "Last month"
+                    },
+                    {
+                        "value": "year",
+                        "label": "This year"
+                    }
+                ],
+                "filter": "week"
+            }
+        },
+        {
+            "name": "select_filter_from_table_query_input",
+            "php": "namespace Fx\\Widgets;\n\nclass FilteredChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'bar';\n    }\n\n    protected function getFilters(): ?array\n    {\n        return ['week' => 'Last week', 'month' => 'Last month', 'year' => 'This year'];\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'Filter: '.$this->filter, 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFilteredChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "POST http://localhost/admin/_alfakit/standalone/components",
+                "input": {
+                    "tableQuery": "?widgetFilters[fx-widgets-filtered-chart]=month"
+                }
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-filtered-chart",
+                "id": "fx-widgets-filtered-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "bar",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "Filter: month",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filters": [
+                    {
+                        "value": "week",
+                        "label": "Last week"
+                    },
+                    {
+                        "value": "month",
+                        "label": "Last month"
+                    },
+                    {
+                        "value": "year",
+                        "label": "This year"
+                    }
+                ],
+                "filter": "month"
+            }
+        },
+        {
+            "name": "get_filter_without_filters",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersChart extends ChartWidget\n{\n    protected static ?int $sort = 1;\n\n    protected ?string $heading = 'Orders per month';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [\n            'datasets' => [['label' => 'Orders', 'data' => [12, 19, 3]]],\n            'labels' => ['Jan', 'Feb', 'Mar'],\n        ];\n    }\n}\n\n// case\nOrdersChart::make()->getFilter()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": null
+        },
+        {
+            "name": "empty_state_full",
+            "php": "namespace Fx\\Widgets;\n\nclass EmptyChart extends ChartWidget\n{\n    protected ?string $heading = 'Nothing yet';\n\n    protected ?string $emptyStateHeading = 'No orders';\n\n    protected ?string $emptyStateDescription = 'Orders will show here.';\n\n    protected ?string $emptyStateIcon = 'chart-line';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [];\n    }\n\n    protected function getChartAssistiveContent(): string\n    {\n        return 'never sent when empty';\n    }\n\n    protected function getEmptyStateActions(): array\n    {\n        return [Action::make('import')->label('Import orders')->url('/admin/import'), Action::make('hiddenOne')->hidden()];\n    }\n}\n\n// case\nEmptyChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-empty-chart",
+                "id": "fx-widgets-empty-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Nothing yet",
+                "data": [],
+                "empty": true,
+                "emptyState": {
+                    "heading": "No orders",
+                    "description": "Orders will show here.",
+                    "icon": "chart-line",
+                    "actions": [
+                        {
+                            "type": "Action",
+                            "name": "import",
+                            "label": "Import orders",
+                            "url": "/admin/import"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "empty_state_bare",
+            "php": "namespace Fx\\Widgets;\n\nclass BareEmptyChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'pie';\n    }\n\n    protected function getData(): array\n    {\n        return [];\n    }\n}\n\n// case\nBareEmptyChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-bare-empty-chart",
+                "id": "fx-widgets-bare-empty-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "pie",
+                "data": [],
+                "empty": true
+            }
+        },
+        {
+            "name": "empty_state_view",
+            "php": "namespace Fx\\Widgets;\n\nclass EmptyViewChart extends ChartWidget\n{\n    protected ?string $emptyStateView = 'NoChartData';\n\n    protected function getChartType(): string\n    {\n        return 'doughnut';\n    }\n\n    protected function getData(): array\n    {\n        return [];\n    }\n\n    protected function getEmptyStateViewData(): array\n    {\n        return ['hint' => 'Try another range'];\n    }\n}\n\n// case\nEmptyViewChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-empty-view-chart",
+                "id": "fx-widgets-empty-view-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "doughnut",
+                "data": [],
+                "empty": true,
+                "emptyState": {
+                    "view": "NoChartData",
+                    "viewData": {
+                        "hint": "Try another range"
+                    }
+                }
+            }
+        },
+        {
+            "name": "custom_is_empty",
+            "php": "namespace Fx\\Widgets;\n\nclass CustomEmptyChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => 'A', 'data' => []]], 'labels' => []];\n    }\n\n    public function isEmpty(): bool\n    {\n        return $this->getCachedData()['datasets'][0]['data'] === [];\n    }\n}\n\n// case\nCustomEmptyChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-custom-empty-chart",
+                "id": "fx-widgets-custom-empty-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "data": [],
+                "empty": true
+            }
+        },
+        {
+            "name": "empty_state_action_lookup",
+            "php": "namespace Fx\\Widgets;\n\nclass EmptyChart extends ChartWidget\n{\n    protected ?string $heading = 'Nothing yet';\n\n    protected ?string $emptyStateHeading = 'No orders';\n\n    protected ?string $emptyStateDescription = 'Orders will show here.';\n\n    protected ?string $emptyStateIcon = 'chart-line';\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return [];\n    }\n\n    protected function getChartAssistiveContent(): string\n    {\n        return 'never sent when empty';\n    }\n\n    protected function getEmptyStateActions(): array\n    {\n        return [Action::make('import')->label('Import orders')->url('/admin/import'), Action::make('hiddenOne')->hidden()];\n    }\n}\n\n// case\n[EmptyChart::make()->getAction('import')?->getName(), EmptyChart::make()->getAction('hiddenOne')?->getName(), EmptyChart::make()->getAction('missing')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": [
+                "import",
+                "hiddenOne",
+                null
+            ]
+        },
+        {
+            "name": "assistive_content_text_escaped",
+            "php": "namespace Fx\\Widgets;\n\nclass AssistiveChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'pie';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['data' => [60, 40], 'backgroundColor' => ['#f00', '#0f0']]], 'labels' => ['Red', 'Green']];\n    }\n\n    protected function getChartAssistiveContent(): string|\\Illuminate\\Contracts\\Support\\Htmlable|null\n    {\n        return 'Red 60% & <Green> 40%';\n    }\n}\n\n// case\nAssistiveChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-assistive-chart",
+                "id": "fx-widgets-assistive-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "pie",
+                "assistiveContent": "Red 60% &amp; &lt;Green&gt; 40%",
+                "data": {
+                    "datasets": [
+                        {
+                            "data": [
+                                60,
+                                40
+                            ],
+                            "backgroundColor": [
+                                "#f00",
+                                "#0f0"
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "Red",
+                        "Green"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "assistive_content_htmlable",
+            "php": "namespace Fx\\Widgets;\n\nclass AssistiveChart extends ChartWidget\n{\n    protected function getChartType(): string\n    {\n        return 'pie';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['data' => [60, 40], 'backgroundColor' => ['#f00', '#0f0']]], 'labels' => ['Red', 'Green']];\n    }\n\n    protected function getChartAssistiveContent(): string|\\Illuminate\\Contracts\\Support\\Htmlable|null\n    {\n        return 'Red 60% & <Green> 40%';\n    }\n}\n\nclass AssistiveHtmlChart extends AssistiveChart\n{\n    protected function getChartAssistiveContent(): \\Illuminate\\Contracts\\Support\\Htmlable\n    {\n        return new HtmlString('<table><tr><td>Red</td><td>60</td></tr></table>');\n    }\n}\n\n// case\nAssistiveHtmlChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-assistive-html-chart",
+                "id": "fx-widgets-assistive-html-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "pie",
+                "assistiveContent": "<table><tr><td>Red</td><td>60</td></tr></table>",
+                "data": {
+                    "datasets": [
+                        {
+                            "data": [
+                                60,
+                                40
+                            ],
+                            "backgroundColor": [
+                                "#f00",
+                                "#0f0"
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "Red",
+                        "Green"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "filters_schema_defaults",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFormFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-form-filters-chart",
+                "id": "fx-widgets-form-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-11-01\",\"range\":\"d\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-11-01",
+                        "range": "d"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": null,
+                    "queryKey": "chartFilters",
+                    "triggerActions": null
+                }
+            }
+        },
+        {
+            "name": "filters_schema_from_query",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFormFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?chartFilters[fx-widgets-form-filters-chart][range]=w&chartFilters[fx-widgets-form-filters-chart][startDate]=2026-10-05&chartFilters[fx-widgets-form-filters-chart][unknown]=x"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-form-filters-chart",
+                "id": "fx-widgets-form-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-10-05\",\"range\":\"w\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-10-05",
+                        "range": "w"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": null,
+                    "queryKey": "chartFilters",
+                    "triggerActions": null
+                }
+            }
+        },
+        {
+            "name": "filters_schema_invalid_query_falls_back",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFormFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?chartFilters[fx-widgets-form-filters-chart][range]=zzz"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-form-filters-chart",
+                "id": "fx-widgets-form-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-11-01\",\"range\":\"d\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-11-01",
+                        "range": "d"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": null,
+                    "queryKey": "chartFilters",
+                    "triggerActions": null
+                }
+            }
+        },
+        {
+            "name": "filters_schema_other_widget_ignored",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nFormFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?chartFilters[someone-else][range]=w"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-form-filters-chart",
+                "id": "fx-widgets-form-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-11-01\",\"range\":\"d\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-11-01",
+                        "range": "d"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": null,
+                    "queryKey": "chartFilters",
+                    "triggerActions": null
+                }
+            }
+        },
+        {
+            "name": "filters_schema_deferred_trigger_actions",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\nclass DeferredFiltersChart extends FormFiltersChart\n{\n    protected bool $hasDeferredFilters = true;\n\n    public function filtersApplyAction(Action $action): Action\n    {\n        return $action->label('Update chart')->icon('refresh-cw')->tooltip('Apply the filters');\n    }\n\n    public function filtersResetAction(Action $action): Action\n    {\n        return $action->hidden();\n    }\n}\n\n// case\nDeferredFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-deferred-filters-chart",
+                "id": "fx-widgets-deferred-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-11-01\",\"range\":\"d\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 0,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-11-01",
+                        "range": "d"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": true,
+                    "queryKey": "chartFilters",
+                    "triggerActions": {
+                        "filtersApply": {
+                            "label": "Update chart",
+                            "icon": "refresh-cw",
+                            "iconPosition": "before",
+                            "color": "primary",
+                            "variant": "button",
+                            "tooltip": "Apply the filters"
+                        },
+                        "filtersReset": {
+                            "hidden": true
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "filters_property_after_schema",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\n// case\nreturn (function () { $w = FormFiltersChart::make(); $w->getFiltersSchema(); return $w->filters; })();",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin?chartFilters[fx-widgets-form-filters-chart][range]=w"
+            },
+            "json": {
+                "startDate": "2026-11-01",
+                "range": "w"
+            }
+        },
+        {
+            "name": "locale_de_trigger_labels",
+            "php": "namespace Fx\\Widgets;\n\nclass FormFiltersChart extends ChartWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\ChartWidget\\Concerns\\HasFiltersSchema;\n\n    protected ?string $heading = 'Filtered';\n\n    public function filtersSchema(Schema $schema): Schema\n    {\n        return $schema->components([\n            DatePicker::make('startDate')->default('2026-11-01'),\n            Select::make('range')->options(['d' => 'Daily', 'w' => 'Weekly'])->default('d')->required(),\n        ])->columns(2);\n    }\n\n    protected function getChartType(): string\n    {\n        return 'line';\n    }\n\n    protected function getData(): array\n    {\n        return ['datasets' => [['label' => json_encode($this->filters), 'data' => [1]]], 'labels' => ['x']];\n    }\n}\n\nclass DeferredFiltersChart extends FormFiltersChart\n{\n    protected bool $hasDeferredFilters = true;\n\n    public function filtersApplyAction(Action $action): Action\n    {\n        return $action->label('Update chart')->icon('refresh-cw')->tooltip('Apply the filters');\n    }\n\n    public function filtersResetAction(Action $action): Action\n    {\n        return $action->hidden();\n    }\n}\n\n// case\nDeferredFiltersChart::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "Chart",
+                "key": "fx-widgets-deferred-filters-chart",
+                "id": "fx-widgets-deferred-filters-chart",
+                "columnSpan": {
+                    "default": 1
+                },
+                "chartType": "line",
+                "heading": "Filtered",
+                "data": {
+                    "datasets": [
+                        {
+                            "label": "{\"startDate\":\"2026-11-01\",\"range\":\"d\"}",
+                            "data": [
+                                1
+                            ]
+                        }
+                    ],
+                    "labels": [
+                        "x"
+                    ]
+                },
+                "filtersForm": {
+                    "components": [
+                        {
+                            "type": "DatePicker",
+                            "key": "startDate",
+                            "label": "Start date",
+                            "format": "Y-m-d",
+                            "hasDate": true,
+                            "hasTime": false,
+                            "native": true,
+                            "timezone": "Asia/Dubai",
+                            "firstDayOfWeek": 1,
+                            "closeOnDateSelection": true,
+                            "name": "startDate",
+                            "statePath": "startDate"
+                        },
+                        {
+                            "type": "Select",
+                            "key": "range",
+                            "label": "Range",
+                            "options": [
+                                {
+                                    "value": "d",
+                                    "label": "Daily"
+                                },
+                                {
+                                    "value": "w",
+                                    "label": "Weekly"
+                                }
+                            ],
+                            "selectablePlaceholder": true,
+                            "name": "range",
+                            "statePath": "range",
+                            "required": true
+                        }
+                    ],
+                    "state": {
+                        "startDate": "2026-11-01",
+                        "range": "d"
+                    },
+                    "columns": {
+                        "default": 1,
+                        "lg": 2
+                    },
+                    "deferred": true,
+                    "queryKey": "chartFilters",
+                    "triggerActions": {
+                        "filtersApply": {
+                            "label": "Update chart",
+                            "icon": "refresh-cw",
+                            "iconPosition": "before",
+                            "color": "primary",
+                            "variant": "button",
+                            "tooltip": "Apply the filters"
+                        },
+                        "filtersReset": {
+                            "hidden": true
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

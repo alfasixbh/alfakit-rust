@@ -1,0 +1,75 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Icon",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Icon"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "color(Color|Closure|string|null $color)",
+        "icon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "size(Size|Closure|string|null $size)",
+        "tooltip(Closure|string|null $tooltip)"
+    ],
+    "methodDetails": {
+        "color": {
+            "from": "Icon (HasColor)",
+            "affects": [
+                "color"
+            ]
+        },
+        "icon": {
+            "from": "Icon (HasIcon)",
+            "affects": [
+                "icon"
+            ]
+        },
+        "size": {
+            "from": "Icon",
+            "affects": [
+                "size"
+            ]
+        },
+        "tooltip": {
+            "from": "Icon",
+            "affects": [
+                "tooltip"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "iconPosition(IconPosition|Closure|null $position)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Icon::make('heroicon-o-star')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Icon",
+                "key": "icon-0",
+                "icon": "star"
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Icon::make('heroicon-o-star')->color('warning')->size(Size::Large)->tooltip('Starred')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Icon",
+                "key": "icon-0",
+                "icon": "star",
+                "color": "warning",
+                "size": "lg",
+                "tooltip": "Starred"
+            }
+        }
+    ]
+}

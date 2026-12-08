@@ -1,0 +1,375 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\ToggleButtons",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "ToggleButtons"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "boolean(?string $trueLabel = null, ?string $falseLabel = null)",
+        "colors(array $colors)",
+        "currencies(?array $only = null)",
+        "descriptions(array $descriptions)",
+        "disableOptionWhen(Closure|array $options)",
+        "fullWidth(Closure|bool $condition = true)",
+        "gridColumns(Closure|int|null $columns)",
+        "gridDirection(UnitEnum|Closure|string|null $direction)",
+        "grouped(Closure|bool $condition = true)",
+        "hiddenButtonLabels(Closure|bool $condition = true)",
+        "icons(array $icons)",
+        "inline(Closure|bool $condition = true)",
+        "languages(?array $only = null)",
+        "multiple(Closure|bool $condition = true)",
+        "options(Arrayable|Closure|array|string|null $options)",
+        "panelLocales()",
+        "size(Size|Closure|string|null $size)",
+        "timezones(?array $only = null)",
+        "tooltips(Closure|array $tooltips)"
+    ],
+    "methodDetails": {
+        "boolean": {
+            "from": "ToggleButtons",
+            "affects": [
+                "boolean",
+                "options"
+            ]
+        },
+        "colors": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "currencies": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "descriptions": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "disableOptionWhen": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options.*.disabled"
+            ],
+            "when": "options"
+        },
+        "fullWidth": {
+            "from": "ToggleButtons",
+            "affects": [
+                "fullWidth"
+            ]
+        },
+        "gridColumns": {
+            "from": "ToggleButtons (HasOptionsGrid)",
+            "affects": [
+                "gridColumns"
+            ]
+        },
+        "gridDirection": {
+            "from": "ToggleButtons (HasOptionsGrid)",
+            "affects": [
+                "gridDirection"
+            ],
+            "when": "columns()/gridColumns()"
+        },
+        "grouped": {
+            "from": "ToggleButtons",
+            "affects": [
+                "grouped",
+                "inline"
+            ]
+        },
+        "hiddenButtonLabels": {
+            "from": "ToggleButtons",
+            "affects": [
+                "iconsOnly"
+            ]
+        },
+        "icons": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "inline": {
+            "from": "ToggleButtons",
+            "affects": [
+                "inline"
+            ]
+        },
+        "languages": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "multiple": {
+            "from": "ToggleButtons",
+            "affects": [
+                "multiple"
+            ]
+        },
+        "options": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "panelLocales": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "size": {
+            "from": "ToggleButtons",
+            "affects": [
+                "size"
+            ]
+        },
+        "timezones": {
+            "from": "ToggleButtons (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "tooltips": {
+            "from": "ToggleButtons",
+            "affects": [
+                "tooltips"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "ToggleButtons::make('status')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "status",
+                "label": "Status",
+                "options": [],
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "ToggleButtons::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])\n    ->colors(['draft' => 'gray', 'published' => 'success'])->icons(['draft' => 'heroicon-o-pencil', 'published' => 'heroicon-o-check'])\n    ->tooltips(['draft' => 'Not visible'])->disableOptionWhen(['archived'])->size(Size::Small)->fullWidth()->hiddenButtonLabels()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "draft",
+                        "label": "Draft",
+                        "icon": "pencil",
+                        "color": "gray"
+                    },
+                    {
+                        "value": "published",
+                        "label": "Published",
+                        "icon": "check",
+                        "color": "success"
+                    },
+                    {
+                        "value": "archived",
+                        "label": "Archived",
+                        "disabled": true
+                    }
+                ],
+                "iconsOnly": true,
+                "tooltips": {
+                    "draft": "Not visible"
+                },
+                "size": "sm",
+                "fullWidth": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "grouped",
+            "php": "ToggleButtons::make('status')->options(['a' => 'A', 'b' => 'B'])->grouped()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    },
+                    {
+                        "value": "b",
+                        "label": "B"
+                    }
+                ],
+                "inline": true,
+                "grouped": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"a\",\"b\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "inline_multiple",
+            "php": "ToggleButtons::make('tags_list')->options(['a' => 'A', 'b' => 'B'])->inline()->multiple()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "tags_list",
+                "label": "Tags list",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    },
+                    {
+                        "value": "b",
+                        "label": "B"
+                    }
+                ],
+                "multiple": true,
+                "inline": true,
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": []
+            }
+        },
+        {
+            "name": "boolean",
+            "php": "ToggleButtons::make('is_published')->boolean()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "is_published",
+                "label": "Is published",
+                "options": [
+                    {
+                        "color": "success",
+                        "icon": "check",
+                        "value": "1",
+                        "label": "Yes"
+                    },
+                    {
+                        "color": "danger",
+                        "icon": "x",
+                        "value": "0",
+                        "label": "No"
+                    }
+                ],
+                "boolean": true,
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": null
+            }
+        },
+        {
+            "name": "boolean_labels_grid",
+            "php": "ToggleButtons::make('is_published')->boolean('On', 'Off')->columns(2)->gridDirection('column')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "ToggleButtons",
+                "key": "is_published",
+                "label": "Is published",
+                "options": [
+                    {
+                        "color": "success",
+                        "icon": "check",
+                        "value": "1",
+                        "label": "On"
+                    },
+                    {
+                        "color": "danger",
+                        "icon": "x",
+                        "value": "0",
+                        "label": "Off"
+                    }
+                ],
+                "boolean": true,
+                "gridColumns": 2,
+                "gridDirection": "column",
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": null
+            }
+        }
+    ]
+}

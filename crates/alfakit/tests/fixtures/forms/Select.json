@@ -1,0 +1,1040 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Select",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Select"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "allowHtml(Closure|bool $condition = true)",
+        "boolean(?string $trueLabel = null, ?string $falseLabel = null, ?string $placeholder = null)",
+        "colors(array $colors)",
+        "createOptionAction(?Closure $callback)",
+        "createOptionForm(Closure|array|null $schema)",
+        "createOptionModalHeading(Closure|string|null $heading)",
+        "currencies(?array $only = null)",
+        "descriptions(array $descriptions)",
+        "disableOptionWhen(Closure|array $options)",
+        "disableOptionsWhenSelectedInSiblingRepeaterItems()",
+        "editOptionAction(?Closure $callback)",
+        "editOptionForm(Closure|array|null $schema)",
+        "editOptionModalHeading(Closure|string|null $heading)",
+        "getOptionLabelFromRecordUsing(?Closure $callback)",
+        "getOptionLabelUsing(?Closure $callback)",
+        "getOptionLabelsUsing(?Closure $callback)",
+        "getSearchResultsUsing(?Closure $callback)",
+        "icons(array $icons)",
+        "languages(?array $only = null)",
+        "loadingMessage(Closure|string|null $message)",
+        "maxItems(Closure|int|null $count)",
+        "minItems(Closure|int|null $count)",
+        "multiple(Closure|bool $condition = true)",
+        "native(Closure|bool $condition = true)",
+        "noOptionsMessage(Closure|string|null $message)",
+        "noSearchResultsMessage(Closure|string|null $message)",
+        "options(Arrayable|Closure|array|string|null $options)",
+        "panelLocales()",
+        "prefix(Closure|string|null $label)",
+        "prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "prefixIconColor(Closure|string|null $color)",
+        "preload(Closure|bool $condition = true)",
+        "relationship(Closure|string|null $name = null, Closure|string|null $titleAttribute = null, ?Closure $modifyQueryUsing = null, Closure|bool $ignoreRecord = false)",
+        "reorderable(Closure|bool $condition = true)",
+        "searchDebounce(Closure|int $milliseconds)",
+        "searchPrompt(Closure|string|null $message)",
+        "searchable(Closure|array|bool $condition = true)",
+        "searchingMessage(Closure|string|null $message)",
+        "selectablePlaceholder(Closure|bool $condition = true)",
+        "suffix(Closure|string|null $label)",
+        "suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "suffixIconColor(Closure|string|null $color)",
+        "timezones(?array $only = null)",
+        "wrapOptionLabels(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "allowHtml": {
+            "from": "Select (CanAllowHtmlOptions)",
+            "affects": [
+                "allowHtml"
+            ]
+        },
+        "boolean": {
+            "from": "Select",
+            "affects": [
+                "options",
+                "placeholder"
+            ]
+        },
+        "colors": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "createOptionAction": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions.*"
+            ],
+            "when": "createOptionForm()"
+        },
+        "createOptionForm": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions"
+            ],
+            "when": "adds the createOption action"
+        },
+        "createOptionModalHeading": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions.*"
+            ],
+            "when": "createOptionForm() (modal content is fetched)"
+        },
+        "currencies": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "descriptions": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "disableOptionWhen": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options.*.disabled"
+            ],
+            "when": "options"
+        },
+        "disableOptionsWhenSelectedInSiblingRepeaterItems": {
+            "from": "Select",
+            "affects": [
+                "live"
+            ]
+        },
+        "editOptionAction": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions.*"
+            ],
+            "when": "editOptionForm()"
+        },
+        "editOptionForm": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions"
+            ],
+            "when": "adds the editOption action (with a selected record)"
+        },
+        "editOptionModalHeading": {
+            "from": "Select (CanCreateAndEditOptions)",
+            "affects": [
+                "suffixActions.*"
+            ],
+            "when": "editOptionForm()"
+        },
+        "getOptionLabelFromRecordUsing": {
+            "from": "Select",
+            "affects": [
+                "options",
+                "selectedLabels"
+            ],
+            "when": "relationship()"
+        },
+        "getOptionLabelUsing": {
+            "from": "Select",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "searchable() with a value"
+        },
+        "getOptionLabelsUsing": {
+            "from": "Select",
+            "affects": [
+                "selectedLabels"
+            ],
+            "when": "multiple() searchable() with values"
+        },
+        "getSearchResultsUsing": {
+            "from": "Select",
+            "affects": [
+                "options",
+                "searchable"
+            ],
+            "when": "makes the select remote-searchable"
+        },
+        "icons": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "languages": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "loadingMessage": {
+            "from": "Select",
+            "affects": [
+                "loadingMessage"
+            ]
+        },
+        "maxItems": {
+            "from": "Select",
+            "affects": [
+                "maxItems"
+            ]
+        },
+        "minItems": {
+            "from": "Select",
+            "affects": [
+                "minItems"
+            ]
+        },
+        "multiple": {
+            "from": "Select",
+            "affects": [
+                "multiple"
+            ]
+        },
+        "native": {
+            "from": "Select",
+            "affects": [
+                "native"
+            ]
+        },
+        "noOptionsMessage": {
+            "from": "Select",
+            "affects": [
+                "noOptionsMessage"
+            ]
+        },
+        "noSearchResultsMessage": {
+            "from": "Select",
+            "affects": [
+                "noSearchResultsMessage"
+            ]
+        },
+        "options": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "panelLocales": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "prefix": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "prefix"
+            ]
+        },
+        "prefixIcon": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "prefixIcon"
+            ]
+        },
+        "prefixIconColor": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "prefixIconColor"
+            ]
+        },
+        "preload": {
+            "from": "Select",
+            "affects": [
+                "options"
+            ],
+            "when": "relationship() + searchable()"
+        },
+        "relationship": {
+            "from": "Select",
+            "affects": [
+                "schema",
+                "items",
+                "options",
+                "selectedLabels",
+                "key"
+            ],
+            "when": "a record/model with that relationship"
+        },
+        "reorderable": {
+            "from": "Select",
+            "affects": [
+                "reorderable"
+            ],
+            "when": "multiple()"
+        },
+        "searchDebounce": {
+            "from": "Select",
+            "affects": [
+                "searchDebounce"
+            ],
+            "when": "searchable()"
+        },
+        "searchPrompt": {
+            "from": "Select",
+            "affects": [
+                "searchPrompt"
+            ]
+        },
+        "searchable": {
+            "from": "Select",
+            "affects": [
+                "searchDebounce",
+                "searchable",
+                "selectedLabels"
+            ]
+        },
+        "searchingMessage": {
+            "from": "Select",
+            "affects": [
+                "searchingMessage"
+            ]
+        },
+        "selectablePlaceholder": {
+            "from": "Select",
+            "affects": [
+                "selectablePlaceholder"
+            ]
+        },
+        "suffix": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "suffix"
+            ]
+        },
+        "suffixIcon": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "suffixIcon"
+            ]
+        },
+        "suffixIconColor": {
+            "from": "Select (HasAffixes)",
+            "affects": [
+                "suffixIconColor"
+            ]
+        },
+        "timezones": {
+            "from": "Select (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "wrapOptionLabels": {
+            "from": "Select",
+            "affects": [
+                "wrapOptionLabels"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "createOptionUsing(?Closure $callback)",
+        "optionsLimit(Closure|int $limit)",
+        "pivotData(Closure|array $data)",
+        "updateOptionUsing(?Closure $callback)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Select::make('status')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [],
+                "selectablePlaceholder": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "options",
+            "php": "Select::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "draft",
+                        "label": "Draft"
+                    },
+                    {
+                        "value": "published",
+                        "label": "Published"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "grouped_options",
+            "php": "Select::make('status')->options(['Open' => ['draft' => 'Draft', 'review' => 'In review'], 'Closed' => ['published' => 'Published']])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "label": "Open",
+                        "options": [
+                            {
+                                "value": "draft",
+                                "label": "Draft"
+                            },
+                            {
+                                "value": "review",
+                                "label": "In review"
+                            }
+                        ]
+                    },
+                    {
+                        "label": "Closed",
+                        "options": [
+                            {
+                                "value": "published",
+                                "label": "Published"
+                            }
+                        ]
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"review\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Select::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])\n    ->searchable()->native(false)->selectablePlaceholder(false)->placeholder('Pick one')\n    ->searchDebounce(500)->noSearchResultsMessage('No match')->searchPrompt('Type to search')\n    ->loadingMessage('Loading...')->noOptionsMessage('Empty')->searchingMessage('Searching...')\n    ->allowHtml()->wrapOptionLabels(false)->prefix('Status')->suffixIcon('heroicon-o-flag')\n    ->disableOptionWhen(['archived'])->descriptions(['draft' => 'Hidden'])->icons(['draft' => 'heroicon-o-pencil'])->colors(['published' => 'success'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "draft",
+                        "label": "Draft",
+                        "description": "Hidden",
+                        "icon": "pencil"
+                    },
+                    {
+                        "value": "published",
+                        "label": "Published",
+                        "color": "success"
+                    },
+                    {
+                        "value": "archived",
+                        "label": "Archived",
+                        "disabled": true
+                    }
+                ],
+                "selectedLabels": [],
+                "searchable": true,
+                "selectablePlaceholder": false,
+                "searchDebounce": 500,
+                "noSearchResultsMessage": "No match",
+                "searchPrompt": "Type to search",
+                "loadingMessage": "Loading...",
+                "noOptionsMessage": "Empty",
+                "searchingMessage": "Searching...",
+                "allowHtml": true,
+                "wrapOptionLabels": false,
+                "prefix": "Status",
+                "suffixIcon": "flag",
+                "name": "status",
+                "statePath": "status",
+                "placeholder": "Pick one"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "multiple",
+            "php": "Select::make('tags_list')->multiple()->options(['php' => 'PHP', 'rust' => 'Rust'])->minItems(1)->maxItems(2)->reorderable()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "tags_list",
+                "label": "Tags list",
+                "options": [
+                    {
+                        "value": "php",
+                        "label": "PHP"
+                    },
+                    {
+                        "value": "rust",
+                        "label": "Rust"
+                    }
+                ],
+                "multiple": true,
+                "selectablePlaceholder": true,
+                "maxItems": 2,
+                "minItems": 1,
+                "reorderable": true,
+                "name": "tags_list",
+                "statePath": "tags_list"
+            },
+            "validationRules": {
+                "tags_list": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "max:2"
+                ]
+            },
+            "dehydratedState": {
+                "tags_list": []
+            }
+        },
+        {
+            "name": "native",
+            "php": "Select::make('status')->native()->options(['a' => 'A'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    }
+                ],
+                "native": true,
+                "selectablePlaceholder": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"a\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "boolean",
+            "php": "Select::make('is_published')->boolean()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "is_published",
+                "label": "Is published",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Yes"
+                    },
+                    {
+                        "value": "0",
+                        "label": "No"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "is_published",
+                "statePath": "is_published",
+                "placeholder": "-"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": null
+            }
+        },
+        {
+            "name": "relationship_preload",
+            "php": "Select::make('category_id')->relationship('category', 'name')->preload()",
+            "context": {
+                "operation": "edit",
+                "setup": "Category::query()->create(['name' => 'Tech', 'slug' => 'tech']);",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Select",
+                "key": "category_id",
+                "label": "Category",
+                "options": [
+                    {
+                        "value": "2",
+                        "label": "News"
+                    },
+                    {
+                        "value": "1",
+                        "label": "Tech"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "category_id",
+                "statePath": "category_id"
+            },
+            "payloadState": {
+                "category_id": 2
+            },
+            "validationRules": {
+                "category_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "category_id": 2
+            }
+        },
+        {
+            "name": "relationship_searchable_remote",
+            "php": "Select::make('author_id')->relationship('author', 'name')->searchable()",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "note": "searchable relationship without preload: options come from the schema options endpoint; selectedLabels carries the current label",
+            "json": {
+                "type": "Select",
+                "key": "author_id",
+                "label": "Author",
+                "options": [],
+                "selectedLabels": {
+                    "1": "Ada Lovelace"
+                },
+                "searchable": true,
+                "selectablePlaceholder": true,
+                "searchDebounce": 300,
+                "name": "author_id",
+                "statePath": "author_id"
+            },
+            "payloadState": {
+                "author_id": 1
+            },
+            "validationRules": {
+                "author_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "author_id": 1
+            }
+        },
+        {
+            "name": "relationship_multiple",
+            "php": "Select::make('tags')->relationship('tags', 'name')->multiple()->preload()",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
+                "afterRecord": "$record->tags()->attach(Tag::query()->create(['name' => 'Laravel'])); Tag::query()->create(['name' => 'Rust']);"
+            },
+            "json": {
+                "type": "Select",
+                "key": "tags",
+                "label": "Tags",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Laravel"
+                    },
+                    {
+                        "value": "2",
+                        "label": "Rust"
+                    }
+                ],
+                "multiple": true,
+                "selectablePlaceholder": true,
+                "name": "tags",
+                "statePath": "tags"
+            },
+            "payloadState": {
+                "tags": [
+                    "1"
+                ]
+            },
+            "validationRules": {
+                "tags": [
+                    "nullable",
+                    "array"
+                ],
+                "tags.0": [
+                    "ClosureValidationRule"
+                ]
+            }
+        },
+        {
+            "name": "get_search_results_using",
+            "php": "Select::make('author_id')->searchable()\n    ->getSearchResultsUsing(fn (string $search): array => ['1' => 'Result for '.$search])\n    ->getOptionLabelUsing(fn ($value): string => 'User #'.$value)",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "author_id": 7
+                }
+            },
+            "json": {
+                "type": "Select",
+                "key": "author_id",
+                "label": "Author",
+                "options": [],
+                "selectedLabels": {
+                    "7": "User #7"
+                },
+                "searchable": true,
+                "selectablePlaceholder": true,
+                "searchDebounce": 300,
+                "name": "author_id",
+                "statePath": "author_id"
+            },
+            "payloadState": {
+                "author_id": 7
+            },
+            "validationRules": {
+                "author_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "author_id": 7
+            }
+        },
+        {
+            "name": "create_and_edit_option_forms",
+            "php": "Select::make('category_id')->relationship('category', 'name')\n    ->createOptionForm([TextInput::make('name')->required(), TextInput::make('slug')])\n    ->editOptionForm([TextInput::make('name')])->createOptionModalHeading('New category')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Select",
+                "key": "category_id",
+                "label": "Category",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "News"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "category_id",
+                "statePath": "category_id",
+                "suffixActions": [
+                    {
+                        "type": "Action",
+                        "name": "createOption",
+                        "icon": "plus",
+                        "iconPosition": "before",
+                        "variant": "icon-button",
+                        "tooltip": "Create",
+                        "hasModal": true,
+                        "hasAction": true
+                    },
+                    {
+                        "type": "Action",
+                        "name": "editOption",
+                        "icon": "pencil",
+                        "iconPosition": "before",
+                        "variant": "icon-button",
+                        "tooltip": "Edit",
+                        "hasModal": true,
+                        "hasAction": true,
+                        "record": 1
+                    }
+                ]
+            },
+            "payloadState": {
+                "category_id": 1
+            },
+            "validationRules": {
+                "category_id": [
+                    "nullable",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "category_id": 1
+            }
+        },
+        {
+            "name": "options_closure_dependent_on_get",
+            "php": "Select::make('sub')->options(fn (Get $get): array => $get('kind') === 'a' ? ['a1' => 'A one'] : ['b1' => 'B one'])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "kind": "a"
+                },
+                "siblings": [
+                    "TextInput::make('kind')->live()"
+                ]
+            },
+            "json": {
+                "type": "Select",
+                "key": "sub",
+                "label": "Sub",
+                "options": [
+                    {
+                        "value": "a1",
+                        "label": "A one"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "sub",
+                "statePath": "sub"
+            },
+            "payloadState": {
+                "kind": "a",
+                "sub": null
+            },
+            "validationRules": {
+                "sub": [
+                    "nullable",
+                    "in:\"a1\""
+                ],
+                "kind": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "sub": null,
+                "kind": "a"
+            }
+        },
+        {
+            "name": "languages",
+            "php": "Select::make('locale')->languages(['en', 'ar', 'fr'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "locale",
+                "label": "Locale",
+                "options": [
+                    {
+                        "value": "en",
+                        "label": "English"
+                    },
+                    {
+                        "value": "ar",
+                        "label": "Arabic · العربية"
+                    },
+                    {
+                        "value": "fr",
+                        "label": "French · Français"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "locale",
+                "statePath": "locale"
+            },
+            "validationRules": {
+                "locale": [
+                    "nullable",
+                    "in:\"en\",\"ar\",\"fr\""
+                ]
+            },
+            "dehydratedState": {
+                "locale": null
+            }
+        },
+        {
+            "name": "currencies",
+            "php": "Select::make('currency')->currencies(['USD', 'EUR', 'BHD'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "currency",
+                "label": "Currency",
+                "options": [
+                    {
+                        "value": "USD",
+                        "label": "US Dollar (USD)"
+                    },
+                    {
+                        "value": "EUR",
+                        "label": "Euro (EUR)"
+                    },
+                    {
+                        "value": "BHD",
+                        "label": "Bahraini Dinar (BHD)"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "currency",
+                "statePath": "currency"
+            },
+            "validationRules": {
+                "currency": [
+                    "nullable",
+                    "in:\"USD\",\"EUR\",\"BHD\""
+                ]
+            },
+            "dehydratedState": {
+                "currency": null
+            }
+        },
+        {
+            "name": "options_limit_and_html_sibling",
+            "php": "Select::make('status')->options(['a' => 'A', 'b' => 'B', 'c' => 'C'])->optionsLimit(2)->searchable()",
+            "context": {
+                "operation": "create"
+            },
+            "note": "optionsLimit caps search results on the server only",
+            "json": {
+                "type": "Select",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "a",
+                        "label": "A"
+                    },
+                    {
+                        "value": "b",
+                        "label": "B"
+                    },
+                    {
+                        "value": "c",
+                        "label": "C"
+                    }
+                ],
+                "selectedLabels": [],
+                "searchable": true,
+                "selectablePlaceholder": true,
+                "searchDebounce": 300,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"a\",\"b\",\"c\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "enum_options",
+            "php": "Select::make('position')->options(Alignment::class)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Select",
+                "key": "position",
+                "label": "Position",
+                "options": [
+                    {
+                        "value": "start",
+                        "label": "Start"
+                    },
+                    {
+                        "value": "center",
+                        "label": "Center"
+                    },
+                    {
+                        "value": "end",
+                        "label": "End"
+                    },
+                    {
+                        "value": "between",
+                        "label": "Between"
+                    },
+                    {
+                        "value": "justify",
+                        "label": "Justify"
+                    }
+                ],
+                "selectablePlaceholder": true,
+                "name": "position",
+                "statePath": "position"
+            },
+            "validationRules": {
+                "position": [
+                    "nullable",
+                    "in:\"start\",\"center\",\"end\",\"between\",\"justify\""
+                ]
+            },
+            "dehydratedState": {
+                "position": null
+            }
+        }
+    ]
+}

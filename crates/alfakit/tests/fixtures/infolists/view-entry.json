@@ -1,0 +1,285 @@
+{
+    "class": "AlfaSix\\Alfakit\\Infolists\\Components\\ViewEntry",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "public function component(Closure|string|null $component): static  // ViewEntry",
+        "public function getView(): ?string  // ViewEntry",
+        "public function props(Closure|array $props): static  // ViewEntry",
+        "public function view(Closure|string|null $view): static  // ViewEntry",
+        "public function viewData(Closure|array $data): static  // ViewEntry"
+    ],
+    "notes": null,
+    "cases": [
+        {
+            "name": "view_and_data",
+            "php": "ViewEntry::make('items')->view('OrderTimeline')->viewData(['compact' => true])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "items",
+                "label": "Items",
+                "component": "OrderTimeline",
+                "props": {
+                    "compact": true
+                },
+                "name": "items",
+                "state": [
+                    {
+                        "id": 1,
+                        "order_id": 1,
+                        "name": "Book",
+                        "price_cents": 1999,
+                        "qty": 2,
+                        "sort": 1,
+                        "created_at": "2026-12-08T12:00:00.000000Z",
+                        "updated_at": "2026-12-08T12:00:00.000000Z"
+                    },
+                    {
+                        "id": 2,
+                        "order_id": 1,
+                        "name": "Pen",
+                        "price_cents": 250,
+                        "qty": 10,
+                        "sort": 2,
+                        "created_at": "2026-12-08T12:00:00.000000Z",
+                        "updated_at": "2026-12-08T12:00:00.000000Z"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "component_and_props_aliases",
+            "php": "ViewEntry::make('number')->component('Badge')->props(fn (Order $record, $state) => ['state' => $state, 'paid' => $record->is_paid])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "number",
+                "label": "Number",
+                "component": "Badge",
+                "props": {
+                    "state": "ORD-0001",
+                    "paid": true
+                },
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "no_view_no_props",
+            "php": "ViewEntry::make('number')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "number",
+                "label": "Number",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "empty_props_omitted",
+            "php": "ViewEntry::make('number')->view('X')->viewData([])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "number",
+                "label": "Number",
+                "component": "X",
+                "name": "number",
+                "state": "ORD-0001"
+            }
+        },
+        {
+            "name": "array_state_passthrough",
+            "php": "ViewEntry::make('meta')->view('MetaView')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "meta",
+                "label": "Meta",
+                "component": "MetaView",
+                "name": "meta",
+                "state": {
+                    "color": "red",
+                    "size": "XL",
+                    "nested": {
+                        "a": 1
+                    }
+                }
+            }
+        },
+        {
+            "name": "model_collection_state",
+            "php": "ViewEntry::make('tags')->view('Tags')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "tags",
+                "label": "Tags",
+                "component": "Tags",
+                "name": "tags",
+                "state": [
+                    {
+                        "id": 1,
+                        "name": "php",
+                        "created_at": "2026-12-08T12:00:00.000000Z",
+                        "updated_at": "2026-12-08T12:00:00.000000Z",
+                        "pivot": {
+                            "order_id": 1,
+                            "tag_id": 1
+                        }
+                    },
+                    {
+                        "id": 2,
+                        "name": "rust",
+                        "created_at": "2026-12-08T12:00:00.000000Z",
+                        "updated_at": "2026-12-08T12:00:00.000000Z",
+                        "pivot": {
+                            "order_id": 1,
+                            "tag_id": 2
+                        }
+                    },
+                    {
+                        "id": 3,
+                        "name": "go",
+                        "created_at": "2026-12-08T12:00:00.000000Z",
+                        "updated_at": "2026-12-08T12:00:00.000000Z",
+                        "pivot": {
+                            "order_id": 1,
+                            "tag_id": 3
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "name": "carbon_state",
+            "php": "ViewEntry::make('shipped_at')->view('When')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ViewEntry",
+                "key": "shipped_at",
+                "label": "Shipped at",
+                "component": "When",
+                "name": "shipped_at",
+                "state": "2026-03-02T22:30:00.000000Z"
+            }
+        }
+    ],
+    "normalised": []
+}

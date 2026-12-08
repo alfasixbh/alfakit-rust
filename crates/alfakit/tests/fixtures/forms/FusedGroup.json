@@ -1,0 +1,128 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\FusedGroup",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "FusedGroup"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [],
+    "methodDetails": [],
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "FusedGroup::make([Select::make('code')->options(['+973' => '+973']), TextInput::make('number')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FusedGroup",
+                "key": "fused-group-0",
+                "columns": {
+                    "default": 1
+                },
+                "schema": [
+                    {
+                        "type": "Select",
+                        "key": "code",
+                        "label": "Code",
+                        "options": [
+                            {
+                                "value": "+973",
+                                "label": "+973"
+                            }
+                        ],
+                        "selectablePlaceholder": true,
+                        "name": "code",
+                        "statePath": "code"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "number",
+                        "label": "Number",
+                        "inputType": "text",
+                        "name": "number",
+                        "statePath": "number"
+                    }
+                ]
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "in:\"+973\""
+                ],
+                "number": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "code": null,
+                "number": null
+            }
+        },
+        {
+            "name": "columns_label",
+            "php": "FusedGroup::make([Select::make('code')->options(['+973' => '+973'])->columnSpan(1), TextInput::make('number')->columnSpan(3)])->label('Phone')->columns(4)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "FusedGroup",
+                "key": "fused-group-0",
+                "label": "Phone",
+                "columns": {
+                    "default": 1,
+                    "lg": 4
+                },
+                "schema": [
+                    {
+                        "type": "Select",
+                        "key": "code",
+                        "label": "Code",
+                        "columnSpan": {
+                            "lg": 1
+                        },
+                        "options": [
+                            {
+                                "value": "+973",
+                                "label": "+973"
+                            }
+                        ],
+                        "selectablePlaceholder": true,
+                        "name": "code",
+                        "statePath": "code"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "number",
+                        "label": "Number",
+                        "columnSpan": {
+                            "lg": 3
+                        },
+                        "inputType": "text",
+                        "name": "number",
+                        "statePath": "number"
+                    }
+                ]
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "in:\"+973\""
+                ],
+                "number": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "code": null,
+                "number": null
+            }
+        }
+    ]
+}

@@ -1,0 +1,895 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Builder",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Repeater",
+    "type": [
+        "Builder"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "addAction(?Closure $callback)",
+        "addActionAlignment(Alignment|Closure|string|null $alignment)",
+        "addActionLabel(Closure|string|null $label)",
+        "addable(Closure|bool $condition = true)",
+        "blockActionsMenu(Closure|bool $condition = true)",
+        "blockIcons(Closure|bool $condition = true)",
+        "blockLabels(Closure|bool $condition = true)",
+        "blockNumbers(Closure|bool $condition = true)",
+        "blockPickerColumns(Closure|array|int|null $columns = 2)",
+        "blockPickerWidth(Width|Closure|string|null $width)",
+        "blockPreviews(Closure|bool $condition = true, Closure|bool $areInteractive = false)",
+        "blockSearchDebounce(Closure|int|null $milliseconds)",
+        "blocks(Closure|array $blocks)",
+        "cloneAction(?Closure $callback)",
+        "cloneable(Closure|bool $condition = true)",
+        "collapseAction(?Closure $callback)",
+        "collapseAllAction(?Closure $callback)",
+        "collapsed(Closure|bool $condition = true)",
+        "collapsible(Closure|bool $condition = true)",
+        "defaultItems(Closure|int $count)",
+        "deferLoading(Closure|bool $condition = true)",
+        "deletable(Closure|bool $condition = true)",
+        "deleteAction(?Closure $callback)",
+        "expandAction(?Closure $callback)",
+        "expandAllAction(?Closure $callback)",
+        "extraItemActions(Closure|array $actions)",
+        "itemNumbers(Closure|bool $condition = true)",
+        "maxItems(Closure|int|null $count)",
+        "minItems(Closure|int|null $count)",
+        "moveDownAction(?Closure $callback)",
+        "moveUpAction(?Closure $callback)",
+        "noSearchResultsMessage(Htmlable|Closure|string|null $message)",
+        "relationship(Closure|string|null $name = null, ?Closure $modifyQueryUsing = null, ?Closure $modifyRecordsUsing = null)",
+        "reorderAction(?Closure $callback)",
+        "reorderable(Closure|bool $condition = true)",
+        "reorderableWithButtons(Closure|bool $condition = true)",
+        "reorderableWithDragAndDrop(Closure|bool $condition = true)",
+        "searchDebounce(Closure|int|null $milliseconds)",
+        "searchPrompt(Htmlable|Closure|string|null $message)",
+        "searchable(Closure|bool $condition = true)",
+        "virtualize(Closure|bool $condition = true)",
+        "virtualizeEstimateSize(Closure|int|null $pixels)",
+        "virtualizeThreshold(Closure|int $threshold)"
+    ],
+    "methodDetails": {
+        "addAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "addActionAlignment": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "addActionAlignment"
+            ]
+        },
+        "addActionLabel": {
+            "from": "Repeater",
+            "affects": [
+                "addActionLabel"
+            ]
+        },
+        "addable": {
+            "from": "Repeater",
+            "affects": [
+                "addable"
+            ]
+        },
+        "blockActionsMenu": {
+            "from": "Builder",
+            "affects": [
+                "blockActionsMenu"
+            ]
+        },
+        "blockIcons": {
+            "from": "Builder",
+            "affects": [
+                "blockIcons"
+            ]
+        },
+        "blockLabels": {
+            "from": "Builder",
+            "affects": [
+                "blockLabels"
+            ]
+        },
+        "blockNumbers": {
+            "from": "Builder",
+            "affects": [
+                "blockNumbers"
+            ]
+        },
+        "blockPickerColumns": {
+            "from": "Builder",
+            "affects": [
+                "blockPickerColumns"
+            ]
+        },
+        "blockPickerWidth": {
+            "from": "Builder",
+            "affects": [
+                "blockPickerWidth"
+            ]
+        },
+        "blockPreviews": {
+            "from": "Builder",
+            "affects": [
+                "blockPreviews"
+            ]
+        },
+        "blockSearchDebounce": {
+            "from": "Builder",
+            "affects": [
+                "blockSearchDebounce"
+            ],
+            "when": "searchable()"
+        },
+        "blocks": {
+            "from": "Builder",
+            "affects": [
+                "blocks",
+                "columns",
+                "items"
+            ]
+        },
+        "cloneAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions.clone",
+                "items.*.itemActions"
+            ],
+            "when": "cloneable()"
+        },
+        "cloneable": {
+            "from": "Repeater",
+            "affects": [
+                "cloneable"
+            ]
+        },
+        "collapseAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "collapseAllAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "collapsed": {
+            "from": "Repeater",
+            "affects": [
+                "collapsed",
+                "collapsible"
+            ]
+        },
+        "collapsible": {
+            "from": "Repeater",
+            "affects": [
+                "collapsible"
+            ]
+        },
+        "defaultItems": {
+            "from": "Repeater",
+            "affects": [
+                "items"
+            ],
+            "when": "create operation, no state"
+        },
+        "deferLoading": {
+            "from": "Repeater (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "deletable": {
+            "from": "Repeater",
+            "affects": [
+                "deletable"
+            ]
+        },
+        "deleteAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0"
+            ]
+        },
+        "expandAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "expandAllAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "extraItemActions": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "items.*.actions"
+            ],
+            "when": "items"
+        },
+        "itemNumbers": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemNumbers"
+            ]
+        },
+        "maxItems": {
+            "from": "Repeater",
+            "affects": [
+                "maxItems"
+            ]
+        },
+        "minItems": {
+            "from": "Repeater",
+            "affects": [
+                "minItems"
+            ]
+        },
+        "moveDownAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0"
+            ]
+        },
+        "moveUpAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0"
+            ]
+        },
+        "noSearchResultsMessage": {
+            "from": "Builder",
+            "affects": [
+                "blockNoSearchResultsMessage"
+            ],
+            "when": "searchable()"
+        },
+        "relationship": {
+            "from": "Repeater",
+            "affects": [
+                "schema",
+                "items",
+                "options",
+                "selectedLabels",
+                "key"
+            ],
+            "when": "a record/model with that relationship"
+        },
+        "reorderAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "reorderable": {
+            "from": "Repeater",
+            "affects": [
+                "reorderable",
+                "reorderableWithButtons",
+                "reorderableWithDragAndDrop"
+            ]
+        },
+        "reorderableWithButtons": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "reorderableWithButtons"
+            ]
+        },
+        "reorderableWithDragAndDrop": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "reorderableWithDragAndDrop"
+            ]
+        },
+        "searchDebounce": {
+            "from": "Builder",
+            "affects": [
+                "blockSearchDebounce"
+            ],
+            "when": "searchable()"
+        },
+        "searchPrompt": {
+            "from": "Builder",
+            "affects": [
+                "blockSearchPrompt"
+            ],
+            "when": "searchable()"
+        },
+        "searchable": {
+            "from": "Builder",
+            "affects": [
+                "blockSearch"
+            ]
+        },
+        "virtualize": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        },
+        "virtualizeEstimateSize": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        },
+        "virtualizeThreshold": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "afterCreate(?Closure $callback)",
+        "afterDelete(?Closure $callback)",
+        "afterUpdate(?Closure $callback)",
+        "compact(Closure|bool $condition = true)",
+        "grid(Closure|array|int|null $columns = 2)",
+        "itemLabel(Closure|string|null $label)",
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)",
+        "orderColumn(Closure|string|null $column = 'sort')",
+        "simple(Field $field)",
+        "table(Closure|array|null $columns)"
+    ],
+    "runtimeStateMethods": [
+        "addBlock(?string $type, ?array $data = null)",
+        "addItem(?array $state = null)",
+        "cloneItem(mixed $key)",
+        "deleteItem(mixed $key)",
+        "moveItem(mixed $key, int $offset)",
+        "reorderItems(array $keys)",
+        "setItemStateAt(int $index, string $relativePath, mixed $state)",
+        "updateItems(array $items)"
+    ],
+    "normalised": [],
+    "keysNotCoveredByCases": [
+        "preview"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": []
+            }
+        },
+        {
+            "name": "with_items",
+            "php": "Builder::make('content')->blocks([\n    Block::make('heading')->label('Heading')->icon('heroicon-o-bars-3')->schema([TextInput::make('text')->required()]),\n    Block::make('paragraph')->schema([Textarea::make('body')])->columns(2)->maxItems(3),\n])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "heading",
+                            "data": {
+                                "text": "Hi"
+                            }
+                        },
+                        {
+                            "type": "paragraph",
+                            "data": {
+                                "body": "Text"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "heading",
+                        "label": "Heading",
+                        "icon": "menu",
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text",
+                                "required": true
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "type": "paragraph",
+                        "label": "Paragraph",
+                        "icon": null,
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "Textarea",
+                                "key": "content.1.data.body",
+                                "label": "Body",
+                                "name": "body",
+                                "statePath": "content.1.data.body"
+                            }
+                        ]
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": "menu",
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text",
+                                "required": true
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    },
+                    {
+                        "name": "paragraph",
+                        "label": "Paragraph",
+                        "icon": null,
+                        "maxItems": 3,
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "Textarea",
+                                "key": "content.__INDEX__.data.body",
+                                "label": "Body",
+                                "name": "body",
+                                "statePath": "content.__INDEX__.data.body"
+                            }
+                        ],
+                        "state": {
+                            "type": "paragraph",
+                            "data": {
+                                "body": null
+                            }
+                        }
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    },
+                    {
+                        "type": "paragraph",
+                        "data": {
+                            "body": "Text"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array",
+                    "InvokableValidationRule"
+                ],
+                "content.0.data.text": [
+                    "required",
+                    "string"
+                ],
+                "content.1.data.body": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\",\"paragraph\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ],
+                "content.1": [
+                    "array"
+                ],
+                "content.1.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\",\"paragraph\""
+                ],
+                "content.1.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    },
+                    {
+                        "type": "paragraph",
+                        "data": {
+                            "body": "Text"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])\n    ->blockNumbers(false)->blockIcons()->blockLabels(false)->blockActionsMenu()->blockPickerColumns(3)->blockPickerWidth(Width::Large)\n    ->searchable()->blockSearchDebounce(200)->searchPrompt('Find a block')->noSearchResultsMessage('None')\n    ->addActionLabel('Add block')->collapsible()->cloneable()->minItems(1)->maxItems(10)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        }
+                    }
+                ],
+                "blockPickerColumns": {
+                    "default": 1,
+                    "sm": 3
+                },
+                "blockPickerWidth": "lg",
+                "blockSearch": true,
+                "blockSearchDebounce": 200,
+                "blockSearchPrompt": "Find a block",
+                "blockNoSearchResultsMessage": "None",
+                "blockNumbers": false,
+                "blockIcons": true,
+                "blockLabels": false,
+                "blockActionsMenu": true,
+                "minItems": 1,
+                "maxItems": 10,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "cloneable": true,
+                "collapsible": true,
+                "addActionLabel": "Add block",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "max:10"
+                ]
+            },
+            "dehydratedState": {
+                "content": []
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])])->deferLoading()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "deferred": true,
+                "deferredPaths": [
+                    "content"
+                ],
+                "items": [],
+                "template": [],
+                "templateState": [],
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "blocks": [],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": []
+            }
+        },
+        {
+            "name": "block_previews",
+            "php": "Builder::make('content')->blocks([Block::make('heading')->schema([TextInput::make('text')])->previewComponent('HeadingPreview')])->blockPreviews(areInteractive: true)",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "content": [
+                        {
+                            "type": "heading",
+                            "data": {
+                                "text": "Hi"
+                            }
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Builder",
+                "key": "content",
+                "label": "Content",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "type": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.0.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.0.data.text"
+                            }
+                        ],
+                        "previewComponent": "HeadingPreview"
+                    }
+                ],
+                "blocks": [
+                    {
+                        "name": "heading",
+                        "label": "Heading",
+                        "icon": null,
+                        "columns": {
+                            "default": 1
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "content.__INDEX__.data.text",
+                                "label": "Text",
+                                "inputType": "text",
+                                "name": "text",
+                                "statePath": "content.__INDEX__.data.text"
+                            }
+                        ],
+                        "state": {
+                            "type": "heading",
+                            "data": {
+                                "text": null
+                            }
+                        },
+                        "previewComponent": "HeadingPreview"
+                    }
+                ],
+                "blockNumbers": true,
+                "blockLabels": true,
+                "blockPreviews": true,
+                "interactivePreviews": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to content",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    }
+                ]
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.0.data.text": [
+                    "nullable",
+                    "string"
+                ],
+                "content.0": [
+                    "array"
+                ],
+                "content.0.type": [
+                    "required",
+                    "string",
+                    "in:\"heading\""
+                ],
+                "content.0.data": [
+                    "nullable",
+                    "array"
+                ]
+            },
+            "dehydratedState": {
+                "content": [
+                    {
+                        "type": "heading",
+                        "data": {
+                            "text": "Hi"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

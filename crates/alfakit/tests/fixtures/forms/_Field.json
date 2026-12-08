@@ -1,0 +1,901 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "TextInput"
+    ],
+    "note": "Abstract base of every form field; options shown on TextInput.",
+    "methods": [
+        "aboveContent(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "aboveErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "aboveLabel(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "afterContent(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "afterLabel(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "afterStateUpdated(?Closure $callback)",
+        "allowHtmlValidationMessages(Closure|bool $condition = true)",
+        "autofocus(Closure|bool $condition = true)",
+        "beforeContent(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "beforeLabel(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "belowContent(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "belowErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "belowLabel(mixed $content, Alignment|Closure|string|null $alignment = null)",
+        "extraFieldWrapperAttributes(Closure|array $attributes, bool $merge = false)",
+        "extraInputAttributes(Closure|array $attributes, bool $merge = false)",
+        "helperText(Htmlable|Closure|string|null $text)",
+        "hint(Htmlable|Closure|string|null $hint)",
+        "hintAction(Action|Closure|null $action)",
+        "hintActions(Closure|array $actions)",
+        "hintColor(Closure|string|null $color)",
+        "hintIcon(BackedEnum|Htmlable|Closure|string|null $icon)",
+        "live(Closure|bool $condition = true, Closure|bool $onBlur = false, Closure|string|int|null $debounce = null)",
+        "markAsRequired(bool $condition = true)",
+        "name(string $name)",
+        "placeholder(Closure|string|null $placeholder)",
+        "prefixAction(Action|Closure|null $action)",
+        "prefixActions(Closure|array $actions)",
+        "readOnly(Closure|bool $condition = true)",
+        "required(Closure|bool $condition = true)",
+        "statePath(?string $path)",
+        "suffixAction(Action|Closure|null $action)",
+        "suffixActions(Closure|array $actions)"
+    ],
+    "methodDetails": {
+        "aboveContent": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "aboveErrorMessage": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "aboveLabel": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "afterContent": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "afterLabel": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "afterStateUpdated": {
+            "from": "Field",
+            "affects": [
+                "live"
+            ]
+        },
+        "allowHtmlValidationMessages": {
+            "from": "Field",
+            "affects": [
+                "allowHtmlValidationMessages"
+            ]
+        },
+        "autofocus": {
+            "from": "Field",
+            "affects": [
+                "autofocus"
+            ]
+        },
+        "beforeContent": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "beforeLabel": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "belowContent": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "belowErrorMessage": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "belowLabel": {
+            "from": "Field",
+            "affects": [
+                "slots"
+            ]
+        },
+        "extraFieldWrapperAttributes": {
+            "from": "Field",
+            "affects": [
+                "extraFieldWrapperAttributes"
+            ]
+        },
+        "extraInputAttributes": {
+            "from": "Field",
+            "affects": [
+                "extraInputAttributes"
+            ]
+        },
+        "helperText": {
+            "from": "Field",
+            "affects": [
+                "helperText"
+            ]
+        },
+        "hint": {
+            "from": "Field",
+            "affects": [
+                "hint"
+            ]
+        },
+        "hintAction": {
+            "from": "Field",
+            "affects": [
+                "hintActions"
+            ],
+            "when": "an Action"
+        },
+        "hintActions": {
+            "from": "Field",
+            "affects": [
+                "hintActions"
+            ],
+            "when": "Actions"
+        },
+        "hintColor": {
+            "from": "Field",
+            "affects": [
+                "hintColor"
+            ]
+        },
+        "hintIcon": {
+            "from": "Field",
+            "affects": [
+                "hintIcon"
+            ]
+        },
+        "live": {
+            "from": "Field",
+            "affects": [
+                "live"
+            ]
+        },
+        "markAsRequired": {
+            "from": "Field",
+            "affects": [
+                "required"
+            ],
+            "when": "marks required without adding the rule"
+        },
+        "name": {
+            "from": "Field",
+            "affects": [
+                "key",
+                "label",
+                "name",
+                "statePath"
+            ]
+        },
+        "placeholder": {
+            "from": "Field",
+            "affects": [
+                "placeholder"
+            ]
+        },
+        "prefixAction": {
+            "from": "Field",
+            "affects": [
+                "prefixActions"
+            ],
+            "when": "an Action"
+        },
+        "prefixActions": {
+            "from": "Field",
+            "affects": [
+                "prefixActions"
+            ],
+            "when": "Actions"
+        },
+        "readOnly": {
+            "from": "Field",
+            "affects": [
+                "readOnly"
+            ]
+        },
+        "required": {
+            "from": "Field",
+            "affects": [
+                "required"
+            ]
+        },
+        "statePath": {
+            "from": "Field",
+            "affects": [
+                "key",
+                "statePath"
+            ]
+        },
+        "suffixAction": {
+            "from": "Field",
+            "affects": [
+                "suffixActions"
+            ],
+            "when": "an Action"
+        },
+        "suffixActions": {
+            "from": "Field",
+            "affects": [
+                "suffixActions"
+            ],
+            "when": "Actions"
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "activeUrl(Closure|bool $condition = true)",
+        "after(Closure|string $date, Closure|bool $condition = true)",
+        "afterOrEqual(Closure|string $date, Closure|bool $condition = true)",
+        "afterStateHydrated(?Closure $callback)",
+        "alpha(Closure|bool $condition = true)",
+        "alphaDash(Closure|bool $condition = true)",
+        "alphaNum(Closure|bool $condition = true)",
+        "ascii(Closure|bool $condition = true)",
+        "before(Closure|string $date, Closure|bool $condition = true)",
+        "beforeOrEqual(Closure|string $date, Closure|bool $condition = true)",
+        "beforeStateDehydrated(?Closure $callback)",
+        "confirmed(Closure|bool $condition = true)",
+        "date(Closure|bool $condition = true)",
+        "default(mixed $state)",
+        "dehydrateStateUsing(?Closure $callback)",
+        "dehydrated(Closure|bool $condition = true)",
+        "dehydratedWhenHidden(Closure|bool $condition = true)",
+        "different(Closure|string $field, Closure|bool $condition = true)",
+        "distinct(Closure|bool $condition = true)",
+        "doesntEndWith(Closure|array|string $values, Closure|bool $condition = true)",
+        "doesntStartWith(Closure|array|string $values, Closure|bool $condition = true)",
+        "endsWith(Closure|array|string $values, Closure|bool $condition = true)",
+        "enum(Closure|string $enum, Closure|bool $condition = true)",
+        "exists(Closure|string|null $table = null, Closure|string|null $column = null, ?Closure $modifyRuleUsing = null)",
+        "filled(Closure|bool $condition = true)",
+        "formatStateUsing(?Closure $callback)",
+        "gt(Closure|string|int|float $value, Closure|bool $condition = true)",
+        "gte(Closure|string|int|float $value, Closure|bool $condition = true)",
+        "hexColor(Closure|bool $condition = true)",
+        "in(Closure|array $values, Closure|bool $condition = true)",
+        "ip(Closure|bool $condition = true)",
+        "ipv4(Closure|bool $condition = true)",
+        "ipv6(Closure|bool $condition = true)",
+        "json(Closure|bool $condition = true)",
+        "lt(Closure|string|int|float $value, Closure|bool $condition = true)",
+        "lte(Closure|string|int|float $value, Closure|bool $condition = true)",
+        "macAddress(Closure|bool $condition = true)",
+        "multipleOf(Closure|int|float $value, Closure|bool $condition = true)",
+        "mutateDehydratedStateUsing(?Closure $callback)",
+        "mutateStateForValidationUsing(?Closure $callback)",
+        "notIn(Closure|array $values, Closure|bool $condition = true)",
+        "notRegex(Closure|string $pattern, Closure|bool $condition = true)",
+        "nullable(Closure|bool $condition = true)",
+        "partiallyRenderAfterStateUpdated(Closure|bool $condition = true)",
+        "partiallyRenderComponentsAfterStateUpdated(Closure|array $components)",
+        "prohibited(Closure|bool $condition = true)",
+        "prohibitedIf(Closure|string $field, mixed $value, Closure|bool $condition = true)",
+        "prohibitedUnless(Closure|string $field, mixed $value, Closure|bool $condition = true)",
+        "prohibits(Closure|array|string $fields, Closure|bool $condition = true)",
+        "regex(Closure|string $pattern, Closure|bool $condition = true)",
+        "requiredIf(Closure|string $field, mixed $value, Closure|bool $condition = true)",
+        "requiredIfAccepted(Closure|string $field, Closure|bool $condition = true)",
+        "requiredUnless(Closure|string $field, mixed $value, Closure|bool $condition = true)",
+        "requiredWith(Closure|array|string $fields, Closure|bool $condition = true)",
+        "requiredWithAll(Closure|array|string $fields, Closure|bool $condition = true)",
+        "requiredWithout(Closure|array|string $fields, Closure|bool $condition = true)",
+        "requiredWithoutAll(Closure|array|string $fields, Closure|bool $condition = true)",
+        "rule(mixed $rule, Closure|bool $condition = true)",
+        "rules(Closure|array|string $rules, Closure|bool $condition = true)",
+        "same(Closure|string $field, Closure|bool $condition = true)",
+        "saveRelationshipsWhenHidden(Closure|bool $condition = true)",
+        "saved(Closure|bool $condition = true)",
+        "scopedExists(Closure|string|null $model = null, Closure|string|null $column = null, ?Closure $modifyQueryUsing = null)",
+        "scopedUnique(Closure|string|null $model = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyQueryUsing = null)",
+        "skipRenderAfterStateUpdated(Closure|bool $condition = true)",
+        "startsWith(Closure|array|string $values, Closure|bool $condition = true)",
+        "string(Closure|bool $condition = true)",
+        "ulid(Closure|bool $condition = true)",
+        "unique(Closure|string|null $table = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyRuleUsing = null)",
+        "uuid(Closure|bool $condition = true)",
+        "validatedWhenNotDehydrated(Closure|bool $condition = true)",
+        "validationAttribute(Closure|string|null $label)",
+        "validationMessages(array $messages)"
+    ],
+    "runtimeStateMethods": [
+        "state(mixed $state)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "TextInput::make('title')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "nested_name",
+            "php": "TextInput::make('author.name')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "author.name",
+                "label": "Name",
+                "inputType": "text",
+                "name": "author.name",
+                "statePath": "author.name"
+            },
+            "validationRules": {
+                "author.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "author": {
+                    "name": null
+                }
+            }
+        },
+        {
+            "name": "state_path_override",
+            "php": "TextInput::make('title')->statePath('data.title')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "data.title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "data.title"
+            },
+            "validationRules": {
+                "data.title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "data": {
+                    "title": null
+                }
+            }
+        },
+        {
+            "name": "all_field_options",
+            "php": "TextInput::make('title')->label('Post title')->required()->readOnly()->autofocus()\n    ->placeholder('Type a title')->helperText('Shown under the field')\n    ->hint('Hint text')->hintIcon('heroicon-o-information-circle')->hintColor('warning')\n    ->inlineLabel()->extraInputAttributes(['data-input' => 'x'])->extraFieldWrapperAttributes(['class' => 'wrapper'])\n    ->allowHtmlValidationMessages()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Post title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "required": true,
+                "readOnly": true,
+                "autofocus": true,
+                "placeholder": "Type a title",
+                "helperText": "Shown under the field",
+                "hint": "Hint text",
+                "hintIcon": "info",
+                "hintColor": "warning",
+                "inlineLabel": true,
+                "extraInputAttributes": {
+                    "data-input": "x"
+                },
+                "extraFieldWrapperAttributes": {
+                    "class": "wrapper"
+                },
+                "allowHtmlValidationMessages": true
+            },
+            "validationRules": {
+                "title": [
+                    "required",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "live_default",
+            "php": "TextInput::make('title')->live()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "live": {
+                    "onBlur": false,
+                    "debounce": 150
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "live_on_blur",
+            "php": "TextInput::make('title')->live(onBlur: true)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "live": {
+                    "onBlur": true,
+                    "debounce": null
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "live_debounce",
+            "php": "TextInput::make('title')->live(debounce: 750)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "live": {
+                    "onBlur": false,
+                    "debounce": 750
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "after_state_updated_makes_live",
+            "php": "TextInput::make('title')->afterStateUpdated(fn () => null)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "live": {
+                    "onBlur": false,
+                    "debounce": 150
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "validation_rules_only_server_side",
+            "php": "TextInput::make('title')->rules(['alpha', 'max:10'])->unique()->nullable()->regex('/x/')",
+            "context": {
+                "operation": "create"
+            },
+            "note": "validation rules are not serialised (only `required` is)",
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string",
+                    "alpha",
+                    "max:10",
+                    "unique:title,title,NULL,id",
+                    "regex:/x/"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "required_closure",
+            "php": "TextInput::make('title')->required(fn (string $operation): bool => $operation === 'create')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "required": true
+            },
+            "validationRules": {
+                "title": [
+                    "required",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "mark_as_required_without_rule",
+            "php": "TextInput::make('title')->markAsRequired()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "content_slots",
+            "php": "TextInput::make('title')\n    ->aboveLabel('Above label')->beforeLabel(Text::make('Before'))->afterLabel([Icon::make('heroicon-o-star'), 'text'], Alignment::End)\n    ->belowLabel(new HtmlString('<em>below</em>'))->aboveContent('Above content')->beforeContent('Before content')\n    ->afterContent('After content')->belowContent('Below content', 'center')\n    ->aboveErrorMessage('Above error')->belowErrorMessage('Below error')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "slots": {
+                    "aboveLabel": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::aboveLabel.0",
+                                    "content": "Above label"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "beforeLabel": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::beforeLabel.0",
+                                    "content": "Before"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "afterLabel": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Icon",
+                                    "key": "title::afterLabel.0",
+                                    "icon": "star"
+                                }
+                            },
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::afterLabel.1",
+                                    "content": "text"
+                                }
+                            }
+                        ],
+                        "alignment": "end"
+                    },
+                    "belowLabel": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Html",
+                                    "key": "title::belowLabel.0",
+                                    "columnSpan": {
+                                        "default": "full"
+                                    },
+                                    "content": "<em>below</em>"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "aboveContent": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::aboveContent.0",
+                                    "content": "Above content"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "beforeContent": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::beforeContent.0",
+                                    "content": "Before content"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "afterContent": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::afterContent.0",
+                                    "content": "After content"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "belowContent": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::belowContent.0",
+                                    "content": "Below content"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "aboveErrorMessage": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::aboveErrorMessage.0",
+                                    "content": "Above error"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    },
+                    "belowErrorMessage": {
+                        "items": [
+                            {
+                                "component": {
+                                    "type": "Text",
+                                    "key": "title::belowErrorMessage.0",
+                                    "content": "Below error"
+                                }
+                            }
+                        ],
+                        "alignment": "start"
+                    }
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null
+            }
+        },
+        {
+            "name": "field_actions",
+            "php": "TextInput::make('url')\n    ->prefixAction(Action::make('open')->icon('heroicon-o-arrow-top-right-on-square'))\n    ->suffixActions([Action::make('copy')->icon('heroicon-o-clipboard')->label('Copy')])\n    ->hintAction(Action::make('help')->label('Help')->url('https://example.com/help'))",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "url",
+                "label": "URL",
+                "inputType": "text",
+                "name": "url",
+                "statePath": "url",
+                "prefixActions": [
+                    {
+                        "type": "Action",
+                        "name": "open",
+                        "label": "Open",
+                        "icon": "external-link",
+                        "iconPosition": "before"
+                    }
+                ],
+                "suffixActions": [
+                    {
+                        "type": "Action",
+                        "name": "copy",
+                        "label": "Copy",
+                        "icon": "clipboard",
+                        "iconPosition": "before"
+                    }
+                ],
+                "hintActions": [
+                    {
+                        "type": "Action",
+                        "name": "help",
+                        "label": "Help",
+                        "url": "https://example.com/help"
+                    }
+                ]
+            },
+            "validationRules": {
+                "url": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "url": null
+            }
+        },
+        {
+            "name": "closures_against_record_and_state",
+            "php": "TextInput::make('title')\n    ->label(fn (?Post $record): string => 'Title of #'.$record?->getKey())\n    ->helperText(fn ($state): string => 'Current: '.$state)\n    ->placeholder(fn (Get $get): string => 'Slug is '.$get('slug'))\n    ->disabled(fn (Post $record): bool => $record->is_published)\n    ->hint(fn (string $operation): string => $operation)",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
+                "siblings": [
+                    "TextInput::make('slug')"
+                ]
+            },
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title of #1",
+                "disabled": true,
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title",
+                "placeholder": "Slug is hello-world",
+                "helperText": "Current: Hello world",
+                "hint": "edit"
+            },
+            "payloadState": {
+                "title": "Hello world",
+                "slug": "hello-world"
+            },
+            "validationRules": {
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "slug": "hello-world"
+            }
+        },
+        {
+            "name": "default_value_and_dehydration",
+            "php": "TextInput::make('title')->default('Untitled')->dehydrated(false)->formatStateUsing(fn ($state) => strtoupper((string) $state))",
+            "context": {
+                "operation": "create"
+            },
+            "note": "defaults/formatters affect state (see payload.state), not the component JSON",
+            "json": {
+                "type": "TextInput",
+                "key": "title",
+                "label": "Title",
+                "inputType": "text",
+                "name": "title",
+                "statePath": "title"
+            },
+            "payloadState": {
+                "title": "Untitled"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ]
+            }
+        }
+    ]
+}

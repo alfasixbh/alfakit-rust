@@ -1,0 +1,1587 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Repeater",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Repeater"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "addAction(?Closure $callback)",
+        "addActionAlignment(Alignment|Closure|string|null $alignment)",
+        "addActionLabel(Closure|string|null $label)",
+        "addable(Closure|bool $condition = true)",
+        "cloneAction(?Closure $callback)",
+        "cloneable(Closure|bool $condition = true)",
+        "collapseAction(?Closure $callback)",
+        "collapseAllAction(?Closure $callback)",
+        "collapsed(Closure|bool $condition = true)",
+        "collapsible(Closure|bool $condition = true)",
+        "compact(Closure|bool $condition = true)",
+        "defaultItems(Closure|int $count)",
+        "deferLoading(Closure|bool $condition = true)",
+        "deletable(Closure|bool $condition = true)",
+        "deleteAction(?Closure $callback)",
+        "expandAction(?Closure $callback)",
+        "expandAllAction(?Closure $callback)",
+        "extraItemActions(Closure|array $actions)",
+        "grid(Closure|array|int|null $columns = 2)",
+        "itemLabel(Closure|string|null $label)",
+        "itemNumbers(Closure|bool $condition = true)",
+        "maxItems(Closure|int|null $count)",
+        "minItems(Closure|int|null $count)",
+        "moveDownAction(?Closure $callback)",
+        "moveUpAction(?Closure $callback)",
+        "relationship(Closure|string|null $name = null, ?Closure $modifyQueryUsing = null, ?Closure $modifyRecordsUsing = null)",
+        "reorderAction(?Closure $callback)",
+        "reorderable(Closure|bool $condition = true)",
+        "reorderableWithButtons(Closure|bool $condition = true)",
+        "reorderableWithDragAndDrop(Closure|bool $condition = true)",
+        "simple(Field $field)",
+        "table(Closure|array|null $columns)",
+        "virtualize(Closure|bool $condition = true)",
+        "virtualizeEstimateSize(Closure|int|null $pixels)",
+        "virtualizeThreshold(Closure|int $threshold)"
+    ],
+    "methodDetails": {
+        "addAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "addActionAlignment": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "addActionAlignment"
+            ]
+        },
+        "addActionLabel": {
+            "from": "Repeater",
+            "affects": [
+                "addActionLabel"
+            ]
+        },
+        "addable": {
+            "from": "Repeater",
+            "affects": [
+                "addable"
+            ]
+        },
+        "cloneAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions.clone",
+                "items.*.itemActions"
+            ],
+            "when": "cloneable()"
+        },
+        "cloneable": {
+            "from": "Repeater",
+            "affects": [
+                "cloneable"
+            ]
+        },
+        "collapseAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "collapseAllAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "collapsed": {
+            "from": "Repeater",
+            "affects": [
+                "collapsed",
+                "collapsible"
+            ]
+        },
+        "collapsible": {
+            "from": "Repeater",
+            "affects": [
+                "collapsible"
+            ]
+        },
+        "compact": {
+            "from": "Repeater",
+            "affects": [
+                "compact"
+            ],
+            "when": "table()"
+        },
+        "defaultItems": {
+            "from": "Repeater",
+            "affects": [
+                "items"
+            ]
+        },
+        "deferLoading": {
+            "from": "Repeater (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "deletable": {
+            "from": "Repeater",
+            "affects": [
+                "deletable"
+            ]
+        },
+        "deleteAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0",
+                "items.1.0"
+            ]
+        },
+        "expandAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "expandAllAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ],
+            "when": "collapsible()"
+        },
+        "extraItemActions": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "items.*.actions"
+            ],
+            "when": "items"
+        },
+        "grid": {
+            "from": "Repeater",
+            "affects": [
+                "grid"
+            ]
+        },
+        "itemLabel": {
+            "from": "Repeater",
+            "affects": [
+                "items.0.0",
+                "items.1.0"
+            ]
+        },
+        "itemNumbers": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemNumbers"
+            ]
+        },
+        "maxItems": {
+            "from": "Repeater",
+            "affects": [
+                "maxItems"
+            ]
+        },
+        "minItems": {
+            "from": "Repeater",
+            "affects": [
+                "minItems"
+            ]
+        },
+        "moveDownAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0",
+                "items.1.0"
+            ]
+        },
+        "moveUpAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions",
+                "items.0.0",
+                "items.1.0"
+            ]
+        },
+        "relationship": {
+            "from": "Repeater",
+            "affects": [
+                "schema",
+                "items",
+                "options",
+                "selectedLabels",
+                "key"
+            ],
+            "when": "a record/model with that relationship"
+        },
+        "reorderAction": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "itemActions"
+            ]
+        },
+        "reorderable": {
+            "from": "Repeater",
+            "affects": [
+                "reorderable",
+                "reorderableWithButtons",
+                "reorderableWithDragAndDrop"
+            ]
+        },
+        "reorderableWithButtons": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "reorderableWithButtons"
+            ]
+        },
+        "reorderableWithDragAndDrop": {
+            "from": "Repeater (HasRepeaterItemActions)",
+            "affects": [
+                "reorderableWithDragAndDrop"
+            ]
+        },
+        "simple": {
+            "from": "Repeater",
+            "affects": [
+                "simple",
+                "template",
+                "items"
+            ],
+            "when": "a Field"
+        },
+        "table": {
+            "from": "Repeater (HasTableLayout)",
+            "affects": [
+                "table"
+            ],
+            "when": "TableColumn list"
+        },
+        "virtualize": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        },
+        "virtualizeEstimateSize": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        },
+        "virtualizeThreshold": {
+            "from": "Repeater (CanBeVirtualized)",
+            "affects": [
+                "virtualize"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "afterCreate(?Closure $callback)",
+        "afterDelete(?Closure $callback)",
+        "afterUpdate(?Closure $callback)",
+        "mutateRelationshipDataBeforeCreateUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeFillUsing(?Closure $callback)",
+        "mutateRelationshipDataBeforeSaveUsing(?Closure $callback)",
+        "orderColumn(Closure|string|null $column = 'sort')"
+    ],
+    "runtimeStateMethods": [
+        "addItem(?array $state = null)",
+        "cloneItem(mixed $key)",
+        "deleteItem(mixed $key)",
+        "moveItem(mixed $key, int $offset)",
+        "reorderItems(array $keys)",
+        "setItemStateAt(int $index, string $relativePath, mixed $state)",
+        "updateItems(array $items)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare_no_items",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": null
+                    }
+                ]
+            }
+        },
+        {
+            "name": "default_items",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')->required(), TextInput::make('qty')->numeric()])->defaultItems(2)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name",
+                                "required": true
+                            },
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.qty",
+                                "label": "Qty",
+                                "inputType": "number",
+                                "name": "qty",
+                                "statePath": "items.0.qty"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.1.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.1.name",
+                                "required": true
+                            },
+                            {
+                                "type": "TextInput",
+                                "key": "items.1.qty",
+                                "label": "Qty",
+                                "inputType": "number",
+                                "name": "qty",
+                                "statePath": "items.1.qty"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name",
+                        "required": true
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.qty",
+                        "label": "Qty",
+                        "inputType": "number",
+                        "name": "qty",
+                        "statePath": "items.__INDEX__.qty"
+                    }
+                ],
+                "templateState": {
+                    "name": null,
+                    "qty": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": null,
+                        "qty": null
+                    },
+                    {
+                        "name": null,
+                        "qty": null
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "required",
+                    "string"
+                ],
+                "items.0.qty": [
+                    "nullable",
+                    "numeric"
+                ],
+                "items.1.name": [
+                    "required",
+                    "string"
+                ],
+                "items.1.qty": [
+                    "nullable",
+                    "numeric"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": null,
+                        "qty": null
+                    },
+                    {
+                        "name": null,
+                        "qty": null
+                    }
+                ]
+            }
+        },
+        {
+            "name": "with_state",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->itemLabel(fn (array $state): ?string => $state['name'] ?? null)",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "First"
+                        },
+                        {
+                            "name": "Second"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": "First",
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "label": "Second",
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.1.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.1.name"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "First"
+                    },
+                    {
+                        "name": "Second"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ],
+                "items.1.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "First"
+                    },
+                    {
+                        "name": "Second"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->columns(2)\n    ->addActionLabel('Add line')->addable(false)->deletable(false)->reorderable(false)->cloneable()\n    ->collapsible()->collapsed()->minItems(1)->maxItems(5)->grid(3)->itemNumbers()\n    ->addActionAlignment(Alignment::End)->reorderableWithButtons()->reorderableWithDragAndDrop(false)",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "One"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "minItems": 1,
+                "maxItems": 5,
+                "addable": false,
+                "deletable": false,
+                "reorderable": true,
+                "reorderableWithDragAndDrop": false,
+                "cloneable": true,
+                "collapsible": true,
+                "collapsed": true,
+                "addActionLabel": "Add line",
+                "addActionAlignment": "end",
+                "itemNumbers": true,
+                "grid": {
+                    "default": 1,
+                    "lg": 3
+                },
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array",
+                    "min:1",
+                    "max:5",
+                    "InvokableValidationRule.php:71$2c0"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "table_layout",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')->required(), TextInput::make('qty')])\n    ->table([TableColumn::make('Name')->markAsRequired()->width('60%'), TableColumn::make('Qty')->alignment(Alignment::End)->hiddenHeaderLabel()->wrapHeader()])->compact()",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "Pen",
+                            "qty": 2
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name",
+                                "required": true
+                            },
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.qty",
+                                "label": "Qty",
+                                "inputType": "text",
+                                "name": "qty",
+                                "statePath": "items.0.qty"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name",
+                        "required": true
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.qty",
+                        "label": "Qty",
+                        "inputType": "text",
+                        "name": "qty",
+                        "statePath": "items.__INDEX__.qty"
+                    }
+                ],
+                "templateState": {
+                    "name": null,
+                    "qty": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "table": [
+                    {
+                        "label": "Name",
+                        "name": "name",
+                        "required": true,
+                        "width": "60%"
+                    },
+                    {
+                        "label": "Qty",
+                        "name": "qty",
+                        "hiddenLabel": true,
+                        "alignment": "end",
+                        "wrapHeader": true
+                    }
+                ],
+                "compact": true,
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "Pen",
+                        "qty": 2
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "required",
+                    "string"
+                ],
+                "items.0.qty": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "Pen",
+                        "qty": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "simple",
+            "php": "Repeater::make('emails')->simple(TextInput::make('email')->email())",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "emails": [
+                        "a@example.com"
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "emails",
+                "label": "Emails",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "emails.0.email",
+                                "label": "Email",
+                                "inputType": "email",
+                                "name": "email",
+                                "statePath": "emails.0.email"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "emails.__INDEX__.email",
+                        "label": "Email",
+                        "inputType": "email",
+                        "name": "email",
+                        "statePath": "emails.__INDEX__.email"
+                    }
+                ],
+                "templateState": {
+                    "email": null
+                },
+                "simple": true,
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to emails",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "emails",
+                "statePath": "emails"
+            },
+            "payloadState": {
+                "emails": [
+                    {
+                        "email": "a@example.com"
+                    }
+                ]
+            },
+            "validationRules": {
+                "emails": [
+                    "nullable",
+                    "array"
+                ],
+                "emails.0.email": [
+                    "nullable",
+                    "email",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "emails": [
+                    "a@example.com"
+                ]
+            }
+        },
+        {
+            "name": "custom_item_actions",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])\n    ->addAction(fn (Action $action): Action => $action->label('Add another'))\n    ->deleteAction(fn (Action $action): Action => $action->requiresConfirmation())\n    ->moveUpAction(fn (Action $action): Action => $action->icon('heroicon-o-arrow-up'))\n    ->moveDownAction(fn (Action $action): Action => $action->icon('heroicon-o-arrow-down'))\n    ->reorderAction(fn (Action $action): Action => $action->label('Drag'))\n    ->extraItemActions([Action::make('duplicateName')->icon('heroicon-o-document-duplicate')])",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "One"
+                        },
+                        {
+                            "name": "Two"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ],
+                        "itemActions": {
+                            "moveUp": {
+                                "type": "Action",
+                                "name": "moveUp",
+                                "label": "Move up",
+                                "icon": "arrow-up",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "moveDown": {
+                                "type": "Action",
+                                "name": "moveDown",
+                                "label": "Move down",
+                                "icon": "arrow-down",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "delete": {
+                                "type": "Action",
+                                "name": "delete",
+                                "label": "Delete",
+                                "icon": "trash-2",
+                                "iconPosition": "before",
+                                "color": "danger",
+                                "variant": "icon-button",
+                                "hasModal": true,
+                                "hasAction": true,
+                                "server": true
+                            }
+                        },
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "duplicateName",
+                                "label": "Duplicate name",
+                                "icon": "files",
+                                "iconPosition": "before"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.1.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.1.name"
+                            }
+                        ],
+                        "itemActions": {
+                            "moveUp": {
+                                "type": "Action",
+                                "name": "moveUp",
+                                "label": "Move up",
+                                "icon": "arrow-up",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "moveDown": {
+                                "type": "Action",
+                                "name": "moveDown",
+                                "label": "Move down",
+                                "icon": "arrow-down",
+                                "iconPosition": "before",
+                                "color": "gray",
+                                "variant": "icon-button",
+                                "hasAction": true
+                            },
+                            "delete": {
+                                "type": "Action",
+                                "name": "delete",
+                                "label": "Delete",
+                                "icon": "trash-2",
+                                "iconPosition": "before",
+                                "color": "danger",
+                                "variant": "icon-button",
+                                "hasModal": true,
+                                "hasAction": true,
+                                "server": true
+                            }
+                        },
+                        "actions": [
+                            {
+                                "type": "Action",
+                                "name": "duplicateName",
+                                "label": "Duplicate name",
+                                "icon": "files",
+                                "iconPosition": "before"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "itemActions": {
+                    "add": {
+                        "type": "Action",
+                        "name": "add",
+                        "label": "Add another",
+                        "icon": "plus",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "outlined": true,
+                        "hasAction": true
+                    },
+                    "reorder": {
+                        "type": "Action",
+                        "name": "reorder",
+                        "label": "Drag",
+                        "icon": "grip-vertical",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "moveUp": {
+                        "type": "Action",
+                        "name": "moveUp",
+                        "label": "Move up",
+                        "icon": "arrow-up",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "moveDown": {
+                        "type": "Action",
+                        "name": "moveDown",
+                        "label": "Move down",
+                        "icon": "arrow-down",
+                        "iconPosition": "before",
+                        "color": "gray",
+                        "variant": "icon-button",
+                        "hasAction": true
+                    },
+                    "delete": {
+                        "type": "Action",
+                        "name": "delete",
+                        "label": "Delete",
+                        "icon": "trash-2",
+                        "iconPosition": "before",
+                        "color": "danger",
+                        "variant": "icon-button",
+                        "hasModal": true,
+                        "hasAction": true,
+                        "server": true
+                    }
+                },
+                "extraItemActions": [
+                    {
+                        "type": "Action",
+                        "name": "duplicateName",
+                        "label": "Duplicate name",
+                        "icon": "files",
+                        "iconPosition": "before"
+                    }
+                ],
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "One"
+                    },
+                    {
+                        "name": "Two"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ],
+                "items.1.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "One"
+                    },
+                    {
+                        "name": "Two"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "virtualize",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->virtualize()->virtualizeThreshold(1)->virtualizeEstimateSize(80)",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "One"
+                        },
+                        {
+                            "name": "Two"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.1.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.1.name"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "virtualize": {
+                    "threshold": 1,
+                    "estimateSize": 80
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "One"
+                    },
+                    {
+                        "name": "Two"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ],
+                "items.1.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "One"
+                    },
+                    {
+                        "name": "Two"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "relationship",
+            "php": "Repeater::make('comments')->relationship()->schema([TextInput::make('author_name'), Textarea::make('body')])->orderColumn('sort')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])",
+                "afterRecord": "Comment::query()->create(['post_id' => $record->id, 'author_name' => 'Bob', 'body' => 'Nice', 'sort' => 2]); Comment::query()->create(['post_id' => $record->id, 'author_name' => 'Ann', 'body' => 'First', 'sort' => 1]);"
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "comments",
+                "label": "Comments",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "comments.0.author_name",
+                                "label": "Author name",
+                                "inputType": "text",
+                                "name": "author_name",
+                                "statePath": "comments.0.author_name"
+                            },
+                            {
+                                "type": "Textarea",
+                                "key": "comments.0.body",
+                                "label": "Body",
+                                "name": "body",
+                                "statePath": "comments.0.body"
+                            }
+                        ]
+                    },
+                    {
+                        "key": "1",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "comments.1.author_name",
+                                "label": "Author name",
+                                "inputType": "text",
+                                "name": "author_name",
+                                "statePath": "comments.1.author_name"
+                            },
+                            {
+                                "type": "Textarea",
+                                "key": "comments.1.body",
+                                "label": "Body",
+                                "name": "body",
+                                "statePath": "comments.1.body"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "comments.__INDEX__.author_name",
+                        "label": "Author name",
+                        "inputType": "text",
+                        "name": "author_name",
+                        "statePath": "comments.__INDEX__.author_name"
+                    },
+                    {
+                        "type": "Textarea",
+                        "key": "comments.__INDEX__.body",
+                        "label": "Body",
+                        "name": "body",
+                        "statePath": "comments.__INDEX__.body"
+                    }
+                ],
+                "templateState": {
+                    "author_name": null,
+                    "body": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to comments",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "comments",
+                "statePath": "comments"
+            },
+            "payloadState": {
+                "comments": [
+                    {
+                        "id": 2,
+                        "post_id": 1,
+                        "author_name": "Ann",
+                        "body": "First",
+                        "sort": 1,
+                        "created_at": "2026-01-15T10:00:00.000000Z",
+                        "updated_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    {
+                        "id": 1,
+                        "post_id": 1,
+                        "author_name": "Bob",
+                        "body": "Nice",
+                        "sort": 2,
+                        "created_at": "2026-01-15T10:00:00.000000Z",
+                        "updated_at": "2026-01-15T10:00:00.000000Z"
+                    }
+                ]
+            },
+            "validationRules": {
+                "comments": [
+                    "nullable",
+                    "array"
+                ],
+                "comments.0.author_name": [
+                    "nullable",
+                    "string"
+                ],
+                "comments.0.body": [
+                    "nullable",
+                    "string"
+                ],
+                "comments.1.author_name": [
+                    "nullable",
+                    "string"
+                ],
+                "comments.1.body": [
+                    "nullable",
+                    "string"
+                ]
+            }
+        },
+        {
+            "name": "defer_loading",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->deferLoading()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "items": [
+                    {
+                        "key": "0",
+                        "label": null,
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "items.0.name",
+                                "label": "Name",
+                                "inputType": "text",
+                                "name": "name",
+                                "statePath": "items.0.name"
+                            }
+                        ]
+                    }
+                ],
+                "template": [
+                    {
+                        "type": "TextInput",
+                        "key": "items.__INDEX__.name",
+                        "label": "Name",
+                        "inputType": "text",
+                        "name": "name",
+                        "statePath": "items.__INDEX__.name"
+                    }
+                ],
+                "templateState": {
+                    "name": null
+                },
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "virtualize": {
+                    "threshold": 50
+                },
+                "name": "items",
+                "statePath": "items"
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": null
+                    }
+                ]
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Repeater::make('items')->schema([TextInput::make('name')])->deferLoading()",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "items": [
+                        {
+                            "name": "One"
+                        }
+                    ]
+                }
+            },
+            "json": {
+                "type": "Repeater",
+                "key": "items",
+                "label": "Items",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "deferred": true,
+                "deferredPaths": [
+                    "items"
+                ],
+                "items": [],
+                "template": [],
+                "templateState": [],
+                "addable": true,
+                "deletable": true,
+                "reorderable": true,
+                "addActionLabel": "Add to items",
+                "name": "items",
+                "statePath": "items"
+            },
+            "payloadState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            },
+            "validationRules": {
+                "items": [
+                    "nullable",
+                    "array"
+                ],
+                "items.0.name": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "items": [
+                    {
+                        "name": "One"
+                    }
+                ]
+            }
+        }
+    ]
+}

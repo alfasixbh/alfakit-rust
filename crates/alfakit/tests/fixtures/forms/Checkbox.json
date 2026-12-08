@@ -1,0 +1,166 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Checkbox",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Checkbox"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "fixIndistinctState(Closure|bool $condition = true)",
+        "inline(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "fixIndistinctState": {
+            "from": "Checkbox (CanFixIndistinctState)",
+            "affects": [
+                "live"
+            ]
+        },
+        "inline": {
+            "from": "Checkbox",
+            "affects": [
+                "inline"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "accepted(Closure|bool $condition = true)",
+        "declined(Closure|bool $condition = true)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Checkbox::make('is_published')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Checkbox",
+                "key": "is_published",
+                "label": "Is published",
+                "inline": true,
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": false
+            }
+        },
+        {
+            "name": "inline_accepted",
+            "php": "Checkbox::make('terms')->inline()->accepted()->required()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Checkbox",
+                "key": "terms",
+                "label": "Terms",
+                "inline": true,
+                "name": "terms",
+                "statePath": "terms",
+                "required": true
+            },
+            "validationRules": {
+                "terms": [
+                    "required",
+                    "boolean",
+                    "accepted"
+                ]
+            },
+            "dehydratedState": {
+                "terms": false
+            }
+        },
+        {
+            "name": "inline_false",
+            "php": "Checkbox::make('terms')->inline(false)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Checkbox",
+                "key": "terms",
+                "label": "Terms",
+                "inline": false,
+                "name": "terms",
+                "statePath": "terms"
+            },
+            "validationRules": {
+                "terms": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "terms": false
+            }
+        },
+        {
+            "name": "fix_indistinct_state",
+            "php": "Checkbox::make('is_published')->fixIndistinctState()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Checkbox",
+                "key": "is_published",
+                "label": "Is published",
+                "inline": true,
+                "name": "is_published",
+                "statePath": "is_published",
+                "live": {
+                    "onBlur": false,
+                    "debounce": 0
+                }
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": false
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Checkbox::make('is_published')->label(fn (Post $record): string => $record->is_published ? 'Published' : 'Draft')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Checkbox",
+                "key": "is_published",
+                "label": "Published",
+                "inline": true,
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "payloadState": {
+                "is_published": true
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "boolean"
+                ]
+            },
+            "dehydratedState": {
+                "is_published": true
+            }
+        }
+    ]
+}

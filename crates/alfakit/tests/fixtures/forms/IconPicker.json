@@ -1,0 +1,166 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\IconPicker",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "IconPicker"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "allowCustomSvg(Closure|bool $condition = true)",
+        "gridColumns(Closure|int $columns)",
+        "previewSize(Closure|string $size)",
+        "searchable(Closure|bool $condition = true)",
+        "sets(Closure|array|null $sets)"
+    ],
+    "methodDetails": {
+        "allowCustomSvg": {
+            "from": "IconPicker",
+            "affects": [
+                "allowCustomSvg"
+            ]
+        },
+        "gridColumns": {
+            "from": "IconPicker",
+            "affects": [
+                "gridColumns"
+            ]
+        },
+        "previewSize": {
+            "from": "IconPicker",
+            "affects": [
+                "previewSize"
+            ],
+            "when": "'sm'|'md'|'lg'"
+        },
+        "searchable": {
+            "from": "IconPicker",
+            "affects": [
+                "searchable"
+            ]
+        },
+        "sets": {
+            "from": "IconPicker",
+            "affects": [
+                "sets"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "allowIcons(Closure|array|null $icons)",
+        "allowedIcons(Closure|array|null $icons)",
+        "disallowIcons(Closure|array $icons)",
+        "exclude(Closure|array $icons)",
+        "perPage(Closure|int $count)"
+    ],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "IconPicker::make('icon')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "IconPicker",
+                "key": "icon",
+                "label": "Icon",
+                "sets": [
+                    {
+                        "key": "lucide",
+                        "label": "Lucide"
+                    }
+                ],
+                "searchable": true,
+                "gridColumns": 8,
+                "previewSize": "md",
+                "name": "icon",
+                "statePath": "icon"
+            },
+            "validationRules": {
+                "icon": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "icon": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "IconPicker::make('icon')->sets(['heroicons'])->searchable(false)->gridColumns(6)->previewSize('lg')->allowCustomSvg()->perPage(48)->allowedIcons(['heroicon-o-star', 'heroicon-o-heart'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "IconPicker",
+                "key": "icon",
+                "label": "Icon",
+                "sets": [],
+                "searchable": false,
+                "gridColumns": 6,
+                "previewSize": "lg",
+                "allowCustomSvg": true,
+                "name": "icon",
+                "statePath": "icon"
+            },
+            "validationRules": {
+                "icon": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "icon": null
+            }
+        },
+        {
+            "name": "with_selected_state",
+            "php": "IconPicker::make('icon')",
+            "context": {
+                "operation": "create",
+                "state": {
+                    "icon": "heroicon-o-star"
+                }
+            },
+            "json": {
+                "type": "IconPicker",
+                "key": "icon",
+                "label": "Icon",
+                "sets": [
+                    {
+                        "key": "lucide",
+                        "label": "Lucide"
+                    }
+                ],
+                "searchable": true,
+                "gridColumns": 8,
+                "previewSize": "md",
+                "selected": {
+                    "value": "heroicon-o-star",
+                    "icon": "star"
+                },
+                "name": "icon",
+                "statePath": "icon"
+            },
+            "payloadState": {
+                "icon": "heroicon-o-star"
+            },
+            "validationRules": {
+                "icon": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "icon": "heroicon-o-star"
+            }
+        }
+    ]
+}

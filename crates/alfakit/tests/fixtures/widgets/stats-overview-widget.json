@@ -1,0 +1,254 @@
+{
+    "class": "AlfaSix\\Alfakit\\Widgets\\StatsOverviewWidget",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "methods": [
+        "protected ?string $description = null  // property",
+        "protected ?string $heading = null  // property",
+        "protected ?string $pollingInterval = null  // property",
+        "protected array|int|null $columns = null  // property",
+        "protected array|string|int $columnSpan = 'full'  // property",
+        "protected function getColumns(): array|int|null  // StatsOverviewWidget",
+        "protected function getDescription(): ?string  // StatsOverviewWidget",
+        "protected function getHeading(): ?string  // StatsOverviewWidget",
+        "protected function getPollingInterval(): ?string  // StatsOverviewWidget",
+        "protected function getSchemaProps(): array  // StatsOverviewWidget",
+        "protected function getStats(): array  // StatsOverviewWidget",
+        "public function getType(): string  // StatsOverviewWidget"
+    ],
+    "cases": [
+        {
+            "name": "full",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\n// case\nKpiStats::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-kpi-stats",
+                "id": "fx-widgets-kpi-stats",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Key figures",
+                "description": "Last 30 days",
+                "pollingInterval": "10s",
+                "columns": {
+                    "default": 1,
+                    "md": 3
+                },
+                "stats": [
+                    {
+                        "label": "Revenue",
+                        "value": "$12,340",
+                        "description": "+12%",
+                        "descriptionIcon": "trending-up",
+                        "color": "success",
+                        "chart": [
+                            3,
+                            5,
+                            2,
+                            8
+                        ],
+                        "chartColor": "success"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 120,
+                        "description": "3% down",
+                        "descriptionIcon": "trending-down",
+                        "descriptionIconPosition": "after",
+                        "descriptionColor": "danger",
+                        "icon": "shopping-cart"
+                    },
+                    {
+                        "label": "Refunds",
+                        "value": null,
+                        "placeholder": "\u2014"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "responsive_columns_and_span",
+            "php": "namespace Fx\\Widgets;\n\nclass ResponsiveStats extends StatsOverviewWidget\n{\n    protected int|array|null $columns = ['md' => 2, 'xl' => 4];\n\n    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 1];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('A', 1), Stat::make('B', 2.5)];\n    }\n}\n\n// case\nResponsiveStats::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-responsive-stats",
+                "id": "fx-widgets-responsive-stats",
+                "columnSpan": {
+                    "default": "full",
+                    "lg": 1
+                },
+                "columns": {
+                    "md": 2,
+                    "xl": 4
+                },
+                "stats": [
+                    {
+                        "label": "A",
+                        "value": 1
+                    },
+                    {
+                        "label": "B",
+                        "value": 2.5
+                    }
+                ]
+            }
+        },
+        {
+            "name": "no_stats",
+            "php": "namespace Fx\\Widgets;\n\nclass EmptyStats extends StatsOverviewWidget {}\n\n// case\nEmptyStats::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-empty-stats",
+                "id": "fx-widgets-empty-stats",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "stats": []
+            }
+        },
+        {
+            "name": "lazy_placeholder",
+            "php": "namespace Fx\\Widgets;\n\nclass KpiStats extends StatsOverviewWidget\n{\n    protected static ?int $sort = 2;\n\n    protected ?string $heading = 'Key figures';\n\n    protected ?string $description = 'Last 30 days';\n\n    protected ?string $pollingInterval = '10s';\n\n    protected int|array|null $columns = 3;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Revenue', '$12,340')->description('+12%')->descriptionIcon('trending-up')->color('success')->chart([3, 5, 2, 8]),\n            Stat::make('Orders', 120)->description('3% down')->descriptionIcon('trending-down', 'after')->descriptionColor('danger')->icon('shopping-cart'),\n            Stat::make('Refunds', null)->placeholder('\u2014'),\n        ];\n    }\n}\n\n// case\nKpiStats::make()->toLazySchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-kpi-stats",
+                "id": "fx-widgets-kpi-stats",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "lazy": true
+            }
+        },
+        {
+            "name": "reads_database",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview",
+                "id": "fx-widgets-orders-overview",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "all"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "make_properties",
+            "php": "namespace Fx\\Widgets;\n\nclass OrdersOverview extends StatsOverviewWidget\n{\n    public ?string $status = null;\n\n    public mixed $extra = null;\n\n    protected ?string $heading = 'Orders';\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Status', $this->status ?? 'all'), Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nOrdersOverview::make(['status' => 'paid'])->columnSpan(1)->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-orders-overview--a7c7f2b0",
+                "id": "fx-widgets-orders-overview--a7c7f2b0",
+                "columnSpan": {
+                    "default": 1
+                },
+                "heading": "Orders",
+                "stats": [
+                    {
+                        "label": "Status",
+                        "value": "paid"
+                    },
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        },
+        {
+            "name": "live",
+            "php": "namespace Fx\\Widgets;\n\nclass LiveOrdersStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected bool|\\Closure $hasLiveUpdates = true;\n\n    protected array|\\Closure|null $liveModels = [Order::class];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// case\nLiveOrdersStats::make()->toSchema()",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "request": "GET http://localhost/admin"
+            },
+            "json": {
+                "type": "StatsOverviewWidget",
+                "key": "fx-widgets-live-orders-stats",
+                "id": "fx-widgets-live-orders-stats",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "live": {
+                    "channels": [],
+                    "debounce": 500,
+                    "fallbackPollingInterval": "30s"
+                },
+                "stats": [
+                    {
+                        "label": "Orders",
+                        "value": 2
+                    }
+                ]
+            }
+        }
+    ],
+    "normalised": []
+}

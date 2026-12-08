@@ -1,0 +1,813 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\RichEditor",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "RichEditor"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "customBlocks(Closure|array $blocks)",
+        "customBlocksGrid(Closure|bool $condition = true)",
+        "customTextColors(Closure|bool $condition = true)",
+        "disableAllToolbarButtons()",
+        "disableToolbarButtons(Closure|array $buttons)",
+        "fileAttachmentsAcceptedFileTypes(Closure|array|null $types)",
+        "fileAttachmentsDirectory(Closure|string|null $directory)",
+        "fileAttachmentsDisk(Closure|string|null $disk)",
+        "fileAttachmentsMaxSize(Closure|int|null $kilobytes)",
+        "floatingToolbars(Closure|array $toolbars)",
+        "linkProtocols(Closure|array|null $protocols)",
+        "maxHeight(Closure|int|null $pixels)",
+        "mentions(Closure|array $providers)",
+        "mergeTagLabels(Closure|array $labels)",
+        "mergeTags(Closure|array $tags)",
+        "minHeight(Closure|int|null $pixels)",
+        "minimalCustomBlockControls(Closure|bool $condition = true)",
+        "plugins(Closure|array $plugins)",
+        "resizableImages(Closure|bool $condition = true)",
+        "searchableCustomBlocks(Closure|bool $condition = true)",
+        "stickyPanels(Closure|bool $condition = true)",
+        "stickyToolbar(Closure|bool $condition = true)",
+        "textColors(Closure|array|null $colors)",
+        "toolbarButtons(Closure|array $buttons)",
+        "translatable(Closure|bool $condition = true, Closure|array|null $locales = null)"
+    ],
+    "methodDetails": {
+        "customBlocks": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "customBlocks",
+                "toolbarButtons"
+            ],
+            "when": "RichContentCustomBlock classes"
+        },
+        "customBlocksGrid": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "customBlocksGrid"
+            ]
+        },
+        "customTextColors": {
+            "from": "RichEditor",
+            "affects": [
+                "customTextColors"
+            ],
+            "when": "a 'textColor' toolbar button"
+        },
+        "disableAllToolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ]
+        },
+        "disableToolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ],
+            "when": "button names"
+        },
+        "fileAttachmentsAcceptedFileTypes": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsDirectory": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsDisk": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "fileAttachmentsMaxSize": {
+            "from": "RichEditor",
+            "affects": [
+                "fileAttachments"
+            ]
+        },
+        "floatingToolbars": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "floatingToolbars"
+            ],
+            "when": "['node' => [buttons]]"
+        },
+        "linkProtocols": {
+            "from": "RichEditor",
+            "affects": [
+                "linkProtocols"
+            ]
+        },
+        "maxHeight": {
+            "from": "RichEditor",
+            "affects": [
+                "maxHeight"
+            ]
+        },
+        "mentions": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "mentions"
+            ],
+            "when": "MentionProvider list"
+        },
+        "mergeTagLabels": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "mergeTags"
+            ],
+            "when": "mergeTags()"
+        },
+        "mergeTags": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "mergeTags",
+                "toolbarButtons"
+            ]
+        },
+        "minHeight": {
+            "from": "RichEditor",
+            "affects": [
+                "minHeight"
+            ]
+        },
+        "minimalCustomBlockControls": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "minimalCustomBlockControls"
+            ]
+        },
+        "plugins": {
+            "from": "RichEditor (HasRichContentExtensions)",
+            "affects": [
+                "toolbarButtons"
+            ],
+            "when": "RichContentPlugin list"
+        },
+        "resizableImages": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "resizableImages"
+            ]
+        },
+        "searchableCustomBlocks": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "searchableCustomBlocks"
+            ]
+        },
+        "stickyPanels": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "stickyPanels"
+            ]
+        },
+        "stickyToolbar": {
+            "from": "RichEditor (HasEditorLayout)",
+            "affects": [
+                "stickyToolbar"
+            ]
+        },
+        "textColors": {
+            "from": "RichEditor",
+            "affects": [
+                "textColors"
+            ],
+            "when": "a 'textColor' toolbar button"
+        },
+        "toolbarButtons": {
+            "from": "RichEditor",
+            "affects": [
+                "toolbarButtons"
+            ]
+        },
+        "translatable": {
+            "from": "RichEditor (CanBeTranslatable)",
+            "affects": [
+                "translatable"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [
+        "activePanel(Closure|string|null $panel)",
+        "fileAttachmentProvider(FileAttachmentProvider|Closure|null $provider)",
+        "fileAttachmentsVisibility(Closure|string|null $visibility)",
+        "preventFileAttachmentTampering(Closure|bool $condition = true, ?Closure $allowFilePathUsing = null)",
+        "requiredLocales(Closure|array|null $locales)",
+        "stickyOffset(Closure|string|null $offset)",
+        "temporaryUrlExpiry(Closure|int|null $minutes)"
+    ],
+    "normalised": [
+        "fileAttachments.uploadPolicy"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "RichEditor::make('content')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "link",
+                    "|",
+                    "h2",
+                    "h3",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "RichEditor::make('content')->toolbarButtons([['bold', 'italic'], ['h2', 'h3'], ['textColor', 'link', 'grid']])->disableToolbarButtons(['italic'])\n    ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('attachments')->fileAttachmentsAcceptedFileTypes(['image/png'])->fileAttachmentsMaxSize(1024)\n    ->textColors(['brand' => '#ff6600'])->customTextColors()->linkProtocols(['https', 'mailto'])->minHeight(200)->maxHeight(600)\n    ->stickyToolbar()->floatingToolbars(['paragraph' => ['bold', 'italic']])->resizableImages()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "|",
+                    "h2",
+                    "h3",
+                    "|",
+                    "textColor",
+                    "link",
+                    "grid"
+                ],
+                "floatingToolbars": {
+                    "paragraph": [
+                        "bold"
+                    ],
+                    "grid": [
+                        "gridAddColumnBefore",
+                        "gridAddColumnAfter",
+                        "gridDeleteColumn",
+                        "gridDelete"
+                    ]
+                },
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": "attachments",
+                    "acceptedFileTypes": [
+                        "image/png"
+                    ],
+                    "maxSize": 1024,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "textColors": [
+                    {
+                        "value": "brand",
+                        "label": "#ff6600"
+                    }
+                ],
+                "customTextColors": true,
+                "linkProtocols": [
+                    "https",
+                    "mailto"
+                ],
+                "minHeight": 200,
+                "maxHeight": 600,
+                "stickyToolbar": true,
+                "resizableImages": true,
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 1024,
+                    "types": [
+                        "image/png"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "toolbar_button_groups",
+            "php": "RichEditor::make('content')->toolbarButtons([['bold', ToolbarButtonGroup::make('Format', ['h1', 'h2', 'strike'])->icon('heading')->textualButtons()], ['link']])->floatingToolbars(['paragraph' => ['bold', ToolbarButtonGroup::make('Script', ['subscript', 'superscript'])]])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "group:0",
+                    "|",
+                    "link"
+                ],
+                "toolbarButtonGroups": {
+                    "group:0": {
+                        "label": "Format",
+                        "icon": "heading",
+                        "buttons": [
+                            "h1",
+                            "h2",
+                            "strike"
+                        ],
+                        "textual": true
+                    },
+                    "group:1": {
+                        "label": "Script",
+                        "buttons": [
+                            "subscript",
+                            "superscript"
+                        ]
+                    }
+                },
+                "floatingToolbars": {
+                    "paragraph": [
+                        "bold",
+                        "group:1"
+                    ]
+                },
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "disable_all_toolbar_buttons",
+            "php": "RichEditor::make('content')->disableAllToolbarButtons()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "merge_tags",
+            "php": "RichEditor::make('content')->mergeTags(['name', 'email'])->mergeTagLabels(['name' => 'Full name'])->activePanel('mergeTags')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "link",
+                    "|",
+                    "h2",
+                    "h3",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo",
+                    "|",
+                    "mergeTags"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "activePanel": "mergeTags",
+                "mergeTags": [
+                    {
+                        "id": "name",
+                        "label": "Full name"
+                    },
+                    {
+                        "id": "email",
+                        "label": "Email"
+                    }
+                ],
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "editor_layout",
+            "php": "RichEditor::make('content')->customBlocksGrid()->minimalCustomBlockControls()->searchableCustomBlocks()->stickyPanels()->stickyOffset('4rem')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "link",
+                    "|",
+                    "h2",
+                    "h3",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "stickyPanels": true,
+                "stickyOffset": "4rem",
+                "minimalCustomBlockControls": true,
+                "customBlocksGrid": true,
+                "searchableCustomBlocks": true,
+                "name": "content",
+                "statePath": "content"
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "translatable",
+            "php": "RichEditor::make('content')->translatable(locales: ['en', 'ar'])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "link",
+                    "|",
+                    "h2",
+                    "h3",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content",
+                "translatable": {
+                    "locales": [
+                        {
+                            "code": "en",
+                            "tag": "en",
+                            "label": "English",
+                            "direction": "ltr",
+                            "required": null
+                        },
+                        {
+                            "code": "ar",
+                            "tag": "ar",
+                            "label": "العربية",
+                            "direction": "rtl",
+                            "required": null
+                        }
+                    ],
+                    "defaultLocale": "en"
+                }
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "array"
+                ],
+                "content.en": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ],
+                "content.ar": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": null
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "RichEditor::make('content')",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "RichEditor",
+                "key": "content",
+                "label": "Content",
+                "toolbarButtons": [
+                    "bold",
+                    "italic",
+                    "underline",
+                    "strike",
+                    "link",
+                    "|",
+                    "h2",
+                    "h3",
+                    "blockquote",
+                    "codeBlock",
+                    "|",
+                    "bulletList",
+                    "orderedList",
+                    "|",
+                    "attachFiles",
+                    "undo",
+                    "redo"
+                ],
+                "fileAttachments": {
+                    "disk": "public",
+                    "directory": null,
+                    "acceptedFileTypes": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "maxSize": 12288,
+                    "uploadPolicy": "<encrypted>"
+                },
+                "name": "content",
+                "statePath": "content"
+            },
+            "payloadState": {
+                "content": "# Title\n\nSome **bold** text."
+            },
+            "validationRules": {
+                "content": [
+                    "nullable",
+                    "string",
+                    "ClosureValidationRule"
+                ]
+            },
+            "dehydratedState": {
+                "content": "# Title\n\nSome **bold** text."
+            },
+            "decrypted": {
+                "fileAttachments.uploadPolicy": {
+                    "max": 12288,
+                    "types": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "owner": "session:<session id>",
+                    "exp": "<unix time + 43200>"
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,398 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Tabs",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Tabs"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "activeTab(Closure|int $tab)",
+        "contained(Closure|bool $condition = true)",
+        "deferLoading(Closure|bool $condition = true)",
+        "persistTab(Closure|bool $condition = true, Closure|string $storage = 'local')",
+        "persistTabInQueryString(Closure|string|null $key = 'tab')",
+        "scrollable(Closure|bool $condition = true)",
+        "tabs(Closure|array $tabs)",
+        "vertical(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "activeTab": {
+            "from": "Tabs",
+            "affects": [
+                "activeTab"
+            ]
+        },
+        "contained": {
+            "from": "Tabs",
+            "affects": [
+                "contained"
+            ]
+        },
+        "deferLoading": {
+            "from": "Tabs (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        },
+        "persistTab": {
+            "from": "Tabs",
+            "affects": [
+                "persistTab"
+            ]
+        },
+        "persistTabInQueryString": {
+            "from": "Tabs",
+            "affects": [
+                "queryStringKey",
+                "schema.0.0"
+            ]
+        },
+        "scrollable": {
+            "from": "Tabs",
+            "affects": [
+                "scrollable"
+            ]
+        },
+        "tabs": {
+            "from": "Tabs",
+            "affects": [
+                "schema"
+            ],
+            "when": "Tab list"
+        },
+        "vertical": {
+            "from": "Tabs",
+            "affects": [
+                "vertical"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Tabs::make()->tabs([Tab::make('General')->schema([TextInput::make('title')]), Tab::make('SEO')->schema([TextInput::make('slug')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "General",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-1",
+                        "label": "SEO",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "slug",
+                                "label": "Slug",
+                                "inputType": "text",
+                                "name": "slug",
+                                "statePath": "slug"
+                            }
+                        ]
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ],
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null,
+                "slug": null
+            }
+        },
+        {
+            "name": "all_options",
+            "php": "Tabs::make('Settings')->tabs([Tab::make('General')->schema([TextInput::make('title')]), Tab::make('SEO')->schema([TextInput::make('slug')])])\n    ->activeTab(2)->contained()->vertical()->scrollable(false)->persistTab(storage: 'session')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "label": "Settings",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "General",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-1",
+                        "label": "SEO",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "slug",
+                                "label": "Slug",
+                                "inputType": "text",
+                                "name": "slug",
+                                "statePath": "slug"
+                            }
+                        ]
+                    }
+                ],
+                "activeTab": 2,
+                "contained": true,
+                "vertical": true,
+                "scrollable": false,
+                "persistTab": {
+                    "key": "alfakit.tabs.tabs-0",
+                    "storage": "session"
+                }
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ],
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null,
+                "slug": null
+            }
+        },
+        {
+            "name": "query_string",
+            "php": "Tabs::make('Settings')->persistTabInQueryString('settings-tab')->tabs([Tab::make('General')->schema([TextInput::make('title')]), Tab::make('Search engine')->schema([TextInput::make('slug')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "label": "Settings",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "General",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title"
+                            }
+                        ],
+                        "queryValue": "general"
+                    },
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-1",
+                        "label": "Search engine",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "slug",
+                                "label": "Slug",
+                                "inputType": "text",
+                                "name": "slug",
+                                "statePath": "slug"
+                            }
+                        ],
+                        "queryValue": "search-engine"
+                    }
+                ],
+                "activeTab": 1,
+                "queryStringKey": "settings-tab"
+            },
+            "validationRules": {
+                "title": [
+                    "nullable",
+                    "string"
+                ],
+                "slug": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "title": null,
+                "slug": null
+            }
+        },
+        {
+            "name": "defer_loading",
+            "php": "Tabs::make()->deferLoading()->tabs([Tab::make('A')->schema([TextInput::make('a')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "A",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [
+                            {
+                                "type": "TextInput",
+                                "key": "a",
+                                "label": "A",
+                                "inputType": "text",
+                                "name": "a",
+                                "statePath": "a"
+                            }
+                        ]
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "defer_loading_placeholder",
+            "php": "Tabs::make()->deferLoading()->tabs([Tab::make('A')->schema([TextInput::make('a')])])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Tabs",
+                "key": "tabs-0",
+                "columns": {
+                    "default": 1
+                },
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "Tab",
+                        "key": "tabs-0.tab-0",
+                        "label": "A",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "schema": [],
+                        "deferred": true,
+                        "deferredPaths": [
+                            "a"
+                        ]
+                    }
+                ],
+                "activeTab": 1
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        }
+    ]
+}

@@ -1,0 +1,82 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\OneTimeCodeInput",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "OneTimeCodeInput"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "length(Closure|int $length)",
+        "submitOnCompletion(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "length": {
+            "from": "OneTimeCodeInput",
+            "affects": [
+                "length"
+            ]
+        },
+        "submitOnCompletion": {
+            "from": "OneTimeCodeInput",
+            "affects": [
+                "submitOnCompletion"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "OneTimeCodeInput::make('code')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "OneTimeCodeInput",
+                "key": "code",
+                "label": "Code",
+                "length": 6,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "digits:6"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        },
+        {
+            "name": "length_submit",
+            "php": "OneTimeCodeInput::make('code')->length(4)->submitOnCompletion()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "OneTimeCodeInput",
+                "key": "code",
+                "label": "Code",
+                "length": 4,
+                "submitOnCompletion": true,
+                "name": "code",
+                "statePath": "code"
+            },
+            "validationRules": {
+                "code": [
+                    "nullable",
+                    "digits:4"
+                ]
+            },
+            "dehydratedState": {
+                "code": null
+            }
+        }
+    ]
+}

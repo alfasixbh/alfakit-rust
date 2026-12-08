@@ -1,0 +1,272 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Radio",
+    "extends": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "type": [
+        "Radio"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component",
+        "_Field"
+    ],
+    "methods": [
+        "boolean(?string $trueLabel = null, ?string $falseLabel = null)",
+        "colors(array $colors)",
+        "currencies(?array $only = null)",
+        "descriptions(array $descriptions)",
+        "disableOptionWhen(Closure|array $options)",
+        "fixIndistinctState(Closure|bool $condition = true)",
+        "icons(array $icons)",
+        "inline(Closure|bool $condition = true)",
+        "languages(?array $only = null)",
+        "options(Arrayable|Closure|array|string|null $options)",
+        "panelLocales()",
+        "timezones(?array $only = null)"
+    ],
+    "methodDetails": {
+        "boolean": {
+            "from": "Radio",
+            "affects": [
+                "options"
+            ]
+        },
+        "colors": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "currencies": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "descriptions": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "disableOptionWhen": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options.*.disabled"
+            ],
+            "when": "options"
+        },
+        "fixIndistinctState": {
+            "from": "Radio (CanFixIndistinctState)",
+            "affects": [
+                "live"
+            ]
+        },
+        "icons": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "inline": {
+            "from": "Radio",
+            "affects": [
+                "inline"
+            ]
+        },
+        "languages": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "options": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "panelLocales": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        },
+        "timezones": {
+            "from": "Radio (HasOptions)",
+            "affects": [
+                "options"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Radio::make('status')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Radio",
+                "key": "status",
+                "label": "Status",
+                "options": [],
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable"
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "options_with_descriptions_icons_colors",
+            "php": "Radio::make('status')->options(['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'])\n    ->descriptions(['draft' => 'Not visible'])->icons(['draft' => 'heroicon-o-pencil'])->colors(['published' => 'success'])\n    ->disableOptionWhen(fn (string $value): bool => $value === 'archived')->inline()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Radio",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "draft",
+                        "label": "Draft",
+                        "description": "Not visible",
+                        "icon": "pencil"
+                    },
+                    {
+                        "value": "published",
+                        "label": "Published",
+                        "color": "success"
+                    },
+                    {
+                        "value": "archived",
+                        "label": "Archived",
+                        "disabled": true
+                    }
+                ],
+                "inline": true,
+                "name": "status",
+                "statePath": "status"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": null
+            }
+        },
+        {
+            "name": "boolean",
+            "php": "Radio::make('is_published')->boolean()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Radio",
+                "key": "is_published",
+                "label": "Is published",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Yes"
+                    },
+                    {
+                        "value": "0",
+                        "label": "No"
+                    }
+                ],
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "in:\"1\",\"0\""
+                ]
+            },
+            "dehydratedState": {
+                "is_published": null
+            }
+        },
+        {
+            "name": "boolean_labels",
+            "php": "Radio::make('is_published')->boolean('Yes please', 'No thanks')",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Radio",
+                "key": "is_published",
+                "label": "Is published",
+                "options": [
+                    {
+                        "value": "1",
+                        "label": "Yes please"
+                    },
+                    {
+                        "value": "0",
+                        "label": "No thanks"
+                    }
+                ],
+                "name": "is_published",
+                "statePath": "is_published"
+            },
+            "validationRules": {
+                "is_published": [
+                    "nullable",
+                    "in:\"1\",\"0\""
+                ]
+            },
+            "dehydratedState": {
+                "is_published": null
+            }
+        },
+        {
+            "name": "with_record",
+            "php": "Radio::make('status')->options(['draft' => 'Draft', 'published' => 'Published'])",
+            "context": {
+                "operation": "edit",
+                "record": "Post::query()->create([\n    'author_id' => User::query()->create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'password' => 'secret'])->id,\n    'category_id' => Category::query()->create(['name' => 'News', 'slug' => 'news'])->id,\n    'title' => 'Hello world', 'slug' => 'hello-world', 'content' => \"# Title\\n\\nSome **bold** text.\",\n    'is_published' => true, 'published_at' => '2026-01-10 09:30:00', 'rating' => 4,\n    'meta' => ['seo' => 'yes', 'lang' => 'en'], 'images' => ['posts/a.png', 'posts/b.png'],\n    'tags_list' => ['php', 'rust'], 'status' => 'published',\n])"
+            },
+            "json": {
+                "type": "Radio",
+                "key": "status",
+                "label": "Status",
+                "options": [
+                    {
+                        "value": "draft",
+                        "label": "Draft"
+                    },
+                    {
+                        "value": "published",
+                        "label": "Published"
+                    }
+                ],
+                "name": "status",
+                "statePath": "status"
+            },
+            "payloadState": {
+                "status": "published"
+            },
+            "validationRules": {
+                "status": [
+                    "nullable",
+                    "in:\"draft\",\"published\""
+                ]
+            },
+            "dehydratedState": {
+                "status": "published"
+            }
+        }
+    ]
+}

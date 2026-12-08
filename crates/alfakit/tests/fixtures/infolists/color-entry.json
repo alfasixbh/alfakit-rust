@@ -1,0 +1,346 @@
+{
+    "class": "AlfaSix\\Alfakit\\Infolists\\Components\\ColorEntry",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c"
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "public function badge(Closure|bool $condition = true): static  // ColorEntry via HasTextStyles",
+        "public function copyMessage(Closure|string|null $message): static  // ColorEntry via HasTextStyles",
+        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // ColorEntry via HasTextStyles",
+        "public function copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static  // ColorEntry via HasTextStyles",
+        "public function fontFamily(Closure|string|null $family): static  // ColorEntry via HasTextStyles",
+        "public function lineClamp(Closure|int|null $lines): static  // ColorEntry via HasTextStyles",
+        "public function size(Closure|string|null $size): static  // ColorEntry via HasTextStyles",
+        "public function weight(Closure|string|null $weight): static  // ColorEntry via HasTextStyles",
+        "public function wrap(Closure|bool $condition = true): static  // ColorEntry via HasTextStyles"
+    ],
+    "notes": null,
+    "cases": [
+        {
+            "name": "hex",
+            "php": "ColorEntry::make('color')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "color",
+                "label": "Color",
+                "name": "color",
+                "state": "#ff8800"
+            }
+        },
+        {
+            "name": "null_state",
+            "php": "ColorEntry::make('color')->placeholder('\u2014')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "color",
+                "label": "Color",
+                "name": "color",
+                "placeholder": "\u2014"
+            }
+        },
+        {
+            "name": "rgb_space_syntax",
+            "php": "ColorEntry::make('x')->state('rgb(255 136 0 / 50%)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "rgb(255 136 0 / 50%)"
+            }
+        },
+        {
+            "name": "oklch",
+            "php": "ColorEntry::make('x')->state('oklch(70% 0.1 200)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "oklch(70% 0.1 200)"
+            }
+        },
+        {
+            "name": "hsl_commas",
+            "php": "ColorEntry::make('x')->state(' hsl(30, 100%, 50%) ')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "hsl(30, 100%, 50%)"
+            }
+        },
+        {
+            "name": "named_color",
+            "php": "ColorEntry::make('x')->state('rebeccapurple')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": "rebeccapurple"
+            }
+        },
+        {
+            "name": "url_rejected",
+            "php": "ColorEntry::make('x')->state('url(https://evil.test/x.png)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x"
+            }
+        },
+        {
+            "name": "var_rejected",
+            "php": "ColorEntry::make('x')->state('var(--brand)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x"
+            }
+        },
+        {
+            "name": "injection_rejected",
+            "php": "ColorEntry::make('x')->state('red; background: url(x)')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x"
+            }
+        },
+        {
+            "name": "hex_bad_length_rejected",
+            "php": "ColorEntry::make('x')->state('#12345')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x"
+            }
+        },
+        {
+            "name": "array_filters_unsafe",
+            "php": "ColorEntry::make('x')->state(['#fff', 'url(x)', 'blue', 12])",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x",
+                "state": [
+                    "#fff",
+                    "blue"
+                ]
+            }
+        },
+        {
+            "name": "non_string_rejected",
+            "php": "ColorEntry::make('x')->state(42)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "x",
+                "label": "X",
+                "name": "x"
+            }
+        },
+        {
+            "name": "copyable_and_text_styles",
+            "php": "ColorEntry::make('color')->copyable()->copyMessage('Copied')->copyMessageDuration(800)->size('sm')",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "view",
+                "output": "Schema::toSchema()[0]"
+            },
+            "json": {
+                "type": "ColorEntry",
+                "key": "color",
+                "label": "Color",
+                "size": "sm",
+                "copyable": true,
+                "copyMessage": "Copied",
+                "copyMessageDuration": 800,
+                "name": "color",
+                "state": "#ff8800"
+            }
+        }
+    ],
+    "normalised": []
+}

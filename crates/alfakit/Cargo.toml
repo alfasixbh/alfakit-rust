@@ -1,0 +1,29 @@
+[package]
+name = "alfakit"
+version = "0.1.0"
+description = "Admin panels for Laravel Rust, rendered by AlfaKit's React, Vue and Svelte frontends."
+keywords = ["laravel", "admin", "inertia", "panel", "crud"]
+categories = ["web-programming"]
+readme = "README.md"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = ["database", "inertia", "minijinja"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+# The application picks the database driver through laravel-rust; these forward it, so the
+# crate also builds on its own (tests, docs).
+[features]
+sqlite = ["laravel-rust/database-sqlite"]
+postgres = ["laravel-rust/database-postgres"]
+mysql = ["laravel-rust/database-mysql"]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]

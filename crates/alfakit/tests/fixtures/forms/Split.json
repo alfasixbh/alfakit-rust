@@ -1,0 +1,196 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Split",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Flex",
+    "type": [
+        "Flex"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "alignBetween()",
+        "alignCenter()",
+        "alignEnd()",
+        "alignJustify()",
+        "alignLeft()",
+        "alignRight()",
+        "alignStart()",
+        "alignment(Alignment|Closure|string|null $alignment)",
+        "from(Closure|string|null $breakpoint)",
+        "verticalAlignment(VerticalAlignment|Closure|string|null $alignment)",
+        "verticallyAlignCenter()",
+        "verticallyAlignEnd()",
+        "verticallyAlignStart()"
+    ],
+    "methodDetails": {
+        "alignBetween": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignCenter": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignEnd": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignJustify": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignLeft": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignRight": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignStart": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "alignment": {
+            "from": "Flex",
+            "affects": [
+                "alignment"
+            ]
+        },
+        "from": {
+            "from": "Flex",
+            "affects": [
+                "from"
+            ],
+            "when": "a breakpoint name ('sm'..'2xl')"
+        },
+        "verticalAlignment": {
+            "from": "Flex",
+            "affects": [
+                "verticalAlignment"
+            ]
+        },
+        "verticallyAlignCenter": {
+            "from": "Flex",
+            "affects": [
+                "verticalAlignment"
+            ]
+        },
+        "verticallyAlignEnd": {
+            "from": "Flex",
+            "affects": [
+                "verticalAlignment"
+            ]
+        },
+        "verticallyAlignStart": {
+            "from": "Flex",
+            "affects": [
+                "verticalAlignment"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "keysNotCoveredByCases": [
+        "columns"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Split::make([TextInput::make('a'), TextInput::make('b')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Flex",
+                "key": "split-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "b",
+                        "label": "B",
+                        "inputType": "text",
+                        "name": "b",
+                        "statePath": "b"
+                    }
+                ],
+                "from": "default"
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "b": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null,
+                "b": null
+            }
+        },
+        {
+            "name": "from",
+            "php": "Split::make([TextInput::make('a')])->from('lg')->alignCenter()->verticallyAlignEnd()",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Flex",
+                "key": "split-0",
+                "columnSpan": {
+                    "default": "full"
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ],
+                "from": "lg",
+                "verticalAlignment": "end",
+                "alignment": "center"
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        }
+    ]
+}

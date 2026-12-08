@@ -1,0 +1,186 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\Grid",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "Grid"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "deferLoading(Closure|bool $condition = true)"
+    ],
+    "methodDetails": {
+        "deferLoading": {
+            "from": "Grid (CanDeferLoading)",
+            "affects": [
+                "schema",
+                "deferred",
+                "deferredPaths"
+            ],
+            "when": "only while DeferredLoading renders placeholders (first page render)"
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "Grid::make()->schema([TextInput::make('a'), TextInput::make('b')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Grid",
+                "key": "grid-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    },
+                    {
+                        "type": "TextInput",
+                        "key": "b",
+                        "label": "B",
+                        "inputType": "text",
+                        "name": "b",
+                        "statePath": "b"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ],
+                "b": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null,
+                "b": null
+            }
+        },
+        {
+            "name": "int_columns",
+            "php": "Grid::make(3)->schema([TextInput::make('a')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Grid",
+                "key": "grid-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 3
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "responsive_columns",
+            "php": "Grid::make(['default' => 1, 'sm' => 2, 'xl' => 4])->schema([TextInput::make('a')->columnSpan(2)])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Grid",
+                "key": "grid-0",
+                "columns": {
+                    "default": 1,
+                    "sm": 2,
+                    "xl": 4
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "columnSpan": {
+                            "lg": 2
+                        },
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ]
+            },
+            "payloadState": {
+                "a": null
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        },
+        {
+            "name": "dense_no_gap",
+            "php": "Grid::make(2)->dense()->gap(false)->schema([TextInput::make('a')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "Grid",
+                "key": "grid-0",
+                "columns": {
+                    "default": 1,
+                    "lg": 2
+                },
+                "schema": [
+                    {
+                        "type": "TextInput",
+                        "key": "a",
+                        "label": "A",
+                        "inputType": "text",
+                        "name": "a",
+                        "statePath": "a"
+                    }
+                ],
+                "dense": true,
+                "gap": false
+            },
+            "validationRules": {
+                "a": [
+                    "nullable",
+                    "string"
+                ]
+            },
+            "dehydratedState": {
+                "a": null
+            }
+        }
+    ]
+}

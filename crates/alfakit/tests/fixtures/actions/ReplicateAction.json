@@ -1,0 +1,745 @@
+{
+    "class": "AlfaSix\\Alfakit\\Actions\\ReplicateAction",
+    "source": "src/Actions/ReplicateAction.php:12",
+    "methods": [
+        "function __construct(string $name)  // Actions/Action.php:127",
+        "function accessSelectedRecords(Closure|bool $condition = true): static  // Actions/Concerns/CanAccessSelectedRecords.php:34",
+        "function action(?Closure $action): static  // Actions/Action.php:390",
+        "function after(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:38",
+        "function afterFormFilled(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:58",
+        "function afterFormValidated(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:79",
+        "function afterReplicaSaved(?Closure $callback): static  // Actions/ReplicateAction.php:85",
+        "function applyRawData(array $data): static  // Actions/Concerns/HasModalActions.php:170",
+        "function arguments(array $arguments): static  // Actions/Action.php:413",
+        "function authorizationMessage(Closure|string|null $message): static  // Actions/Concerns/CanBeAuthorized.php:72",
+        "function authorizationNotification(Closure|bool $condition = true): static  // Actions/Concerns/CanBeAuthorized.php:62",
+        "function authorizationTooltip(Closure|bool $condition = true): static  // Actions/Concerns/CanBeAuthorized.php:51",
+        "function authorize(Closure|string|bool|null $ability): static  // Actions/Concerns/CanBeAuthorized.php:39",
+        "function badge(Closure|string|int|null $badge = null): static  // Actions/Action.php:267",
+        "function badgeColor(Closure|string|null $color): static  // Actions/Action.php:285",
+        "function before(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:31",
+        "function beforeFormFilled(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:48",
+        "function beforeFormValidated(Closure $callback): static  // Actions/Concerns/HasLifecycleHooks.php:68",
+        "function beforeReplicaSaved(?Closure $callback): static  // Actions/ReplicateAction.php:78",
+        "function button(): static  // Actions/Action.php:229",
+        "function callAfter(array $injections = []): void  // Actions/Concerns/HasLifecycleHooks.php:111",
+        "function callBefore(array $injections = []): void  // Actions/Concerns/HasLifecycleHooks.php:101",
+        "function callFormHook(string $hook, array $injections = [], array $typedInjections = []): void  // Actions/Concerns/HasLifecycleHooks.php:91",
+        "function canAccessSelectedRecords(): bool  // Actions/Concerns/CanAccessSelectedRecords.php:41",
+        "function cancel(): never  // Actions/Concerns/HasLifecycleHooks.php:129",
+        "function cancelParentActions(Closure|string|bool $condition = true): static  // Actions/Concerns/HasModalActions.php:81",
+        "function cancelParentActionsOnClose(Closure|string|bool $condition = true): static  // Actions/Concerns/HasModalActions.php:105",
+        "static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "function closeModal(Closure|bool $condition = true): static  // Actions/Action.php:440",
+        "function closeModalByClickingAway(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:313",
+        "function closeModalByEscaping(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:320",
+        "function color(Color|Closure|string|null $color): static  // Schemas/Components/Concerns/HasColor.php:14",
+        "function configure(): static  // Support/Concerns/Configurable.php:48",
+        "static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "function context(mixed $context): static  // Actions/Action.php:468",
+        "function databaseTransaction(Closure|bool|null $condition = true): static  // Actions/Concerns/CanUseDatabaseTransactions.php:18",
+        "function disabled(Closure|bool $condition = true): static  // Actions/Action.php:340",
+        "function disabledForm(Closure|bool $condition = true): static  // Actions/Concerns/HasForm.php:100",
+        "function download(Closure|bool $condition = true): static  // Actions/Concerns/CanOpenUrl.php:50",
+        "function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "function excludeAttributes(Closure|array|null $attributes): static  // Actions/ReplicateAction.php:71",
+        "function execute(array $data = [], array $arguments = []): mixed  // Actions/Action.php:514",
+        "function extraAttributes(Closure|array $attributes, bool $merge = false): static  // Support/Concerns/HasExtraAttributes.php:19",
+        "function extraModalFooterActions(Closure|array|null $actions): static  // Actions/Concerns/HasModal.php:554",
+        "function extraModalOverlayAttributes(Closure|array $attributes, bool $merge = false): static  // Actions/Concerns/HasModal.php:247",
+        "function extraModalWindowAttributes(Closure|array $attributes, bool $merge = false): static  // Actions/Concerns/HasModal.php:235",
+        "function failureNotification(Notification|Closure|null $notification): static  // Actions/Concerns/HasNotifications.php:34",
+        "function failureNotificationTitle(Closure|string|null $title): static  // Actions/Concerns/HasNotifications.php:41",
+        "function fieldComponent(?Component $component): static  // Actions/Concerns/InteractsWithFieldContext.php:21",
+        "function fillData(array $data): static  // Actions/Concerns/HasModalActions.php:220",
+        "function fillForm(Closure|array|null $data): static  // Actions/Concerns/HasForm.php:59",
+        "static function flushMacros()  // AlfaSix\\Alfakit\\Actions\\Action",
+        "function form(Closure|array|null $components): static  // Actions/Concerns/HasForm.php:49",
+        "function formId(Closure|string|null $id): static  // Actions/Concerns/CanSubmitForm.php:27",
+        "function getActionPath(): string  // Actions/Concerns/HasModalActions.php:70",
+        "function getArguments(): array  // Actions/Action.php:423",
+        "function getAuthorizationMessage(): ?string  // Actions/Concerns/CanBeAuthorized.php:130",
+        "function getAuthorizationResponse(): Response  // Actions/Concerns/CanBeAuthorized.php:79",
+        "function getColor(): ?string  // Schemas/Components/Concerns/HasColor.php:21",
+        "function getContext(): mixed  // Actions/Action.php:475",
+        "function getExtraAttributes(): array  // Support/Concerns/HasExtraAttributes.php:33",
+        "function getExtraModalFooterActions(): array  // Actions/Concerns/HasModalActions.php:297",
+        "function getExtraModalOverlayAttributes(): array  // Actions/Concerns/HasModal.php:265",
+        "function getExtraModalWindowAttributes(): array  // Actions/Concerns/HasModal.php:257",
+        "function getFailureNotification(): ?Notification  // Actions/Concerns/HasNotifications.php:63",
+        "function getFieldComponent(): ?Component  // Actions/Concerns/InteractsWithFieldContext.php:35",
+        "function getFilledData(): array  // Actions/Concerns/HasModalActions.php:253",
+        "function getForm(): ?Schema  // Actions/ReplicateAction.php:63",
+        "function getFormComponents(): array  // Actions/Concerns/HasForm.php:152",
+        "function getFormId(): ?string  // Actions/Concerns/CanSubmitForm.php:34",
+        "function getIcon(): ?string  // Schemas/Components/Concerns/HasIcon.php:39",
+        "function getIconPosition(): IconPosition  // Schemas/Components/Concerns/HasIcon.php:44",
+        "function getIssuedUndo(): ?array  // Actions/Concerns/CanBeUndone.php:189",
+        "function getLabel(): string  // Actions/Action.php:215",
+        "function getLabeledFrom(): ?string  // Actions/Action.php:177",
+        "function getModalAction(string $name): ?Action  // Actions/Concerns/HasModalActions.php:318",
+        "function getModalActions(): array  // Actions/Concerns/HasModalActions.php:307",
+        "function getModalCancelAction(): ?Action  // Actions/Concerns/HasModal.php:418",
+        "function getModalCancelActionLabel(): string  // Actions/Concerns/HasModal.php:613",
+        "function getModalContentComponents(): ?array  // Actions/Concerns/HasModal.php:488",
+        "function getModalContentFooterComponents(): ?array  // Actions/Concerns/HasModal.php:498",
+        "function getModalDescription(): ?string  // Actions/Concerns/HasModal.php:596",
+        "function getModalFooterActionsAlignment(): ?Alignment  // Actions/Concerns/HasModal.php:208",
+        "function getModalHeading(): ?string  // Actions/Concerns/HasModal.php:581",
+        "function getModalIcon(): ?string  // Actions/Concerns/HasModal.php:591",
+        "function getModalSubmitAction(): ?Action  // Actions/Concerns/HasModal.php:406",
+        "function getModalSubmitActionLabel(): string  // Actions/Concerns/HasModal.php:607",
+        "function getModalWidth(): string  // Actions/Concerns/HasModal.php:618",
+        "function getModel(): ?string  // Actions/Concerns/InteractsWithRecord.php:115",
+        "function getMountedActions(): array  // Actions/Concerns/HasModalActions.php:157",
+        "function getName(): string  // Actions/Action.php:147",
+        "function getNestedModalAction(array $path): ?Action  // Actions/Concerns/HasModalActions.php:328",
+        "function getParentAction(): ?Action  // Actions/Concerns/HasModalActions.php:50",
+        "function getParentActionsToCancel(): string|true|null  // Actions/Concerns/HasModalActions.php:96",
+        "function getParentActionsToCancelOnClose(): string|true|null  // Actions/Concerns/HasModalActions.php:112",
+        "function getPasswordConfirmationTimeout(): int  // Actions/Concerns/CanRequirePasswordConfirmation.php:54",
+        "function getPivotAttributes(Model $record): array  // Actions/Concerns/InteractsWithPivot.php:97",
+        "function getPivotColumns(): array  // Actions/Concerns/InteractsWithPivot.php:54",
+        "function getPivotRelationship(): ?BelongsToMany  // Actions/Concerns/InteractsWithPivot.php:25",
+        "function getRateLimit(): ?int  // Actions/Concerns/CanBeRateLimited.php:35",
+        "function getRateLimitedNotification(int $seconds): ?Notification  // Actions/Concerns/CanBeRateLimited.php:109",
+        "function getRateLimitKey(): string  // Actions/Concerns/CanBeRateLimited.php:60",
+        "function getRawData(): array  // Actions/Concerns/HasModalActions.php:184",
+        "function getRecord(): Model|array|null  // Actions/Concerns/InteractsWithRecord.php:71",
+        "function getRecordKey(): mixed  // Actions/Concerns/InteractsWithRecord.php:93",
+        "function getRecordModel(): ?Model  // Actions/Concerns/InteractsWithRecord.php:86",
+        "function getRecordTitle(): ?string  // Actions/Concerns/InteractsWithRecord.php:128",
+        "function getRelationManagerRelationship(): ?Relation  // Actions/Concerns/InteractsWithPivot.php:38",
+        "function getReplacementAction(): ?array  // Actions/Concerns/HasModalActions.php:273",
+        "function getRootAction(): Action  // Actions/Concerns/HasModalActions.php:55",
+        "function getSchemaComponent(): ?Component  // Actions/Action.php:459",
+        "function getSelectedRecords(): Collection  // Actions/Concerns/CanAccessSelectedRecords.php:60",
+        "function getSlideOverPosition(): SlideOverPosition  // Actions/Concerns/HasModal.php:192",
+        "function getSort(): int  // Actions/Action.php:319",
+        "function getSteps(): array  // Actions/Concerns/HasWizard.php:57",
+        "function getSuccessNotification(): ?Notification  // Actions/Concerns/HasNotifications.php:48",
+        "function getSuccessRedirectUrl(): ?string  // Actions/Action.php:435",
+        "function getUndoData(): array  // Actions/Concerns/CanBeUndone.php:121",
+        "function getUndoSeconds(): int  // Actions/Concerns/CanBeUndone.php:144",
+        "function getUndoUsing(): ?Closure  // Actions/Concerns/CanBeUndone.php:149",
+        "function getUrl(): ?string  // Actions/Concerns/CanOpenUrl.php:70",
+        "function getValidatedData(): array  // Actions/Concerns/HasModalActions.php:208",
+        "function ghost(): static  // Actions/Action.php:246",
+        "function halt(): never  // Actions/Concerns/HasLifecycleHooks.php:121",
+        "function hasAction(): bool  // Actions/Action.php:397",
+        "function hasAuthorizationNotification(): bool  // Actions/Concerns/CanBeAuthorized.php:154",
+        "function hasAuthorizationTooltip(): bool  // Actions/Concerns/CanBeAuthorized.php:149",
+        "function hasForm(): bool  // Actions/Concerns/HasForm.php:144",
+        "static function hasMacro($name)  // AlfaSix\\Alfakit\\Actions\\Action",
+        "function hasModal(): bool  // Actions/Concerns/HasModal.php:566",
+        "function hasPasswordConfirmation(): bool  // Actions/Concerns/CanRequirePasswordConfirmation.php:46",
+        "function hasUnsavedChangesAlert(): bool  // Actions/Concerns/HasModal.php:388",
+        "function hasWizard(): bool  // Actions/Concerns/HasWizard.php:62",
+        "function hidden(Closure|bool $condition = true): static  // Actions/Action.php:326",
+        "function hiddenLabel(Closure|bool $condition = true): static  // Actions/Action.php:159",
+        "function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Schemas/Components/Concerns/HasIcon.php:22",
+        "function iconButton(): static  // Actions/Action.php:251",
+        "function iconPosition(IconPosition|Closure|null $position): static  // Schemas/Components/Concerns/HasIcon.php:29",
+        "function isAuthorized(): bool  // Actions/Concerns/CanBeAuthorized.php:121",
+        "function isBadgeTrigger(): bool  // Actions/Action.php:280",
+        "function isDisabled(): bool  // Actions/Action.php:383",
+        "function isFormDisabled(): bool  // Actions/Concerns/HasForm.php:108",
+        "function isHidden(): bool  // Actions/Action.php:354",
+        "function isLink(): bool  // Actions/Action.php:405",
+        "function isModalClickThrough(): bool  // Actions/Concerns/HasModal.php:224",
+        "function isModalFooterSticky(): bool  // Actions/Concerns/HasModal.php:176",
+        "function isModalHeaderSticky(): bool  // Actions/Concerns/HasModal.php:171",
+        "function isModalHidden(): bool  // Actions/Concerns/HasModal.php:368",
+        "function isModalSubmit(): bool  // Actions/Action.php:195",
+        "function isPasswordConfirmationRequired(): bool  // Actions/Concerns/CanRequirePasswordConfirmation.php:69",
+        "function isUnauthorizedButVisible(): bool  // Actions/Concerns/CanBeAuthorized.php:163",
+        "function isUndoable(): bool  // Actions/Concerns/CanBeUndone.php:154",
+        "function isUrlDownload(): bool  // Actions/Concerns/CanOpenUrl.php:57",
+        "function isVisible(): bool  // Actions/Action.php:374",
+        "function keyBindings(Closure|array $bindings): static  // Actions/Action.php:302",
+        "function label(Closure|string|null $label): static  // Actions/Action.php:152",
+        "function labeledFrom(Closure|string|null $breakpoint): static  // Actions/Action.php:170",
+        "function link(): static  // Actions/Action.php:241",
+        "static function macro($name, $macro)  // AlfaSix\\Alfakit\\Actions\\Action",
+        "static function make(string $name = 'replicate'): static  // Actions/ReplicateAction.php:23",
+        "function makeModalSubmitAction(string $name, array $arguments = []): Action  // Actions/Concerns/HasModal.php:298",
+        "static function mixin($mixin, $replace = true)  // AlfaSix\\Alfakit\\Actions\\Action",
+        "function modalAlignment(Alignment|Closure|null $alignment): static  // Actions/Concerns/HasModal.php:147",
+        "function modalAutofocus(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:306",
+        "function modalCancelAction(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:350",
+        "function modalCancelActionLabel(Closure|string|null $label): static  // Actions/Concerns/HasModal.php:112",
+        "function modalClickThrough(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:217",
+        "function modalCloseButton(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:327",
+        "function modalContent(Component|Htmlable|Closure|array|string|null $content, Closure|array $data = []): static  // Actions/Concerns/HasModal.php:461",
+        "function modalContentFooter(Component|Htmlable|Closure|array|string|null $content, Closure|array $data = []): static  // Actions/Concerns/HasModal.php:475",
+        "function modalDescription(Htmlable|Closure|string|null $description): static  // Actions/Concerns/HasModal.php:98",
+        "function modalFooterActionsAlignment(Alignment|Closure|null $alignment): static  // Actions/Concerns/HasModal.php:201",
+        "function modalHeading(Htmlable|Closure|string|null $heading): static  // Actions/Concerns/HasModal.php:91",
+        "function modalHidden(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:361",
+        "function modalIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Actions/Concerns/HasModal.php:119",
+        "function modalIconColor(Closure|string|null $color): static  // Actions/Concerns/HasModal.php:126",
+        "function modalSubmitAction(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:339",
+        "function modalSubmitActionLabel(Closure|string|null $label): static  // Actions/Concerns/HasModal.php:105",
+        "function modalWidth(Width|Closure|string|null $width): static  // Actions/Concerns/HasModal.php:133",
+        "function model(Closure|string|null $model): static  // Actions/Concerns/InteractsWithRecord.php:61",
+        "function modifyFormUsing(?Closure $callback): static  // Actions/Concerns/HasForm.php:90",
+        "function mount(): ?Schema  // Actions/Concerns/HasForm.php:131",
+        "function mountForm(): ?Schema  // Actions/Concerns/HasForm.php:237",
+        "function mountUsing(?Closure $callback): static  // Actions/Concerns/HasForm.php:119",
+        "function mutateFormData(array $data): array  // Actions/Concerns/HasForm.php:286",
+        "function mutateFormDataUsing(?Closure $callback): static  // Actions/Concerns/HasForm.php:67",
+        "function mutateRecordDataUsing(?Closure $callback): static  // Actions/Concerns/HasForm.php:79",
+        "function offeredBeforeRecord(bool $condition = true): static  // Actions/Concerns/InteractsWithResource.php:21",
+        "function openDatabaseNotifications(Closure|bool $condition = true): static  // Actions/Action.php:203",
+        "function opensDatabaseNotifications(): bool  // Actions/Action.php:210",
+        "function openUrlInNewTab(Closure|bool $condition = true): static  // Actions/Concerns/CanOpenUrl.php:27",
+        "function outlined(Closure|bool $condition = true): static  // Actions/Action.php:234",
+        "function overlayParentActions(Closure|bool $condition = true): static  // Actions/Concerns/HasModalActions.php:137",
+        "function parentAction(?Action $action): static  // Actions/Concerns/HasModalActions.php:43",
+        "function parentGroup(?ActionGroup $group): static  // Actions/Action.php:347",
+        "function postToUrl(Closure|bool $condition = true): static  // Actions/Concerns/CanOpenUrl.php:38",
+        "function providePasswordConfirmation(?string $password): static  // Actions/Concerns/CanRequirePasswordConfirmation.php:89",
+        "function rateLimit(Closure|int|null $maxAttempts, Closure|int $decaySeconds = 60): static  // Actions/Concerns/CanBeRateLimited.php:27",
+        "function rateLimitedNotification(Notification|Closure|null $notification): static  // Actions/Concerns/CanBeRateLimited.php:42",
+        "function rateLimitedNotificationTitle(Closure|string|null $title): static  // Actions/Concerns/CanBeRateLimited.php:49",
+        "function record(Model|Closure|array|null $record): static  // Actions/Concerns/InteractsWithRecord.php:28",
+        "function recordKey(mixed $key): static  // Actions/Concerns/InteractsWithRecord.php:51",
+        "function recordTitle(Closure|string|null $title): static  // Actions/Action.php:480",
+        "function registerModalActions(Closure|array|null $actions): static  // Actions/Concerns/HasModalActions.php:284",
+        "function replaceMountedAction(string $name, array $arguments = []): void  // Actions/Concerns/HasModalActions.php:265",
+        "function requiresConfirmation(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:84",
+        "function requiresConfirmationResolved(): bool  // Actions/Concerns/HasModal.php:561",
+        "function requiresPasswordConfirmation(Closure|bool $condition = true, Closure|int|null $rememberForMinutes = null): static  // Actions/Concerns/CanRequirePasswordConfirmation.php:38",
+        "function resolveUndoStrategy(): ?UndoStrategy  // Actions/Concerns/CanBeUndone.php:159",
+        "function runUndo(array $payload): void  // Actions/Concerns/CanBeUndone.php:422",
+        "function schema(Closure|array|null $components): static  // Actions/Concerns/HasForm.php:38",
+        "function schemaComponent(?Component $component): static  // Actions/Action.php:452",
+        "function selectionTable(?Table $table): static  // Actions/Concerns/CanAccessSelectedRecords.php:46",
+        "function sendFailureNotification(): void  // Actions/Concerns/HasNotifications.php:83",
+        "function sendsAuthorizationNotification(): bool  // Actions/Concerns/CanBeAuthorized.php:179",
+        "function sendSuccessNotification(): void  // Actions/Concerns/HasNotifications.php:78",
+        "function shouldCancelParentActions(): bool  // Actions/Concerns/HasModalActions.php:88",
+        "function shouldCloseModal(): bool  // Actions/Action.php:447",
+        "function shouldOpenUrlInNewTab(): bool  // Actions/Concerns/CanOpenUrl.php:75",
+        "function shouldOverlayParentActions(): bool  // Actions/Concerns/HasModalActions.php:144",
+        "function shouldPostToUrl(): bool  // Actions/Concerns/CanOpenUrl.php:62",
+        "function shouldUseDatabaseTransaction(): bool  // Actions/Concerns/CanUseDatabaseTransactions.php:25",
+        "function size(Size|Closure|null $size): static  // Actions/Action.php:256",
+        "function skipConfirmationWhenUndoable(Closure|bool $condition = true): static  // Actions/Concerns/CanBeUndone.php:130",
+        "function skippableSteps(Closure|bool $condition = true): static  // Actions/Concerns/HasWizard.php:40",
+        "function skipsConfirmationWhenUndoable(): bool  // Actions/Concerns/CanBeUndone.php:137",
+        "function slideOver(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:140",
+        "function slideOverPosition(SlideOverPosition|Closure|null $position): static  // Actions/Concerns/HasModal.php:185",
+        "function sort(Closure|int|null $sort): static  // Actions/Action.php:312",
+        "function splitPivotData(array $data): array  // Actions/Concerns/InteractsWithPivot.php:81",
+        "function startOnStep(Closure|int $step): static  // Actions/Concerns/HasWizard.php:47",
+        "function steps(Closure|array|null $steps): static  // Actions/Concerns/HasWizard.php:29",
+        "function stickyModalFooter(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:154",
+        "function stickyModalHeader(Closure|bool $condition = true): static  // Actions/Concerns/HasModal.php:164",
+        "function submitsModal(bool $condition = true): static  // Actions/Action.php:188",
+        "function successNotification(Notification|Closure|null $notification): static  // Actions/Concerns/HasNotifications.php:20",
+        "function successNotificationTitle(Closure|string|null $title): static  // Actions/Concerns/HasNotifications.php:27",
+        "function successRedirectUrl(Closure|string|null $url): static  // Actions/Action.php:428",
+        "function toModalSchema(): array  // Actions/Action.php:671",
+        "function tooltip(Closure|string|null $tooltip): static  // Actions/Action.php:292",
+        "function toSchema(): array  // Actions/Action.php:607",
+        "function undoable(?Closure $undoUsing = null, int $seconds = 8, Closure|bool $condition = true): static  // Actions/Concerns/CanBeUndone.php:63",
+        "function undoData(array $data): static  // Actions/Concerns/CanBeUndone.php:111",
+        "function undoStrategy(?UndoStrategy $strategy): static  // Actions/Concerns/CanBeUndone.php:86",
+        "function undoTrackedAttributes(?array $attributes): static  // Actions/Concerns/CanBeUndone.php:99",
+        "function undoUsing(?Closure $callback): static  // Actions/Concerns/CanBeUndone.php:79",
+        "function unsavedChangesAlert(Closure|bool|null $condition = true): static  // Actions/Concerns/HasModal.php:377",
+        "function url(Closure|string|null $url, Closure|bool $shouldOpenInNewTab = false): static  // Actions/Concerns/CanOpenUrl.php:19",
+        "function variant(ActionVariant|Closure|null $variant): static  // Actions/Action.php:220",
+        "function visible(Closure|bool $condition = true): static  // Actions/Action.php:333"
+    ],
+    "setup": "<?php\n// Throwaway panel classes used by the action fixtures (included verbatim as \"setup\" in each file).\nnamespace FxActions;\n\nuse AlfaSix\\Alfakit\\Forms\\Components\\TextInput;\nuse AlfaSix\\Alfakit\\Pages\\Page;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\CreateRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\EditRecord;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords;\nuse AlfaSix\\Alfakit\\Resources\\Pages\\ViewRecord;\nuse AlfaSix\\Alfakit\\Resources\\Resource;\nuse AlfaSix\\Alfakit\\Schemas\\Schema;\nuse AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn;\nuse AlfaSix\\Alfakit\\Tables\\Table;\n\n/** What the current case puts on the pages (closures returning actions). */\nfinal class Slot\n{\n    public static ?\\Closure $header = null;\n    public static ?\\Closure $record = null;\n    public static ?\\Closure $bulk = null;\n    public static ?\\Closure $toolbar = null;\n    /** Relation manager tables: comments (HasMany), tags (BelongsToMany). */\n    public static ?\\Closure $commentsHeader = null;\n    public static ?\\Closure $commentsRecord = null;\n    public static ?\\Closure $commentsBulk = null;\n    public static ?\\Closure $tagsHeader = null;\n    public static ?\\Closure $tagsRecord = null;\n    public static ?\\Closure $tagsBulk = null;\n\n    public static function reset(): void\n    {\n        self::$header = self::$record = self::$bulk = self::$toolbar = self::$commentsHeader = self::$commentsRecord = self::$commentsBulk = self::$tagsHeader = self::$tagsRecord = self::$tagsBulk = null;\n    }\n}\n\n/** A custom page: header actions = Slot::$header. */\nclass ActionsPage extends Page\n{\n    protected static ?string $slug = 'actions';\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass PostResource extends Resource\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    protected static ?string $recordTitleAttribute = 'title';\n\n    public static function form(Schema $schema): Schema\n    {\n        return $schema->components([\n            TextInput::make('title')->required()->maxLength(100),\n            TextInput::make('slug'),\n        ]);\n    }\n\n    public static function infolist(Schema $schema): Schema\n    {\n        return $schema->components([\\AlfaSix\\Alfakit\\Infolists\\Components\\TextEntry::make('title')]);\n    }\n\n    public static function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('title')])\n            ->recordActions(Slot::$record ? (Slot::$record)() : [])\n            ->toolbarActions(Slot::$toolbar ? (Slot::$toolbar)() : [])\n            ->bulkActions(Slot::$bulk ? (Slot::$bulk)() : []);\n    }\n\n    public static function getRelations(): array\n    {\n        return [CommentsRelationManager::class, TagsRelationManager::class];\n    }\n\n    public static function getPages(): array\n    {\n        return [\n            'index' => ListPosts::route('/'),\n            'create' => CreatePost::route('/create'),\n            'view' => ViewPost::route('/{record}'),\n            'edit' => EditPost::route('/{record}/edit'),\n        ];\n    }\n}\n\nclass ListPosts extends ListRecords\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CreatePost extends CreateRecord\n{\n    protected static string $resource = PostResource::class;\n}\n\nclass EditPost extends EditRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass ViewPost extends ViewRecord\n{\n    protected static string $resource = PostResource::class;\n\n    protected function getHeaderActions(): array\n    {\n        return Slot::$header ? (Slot::$header)() : [];\n    }\n}\n\nclass CommentsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'comments';\n\n    protected static ?string $recordTitleAttribute = 'body';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('body')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('body')])\n            ->headerActions(Slot::$commentsHeader ? (Slot::$commentsHeader)() : [])\n            ->recordActions(Slot::$commentsRecord ? (Slot::$commentsRecord)() : [])\n            ->bulkActions(Slot::$commentsBulk ? (Slot::$commentsBulk)() : []);\n    }\n}\n\nclass TagsRelationManager extends \\AlfaSix\\Alfakit\\Resources\\RelationManagers\\RelationManager\n{\n    protected static string $relationship = 'tags';\n\n    protected static ?string $recordTitleAttribute = 'name';\n\n    public function form(Schema $schema): Schema\n    {\n        return $schema->components([TextInput::make('name')->required()]);\n    }\n\n    public function table(Table $table): Table\n    {\n        return $table\n            ->columns([TextColumn::make('name')])\n            ->headerActions(Slot::$tagsHeader ? (Slot::$tagsHeader)() : [])\n            ->recordActions(Slot::$tagsRecord ? (Slot::$tagsRecord)() : [])\n            ->bulkActions(Slot::$tagsBulk ? (Slot::$tagsBulk)() : []);\n    }\n}\n\n/** For ImpersonateAction: users listed with Slot::$record actions. */\nclass UserResource extends Resource\n{\n    protected static ?string $model = \\Fx\\User::class;\n\n    public static function table(Table $table): Table\n    {\n        return $table->columns([TextColumn::make('name')])->recordActions(Slot::$record ? (Slot::$record)() : []);\n    }\n\n    public static function getPages(): array\n    {\n        return ['index' => ListUsers::route('/')];\n    }\n}\n\nclass ListUsers extends ListRecords\n{\n    protected static string $resource = UserResource::class;\n}\n\nclass PostExporter extends \\AlfaSix\\Alfakit\\Actions\\Exports\\Exporter\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('id')->label('ID'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('title'),\n            \\AlfaSix\\Alfakit\\Actions\\Exports\\ExportColumn::make('slug')->enabledByDefault(false),\n        ];\n    }\n}\n\nclass PostImporter extends \\AlfaSix\\Alfakit\\Actions\\Imports\\Importer\n{\n    protected static ?string $model = \\Fx\\Post::class;\n\n    public static function getColumns(): array\n    {\n        return [\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('title')->requiredMapping()->rules(['required', 'max:100'])->example('Hello world'),\n            \\AlfaSix\\Alfakit\\Actions\\Imports\\ImportColumn::make('slug')->guess(['permalink'])->example('hello-world'),\n        ];\n    }\n\n    public function resolveRecord(): ?\\Illuminate\\Database\\Eloquent\\Model\n    {\n        return new \\Fx\\Post;\n    }\n}\n\n/** For HistoryAction: a post with record versions. */\nclass VersionedPost extends \\Fx\\Post\n{\n    use \\AlfaSix\\Alfakit\\Versions\\HasRecordVersions;\n}\n",
+    "helpers": "function fxa(FixtureApp $app, string $slot, string $name, array $o = []): array\n{\n    $configure = $o['panel'] ?? null;\n    // A second fxa() call in the same case reuses the panel, user and records.\n    $fresh = Fx\\User::query()->doesntExist();\n    if ($fresh) {\n    fx_panel('fx', static function (AlfaSix\\Alfakit\\Panel $p) use ($configure) {\n        $p = $p->login()->pages([FxActions\\ActionsPage::class])->resources([FxActions\\PostResource::class, FxActions\\UserResource::class]);\n\n        return $configure ? $configure($p) : $p;\n    });\n    $user = fx_user();\n    if (! ($o['guest'] ?? false)) {\n        $app->actingAs($user);\n    }\n    $hello = Fx\\Post::query()->create(['title' => 'Hello', 'slug' => 'hello', 'author_id' => 1]);\n    Fx\\Post::query()->create(['title' => 'World', 'slug' => 'world', 'author_id' => 1]);\n    $hello->comments()->create(['body' => 'First comment']);\n    $tag = Fx\\Tag::query()->create(['name' => 'news']);\n    Fx\\Tag::query()->create(['name' => 'tips']);\n    $hello->tags()->attach($tag->id, ['note' => 'pinned']);\n    if (isset($o['seed'])) {\n        ($o['seed'])();\n    }\n    } elseif (! ($o['guest'] ?? false)) {\n        $app->actingAs(Fx\\User::query()->findOrFail(1));\n    }\n\n    [$url, $component] = match (true) {\n        $slot === 'page' => ['/fx/actions', null],\n        $slot === 'list', $slot === 'toolbar', $slot === 'record', $slot === 'bulk' => ['/fx/posts', in_array($slot, ['list'], true) ? null : 'table'],\n        $slot === 'edit' => ['/fx/posts/1/edit', null],\n        $slot === 'view' => ['/fx/posts/1', null],\n        str_starts_with($slot, 'comments-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\CommentsRelationManager'],\n        str_starts_with($slot, 'tags-') => ['/fx/posts/1/edit', 'relationManager:FxActions\\\\TagsRelationManager'],\n        $slot === 'users-record' => ['/fx/users', 'table'],\n    };\n\n    $page = json_decode($app->fxRequest('GET', $url)->getContent(), true);\n    $props = $page['props'] ?? [];\n    $token = $props['page']['token'] ?? null;\n    $table = null;\n    if (str_starts_with((string) $component, 'relationManager:')) {\n        $lazy = json_decode($app->fxRequest('GET', $url, [], ['X-Inertia-Partial-Data' => 'alfakitLazy', 'X-Inertia-Partial-Component' => 'Alfakit/Page'])->getContent(), true);\n        $table = $lazy['props']['alfakitLazy'][$component]['table'] ?? null;\n    } elseif ($component === 'table') {\n        foreach ($props['page']['content'] ?? [] as $block) {\n            if (($block['type'] ?? null) === 'Table') {\n                $table = $block;\n            }\n        }\n    }\n    $kind = preg_replace('/^(comments|tags|users)-/', '', $slot);\n    $list = match (true) {\n        $table !== null && $kind === 'header', $kind === 'toolbar' => $table['headerActions'] ?? [],\n        $table !== null && $kind === 'record' => $table['records'][0]['actions'] ?? [],\n        $table !== null && $kind === 'bulk' => $table['bulkActions'] ?? [],\n        default => $props['page']['headerActions'] ?? [],\n    };\n\n    $out = [];\n    $schema = fxa_find($list, $name);\n    $out['schema'] = $schema ?? ['<not rendered>' => $list];\n\n    $record = $o['record'] ?? (in_array($kind, ['record'], true) ? ($table['records'][0]['key'] ?? null) : null);\n    $bulk = $kind === 'bulk';\n    $base = array_filter([\n        'token' => $token,\n        'action' => $o['action'] ?? $name,\n        'component' => $component,\n        'record' => $record,\n        'bulk' => $bulk ? 1 : null,\n    ], static fn ($v) => $v !== null);\n\n    $wantsModal = $o['modal'] ?? (is_array($schema) && ! empty($schema['hasModal']));\n    if ($wantsModal) {\n        $query = [...$base, ...($bulk ? ['records' => $o['run']['records'] ?? [1]] : []), ...($o['modalQuery'] ?? [])];\n        $out['modalRequest'] = ['method' => 'GET', 'url' => '/fx/_alfakit/actions/modal', 'query' => $query, 'headers' => ['Accept' => 'application/json']];\n        $res = $app->fxRequest('GET', '/fx/_alfakit/actions/modal?'.http_build_query($query), [], [], inertia: false, json: true);\n        $out['modal'] = fxa_capture($res);\n    }\n\n    if (array_key_exists('run', $o)) {\n        $run = (array) $o['run'];\n        $body = [...$base, 'data' => $run['data'] ?? [], 'arguments' => $run['arguments'] ?? []];\n        if ($bulk) {\n            $body['records'] = $run['records'] ?? [1];\n            if (! empty($run['allRecords'])) {\n                $body['allRecords'] = 1;\n            }\n        }\n        if (isset($run['password'])) {\n            $body[AlfaSix\\Alfakit\\Actions\\Action::PASSWORD_CONFIRMATION_INPUT] = $run['password'];\n        }\n        if (isset($run['mountedData'])) {\n            $body['mountedData'] = $run['mountedData'];\n        }\n        $times = $run['times'] ?? 1;\n        $out['runRequest'] = ['method' => 'POST', 'url' => '/fx/_alfakit/actions', 'headers' => ['X-Inertia' => 'true', 'Referer' => 'http://localhost'.$url], 'body' => $body];\n        $runs = [];\n        for ($i = 0; $i < $times; $i++) {\n            $runs[] = fxa_capture($app->fxRequest('POST', '/fx/_alfakit/actions', $body, ['Referer' => 'http://localhost'.$url]));\n        }\n        $out['run'] = $times === 1 ? $runs[0] : $runs;\n        // What the page the browser lands on carries (flashed notifications, alfakitAction).\n        $last = end($runs);\n        $location = $last['headers']['Location'] ?? null;\n        $nextUrl = is_string($location) && str_starts_with($location, 'http://localhost/') ? substr($location, strlen('http://localhost')) : $url;\n        $next = json_decode($app->fxRequest('GET', $nextUrl)->getContent(), true);\n        $out['nextPage'] = $nextUrl;\n        $out['nextPageFlash'] = $next['flash'] ?? null;\n    }\n\n    if (isset($o['after'])) {\n        $out['after'] = ($o['after'])();\n    }\n\n    return $out;\n}\n\n/**\n * fx_capture() without the HTML bodies Symfony writes for redirects and error pages: a\n * redirect keeps its Location, an error keeps the exception message.\n *\n * @return array<string, mixed>\n */\nfunction fxa_capture(Illuminate\\Testing\\TestResponse $response): array\n{\n    $out = fx_capture($response);\n    if (isset($out['body']) && is_string($out['body']) && str_contains($out['body'], '<html')) {\n        if ($out['status'] >= 300 && $out['status'] < 400) {\n            unset($out['body']);\n        } else {\n            $e = $response->exception;\n            $out['body'] = '<html error page>';\n            if ($e !== null) {\n                $out['exception'] = get_class($e).': '.$e->getMessage();\n            }\n        }\n        unset($out['headers']['Content-Type']);\n    }\n\n    return $out;\n}\n\n/** @param array<int, array<string, mixed>> $list */\nfunction fxa_find(array $list, string $name): ?array\n{\n    if ($name === '*') {\n        return $list;\n    }\n    foreach ($list as $item) {\n        if (($item['type'] ?? null) === 'Action' && ($item['name'] ?? null) === $name) {\n            return $item;\n        }\n        if (($item['type'] ?? null) === 'ActionGroup' && ($item['label'] ?? null) === $name) {\n            return $item;\n        }\n        if (isset($item['actions']) && is_array($item['actions']) && ($found = fxa_find($item['actions'], $name)) !== null) {\n            return $found;\n        }\n    }\n\n    return null;\n}\n\n/** Posts left in the database (for `after`). */\nfunction fxa_posts(): array\n{\n    return Fx\\Post::withTrashed()->orderBy('id')->get(['id', 'title', 'slug', 'deleted_at'])->map(static fn ($p) => [$p->id, $p->title, $p->slug, $p->deleted_at?->toIso8601String()])->all();\n}\n\n",
+    "cases": [
+        {
+            "name": "table row",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nSlot::$record = fn () => [AlfaSix\\Alfakit\\Actions\\ReplicateAction::make()];\nreturn fxa($app, 'record', 'replicate', []);",
+            "schema": {
+                "type": "Action",
+                "name": "replicate",
+                "label": "Replicate",
+                "icon": "copy",
+                "iconPosition": "before",
+                "color": "gray",
+                "hasModal": true,
+                "hasAction": true,
+                "record": 2
+            },
+            "modalRequest": {
+                "method": "GET",
+                "url": "/fx/_alfakit/actions/modal",
+                "query": {
+                    "token": "<token#1>",
+                    "action": "replicate",
+                    "component": "table",
+                    "record": 2
+                },
+                "headers": {
+                    "Accept": "application/json"
+                }
+            },
+            "modal": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "name": "replicate",
+                    "heading": "Replicate World",
+                    "description": "Are you sure you would like to do this?",
+                    "icon": "copy",
+                    "iconColor": "gray",
+                    "width": "sm",
+                    "autofocus": true,
+                    "closeByClickingAway": true,
+                    "closeByEscaping": true,
+                    "closeButton": true,
+                    "submitLabel": "Replicate",
+                    "cancelLabel": "Cancel",
+                    "submitColor": "gray",
+                    "requiresConfirmation": true,
+                    "record": 2
+                }
+            },
+            "tokens": {
+                "<token#1>": {
+                    "path": "query.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "run: replicates",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nSlot::$record = fn () => [AlfaSix\\Alfakit\\Actions\\ReplicateAction::make()->excludeAttributes(['slug'])];\nreturn fxa($app, 'record', 'replicate', ['run' => [], 'after' => fn () => fxa_posts()]);",
+            "schema": {
+                "type": "Action",
+                "name": "replicate",
+                "label": "Replicate",
+                "icon": "copy",
+                "iconPosition": "before",
+                "color": "gray",
+                "hasModal": true,
+                "hasAction": true,
+                "record": 2
+            },
+            "modalRequest": {
+                "method": "GET",
+                "url": "/fx/_alfakit/actions/modal",
+                "query": {
+                    "token": "<token#1>",
+                    "action": "replicate",
+                    "component": "table",
+                    "record": 2
+                },
+                "headers": {
+                    "Accept": "application/json"
+                }
+            },
+            "modal": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "name": "replicate",
+                    "heading": "Replicate World",
+                    "description": "Are you sure you would like to do this?",
+                    "icon": "copy",
+                    "iconColor": "gray",
+                    "width": "sm",
+                    "autofocus": true,
+                    "closeByClickingAway": true,
+                    "closeByEscaping": true,
+                    "closeButton": true,
+                    "submitLabel": "Replicate",
+                    "cancelLabel": "Cancel",
+                    "submitColor": "gray",
+                    "requiresConfirmation": true,
+                    "record": 2
+                }
+            },
+            "runRequest": {
+                "method": "POST",
+                "url": "/fx/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "Referer": "http://localhost/fx/posts"
+                },
+                "body": {
+                    "token": "<token#2>",
+                    "action": "replicate",
+                    "component": "table",
+                    "record": 2,
+                    "data": [],
+                    "arguments": []
+                }
+            },
+            "run": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/fx/posts",
+                    "Vary": "X-Inertia"
+                }
+            },
+            "nextPage": "/fx/posts",
+            "nextPageFlash": {
+                "alfakitNotifications": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "title": "Replicated",
+                        "status": "success",
+                        "icon": "circle-check",
+                        "iconColor": "success",
+                        "duration": 6000,
+                        "format": "alfakit"
+                    }
+                ],
+                "alfakitAction": {
+                    "name": "replicate",
+                    "status": "success",
+                    "closeModal": true
+                }
+            },
+            "after": [
+                [
+                    1,
+                    "Hello",
+                    "hello",
+                    null
+                ],
+                [
+                    2,
+                    "World",
+                    "world",
+                    null
+                ],
+                [
+                    3,
+                    "World",
+                    null,
+                    null
+                ]
+            ],
+            "tokens": {
+                "<token#1>": {
+                    "path": "query.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        },
+        {
+            "name": "with form + hooks",
+            "php": "use AlfaSix\\Alfakit\\Actions\\Action; use FxActions\\Slot;\nSlot::$record = fn () => [AlfaSix\\Alfakit\\Actions\\ReplicateAction::make()->form([AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('title')])->beforeReplicaSaved(fn ($replica, array $data) => $replica->fill($data))->afterReplicaSaved(fn ($replica) => null)];\nreturn fxa($app, 'record', 'replicate', ['run' => ['data' => ['title' => 'Copy']], 'after' => fn () => fxa_posts()]);",
+            "schema": {
+                "type": "Action",
+                "name": "replicate",
+                "label": "Replicate",
+                "icon": "copy",
+                "iconPosition": "before",
+                "color": "gray",
+                "hasModal": true,
+                "hasAction": true,
+                "record": 2
+            },
+            "modalRequest": {
+                "method": "GET",
+                "url": "/fx/_alfakit/actions/modal",
+                "query": {
+                    "token": "<token#1>",
+                    "action": "replicate",
+                    "component": "table",
+                    "record": 2
+                },
+                "headers": {
+                    "Accept": "application/json"
+                }
+            },
+            "modal": {
+                "status": 200,
+                "headers": {
+                    "Content-Type": "application/json",
+                    "Vary": "X-Inertia"
+                },
+                "body": {
+                    "name": "replicate",
+                    "heading": "Replicate World",
+                    "iconColor": "gray",
+                    "width": "2xl",
+                    "autofocus": true,
+                    "closeByClickingAway": true,
+                    "closeByEscaping": true,
+                    "closeButton": true,
+                    "submitLabel": "Replicate",
+                    "cancelLabel": "Cancel",
+                    "submitColor": "gray",
+                    "requiresConfirmation": true,
+                    "form": {
+                        "components": [
+                            {
+                                "type": "TextInput",
+                                "key": "title",
+                                "label": "Title",
+                                "inputType": "text",
+                                "name": "title",
+                                "statePath": "title"
+                            }
+                        ],
+                        "state": {
+                            "title": "World"
+                        },
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        }
+                    },
+                    "record": 2
+                }
+            },
+            "runRequest": {
+                "method": "POST",
+                "url": "/fx/_alfakit/actions",
+                "headers": {
+                    "X-Inertia": "true",
+                    "Referer": "http://localhost/fx/posts"
+                },
+                "body": {
+                    "token": "<token#2>",
+                    "action": "replicate",
+                    "component": "table",
+                    "record": 2,
+                    "data": {
+                        "title": "Copy"
+                    },
+                    "arguments": []
+                }
+            },
+            "run": {
+                "status": 302,
+                "headers": {
+                    "Location": "http://localhost/fx/posts",
+                    "Vary": "X-Inertia"
+                }
+            },
+            "nextPage": "/fx/posts",
+            "nextPageFlash": {
+                "alfakitNotifications": [
+                    {
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "title": "Replicated",
+                        "status": "success",
+                        "icon": "circle-check",
+                        "iconColor": "success",
+                        "duration": 6000,
+                        "format": "alfakit"
+                    }
+                ],
+                "alfakitAction": {
+                    "name": "replicate",
+                    "status": "success",
+                    "closeModal": true
+                }
+            },
+            "after": [
+                [
+                    1,
+                    "Hello",
+                    "hello",
+                    null
+                ],
+                [
+                    2,
+                    "World",
+                    "world",
+                    null
+                ],
+                [
+                    3,
+                    "Copy",
+                    "world",
+                    null
+                ]
+            ],
+            "tokens": {
+                "<token#1>": {
+                    "path": "query.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                },
+                "<token#2>": {
+                    "path": "body.token",
+                    "payload": {
+                        "panel": "fx",
+                        "page": "FxActions\\ListPosts",
+                        "parameters": [],
+                        "component": null,
+                        "user": "1",
+                        "issued_at": 1767268800
+                    }
+                }
+            }
+        }
+    ],
+    "uncovered": [
+        "accessSelectedRecords",
+        "action",
+        "after",
+        "afterFormFilled",
+        "afterFormValidated",
+        "arguments",
+        "authorizationMessage",
+        "authorizationNotification",
+        "authorizationTooltip",
+        "authorize",
+        "badge",
+        "badgeColor",
+        "before",
+        "beforeFormFilled",
+        "beforeFormValidated",
+        "button",
+        "clearConfigurations",
+        "closeModal",
+        "closeModalByClickingAway",
+        "closeModalByEscaping",
+        "color",
+        "context",
+        "databaseTransaction",
+        "disabled",
+        "disabledForm",
+        "download",
+        "extraAttributes",
+        "extraModalFooterActions",
+        "extraModalOverlayAttributes",
+        "extraModalWindowAttributes",
+        "failureNotification",
+        "failureNotificationTitle",
+        "fieldComponent",
+        "formId",
+        "ghost",
+        "halt",
+        "hidden",
+        "hiddenLabel",
+        "icon",
+        "iconButton",
+        "iconPosition",
+        "keyBindings",
+        "label",
+        "labeledFrom",
+        "link",
+        "makeModalSubmitAction",
+        "modalAlignment",
+        "modalAutofocus",
+        "modalCancelAction",
+        "modalCancelActionLabel",
+        "modalClickThrough",
+        "modalCloseButton",
+        "modalContent",
+        "modalContentFooter",
+        "modalDescription",
+        "modalFooterActionsAlignment",
+        "modalHeading",
+        "modalHidden",
+        "modalIcon",
+        "modalIconColor",
+        "modalSubmitAction",
+        "modalSubmitActionLabel",
+        "modalWidth",
+        "model",
+        "modifyFormUsing",
+        "mutateFormData",
+        "mutateFormDataUsing",
+        "mutateRecordDataUsing",
+        "offeredBeforeRecord",
+        "openDatabaseNotifications",
+        "openUrlInNewTab",
+        "opensDatabaseNotifications",
+        "outlined",
+        "overlayParentActions",
+        "parentAction",
+        "parentGroup",
+        "postToUrl",
+        "providePasswordConfirmation",
+        "rateLimit",
+        "rateLimitedNotification",
+        "rateLimitedNotificationTitle",
+        "record",
+        "recordKey",
+        "recordTitle",
+        "registerModalActions",
+        "replaceMountedAction",
+        "requiresConfirmation",
+        "requiresConfirmationResolved",
+        "requiresPasswordConfirmation",
+        "schema",
+        "schemaComponent",
+        "selectionTable",
+        "sendFailureNotification",
+        "sendSuccessNotification",
+        "sendsAuthorizationNotification",
+        "size",
+        "skipConfirmationWhenUndoable",
+        "skippableSteps",
+        "skipsConfirmationWhenUndoable",
+        "slideOver",
+        "slideOverPosition",
+        "sort",
+        "splitPivotData",
+        "startOnStep",
+        "steps",
+        "stickyModalFooter",
+        "stickyModalHeader",
+        "submitsModal",
+        "successNotification",
+        "successNotificationTitle",
+        "successRedirectUrl",
+        "undoData",
+        "undoStrategy",
+        "undoTrackedAttributes",
+        "undoUsing",
+        "undoable",
+        "unsavedChangesAlert",
+        "url",
+        "variant",
+        "visible"
+    ],
+    "normalised": [
+        "Encrypted tokens (Crypt::encryptString, random IV) replaced by \"<token#n>\"; the decrypted payload is in the case's \"tokens\" map"
+    ]
+}

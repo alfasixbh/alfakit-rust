@@ -1,0 +1,70 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Components\\UnorderedList",
+    "extends": "AlfaSix\\Alfakit\\Schemas\\Components\\Component",
+    "type": [
+        "UnorderedList"
+    ],
+    "inheritsMethodsFrom": [
+        "_Component"
+    ],
+    "methods": [
+        "size(Size|Closure|string|null $size)"
+    ],
+    "methodDetails": {
+        "size": {
+            "from": "UnorderedList",
+            "affects": [
+                "size"
+            ]
+        }
+    },
+    "methodsWithoutObservedJsonEffect": [],
+    "normalised": [],
+    "keysNotCoveredByCases": [
+        "columns"
+    ],
+    "cases": [
+        {
+            "name": "bare",
+            "php": "UnorderedList::make([Text::make('One'), Text::make('Two')])",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "UnorderedList",
+                "key": "unordered-list-0",
+                "schema": [
+                    {
+                        "type": "Text",
+                        "key": "unordered-list-0.text-0",
+                        "content": "One"
+                    },
+                    {
+                        "type": "Text",
+                        "key": "unordered-list-0.text-1",
+                        "content": "Two"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "size",
+            "php": "UnorderedList::make([Text::make('One')])->size(Size::Small)",
+            "context": {
+                "operation": "create"
+            },
+            "json": {
+                "type": "UnorderedList",
+                "key": "unordered-list-0",
+                "schema": [
+                    {
+                        "type": "Text",
+                        "key": "unordered-list-0.text-0",
+                        "content": "One"
+                    }
+                ],
+                "size": "sm"
+            }
+        }
+    ]
+}
