@@ -197,3 +197,58 @@ async fn belongs_to_many_creates_and_links() {
 fn undeclared_relations_are_none() {
     assert!(posts().related("authors", &json!(1)).is_none());
 }
+
+fn fixture_manager(component: &str) -> Value {
+    let path = format!("{}/tests/fixtures/pages/RelationManager.json", env!("CARGO_MANIFEST_DIR"));
+    let fixture: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+
+    fixture["cases"][1]["response"]["body"]["props"]["alfakitLazy"][component].clone()
+}
+
+fn comments_manager() -> RelationManager {
+    RelationManager::make("comments").model_labels("comment", "comments").table(|_| {
+        Table::new()
+            .columns(columns![TextColumn::make("body").searchable()])
+            .header_actions(vec![alfakit::relations::create_action("comment")])
+            .record_actions(vec![alfakit::relations::edit_action(), alfakit::relations::delete_action()])
+    })
+}
+
+#[laravel::test(app = create)]
+async fn relation_manager_schema_follows_php() {
+    seed().await;
+    let manager = comments_manager();
+    let scope = Scope::new("admin", PanelUser::default());
+    let schema = manager.schema(&scope, related("comments", 1), &std::collections::HashMap::new()).await.unwrap();
+    // PHP names managers by class: `relationManager:FxPages\CommentsRelationManager`.
+    let expected = fixture_manager("relationManager:FxPages\\CommentsRelationManager");
+
+    assert_eq!(schema["type"], expected["type"]);
+    assert_eq!(schema["component"], "relationManager:comments");
+    assert_eq!(schema["title"], expected["title"]);
+    assert_eq!(schema["table"]["identifier"], expected["table"]["identifier"]);
+    assert_eq!(schema["table"]["heading"], expected["table"]["heading"]);
+    assert_eq!(schema["table"]["headerActions"], expected["table"]["headerActions"]);
+    assert_eq!(schema["table"]["columns"], expected["table"]["columns"]);
+    assert!(schema["table"].get("key").is_none());
+
+    let rows = schema["table"]["records"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    for (row, expected) in rows.iter().zip(expected["table"]["records"].as_array().unwrap()) {
+        assert_eq!(row["cells"], expected["cells"]);
+        assert_eq!(row["actions"], expected["actions"]);
+    }
+
+    assert_eq!(manager.lazy_schema(), json!({ "type": "RelationManager", "key": "relationManager:comments", "component": "relationManager:comments", "title": "Comments", "lazy": true }));
+}
+
+#[laravel::test(app = create)]
+async fn relation_manager_table_reads_its_prefixed_query() {
+    seed().await;
+    let scope = Scope::new("admin", PanelUser::default());
+    let query = [("comments-relation-manager_search".to_owned(), "Nice".to_owned()), ("search".to_owned(), "Thanks".to_owned())].into_iter().collect();
+    let schema = comments_manager().schema(&scope, related("comments", 1), &query).await.unwrap();
+    let rows: Vec<&Value> = schema["table"]["records"].as_array().unwrap().iter().map(|row| &row["cells"]["body"]["state"]).collect();
+
+    assert_eq!(rows, [&json!("Nice post")]);
+}

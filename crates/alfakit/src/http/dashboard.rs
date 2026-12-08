@@ -281,3 +281,19 @@ pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, ses
 
     Ok(Json(modal).into_response())
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::url_with_filters;
+
+    #[test]
+    fn filters_replace_those_of_the_url() {
+        let filters = json!({ "status": "open", "from": "2026-01-01" }).as_object().cloned().unwrap();
+
+        assert_eq!(url_with_filters("http://localhost/admin?tab=x&filters%5Bstatus%5D=paid", &filters), "http://localhost/admin?tab=x&filters%5Bstatus%5D=open&filters%5Bfrom%5D=2026-01-01");
+        assert_eq!(url_with_filters("http://localhost/admin?tab=x&filters[status]=paid", &serde_json::Map::new()), "http://localhost/admin?tab=x");
+        assert_eq!(url_with_filters("http://localhost/admin", &serde_json::Map::new()), "http://localhost/admin");
+    }
+}
