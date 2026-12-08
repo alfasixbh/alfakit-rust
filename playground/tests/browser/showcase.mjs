@@ -122,6 +122,27 @@ await check('values are saved and shown again', async () => {
   if ((await page.locator('input[value="lang"]').count()) === 0) throw new Error('key-value row')
 })
 
+await check('repeater and builder', async () => {
+  await page.getByRole('button', { name: 'Add to items' }).click()
+  await field('items-0-name').fill('Pen')
+  await field('items-0-qty').fill('3')
+  await page.getByRole('button', { name: 'Add to items' }).click()
+  await field('items-1-qty').fill('1.5')
+  await page.getByRole('button', { name: /^Heading/ }).first().click()
+  await field('blocks-0-data-text').fill('Hello blocks')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await page.getByText('The name field is required.').waitFor({ timeout: 5000 })
+  await page.getByText('The qty field must be an integer.').waitFor({ timeout: 5000 })
+  await field('items-1-name').fill('Ink')
+  await field('items-1-qty').fill('5')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await toast('Saved')
+  await page.reload()
+  await expectValue('items-0-name', 'Pen')
+  await expectValue('items-1-qty', '5')
+  await expectValue('blocks-0-data-text', 'Hello blocks')
+})
+
 await check('icon picker searches on the server', async () => {
   await page.locator('#alfakit-icon').click()
   await page.getByRole('combobox', { name: 'Search icons' }).fill('rocket')

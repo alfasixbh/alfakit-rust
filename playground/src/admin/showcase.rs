@@ -81,6 +81,16 @@ impl Resource for ShowcaseResource {
                 CodeEditor::make("snippet").language("json").column_span_full(),
                 TextInput::make("translations").label("Title translations").translatable(["en", "ar"]),
             ]),
+            Section::make("Lists").schema(schema![
+                Repeater::make("items")
+                    .schema(schema![TextInput::make("name").required(), TextInput::make("qty").integer()])
+                    .default_items(0)
+                    .item_label(|state, _| state.get("name").and_then(|name| name.as_str()).map(str::to_owned)),
+                Builder::make("blocks").blocks(vec![
+                    Block::make("heading").icon("heroicon-o-h1").schema(schema![TextInput::make("text").required()]),
+                    Block::make("paragraph").schema(schema![Textarea::make("body")]),
+                ]),
+            ]),
         ])
     }
 
