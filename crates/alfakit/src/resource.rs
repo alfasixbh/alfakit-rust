@@ -43,6 +43,21 @@ pub trait Resource: Send + Sync + 'static {
 
     fn table(&self, scope: &Scope) -> Table;
 
+    /// Relation managers under a record's edit page.
+    fn relations(&self) -> Vec<crate::relations::RelationManager> {
+        Vec::new()
+    }
+
+    /// Widgets above the list's table.
+    fn header_widgets(&self) -> Vec<Arc<dyn crate::widgets::Widget>> {
+        Vec::new()
+    }
+
+    /// Widgets below the list's table.
+    fn footer_widgets(&self) -> Vec<Arc<dyn crate::widgets::Widget>> {
+        Vec::new()
+    }
+
     /// Authorisation, per ability: `view_any`, `create`, `update`, `delete`. Allowed by default;
     /// check the scope's user (and record) to refuse.
     fn can(&self, ability: Ability, scope: &Scope) -> BoxFuture<'_, bool> {

@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use crate::resource::Resource;
 use crate::scope::PanelUser;
+use crate::widgets::{Dashboard, Widget};
 
 /// What a panel shows of a user: implement it for the application's user model.
 pub trait HasPanelUser: Authenticatable {
@@ -22,6 +23,8 @@ pub struct Panel<U> {
     pub(crate) resources: Vec<Arc<dyn Resource>>,
     pub(crate) root_view: String,
     pub(crate) login_url: Option<String>,
+    /// The dashboard at the panel's root; without one the root opens the first resource.
+    pub(crate) dashboard: Option<Arc<Dashboard>>,
     user: PhantomData<fn() -> U>,
 }
 
@@ -36,6 +39,7 @@ impl<U: HasPanelUser> Panel<U> {
             resources: Vec::new(),
             root_view: "app".into(),
             login_url: None,
+            dashboard: None,
             user: PhantomData,
         }
     }
@@ -73,6 +77,21 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The dashboard at the panel's root (`/admin`).
+    #[must_use]
+    pub fn dashboard(mut self, dashboard: Dashboard) -> Self {
+        self.dashboard = Some(Arc::new(dashboard));
+        self
+    }
+
+    /// Widgets of the dashboard (a default dashboard when none is set).
+    #[must_use]
+    pub fn widgets(mut self, widgets: Vec<Arc<dyn Widget>>) -> Self {
+        let dashboard = self.dashboard.as_deref().cloned().unwrap_or_default().widgets(widgets);
+        self.dashboard = Some(Arc::new(dashboard));
+        self
+    }
+
     pub fn id(&self) -> &str {
         &self.id
     }
@@ -93,6 +112,17 @@ impl<U: HasPanelUser> Panel<U> {
         let current_path = current_url.split('?').next().unwrap_or(current_url);
         let mut groups: Vec<(Option<String>, Vec<Value>)> = Vec::new();
         let mut resources: Vec<&Arc<dyn Resource>> = self.resources.iter().collect();
+
+        if let Some(dashboard) = &self.dashboard {
+            let url = self.url("");
+            let mut item = json!({ "label": dashboard.title, "icon": dashboard.navigation_icon, "url": url });
+
+            if current_path == url {
+                item["active"] = json!(true);
+            }
+
+            groups.push((None, vec![item]));
+        }
 
         resources.sort_by_key(|resource| resource.navigation_sort());
 
