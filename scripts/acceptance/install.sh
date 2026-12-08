@@ -70,6 +70,12 @@ laravel make:alfakit-resource Article --generate
 [ -z "$(git status --porcelain)" ] || { git status --short; fail "generating the resource again changed files without --force"; }
 if laravel make:alfakit-resource Missing --generate; then fail "a resource for a missing table should fail"; fi
 
+step "alfakit:install again, with and without --force, keeps the registered resource"
+laravel alfakit:install
+laravel alfakit:install --force
+grep -q '.resource(article::ArticleResource)' src/admin/mod.rs || fail "alfakit:install dropped the panel's resources"
+[ -z "$(git status --porcelain)" ] || { git status --short; git diff; fail "alfakit:install changed files after the resource was added"; }
+
 step "The other generators and a second panel still compile"
 laravel make:alfakit-page Reports
 laravel make:alfakit-widget StatsOverview
@@ -78,6 +84,10 @@ laravel make:alfakit-panel team
 [ -e src/admin/reports.rs ] && [ -e src/admin/stats_overview.rs ] && [ -e src/admin/article_comments.rs ] || fail "a stub was not written"
 [ ! -e src/team/auth.rs ] || fail "the second panel should reuse the first panel's sign-in"
 grep -q '.login_url("/admin/login")' src/team/mod.rs || fail "the second panel should sign in at /admin/login"
+# A resource without --generate, on a panel without `mod` lines yet, with the options that only warn.
+laravel make:alfakit-resource Post --panel=team --table=articles --soft-deletes --view --nested=Article
+grep -q '.resource(post::PostResource)' src/team/mod.rs || fail "the plain resource was not registered on the team panel"
+grep -q 'TableSource::new("articles").soft_deletes()' src/team/post.rs || fail "--table / --soft-deletes not applied"
 cargo build
 
 step "Frontend: type check and build"
@@ -86,9 +96,13 @@ npm run build
 
 step "alfakit:doctor passes"
 laravel alfakit:doctor || fail "doctor failed on a complete setup"
+laravel alfakit:doctor --strict || fail "doctor --strict failed on a complete setup"
 mv resources/css/alfakit.css resources/css/alfakit.css.off
 if laravel alfakit:doctor; then fail "doctor should fail without resources/css/alfakit.css"; fi
 mv resources/css/alfakit.css.off resources/css/alfakit.css
+
+step "An article that belongs to the seeded user (relationship column)"
+sqlite3 database/database.sqlite "insert into articles (title, slug, status, is_featured, views, user_id, created_at, updated_at) values ('Seeded article', 'seeded-article', 'draft', 0, 0, (select id from users where email = 'test@example.com'), datetime('now'), datetime('now'))"
 
 step "Serve on port $PORT and walk the panel in Chrome"
 BIN="$(pwd)/target/debug/app"

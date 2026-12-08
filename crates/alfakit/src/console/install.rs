@@ -167,7 +167,13 @@ pub fn make_panel(console: &mut Console, id: &str, path: Option<&str>, brand: &s
         ("user_impl", if with_user_impl { stubs::USER_IMPL } else { "" }),
     ];
 
-    write(console, &module, &render(stubs::PANEL, &values), force)?;
+    // The panel module collects the resources the generators register: never rewrite it, even
+    // with --force, once it holds a panel.
+    if read(&module).is_some_and(|source| source.contains("Panel::<")) {
+        console.line(format!("  {module}: already has the panel (kept as it is)"));
+    } else {
+        write(console, &module, &render(stubs::PANEL, &values), force)?;
+    }
 
     if with_auth {
         write(console, &auth_file, &render(stubs::AUTH, &values), force)?;

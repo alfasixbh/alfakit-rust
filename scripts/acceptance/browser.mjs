@@ -85,7 +85,13 @@ await check('list, search and the relationship column', async () => {
   const found = await rows()
   if (found.length !== 1 || !found[0].includes(`${title} edited`) || (withUser && !found[0].includes('Test User'))) throw new Error(JSON.stringify(found))
 })
+await check('a belongs-to column shows the related record', async () => {
+  await page.goto(`${base}/admin/articles?search=Seeded+article`)
+  const found = await rows()
+  if (found.length !== 1 || !found[0].includes('Test User')) throw new Error(JSON.stringify(found))
+})
 await check('delete', async () => {
+  await page.goto(`${base}/admin/articles?search=${encodeURIComponent(title)}`)
   await page.getByRole('button', { name: 'Delete' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await toast('Deleted')

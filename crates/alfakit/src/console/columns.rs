@@ -23,22 +23,39 @@ pub const TITLE_ATTRIBUTES: [&str; 8] = ["name", "title", "label", "full_name", 
 /// What a column is, for the code it gets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// The primary key: never a field.
     Key,
+    /// A foreign key with a related table: a relationship select.
     Relation,
+    /// `boolean`, `tinyint(1)`, or `tinyint` named `is_…`/`has_…`.
     Boolean,
+    /// `json`, `jsonb`.
     Json,
+    /// A text column named `body`, `content`, `…_html`.
     RichText,
+    /// Any other text column.
     Text,
+    /// `date`.
     Date,
+    /// `datetime`, `timestamp`.
     DateTime,
+    /// `time`.
     Time,
+    /// Integer types.
     Integer,
+    /// Decimal and floating point types.
     Decimal,
+    /// A string named `password`.
     Password,
+    /// A string whose name contains `email`.
     Email,
+    /// A string named like an image (`avatar`, `photo`, `logo`…).
     Image,
+    /// A string whose name contains `color`/`colour`.
     Color,
+    /// A string named `…_url`, `website`, `…_link`.
     Url,
+    /// Any other string.
     String,
 }
 
@@ -70,48 +87,68 @@ impl Kind {
 /// A column's literal default, as a generated field's `.default(…)` takes it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Literal {
+    /// `true`, `false`.
     Bool(bool),
+    /// `0`, `42`.
     Int(i64),
+    /// `1.5`.
     Float(f64),
+    /// `'draft'`.
     Str(String),
 }
 
 /// A `belongs to` relationship guessed from a foreign key: `user_id` → `user` on `users`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Relation {
+    /// The relationship: `user`.
     pub name: String,
+    /// The related table: `users`.
     pub table: String,
+    /// The related table's key: `id`.
     pub owner_key: String,
+    /// The related column that names a record: `name`, else the key.
     pub title: String,
 }
 
 /// A column and what the generator makes of it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ColumnInfo {
+    /// The column's name.
     pub name: String,
     /// The database type, lower case (`varchar(255)`, `tinyint(1)`).
     pub type_name: String,
+    /// What the generator makes of it.
     pub kind: Kind,
+    /// Whether it allows NULL (a required field when it doesn't).
     pub nullable: bool,
+    /// The length in the type (`varchar(120)`), for `max_length`.
     pub length: Option<u32>,
+    /// Whether a single-column unique index covers it.
     pub unique: bool,
+    /// The relationship of a foreign key.
     pub relation: Option<Relation>,
+    /// Its literal default, for the field's `default`.
     pub default: Option<Literal>,
 }
 
 /// A table as the generator sees it.
 #[derive(Clone, Debug)]
 pub struct TableInfo {
+    /// The table's name.
     pub table: String,
+    /// Its primary key column.
     pub key: String,
+    /// Its columns, in order.
     pub columns: Vec<ColumnInfo>,
 }
 
 impl TableInfo {
+    /// Whether the table has the column.
     pub fn has(&self, name: &str) -> bool {
         self.columns.iter().any(|column| column.name == name)
     }
 
+    /// The column named `name`.
     pub fn column(&self, name: &str) -> Option<&ColumnInfo> {
         self.columns.iter().find(|column| column.name == name)
     }
@@ -121,10 +158,12 @@ impl TableInfo {
         TITLE_ATTRIBUTES.into_iter().find(|attribute| self.has(attribute))
     }
 
+    /// Whether it has `deleted_at`.
     pub fn soft_deletes(&self) -> bool {
         self.has("deleted_at")
     }
 
+    /// Whether it has `created_at` and `updated_at`.
     pub fn timestamps(&self) -> bool {
         self.has("created_at") && self.has("updated_at")
     }
