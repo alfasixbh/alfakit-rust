@@ -1,6 +1,8 @@
 // The panel's configuration, authentication pages, languages and second panel in Chrome:
 //   node tests/browser/panel.mjs http://127.0.0.1:8000
-// The token checks expect 400, 401 and 403 responses. Uses Playwright from the AlfaKit monorepo (PLAYWRIGHT_FROM, default ../alfakit/e2e).
+// The full password reset runs the queue worker (QUEUE_WORKER, default ../target/debug/alfakit-playground)
+// to send the queued email to the log mailer. The token checks expect 400, 401 and 403 responses. Uses Playwright from the AlfaKit monorepo (PLAYWRIGHT_FROM, default ../alfakit/e2e).
+import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8000'
@@ -11,6 +13,7 @@ const context = await browser.newContext({ locale: 'en-US' })
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
+if (process.env.DEBUG) page.on('response', async (response) => response.status() >= 400 && console.log('HTTP', response.status(), response.url(), (await response.text().catch(() => '')).slice(0, 200)))
 page.on('console', (message) => message.type() === 'error' && !/status of (400|401|403|422)/.test(message.text()) && errors.push(message.text()))
 const results = []
 const check = async (name, run) => {
@@ -19,6 +22,7 @@ const check = async (name, run) => {
     results.push(`PASS ${name}`)
   } catch (error) {
     results.push(`FAIL ${name}: ${error.message.split('\n')[0]}`)
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/${name.replace(/\W+/g, '-')}.png` }).catch(() => {})
   }
 }
 const toast = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first().waitFor({ timeout: 5000 })
@@ -47,6 +51,21 @@ await check('wrong password: error on the form', async () => {
   await page.getByLabel(/^Password/).fill('wrong')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await page.getByText('These credentials do not match our records.').waitFor({ timeout: 5000 })
+})
+await check('the sixth failed sign-in is throttled', async () => {
+  const who = `throttle${Date.now()}@example.com`
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await page.getByLabel('Email address').fill(who)
+    await page.getByLabel(/^Password/).fill('wrong')
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    // Let the visit and the page reload settle before the next attempt.
+    await page.waitForTimeout(1500)
+    // The renderer doesn't show the same error again once the field changed: read the prop.
+    const error = (await props()).errors?.email ?? ''
+    if (!(attempt < 5 ? /do not match/ : /Too many login attempts/).test(error)) throw new Error(`attempt ${attempt}: ${error}`)
+  }
+  await page.getByText(/Too many login attempts/).waitFor({ timeout: 5000 })
+  await page.getByLabel('Email address').fill('admin@example.com')
 })
 await check('sign in returns to the intended page', async () => {
   await page.getByLabel(/^Password/).fill('password')
@@ -103,6 +122,17 @@ await check('profile: save name', async () => {
   await page.getByRole('button', { name: 'Save changes' }).click()
   await toast('Profile saved.')
 })
+await check('profile: a new password needs the current one', async () => {
+  await page.goto(`${base}/admin/profile`)
+  await page.getByLabel(/^New password/).fill('password')
+  await page.getByLabel(/^Confirm new password/).fill('password')
+  await page.getByLabel(/^Current password/).fill('wrong')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('The password is incorrect.').waitFor({ timeout: 5000 })
+  await page.getByLabel(/^Current password/).fill('password')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await toast('Profile saved.')
+})
 await check('second panel: own navigation, theme and token', async () => {
   await page.goto(`${base}/team`)
   await page.getByRole('heading', { name: 'Dashboard' }).waitFor()
@@ -129,19 +159,6 @@ await check('a guest cannot use a signed-in token', async () => {
   const search = await page.evaluate(async () => (await fetch('/admin/_alfakit/global-search?search=Post', { headers: { Accept: 'application/json' } })).status)
   if (search !== 401) throw new Error(`search ${search}`)
 })
-await check('password reset request', async () => {
-  await page.goto(`${base}/admin/password-reset/request`)
-  await page.getByLabel('Email address').fill('admin@example.com')
-  await page.getByRole('button', { name: 'Send reset link' }).click()
-  await toast('A password reset link has been sent')
-})
-await check('reset password: a wrong link is refused on the form', async () => {
-  await page.goto(`${base}/admin/password-reset/reset?token=wrong&email=admin%40example.com`)
-  await page.getByLabel(/^New password/).fill('new-password-1')
-  await page.getByLabel(/Confirm new password/).fill('new-password-1')
-  await page.getByRole('button', { name: 'Reset password' }).click()
-  await page.getByText('This password reset token is invalid.').waitFor({ timeout: 5000 })
-})
 await check('register a new account', async () => {
   await page.goto(`${base}/admin/register`)
   await page.getByRole('textbox', { name: 'Name' }).fill('New User')
@@ -155,6 +172,42 @@ await check('register a new account', async () => {
   await page.getByRole('button', { name: 'Sign up' }).click()
   await page.waitForURL(/\/admin$/)
   await page.getByRole('button', { name: /New User/ }).waitFor()
+  await page.getByRole('button', { name: /New User/ }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await page.waitForURL(/\/admin\/login$/)
+})
+await check('password reset request', async () => {
+  await page.goto(`${base}/admin/password-reset/request`)
+  await page.getByLabel('Email address').fill(email)
+  await page.getByRole('button', { name: 'Send reset link' }).click()
+  await toast('A password reset link has been sent')
+})
+await check('reset password with the emailed link, then sign in', async () => {
+  const worker = process.env.QUEUE_WORKER ?? '../target/debug/alfakit-playground'
+  const run = spawnSync(worker, ['queue:work', '--stop-when-empty'], { encoding: 'utf8', env: { ...process.env, LOG_CHANNEL: 'stderr' } })
+  const output = `${run.stdout}${run.stderr}`
+  const links = [...output.matchAll(/https?:\/\/[^\s"'<>]*password-reset\/reset\?token=[^\s"'<>&]+&(?:amp;)?email=[^\s"'<>\\]+/g)].map((match) => match[0].replaceAll('&amp;', '&'))
+  if (links.length === 0) throw new Error('no reset link in the mail log')
+  await page.goto(links.at(-1))
+  await page.getByLabel(/^New password/).fill('another-password-2')
+  await page.getByLabel(/Confirm new password/).fill('another-password-2')
+  await page.getByRole('button', { name: 'Reset password' }).click()
+  await page.waitForURL(/\/admin\/login$/)
+  await toast('Your password has been reset.')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByLabel(/^Password/).fill('another-password-2')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.waitForURL(/\/admin$/)
+  await page.getByRole('button', { name: /New User/ }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await page.waitForURL(/\/admin\/login$/)
+})
+await check('reset password: a wrong link is refused on the form', async () => {
+  await page.goto(`${base}/admin/password-reset/reset?token=wrong&email=admin%40example.com`)
+  await page.getByLabel(/^New password/).fill('new-password-1')
+  await page.getByLabel(/Confirm new password/).fill('new-password-1')
+  await page.getByRole('button', { name: 'Reset password' }).click()
+  await page.getByText('This password reset token is invalid.').waitFor({ timeout: 5000 })
 })
 await browser.close()
 console.log(results.join('\n'))
