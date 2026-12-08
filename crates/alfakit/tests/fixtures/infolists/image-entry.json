@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,34 +57,48 @@
         }
     },
     "methods": [
-        "public function alt(Closure|string|null $alt): static  // ImageEntry",
-        "public function checkFileExistence(Closure|bool $condition = true): static  // ImageEntry",
-        "public function circular(Closure|bool $condition = true): static  // ImageEntry",
-        "public function defaultImageUrl(Closure|string|null $url): static  // ImageEntry",
-        "public function disk(Closure|string|null $disk): static  // ImageEntry",
-        "public function extraImgAttributes(Closure|array $attributes, bool $merge = false): static  // ImageEntry via HasImageStackStyles",
-        "public function getExtraImgAttributes(): array  // ImageEntry via HasImageStackStyles",
-        "public function getImageUrl(?string $path): ?string  // ImageEntry",
-        "public function getOverlap(): ?int  // ImageEntry via HasImageStackStyles",
-        "public function getRing(): ?int  // ImageEntry via HasImageStackStyles",
-        "public function getTemporaryUrlExpiration(): CarbonInterface  // ImageEntry via HasTemporaryUrlExpiry",
-        "public function getTemporaryUrlExpiryMinutes(): int  // ImageEntry via HasTemporaryUrlExpiry",
-        "public function height(Closure|string|int|null $height): static  // ImageEntry",
-        "public function imageHeight(Closure|string|int|null $height): static  // ImageEntry",
-        "public function imageSize(Closure|string|int|null $size): static  // ImageEntry",
-        "public function imageWidth(Closure|string|int|null $width): static  // ImageEntry",
-        "public function limit(Closure|int|null $limit = 3): static  // ImageEntry",
-        "public function limitedRemainingText(Closure|bool $condition = true, BackedEnum|Closure|string|null $size = null): static  // ImageEntry",
-        "public function overlap(Closure|int|null $overlap): static  // ImageEntry via HasImageStackStyles",
-        "public function ring(Closure|int|null $ring): static  // ImageEntry via HasImageStackStyles",
-        "public function size(Closure|string|int|null $size): static  // ImageEntry",
-        "public function square(Closure|bool $condition = true): static  // ImageEntry",
-        "public function stacked(Closure|bool $condition = true): static  // ImageEntry",
-        "public function temporaryUrlExpiry(Closure|int|null $minutes): static  // ImageEntry via HasTemporaryUrlExpiry",
-        "public function visibility(Closure|string|null $visibility): static  // ImageEntry",
-        "public function width(Closure|string|int|null $width): static  // ImageEntry"
+        "public function alt(Closure|string|null $alt): static  // Infolists/Components/ImageEntry.php:127",
+        "public function checkFileExistence(Closure|bool $condition = true): static  // Infolists/Components/ImageEntry.php:171",
+        "public function circular(Closure|bool $condition = true): static  // Infolists/Components/ImageEntry.php:64",
+        "public function defaultImageUrl(Closure|string|null $url): static  // Infolists/Components/ImageEntry.php:134",
+        "public function disk(Closure|string|null $disk): static  // Infolists/Components/ImageEntry.php:50",
+        "public function extraImgAttributes(Closure|array $attributes, bool $merge = false): static  // Support/Concerns/HasImageStackStyles.php:61",
+        "public function getExtraImgAttributes(): array  // Support/Concerns/HasImageStackStyles.php:71",
+        "public function getImageUrl(?string $path): ?string  // Infolists/Components/ImageEntry.php:178",
+        "public function getOverlap(): ?int  // Support/Concerns/HasImageStackStyles.php:48",
+        "public function getRing(): ?int  // Support/Concerns/HasImageStackStyles.php:31",
+        "public function getTemporaryUrlExpiration(): CarbonInterface  // Support/Concerns/HasTemporaryUrlExpiry.php:37",
+        "public function getTemporaryUrlExpiryMinutes(): int  // Support/Concerns/HasTemporaryUrlExpiry.php:30",
+        "public function height(Closure|string|int|null $height): static  // Infolists/Components/ImageEntry.php:85",
+        "public function imageHeight(Closure|string|int|null $height): static  // Infolists/Components/ImageEntry.php:110",
+        "public function imageSize(Closure|string|int|null $size): static  // Infolists/Components/ImageEntry.php:118",
+        "public function imageWidth(Closure|string|int|null $width): static  // Infolists/Components/ImageEntry.php:102",
+        "public function limit(Closure|int|null $limit = 3): static  // Infolists/Components/ImageEntry.php:148",
+        "public function limitedRemainingText(Closure|bool $condition = true, BackedEnum|Closure|string|null $size = null): static  // Infolists/Components/ImageEntry.php:159",
+        "public function overlap(Closure|int|null $overlap): static  // Support/Concerns/HasImageStackStyles.php:41",
+        "public function ring(Closure|int|null $ring): static  // Support/Concerns/HasImageStackStyles.php:24",
+        "public function size(Closure|string|int|null $size): static  // Infolists/Components/ImageEntry.php:78",
+        "public function square(Closure|bool $condition = true): static  // Infolists/Components/ImageEntry.php:71",
+        "public function stacked(Closure|bool $condition = true): static  // Infolists/Components/ImageEntry.php:141",
+        "public function temporaryUrlExpiry(Closure|int|null $minutes): static  // Support/Concerns/HasTemporaryUrlExpiry.php:23",
+        "public function visibility(Closure|string|null $visibility): static  // Infolists/Components/ImageEntry.php:57",
+        "public function width(Closure|string|int|null $width): static  // Infolists/Components/ImageEntry.php:92"
     ],
-    "notes": null,
+    "disks": {
+        "default": "public",
+        "public": {
+            "driver": "local",
+            "url": "http://localhost/storage",
+            "visibility": "public"
+        },
+        "private": {
+            "driver": "local",
+            "serve": true,
+            "visibility": "private",
+            "url": "(none)"
+        },
+        "note": "no files exist on either disk; temporary URLs are signed with the fixed APP_KEY and expire FX_NOW + the default expiry"
+    },
     "cases": [
         {
             "name": "array_public_disk",

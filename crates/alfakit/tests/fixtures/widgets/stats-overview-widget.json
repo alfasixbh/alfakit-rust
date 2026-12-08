@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "methods": [
         "protected ?string $description = null  // property",
@@ -13,13 +16,13 @@
         "protected ?string $pollingInterval = null  // property",
         "protected array|int|null $columns = null  // property",
         "protected array|string|int $columnSpan = 'full'  // property",
-        "protected function getColumns(): array|int|null  // StatsOverviewWidget",
-        "protected function getDescription(): ?string  // StatsOverviewWidget",
-        "protected function getHeading(): ?string  // StatsOverviewWidget",
-        "protected function getPollingInterval(): ?string  // StatsOverviewWidget",
-        "protected function getSchemaProps(): array  // StatsOverviewWidget",
-        "protected function getStats(): array  // StatsOverviewWidget",
-        "public function getType(): string  // StatsOverviewWidget"
+        "protected function getColumns(): array|int|null  // Widgets/StatsOverviewWidget.php:64",
+        "protected function getDescription(): ?string  // Widgets/StatsOverviewWidget.php:51",
+        "protected function getHeading(): ?string  // Widgets/StatsOverviewWidget.php:46",
+        "protected function getPollingInterval(): ?string  // Widgets/StatsOverviewWidget.php:56",
+        "protected function getSchemaProps(): array  // Widgets/StatsOverviewWidget.php:69",
+        "protected function getStats(): array  // Widgets/StatsOverviewWidget.php:41",
+        "public function getType(): string  // Widgets/StatsOverviewWidget.php:33"
     ],
     "cases": [
         {

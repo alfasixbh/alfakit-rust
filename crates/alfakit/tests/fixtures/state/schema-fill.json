@@ -1,0 +1,1304 @@
+{
+    "class": "AlfaSix\\Alfakit\\Schemas\\Schema",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "Schema::public function applyClientState(array $state): static  // Schemas/Schema.php:542",
+        "Schema::public function callAfterStateUpdated(string $path, mixed $old = null): static  // Schemas/Schema.php:767",
+        "Schema::public function columns(Closure|array|int|null $columns = 2): static  // Schemas/Schema.php:229",
+        "Schema::public function components(Closure|array $components): static  // Schemas/Schema.php:129",
+        "Schema::public function configure(): static  // Support/Concerns/Configurable.php:48",
+        "Schema::public function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "Schema::public function fill(?array $state = null): static  // Schemas/Schema.php:469",
+        "Schema::public function forRecordCopy(bool $condition = true): static  // Schemas/Schema.php:386",
+        "Schema::public function getColumns(): array  // Schemas/Schema.php:239",
+        "Schema::public function getComponent(Closure|string $findComponentUsing, bool $withHidden = false): ?Component  // Schemas/Schema.php:177",
+        "Schema::public function getComponents(bool $withHidden = false): array  // Schemas/Schema.php:154",
+        "Schema::public function getDirtyPaths(): array  // Schemas/Schema.php:758",
+        "Schema::public function getFieldByStatePath(string $path): ?Field  // Schemas/Schema.php:778",
+        "Schema::public function getFlatComponents(bool $withHidden = false): array  // Schemas/Schema.php:191",
+        "Schema::public function getFlatFields(bool $withHidden = false): array  // Schemas/Schema.php:211",
+        "Schema::public function getHiddenStatePaths(): array  // Schemas/Schema.php:688",
+        "Schema::public function getModel(): ?string  // Schemas/Schema.php:402",
+        "Schema::public function getModelInstance(): ?Model  // Schemas/Schema.php:415",
+        "Schema::public function getOperation(): ?string  // Schemas/Schema.php:452",
+        "Schema::public function getOwner(): ?object  // Schemas/Schema.php:300",
+        "Schema::public function getParentComponent(): ?Component  // Schemas/Schema.php:285",
+        "Schema::public function getRawState(): array  // Schemas/Schema.php:519",
+        "Schema::public function getRecord(): ?Model  // Schemas/Schema.php:426",
+        "Schema::public function getRelationshipComponents(bool $withHidden = false): array  // Schemas/Schema.php:848",
+        "Schema::public function getRootHeadingLevel(): ?int  // Schemas/Concerns/HasRootHeadingLevel.php:30",
+        "Schema::public function getRootSchema(): static  // Schemas/Schema.php:305",
+        "Schema::public function getServerStateAt(string $path): mixed  // Schemas/Schema.php:707",
+        "Schema::public function getState(bool $shouldCallHooksBefore = true, ?array $only = null): array  // Schemas/Schema.php:808",
+        "Schema::public function getStateAt(string $path): mixed  // Schemas/Schema.php:718",
+        "Schema::public function getStatePath(): ?string  // Schemas/Schema.php:335",
+        "Schema::public function getStateVersion(): int  // Schemas/Schema.php:743",
+        "Schema::public function getValidator(?array $only = null): Validator  // Schemas/Schema.php:889",
+        "Schema::public function hasInlineLabel(): bool  // Schemas/Schema.php:265",
+        "Schema::public function inlineLabel(Closure|bool|null $condition = true): static  // Schemas/Schema.php:254",
+        "Schema::public function isForRecordCopy(): bool  // Schemas/Schema.php:394",
+        "Schema::public function isRoot(): bool  // Schemas/Schema.php:321",
+        "Schema::public function loadStateFromRelationships(): static  // Schemas/Schema.php:993",
+        "Schema::public function markAsDirty(string $path): static  // Schemas/Schema.php:748",
+        "Schema::public function model(Model|string|null $model): static  // Schemas/Schema.php:351",
+        "Schema::public function operation(?string $operation): static  // Schemas/Schema.php:373",
+        "Schema::public function owner(?object $owner): static  // Schemas/Schema.php:290",
+        "Schema::public function parentComponent(?Component $component): static  // Schemas/Schema.php:278",
+        "Schema::public function rawState(array $state): static  // Schemas/Schema.php:527",
+        "Schema::public function record(?Model $record): static  // Schemas/Schema.php:362",
+        "Schema::public function rootHeadingLevel(Closure|int|null $level): static  // Schemas/Concerns/HasRootHeadingLevel.php:23",
+        "Schema::public function saveRelationships(): static  // Schemas/Schema.php:965",
+        "Schema::public function schema(Closure|array $components): static  // Schemas/Schema.php:146",
+        "Schema::public function setStateAt(string $path, mixed $value): static  // Schemas/Schema.php:725",
+        "Schema::public function statePath(?string $path): static  // Schemas/Schema.php:328",
+        "Schema::public function toPayload(): array  // Schemas/Schema.php:1020",
+        "Schema::public function toSchema(): array  // Schemas/Schema.php:1009",
+        "Schema::public function validate(): array  // Schemas/Schema.php:864",
+        "Schema::public function validateOnly(array $paths): void  // Schemas/Schema.php:881",
+        "Schema::public function validationMessages(Closure|array $messages): static  // Schemas/Schema.php:954",
+        "Schema::public static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "Schema::public static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "Schema::public static function flushMacros()  // Illuminate/Macroable/Traits/Macroable.php:74",
+        "Schema::public static function fromModel(Model|string $model, array $except = [], ?array $only = null): static  // Schemas/Schema.php:117",
+        "Schema::public static function hasMacro($name)  // Illuminate/Macroable/Traits/Macroable.php:64",
+        "Schema::public static function macro($name, $macro)  // Illuminate/Macroable/Traits/Macroable.php:31",
+        "Schema::public static function make(): static  // Schemas/Schema.php:95",
+        "Schema::public static function mixin($mixin, $replace = true)  // Illuminate/Macroable/Traits/Macroable.php:45",
+        "HasState::protected function getDefaultStateWhenEmpty(): mixed  // Forms/Components/Concerns/HasState.php:504",
+        "HasState::protected function mutateDehydratedState(mixed $state): mixed  // Forms/Components/Concerns/HasState.php:617",
+        "HasState::protected function resolvePartialRenderTarget(string $name): string  // Forms/Components/Concerns/HasState.php:315",
+        "HasState::public function afterStateHydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:190",
+        "HasState::public function afterStateUpdated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:203",
+        "HasState::public function beforeStateDehydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:216",
+        "HasState::public function callAfterStateHydrated(): void  // Forms/Components/Concerns/HasState.php:521",
+        "HasState::public function callAfterStateUpdated(mixed $old = null): void  // Forms/Components/Concerns/HasState.php:531",
+        "HasState::public function callBeforeStateDehydrated(): void  // Forms/Components/Concerns/HasState.php:540",
+        "HasState::public function default(mixed $state): static  // Forms/Components/Concerns/HasState.php:60",
+        "HasState::public function dehydrateState(): mixed  // Forms/Components/Concerns/HasState.php:568",
+        "HasState::public function dehydrateStateInto(array $data, string $path): void  // Forms/Components/Concerns/HasState.php:592",
+        "HasState::public function dehydrateStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:176",
+        "HasState::public function dehydrated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:88",
+        "HasState::public function dehydratedWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:156",
+        "HasState::public function formatStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:166",
+        "HasState::public function getAdditionalDehydratedState(): array  // Forms/Components/Concerns/HasState.php:609",
+        "HasState::public function getDefaultLiveDebounce(): int  // Forms/Components/Concerns/HasState.php:362",
+        "HasState::public function getDefaultState(): mixed  // Forms/Components/Concerns/HasState.php:73",
+        "HasState::public function getDefaultStateForTemplate(): mixed  // Forms/Components/Concerns/HasState.php:509",
+        "HasState::public function getLiveDebounce(): ?int  // Forms/Components/Concerns/HasState.php:351",
+        "HasState::public function getPartialRenderTargets(): ?array  // Forms/Components/Concerns/HasState.php:291",
+        "HasState::public function getRawState(): mixed  // Forms/Components/Concerns/HasState.php:473",
+        "HasState::public function getState(): mixed  // Forms/Components/Concerns/HasState.php:463",
+        "HasState::public function getStatePath(bool $isAbsolute = true): string  // Forms/Components/Concerns/HasState.php:392",
+        "HasState::public function getStatePathRelativeTo(string $containerPath): string  // Forms/Components/Concerns/HasState.php:412",
+        "HasState::public function hasDefault(): bool  // Forms/Components/Concerns/HasState.php:68",
+        "HasState::public function hydrateState(bool $useDefaults): void  // Forms/Components/Concerns/HasState.php:485",
+        "HasState::public function isDehydrated(): bool  // Forms/Components/Concerns/HasState.php:547",
+        "HasState::public function isDehydratedWhenDisabled(): bool  // Forms/Components/Concerns/HasState.php:99",
+        "HasState::public function isLive(): bool  // Forms/Components/Concerns/HasState.php:239",
+        "HasState::public function isLiveOnBlur(): bool  // Forms/Components/Concerns/HasState.php:346",
+        "HasState::public function isNestedInRepeater(?Schema $boundary = null): bool  // Forms/Components/Concerns/HasState.php:440",
+        "HasState::public function isSaved(): bool  // Forms/Components/Concerns/HasState.php:123",
+        "HasState::public function live(Closure|bool $condition = true, Closure|bool $onBlur = false, Closure|string|int|null $debounce = null): static  // Forms/Components/Concerns/HasState.php:230",
+        "HasState::public function loadStateFromRelationships(): void  // Forms/Components/Concerns/HasState.php:624",
+        "HasState::public function makesLiveRequests(): bool  // Forms/Components/Concerns/HasState.php:341",
+        "HasState::public function matchesStatePathPattern(string $path): bool  // Forms/Components/Concerns/HasState.php:424",
+        "HasState::public function mutateDehydratedStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:183",
+        "HasState::public function normalizeClientState(): void  // Forms/Components/Concerns/HasState.php:519",
+        "HasState::public function partiallyRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:261",
+        "HasState::public function partiallyRenderComponentsAfterStateUpdated(Closure|array $components): static  // Forms/Components/Concerns/HasState.php:251",
+        "HasState::public function saveRelationships(): void  // Forms/Components/Concerns/HasState.php:626",
+        "HasState::public function saveRelationshipsWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:131",
+        "HasState::public function saved(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:116",
+        "HasState::public function shouldSaveRelationships(): bool  // Forms/Components/Concerns/HasState.php:147",
+        "HasState::public function shouldSaveRelationshipsWhenHidden(): bool  // Forms/Components/Concerns/HasState.php:138",
+        "HasState::public function shouldSkipRenderAfterStateUpdated(): bool  // Forms/Components/Concerns/HasState.php:280",
+        "HasState::public function skipRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:273",
+        "HasState::public function state(mixed $state): static  // Forms/Components/Concerns/HasState.php:478",
+        "HasState::public function statePath(?string $path): static  // Forms/Components/Concerns/HasState.php:81",
+        "HasState::public static function parseDebounce(mixed $debounce): ?int  // Forms/Components/Concerns/HasState.php:371"
+    ],
+    "cases": [
+        {
+            "name": "create_defaults",
+            "php": "[TextInput::make('title')->default('New order'), TextInput::make('number'), Toggle::make('is_paid'), Checkbox::make('agree'), Select::make('tags')->multiple()->options(['a' => 'A']), CheckboxList::make('flags')->options(['x' => 'X']), TagsInput::make('tags_list'), KeyValue::make('meta'), ToggleButtons::make('size')->options(['s' => 'S'])->multiple(), Slider::make('range')->range(0, 10)->multiple()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": "New order",
+                    "number": null,
+                    "is_paid": false,
+                    "agree": false,
+                    "tags": [],
+                    "flags": [],
+                    "tags_list": [],
+                    "meta": [],
+                    "size": [],
+                    "range": [
+                        0,
+                        10
+                    ]
+                },
+                "dehydrated": {
+                    "title": "New order",
+                    "number": null,
+                    "is_paid": false,
+                    "agree": false,
+                    "tags": [],
+                    "flags": [],
+                    "tags_list": [],
+                    "meta": [],
+                    "size": [],
+                    "range": [
+                        0,
+                        10
+                    ]
+                },
+                "dehydrated_types": {
+                    "title": "string",
+                    "number": "null",
+                    "is_paid": "bool",
+                    "agree": "bool",
+                    "tags": "array(empty)",
+                    "flags": "array(empty)",
+                    "tags_list": "array(empty)",
+                    "meta": "array(empty)",
+                    "size": "array(empty)",
+                    "range": [
+                        "int",
+                        "int"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "create_default_closure_and_now",
+            "php": "[DatePicker::make('ordered_on')->default(now()), DateTimePicker::make('shipped_at')->default(fn () => now()->addHour()), TextInput::make('number')->default(fn () => 'ORD-'.str_pad('7', 4, '0', STR_PAD_LEFT))]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": "2026-12-08",
+                    "shipped_at": "2026-12-08 17:00",
+                    "number": "ORD-0007"
+                },
+                "dehydrated": {
+                    "ordered_on": "2026-12-08",
+                    "shipped_at": "2026-12-08 13:00",
+                    "number": "ORD-0007"
+                },
+                "dehydrated_types": {
+                    "ordered_on": "string",
+                    "shipped_at": "string",
+                    "number": "string"
+                }
+            }
+        },
+        {
+            "name": "fill_array",
+            "php": "[TextInput::make('title')->default('ignored'), TextInput::make('number'), Toggle::make('is_paid')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": {
+                    "title": "Given",
+                    "extra": "kept in state, not dehydrated"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": "Given",
+                    "extra": "kept in state, not dehydrated",
+                    "number": null,
+                    "is_paid": false
+                },
+                "dehydrated": {
+                    "title": "Given",
+                    "number": null,
+                    "is_paid": false
+                },
+                "dehydrated_types": {
+                    "title": "string",
+                    "number": "null",
+                    "is_paid": "bool"
+                }
+            }
+        },
+        {
+            "name": "fill_array_missing_key_uses_default",
+            "php": "[TextInput::make('title')->default('Default title'), TextInput::make('number')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": {
+                    "number": "N-1"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "N-1",
+                    "title": "Default title"
+                },
+                "dehydrated": {
+                    "title": "Default title",
+                    "number": "N-1"
+                },
+                "dehydrated_types": {
+                    "title": "string",
+                    "number": "string"
+                }
+            }
+        },
+        {
+            "name": "fill_record_only_field_keys",
+            "php": "[TextInput::make('number'), TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ORD-0001",
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "dehydrated": {
+                    "number": "ORD-0001",
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "fill_record_hidden_attribute_is_null",
+            "php": "[TextInput::make('secret')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "secret": null
+                },
+                "dehydrated": {
+                    "secret": null
+                },
+                "dehydrated_types": {
+                    "secret": "null"
+                }
+            }
+        },
+        {
+            "name": "fill_record_casts",
+            "php": "[TextInput::make('total_cents'), TextInput::make('amount'), TextInput::make('ratio'), Toggle::make('is_paid'), TextInput::make('status'), TextInput::make('priority'), Hidden::make('ordered_on'), Hidden::make('shipped_at'), Hidden::make('paid_at'), Hidden::make('cutoff'), Hidden::make('meta'), Hidden::make('options'), Hidden::make('payload'), Hidden::make('created_at')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "status": "review",
+                    "priority": 3,
+                    "is_paid": true,
+                    "total_cents": 123456,
+                    "amount": "1234.50",
+                    "ratio": 0.4567,
+                    "ordered_on": "2026-03-01T00:00:00.000000Z",
+                    "shipped_at": "2026-03-02T22:30:00.000000Z",
+                    "paid_at": "2026-12-08T11:15:00.000000Z",
+                    "cutoff": "17:45:00",
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    },
+                    "options": {
+                        "gift": true,
+                        "wrap": "blue"
+                    },
+                    "payload": {
+                        "id": 7,
+                        "path": "/a/b",
+                        "name": "Zo\u00eb",
+                        "list": [
+                            1,
+                            2.5,
+                            null
+                        ]
+                    },
+                    "created_at": "2026-12-08T12:00:00.000000Z"
+                },
+                "dehydrated": {
+                    "total_cents": 123456,
+                    "amount": "1234.50",
+                    "ratio": 0.4567,
+                    "is_paid": true,
+                    "status": "review",
+                    "priority": 3,
+                    "ordered_on": "2026-03-01T00:00:00.000000Z",
+                    "shipped_at": "2026-03-02T22:30:00.000000Z",
+                    "paid_at": "2026-12-08T11:15:00.000000Z",
+                    "cutoff": "17:45:00",
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    },
+                    "options": {
+                        "gift": true,
+                        "wrap": "blue"
+                    },
+                    "payload": {
+                        "id": 7,
+                        "path": "/a/b",
+                        "name": "Zo\u00eb",
+                        "list": [
+                            1,
+                            2.5,
+                            null
+                        ]
+                    },
+                    "created_at": "2026-12-08T12:00:00.000000Z"
+                },
+                "dehydrated_types": {
+                    "total_cents": "int",
+                    "amount": "string",
+                    "ratio": "float",
+                    "is_paid": "bool",
+                    "status": "string",
+                    "priority": "int",
+                    "ordered_on": "string",
+                    "shipped_at": "string",
+                    "paid_at": "string",
+                    "cutoff": "string",
+                    "meta": {
+                        "color": "string",
+                        "size": "string",
+                        "nested": {
+                            "a": "int"
+                        }
+                    },
+                    "options": {
+                        "gift": "bool",
+                        "wrap": "string"
+                    },
+                    "payload": {
+                        "id": "int",
+                        "path": "string",
+                        "name": "string",
+                        "list": [
+                            "int",
+                            "float",
+                            "null"
+                        ]
+                    },
+                    "created_at": "string"
+                }
+            }
+        },
+        {
+            "name": "fill_record_default_not_applied",
+            "php": "[TextInput::make('title')->default('ignored on edit')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "dehydrated": {
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "dehydrated_types": {
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "fill_record_null_attribute_default_not_applied",
+            "php": "[TextInput::make('title')->default('ignored on edit')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": null
+                },
+                "dehydrated": {
+                    "title": null
+                },
+                "dehydrated_types": {
+                    "title": "null"
+                }
+            }
+        },
+        {
+            "name": "fill_record_missing_attribute_uses_default",
+            "php": "[TextInput::make('not_a_column')->default('from default')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "not_a_column": "from default"
+                },
+                "dehydrated": {
+                    "not_a_column": "from default"
+                },
+                "dehydrated_types": {
+                    "not_a_column": "string"
+                }
+            }
+        },
+        {
+            "name": "nested_state_path_from_json",
+            "php": "[TextInput::make('meta.color'), TextInput::make('meta.nested.a'), Group::make([TextInput::make('size')])->statePath('meta')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    }
+                },
+                "dehydrated": {
+                    "meta": {
+                        "color": "red",
+                        "nested": {
+                            "a": 1
+                        },
+                        "size": "XL"
+                    }
+                },
+                "dehydrated_types": {
+                    "meta": {
+                        "color": "string",
+                        "nested": {
+                            "a": "int"
+                        },
+                        "size": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "format_state_using_on_fill",
+            "php": "[TextInput::make('number')->formatStateUsing(fn ($state) => strtolower($state)), TextInput::make('title')->formatStateUsing(fn () => 'never on create')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ord-0001",
+                    "title": "never on create"
+                },
+                "dehydrated": {
+                    "number": "ord-0001",
+                    "title": "never on create"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "format_state_using_skipped_on_create_defaults",
+            "php": "[TextInput::make('title')->default('Default')->formatStateUsing(fn ($state) => 'formatted')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": "Default"
+                },
+                "dehydrated": {
+                    "title": "Default"
+                },
+                "dehydrated_types": {
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "after_state_hydrated_sets_sibling",
+            "php": "[TextInput::make('number')->afterStateHydrated(fn ($state, $set) => $set('title', 'from '.$state)), TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ORD-0001",
+                    "title": "from ORD-0001"
+                },
+                "dehydrated": {
+                    "number": "ORD-0001",
+                    "title": "from ORD-0001"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "hidden_field_not_in_payload",
+            "php": "[TextInput::make('number'), TextInput::make('secret_note')->default('admin only')->hidden()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": null
+                },
+                "dehydrated": {
+                    "number": null
+                },
+                "dehydrated_types": {
+                    "number": "null"
+                }
+            }
+        },
+        {
+            "name": "dehydration_flags",
+            "php": "[TextInput::make('a')->default('a'), TextInput::make('b')->default('b')->disabled(), TextInput::make('c')->default('c')->disabled()->dehydrated(), TextInput::make('d')->default('d')->dehydrated(false), TextInput::make('e')->default('e')->hidden(), TextInput::make('f')->default('f')->hidden()->dehydratedWhenHidden(), TextInput::make('g')->default('g')->saved(false), Hidden::make('h')->default('h')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": "a",
+                    "b": "b",
+                    "c": "c",
+                    "d": "d",
+                    "g": "g",
+                    "h": "h"
+                },
+                "dehydrated": {
+                    "a": "a",
+                    "c": "c",
+                    "f": "f",
+                    "h": "h"
+                },
+                "dehydrated_types": {
+                    "a": "string",
+                    "c": "string",
+                    "f": "string",
+                    "h": "string"
+                }
+            }
+        },
+        {
+            "name": "dehydrate_state_using_and_mutate",
+            "php": "[TextInput::make('number')->dehydrateStateUsing(fn ($state) => strtoupper($state))->mutateDehydratedStateUsing(fn ($state) => $state.'!'), TextInput::make('qty')->integer()->default('7')->mutateDehydratedStateUsing(fn ($state) => $state * 2)]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": {
+                    "number": "abc"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "abc",
+                    "qty": "7"
+                },
+                "dehydrated": {
+                    "number": "ABC!",
+                    "qty": 14
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "qty": "int"
+                }
+            }
+        },
+        {
+            "name": "before_state_dehydrated",
+            "php": "[TextInput::make('number')->beforeStateDehydrated(fn ($state, $set) => $set('title', 'set before dehydrate')), TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": {
+                    "number": "x"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "x",
+                    "title": null
+                },
+                "dehydrated": {
+                    "number": "x",
+                    "title": "set before dehydrate"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "client_hidden_field_keeps_server_value",
+            "php": "[TextInput::make('number'), TextInput::make('internal')->default('server')->hidden()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "number": "from browser",
+                    "internal": "tampered"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": null
+                },
+                "state_after_client": {
+                    "number": "from browser",
+                    "internal": "server"
+                },
+                "dehydrated": {
+                    "number": "from browser"
+                },
+                "dehydrated_types": {
+                    "number": "string"
+                }
+            }
+        },
+        {
+            "name": "client_read_only_keeps_server_value",
+            "php": "[TextInput::make('number')->readOnly(), TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "number": "tampered",
+                    "title": "New title"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ORD-0001",
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "state_after_client": {
+                    "number": "ORD-0001",
+                    "title": "New title"
+                },
+                "dehydrated": {
+                    "number": "ORD-0001",
+                    "title": "New title"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "client_disabled_not_dehydrated",
+            "php": "[TextInput::make('number')->disabled(), TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "number": "tampered",
+                    "title": "T"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ORD-0001",
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "state_after_client": {
+                    "number": "tampered",
+                    "title": "T"
+                },
+                "dehydrated": {
+                    "title": "T"
+                },
+                "dehydrated_types": {
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "client_unknown_keys_kept_in_state_not_dehydrated",
+            "php": "[TextInput::make('title')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "title": "T",
+                    "is_admin": true
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": null
+                },
+                "state_after_client": {
+                    "title": "T",
+                    "is_admin": true
+                },
+                "dehydrated": {
+                    "title": "T"
+                },
+                "dehydrated_types": {
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "client_live_revealed_field_gets_server_default",
+            "php": "[Toggle::make('more')->live(), TextInput::make('detail')->default('server default')->visible(fn ($get) => $get('more'))]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "more": true
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "more": false
+                },
+                "state_after_client": {
+                    "more": true,
+                    "detail": "server default"
+                },
+                "dehydrated": {
+                    "more": true,
+                    "detail": "server default"
+                },
+                "dehydrated_types": {
+                    "more": "bool",
+                    "detail": "string"
+                }
+            }
+        },
+        {
+            "name": "validation_errors",
+            "php": "[TextInput::make('title')->required(), TextInput::make('qty')->integer()->minValue(1), Select::make('status')->options(['a' => 'A'])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "title": "",
+                    "qty": "0",
+                    "status": "zzz"
+                },
+                "flow": "validate() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": null,
+                    "qty": null,
+                    "status": null
+                },
+                "state_after_client": {
+                    "title": "",
+                    "qty": "0",
+                    "status": "zzz"
+                },
+                "validation_errors": {
+                    "title": [
+                        "The title field is required."
+                    ],
+                    "qty": [
+                        "The qty field must be at least 1."
+                    ],
+                    "status": [
+                        "The selected status is invalid."
+                    ]
+                }
+            }
+        },
+        {
+            "name": "validation_passes_returns_dehydrated",
+            "php": "[TextInput::make('title')->required()->maxLength(10), TextInput::make('qty')->integer()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "title": "  Hello  ",
+                    "qty": "12"
+                },
+                "flow": "validate() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": null,
+                    "qty": null
+                },
+                "state_after_client": {
+                    "title": "  Hello  ",
+                    "qty": "12"
+                },
+                "dehydrated": {
+                    "title": "  Hello  ",
+                    "qty": 12
+                },
+                "dehydrated_types": {
+                    "title": "string",
+                    "qty": "int"
+                }
+            }
+        },
+        {
+            "name": "save_scalar_fields",
+            "php": "[TextInput::make('title'), TextInput::make('total_cents')->integer(), TextInput::make('amount')->numeric(), Toggle::make('is_paid'), Select::make('status')->options(['draft' => 'Draft', 'published' => 'Published']), DatePicker::make('ordered_on'), DateTimePicker::make('shipped_at'), TagsInput::make('tags_list'), KeyValue::make('meta')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "title": "Edited",
+                    "total_cents": "999",
+                    "amount": "10.5",
+                    "is_paid": false,
+                    "status": "published",
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-05 10:00:00",
+                    "tags_list": [
+                        " x ",
+                        "",
+                        "y"
+                    ],
+                    "meta": [
+                        {
+                            "key": "a",
+                            "value": "1"
+                        },
+                        {
+                            "key": "",
+                            "value": "dropped"
+                        }
+                    ]
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "title": "The quick brown fox jumps over the lazy dog",
+                    "status": "review",
+                    "is_paid": true,
+                    "total_cents": 123456,
+                    "amount": "1234.50",
+                    "ordered_on": "2026-03-01",
+                    "shipped_at": "2026-03-03 02:30",
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    },
+                    "tags_list": [
+                        "alpha",
+                        "beta",
+                        "gamma",
+                        "delta",
+                        "epsilon"
+                    ]
+                },
+                "state_after_client": {
+                    "title": "Edited",
+                    "total_cents": "999",
+                    "amount": "10.5",
+                    "is_paid": false,
+                    "status": "published",
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-05 10:00:00",
+                    "tags_list": [
+                        " x ",
+                        "",
+                        "y"
+                    ],
+                    "meta": [
+                        {
+                            "key": "a",
+                            "value": "1"
+                        },
+                        {
+                            "key": "",
+                            "value": "dropped"
+                        }
+                    ]
+                },
+                "dehydrated": {
+                    "title": "Edited",
+                    "total_cents": 999,
+                    "amount": 10.5,
+                    "is_paid": false,
+                    "status": "published",
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-05 06:00",
+                    "tags_list": [
+                        " x ",
+                        "y"
+                    ],
+                    "meta": {
+                        "a": "1"
+                    }
+                },
+                "dehydrated_types": {
+                    "title": "string",
+                    "total_cents": "int",
+                    "amount": "float",
+                    "is_paid": "bool",
+                    "status": "string",
+                    "ordered_on": "string",
+                    "shipped_at": "string",
+                    "tags_list": [
+                        "string",
+                        "string"
+                    ],
+                    "meta": {
+                        "a": "string"
+                    }
+                },
+                "db": {
+                    "orders": [
+                        {
+                            "id": 1,
+                            "title": "Edited",
+                            "status": "published",
+                            "is_paid": 0,
+                            "total_cents": 999,
+                            "amount": 10.5,
+                            "ordered_on": "2026-04-05 00:00:00",
+                            "shipped_at": "2026-04-05 06:00:00",
+                            "meta": "{\"a\":\"1\"}",
+                            "tags_list": "[\" x \",\"y\"]"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "create_and_save",
+            "php": "[TextInput::make('number')->required(), MoneyInput::make('total_cents')->currency('USD')->minorUnits(), Select::make('category_id')->relationship('category', 'name'), Select::make('tags')->relationship('tags', 'name')->multiple()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "model": "Fx\\Order",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "number": "ORD-9",
+                    "total_cents": "12.34",
+                    "category_id": "1",
+                    "tags": [
+                        "2",
+                        "3"
+                    ]
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "number": null,
+                    "total_cents": null,
+                    "category_id": null,
+                    "tags": []
+                },
+                "state_after_client": {
+                    "number": "ORD-9",
+                    "total_cents": "12.34",
+                    "category_id": "1",
+                    "tags": [
+                        "2",
+                        "3"
+                    ]
+                },
+                "dehydrated": {
+                    "number": "ORD-9",
+                    "total_cents": 1234,
+                    "category_id": "1"
+                },
+                "dehydrated_types": {
+                    "number": "string",
+                    "total_cents": "int",
+                    "category_id": "string"
+                },
+                "db": {
+                    "orders": [
+                        {
+                            "id": 3,
+                            "category_id": 1,
+                            "number": "ORD-9",
+                            "total_cents": 1234
+                        }
+                    ],
+                    "order_tag": [
+                        {
+                            "order_id": 1,
+                            "tag_id": 1
+                        },
+                        {
+                            "order_id": 1,
+                            "tag_id": 2
+                        },
+                        {
+                            "order_id": 1,
+                            "tag_id": 3
+                        },
+                        {
+                            "order_id": 3,
+                            "tag_id": 2
+                        },
+                        {
+                            "order_id": 3,
+                            "tag_id": 3
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

@@ -451,7 +451,7 @@ namespace {
 
     /**
      * Evaluate a PHP snippet with the fixtures' imports, `$r` (array of seeded records) and
-     * any `$vars` in scope. The snippet is an expression unless it contains `return`.
+     * any `$vars` in scope. The snippet is an expression unless a line starts with `return`.
      */
     function fx_eval(string $php, array $vars = []): mixed
     {
@@ -471,7 +471,8 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Carbon;
 PHP;
         extract($vars);
-        $body = str_contains($php, 'return ') ? $php : 'return '.$php.';';
+        // Statements when a line starts with `return`, else one expression.
+        $body = preg_match('/^\s*return\s/m', $php) === 1 ? $php : 'return '.$php.';';
 
         return eval($uses."\n".$body);
     }
@@ -518,13 +519,9 @@ PHP;
                 $sig .= ': '.fx_type($method->getReturnType());
             }
 
-            $sig .= '  // '.class_basename($method->getDeclaringClass()->getName());
-
-            $traitOf = fx_trait_of($method);
-
-            if ($traitOf !== null) {
-                $sig .= ' via '.$traitOf;
-            }
+            $file = (string) $method->getFileName();
+            $where = str_contains($file, '/src/') ? substr($file, strpos($file, '/src/') + 5) : basename($file);
+            $sig .= '  // '.$where.':'.$method->getStartLine();
 
             $out[] = $sig;
         }
@@ -634,6 +631,25 @@ PHP;
     }
 
     /**
+     * Decode JSON keeping `{}` (an empty object) distinct from `[]`: objects become arrays,
+     * except empty ones, which stay `stdClass` and encode back as `{}`.
+     */
+    function fx_json_decode(string $json): mixed
+    {
+        $convert = static function (mixed $value) use (&$convert): mixed {
+            if ($value instanceof stdClass) {
+                $array = get_object_vars($value);
+
+                return $array === [] ? $value : array_map($convert, $array);
+            }
+
+            return is_array($value) ? array_map($convert, $value) : $value;
+        };
+
+        return $convert(json_decode($json, false));
+    }
+
+    /**
      * A test HTTP client on the current app (Laravel's request helpers, no PHPUnit).
      */
     function fx_http(): object
@@ -651,7 +667,7 @@ PHP;
             {
                 $response = $this->flushHeaders()->withHeaders(['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'Accept' => 'text/html, application/xhtml+xml', 'X-Requested-With' => 'XMLHttpRequest', ...$headers])->get($url);
 
-                return ['status' => $response->getStatusCode(), 'page' => json_decode((string) $response->getContent(), true), 'location' => $response->headers->get('Location')];
+                return ['status' => $response->getStatusCode(), 'page' => fx_json_decode((string) $response->getContent()), 'location' => $response->headers->get('Location')];
             }
 
             /** Inertia partial reload of `$only` props. */
@@ -664,7 +680,7 @@ PHP;
             {
                 $response = $this->flushHeaders()->withHeaders(['X-Inertia' => 'true', 'X-Inertia-Version' => '', 'Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest', ...$headers])->post($url, $data);
 
-                return ['status' => $response->getStatusCode(), 'body' => json_decode((string) $response->getContent(), true) ?? (string) $response->getContent(), 'location' => $response->headers->get('Location')];
+                return ['status' => $response->getStatusCode(), 'body' => fx_json_decode((string) $response->getContent()) ?? (string) $response->getContent(), 'location' => $response->headers->get('Location')];
             }
         };
     }
@@ -697,7 +713,8 @@ PHP;
         $fixture['normalised'] = [...($fixture['normalised'] ?? []), ...$normalised];
 
         // Non-ASCII escaped on purpose: ICU output holds U+00A0, U+202F and bidi marks.
-        $json = json_encode($fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+        // No JSON_PRESERVE_ZERO_FRACTION: the wire (Inertia, JsonResponse) prints 2.0 as 2.
+        $json = json_encode(array_filter($fixture, static fn ($v) => $v !== null), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         file_put_contents($dir.'/'.$name.'.json', $json."\n");
         fwrite(STDERR, sprintf("%-40s %3d cases\n", $name.'.json', count($fixture['cases'])));
     }
@@ -740,6 +757,8 @@ PHP;
             'carbon' => Composer\InstalledVersions::getPrettyVersion('nesbot/carbon'),
             'laravel' => Composer\InstalledVersions::getPrettyVersion('laravel/framework'),
             'alfakit_head' => trim((string) shell_exec('git -C '.escapeshellarg(FX_ALFAKIT_PATH).' rev-parse --short HEAD')),
+            // Uncommitted changes to the package source when the fixtures were generated.
+            'alfakit_dirty_src' => array_values(array_filter(explode("\n", trim((string) shell_exec('git -C '.escapeshellarg(FX_ALFAKIT_PATH).' status --porcelain -- packages/alfakit/src'))))) ?: null,
         ];
     }
 }

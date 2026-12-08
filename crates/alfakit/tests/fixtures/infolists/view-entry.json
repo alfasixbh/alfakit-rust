@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,13 +57,12 @@
         }
     },
     "methods": [
-        "public function component(Closure|string|null $component): static  // ViewEntry",
-        "public function getView(): ?string  // ViewEntry",
-        "public function props(Closure|array $props): static  // ViewEntry",
-        "public function view(Closure|string|null $view): static  // ViewEntry",
-        "public function viewData(Closure|array $data): static  // ViewEntry"
+        "public function component(Closure|string|null $component): static  // Infolists/Components/ViewEntry.php:38",
+        "public function getView(): ?string  // Infolists/Components/ViewEntry.php:43",
+        "public function props(Closure|array $props): static  // Infolists/Components/ViewEntry.php:65",
+        "public function view(Closure|string|null $view): static  // Infolists/Components/ViewEntry.php:28",
+        "public function viewData(Closure|array $data): static  // Infolists/Components/ViewEntry.php:53"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "view_and_data",

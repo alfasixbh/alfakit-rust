@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,23 +57,22 @@
         }
     },
     "methods": [
-        "public function boolean(Closure|bool $condition = true): static  // IconEntry",
-        "public function color(Color|Closure|string|null $color): static  // IconEntry via HasColor",
-        "public function enum(Closure|string|null $enum): static  // IconEntry via HasEnumState",
-        "public function falseColor(Closure|string|null $color): static  // IconEntry",
-        "public function falseIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // IconEntry",
-        "public function getColor(): ?string  // IconEntry via HasColor",
-        "public function getEnum(): ?string  // IconEntry via HasEnumState",
-        "public function getIcon(): ?string  // IconEntry via HasIcon",
-        "public function getIconPosition(): IconPosition  // IconEntry via HasIcon",
-        "public function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // IconEntry via HasIcon",
-        "public function iconPosition(IconPosition|Closure|null $position): static  // IconEntry via HasIcon",
-        "public function resolveEnumCase(mixed $state): ?UnitEnum  // IconEntry via HasEnumState",
-        "public function size(Size|Closure|string|null $size): static  // IconEntry",
-        "public function trueColor(Closure|string|null $color): static  // IconEntry",
-        "public function trueIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // IconEntry"
+        "public function boolean(Closure|bool $condition = true): static  // Infolists/Components/IconEntry.php:34",
+        "public function color(Color|Closure|string|null $color): static  // Schemas/Components/Concerns/HasColor.php:14",
+        "public function enum(Closure|string|null $enum): static  // Support/Concerns/HasEnumState.php:26",
+        "public function falseColor(Closure|string|null $color): static  // Infolists/Components/IconEntry.php:62",
+        "public function falseIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Infolists/Components/IconEntry.php:48",
+        "public function getColor(): ?string  // Schemas/Components/Concerns/HasColor.php:21",
+        "public function getEnum(): ?string  // Support/Concerns/HasEnumState.php:36",
+        "public function getIcon(): ?string  // Schemas/Components/Concerns/HasIcon.php:39",
+        "public function getIconPosition(): IconPosition  // Schemas/Components/Concerns/HasIcon.php:44",
+        "public function icon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Schemas/Components/Concerns/HasIcon.php:22",
+        "public function iconPosition(IconPosition|Closure|null $position): static  // Schemas/Components/Concerns/HasIcon.php:29",
+        "public function resolveEnumCase(mixed $state): ?UnitEnum  // Support/Concerns/HasEnumState.php:46",
+        "public function size(Size|Closure|string|null $size): static  // Infolists/Components/IconEntry.php:69",
+        "public function trueColor(Closure|string|null $color): static  // Infolists/Components/IconEntry.php:55",
+        "public function trueIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Infolists/Components/IconEntry.php:41"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "boolean_true",

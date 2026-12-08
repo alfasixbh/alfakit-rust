@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,16 +57,15 @@
         }
     },
     "methods": [
-        "public function copyMessage(Closure|string|null $message): static  // CodeEntry",
-        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // CodeEntry",
-        "public function copyable(Closure|bool $condition = true): static  // CodeEntry",
-        "public function darkTheme(BackedEnum|Closure|string|null $theme): static  // CodeEntry",
-        "public function getGrammar(): ?string  // CodeEntry",
-        "public function grammar(BackedEnum|Closure|string|null $grammar): static  // CodeEntry",
-        "public function jsonFlags(Closure|int $flags): static  // CodeEntry",
-        "public function lightTheme(BackedEnum|Closure|string|null $theme): static  // CodeEntry"
+        "public function copyMessage(Closure|string|null $message): static  // Infolists/Components/CodeEntry.php:78",
+        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // Infolists/Components/CodeEntry.php:88",
+        "public function copyable(Closure|bool $condition = true): static  // Infolists/Components/CodeEntry.php:71",
+        "public function darkTheme(BackedEnum|Closure|string|null $theme): static  // Infolists/Components/CodeEntry.php:64",
+        "public function getGrammar(): ?string  // Infolists/Components/CodeEntry.php:105",
+        "public function grammar(BackedEnum|Closure|string|null $grammar): static  // Infolists/Components/CodeEntry.php:43",
+        "public function jsonFlags(Closure|int $flags): static  // Infolists/Components/CodeEntry.php:98",
+        "public function lightTheme(BackedEnum|Closure|string|null $theme): static  // Infolists/Components/CodeEntry.php:54"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "json_cast_array_pretty",

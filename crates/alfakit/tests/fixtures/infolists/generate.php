@@ -89,13 +89,14 @@ function entry_fixture(string $class, ?string $stopAt, array $cases, array $note
         'seed' => fx_seed_description(),
         'methods' => fx_methods($class, $stopAt),
         'notes' => $notes ?: null,
+        'disks' => $class === Components\ImageEntry::class ? ['default' => 'public', 'public' => ['driver' => 'local', 'url' => 'http://localhost/storage', 'visibility' => 'public'], 'private' => ['driver' => 'local', 'serve' => true, 'visibility' => 'private', 'url' => '(none)'], 'note' => 'no files exist on either disk; temporary URLs are signed with the fixed APP_KEY and expire FX_NOW + the default expiry'] : null,
         'cases' => array_map(static fn (array $c): array => entry_case($c[0], $c[1], $c[2] ?? []), $cases),
         'normalised' => [],
     ];
 }
 
 $builders = [
-    'entry' => fn () => entry_fixture(Components\Entry::class, Component::class, [
+    'entry' => fn () => entry_fixture(Components\Entry::class, null, [
         ['minimal_text_entry', "TextEntry::make('number')"],
         ['label_from_relationship_path', "TextEntry::make('customer.name')"],
         ['label_from_nested_relationship', "TextEntry::make('customer.profile.bio')"],
@@ -154,7 +155,7 @@ $builders = [
         ['no_record_reads_raw_state', "TextEntry::make('name')", ['record' => 'none', 'rawState' => ['name' => 'From state']]],
         ['no_record_nested_raw_state', "TextEntry::make('a.b')", ['record' => 'none', 'rawState' => ['a' => ['b' => 'deep']]]],
         ['hidden_attribute_still_readable', "TextEntry::make('secret')"],
-    ], ['Entry is abstract: cases use TextEntry (the smallest concrete entry) to show the shared Entry/Component keys.']),
+    ], ['Entry is abstract: cases use TextEntry (the smallest concrete entry) to show the shared Entry/Component keys.', 'methods include every Component method (labels, column spans, visibility, keys, ids, meta, extra attributes, slots, field actions); no other fixture folder lists them.']),
 
     'text-entry' => fn () => entry_fixture(Components\TextEntry::class, Components\Entry::class, [
         // Plain text, limits, affixes.

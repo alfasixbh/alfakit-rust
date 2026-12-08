@@ -5,16 +5,19 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "methods": [
         "protected ?Table $cachedTable = null  // property",
         "protected ?string $heading = null  // property",
         "protected array|string|int $columnSpan = 'full'  // property",
-        "protected function getSchemaProps(): array  // TableWidget",
-        "public function getTable(): Table  // TableWidget",
-        "public function getType(): string  // TableWidget",
-        "public function table(Table $table): Table  // TableWidget"
+        "protected function getSchemaProps(): array  // Widgets/TableWidget.php:51",
+        "public function getTable(): Table  // Widgets/TableWidget.php:24",
+        "public function getType(): string  // Widgets/TableWidget.php:46",
+        "public function table(Table $table): Table  // Widgets/TableWidget.php:22"
     ],
     "notes": [
         "The `table` key is a full Table schema (see the tables fixtures); only the widget envelope is specific to TableWidget."

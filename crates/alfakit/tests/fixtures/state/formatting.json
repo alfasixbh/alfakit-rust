@@ -1,0 +1,1691 @@
+{
+    "class": "AlfaSix\\Alfakit\\Support\\NumberFormat",
+    "classes": [
+        "AlfaSix\\Alfakit\\Support\\NumberFormat",
+        "AlfaSix\\Alfakit\\Support\\Currency",
+        "AlfaSix\\Alfakit\\Support\\Html",
+        "AlfaSix\\Alfakit\\Support\\Url",
+        "AlfaSix\\Alfakit\\Support\\Colors\\CssColor",
+        "AlfaSix\\Alfakit\\Support\\Labels",
+        "AlfaSix\\Alfakit\\Support\\RecordState",
+        "AlfaSix\\Alfakit\\Support\\EnumState",
+        "AlfaSix\\Alfakit\\Support\\Concerns\\CanFormatState"
+    ],
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
+    },
+    "methods": [
+        "NumberFormat::public static function currency(int|float $number, string $in = '', ?string $locale = null, ?int $precision = null): string|false  // Support/NumberFormat.php:41",
+        "NumberFormat::public static function fileSize(int|float $bytes, int $precision = 1, ?string $locale = null): string  // Support/NumberFormat.php:62",
+        "NumberFormat::public static function flush(): void  // Support/NumberFormat.php:90",
+        "NumberFormat::public static function format(int|float $number, ?int $precision = null, ?int $maxPrecision = null, ?string $locale = null): string|false  // Support/NumberFormat.php:29",
+        "Currency::public static function codes(): array  // Support/Currency.php:108",
+        "Currency::public static function decimals(string $code): int  // Support/Currency.php:54",
+        "Currency::public static function default(): string  // Support/Currency.php:37",
+        "Currency::public static function format(string|int|float|null $amount, ?string $currency = null, ?string $locale = null, bool $inMinorUnits = false): string  // Support/Currency.php:171",
+        "Currency::public static function fromMinorUnits(int $amount, string $currency): string  // Support/Currency.php:194",
+        "Currency::public static function name(string $code, ?string $locale = null): string  // Support/Currency.php:73",
+        "Currency::public static function normalize(string $code): string  // Support/Currency.php:42",
+        "Currency::public static function options(?array $only = null, ?string $locale = null): array  // Support/Currency.php:152",
+        "Currency::public static function symbol(string $code, ?string $locale = null): string  // Support/Currency.php:89",
+        "Currency::public static function toMinorUnits(string|int|float $amount, string $currency): int  // Support/Currency.php:184",
+        "Html::public static function defaultSanitizerConfig(): HtmlSanitizerConfig  // Support/Html.php:117",
+        "Html::public static function from(mixed $value): ?string  // Support/Html.php:35",
+        "Html::public static function isSafeColor(string $color): bool  // Support/Html.php:174",
+        "Html::public static function markdown(string $markdown, bool $sanitize = true): string  // Support/Html.php:65",
+        "Html::public static function sanitize(Htmlable|string|null $html, ?HtmlSanitizerConfig $config = null): string  // Support/Html.php:85",
+        "Html::public static function sanitizerConfig(): HtmlSanitizerConfig  // Support/Html.php:108",
+        "Html::public static function toText(Htmlable|string|null $value): string  // Support/Html.php:52",
+        "Url::public static function isSafe(string $url, array $schemes = self::ALLOWED_SCHEMES): bool  // Support/Url.php:46",
+        "Url::public static function sanitize(mixed $url, ?array $schemes = null): ?string  // Support/Url.php:26",
+        "CssColor::public static function isSafe(string $color): bool  // Support/Colors/CssColor.php:26",
+        "CssColor::public static function sanitize(mixed $color): ?string  // Support/Colors/CssColor.php:15",
+        "Labels::public static function canPluralize(string $locale): bool  // Support/Labels.php:128",
+        "Labels::public static function forSentence(string $label, ?string $locale = null): string  // Support/Labels.php:138",
+        "Labels::public static function fromClass(string $class): string  // Support/Labels.php:92",
+        "Labels::public static function fromName(string $name, bool $isRelationshipPath = true): string  // Support/Labels.php:59",
+        "Labels::public static function pluralize(string $label, ?string $locale = null): string  // Support/Labels.php:103",
+        "RecordState::public static function get(mixed $target, string $path): mixed  // Support/RecordState.php:16",
+        "EnumState::public static function color(UnitEnum $case): ?string  // Support/EnumState.php:77",
+        "EnumState::public static function description(UnitEnum $case): ?string  // Support/EnumState.php:99",
+        "EnumState::public static function icon(UnitEnum $case): ?string  // Support/EnumState.php:88",
+        "EnumState::public static function key(UnitEnum $case): string|int  // Support/EnumState.php:61",
+        "EnumState::public static function label(UnitEnum $case): string  // Support/EnumState.php:66",
+        "EnumState::public static function options(string $enum): array  // Support/EnumState.php:116",
+        "EnumState::public static function resolve(mixed $state, ?string $enum = null): ?UnitEnum  // Support/EnumState.php:30",
+        "CanFormatState::protected function evaluateFormatOption(mixed $value, mixed $state = null): mixed  // Support/Concerns/CanFormatState.php:578",
+        "CanFormatState::protected function formatDate(mixed $state): mixed  // Support/Concerns/CanFormatState.php:444",
+        "CanFormatState::protected function formatNumber(float $number): string  // Support/Concerns/CanFormatState.php:416",
+        "CanFormatState::protected function formatStateWithInjections(mixed $state): mixed  // Support/Concerns/CanFormatState.php:315",
+        "CanFormatState::protected function getDisplayTimezone(): string  // Support/Concerns/CanFormatState.php:477",
+        "CanFormatState::protected function getFormatLocale(): ?string  // Support/Concerns/CanFormatState.php:546",
+        "CanFormatState::protected function getFormattingSchemaProps(): array  // Support/Concerns/CanFormatState.php:522",
+        "CanFormatState::protected function getNumberLocale(): string  // Support/Concerns/CanFormatState.php:541",
+        "CanFormatState::protected function getRelatedRecordsForListItems(int $count): array  // Support/Concerns/CanFormatState.php:563",
+        "CanFormatState::protected static function toCarbon(mixed $state): Carbon  // Support/Concerns/CanFormatState.php:465",
+        "CanFormatState::public function boolean(Closure|bool $condition = true): static  // Support/Concerns/CanFormatState.php:283",
+        "CanFormatState::public function bulleted(Closure|bool $condition = true): static  // Support/Concerns/CanFormatState.php:255",
+        "CanFormatState::public function date(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // Support/Concerns/CanFormatState.php:95",
+        "CanFormatState::public function dateTime(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // Support/Concerns/CanFormatState.php:118",
+        "CanFormatState::public function formatState(mixed $state, ?Model $relatedRecord = null): mixed  // Support/Concerns/CanFormatState.php:301",
+        "CanFormatState::public function formatStateForDisplay(mixed $state): mixed  // Support/Concerns/CanFormatState.php:487",
+        "CanFormatState::public function formatStateUsing(?Closure $callback): static  // Support/Concerns/CanFormatState.php:88",
+        "CanFormatState::public function getCurrency(): string  // Support/Concerns/CanFormatState.php:165",
+        "CanFormatState::public function getPlaceholder(): ?string  // Support/Concerns/CanFormatState.php:290",
+        "CanFormatState::public function html(Closure|bool $condition = true, Closure|bool $sanitize = true): static  // Support/Concerns/CanFormatState.php:240",
+        "CanFormatState::public function limit(Closure|int|null $length = 100, Closure|string $end = '\u2026'): static  // Support/Concerns/CanFormatState.php:194",
+        "CanFormatState::public function limitList(Closure|int|null $limit = 3): static  // Support/Concerns/CanFormatState.php:269",
+        "CanFormatState::public function listWithLineBreaks(Closure|bool $condition = true): static  // Support/Concerns/CanFormatState.php:248",
+        "CanFormatState::public function markdown(Closure|bool $condition = true): static  // Support/Concerns/CanFormatState.php:227",
+        "CanFormatState::public function money(Closure|string|null $currency = null, Closure|int|null $divideBy = null, BackedEnum|Closure|string|null $locale = null, Closure|int|bool $inMinorUnits = false, Closure|int|null $decimalPlaces = null): static  // Support/Concerns/CanFormatState.php:148",
+        "CanFormatState::public function numeric(Closure|int|null $decimalPlaces = null, Closure|string|null $decimalSeparator = null, Closure|string|null $thousandsSeparator = null, Closure|int|null $maxDecimalPlaces = null, BackedEnum|Closure|string|null $locale = null): static  // Support/Concerns/CanFormatState.php:177",
+        "CanFormatState::public function placeholder(Closure|string|null $placeholder): static  // Support/Concerns/CanFormatState.php:276",
+        "CanFormatState::public function prefix(Closure|string|null $prefix): static  // Support/Concerns/CanFormatState.php:210",
+        "CanFormatState::public function separator(Closure|string|null $separator = ','): static  // Support/Concerns/CanFormatState.php:262",
+        "CanFormatState::public function since(Closure|string|null $timezone = null): static  // Support/Concerns/CanFormatState.php:128",
+        "CanFormatState::public function suffix(Closure|string|null $suffix): static  // Support/Concerns/CanFormatState.php:217",
+        "CanFormatState::public function time(Closure|string|null $format = null, Closure|string|null $timezone = null): static  // Support/Concerns/CanFormatState.php:123",
+        "CanFormatState::public function timezone(Closure|string|null $timezone): static  // Support/Concerns/CanFormatState.php:111",
+        "CanFormatState::public function words(Closure|int|null $words = 100, Closure|string $end = '\u2026'): static  // Support/Concerns/CanFormatState.php:202"
+    ],
+    "notes": [
+        "Strings depend on ICU (see versions.icu): NBSP U+00A0, NNBSP U+202F and RLM U+200F appear in money and numbers; JSON keeps them escaped."
+    ],
+    "cases": [
+        {
+            "name": "number_format_default_en",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0.005",
+                "1,234,567.891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_en",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0.00",
+                "1,234.50",
+                "-1,234.50",
+                "0.00",
+                "1,234,567.89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_en",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0",
+                "1,234,567.9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_en",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "$0.00",
+                "$1,234.50",
+                "-$1,234.50",
+                "$0.00",
+                "$1,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_en",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20ac0.00",
+                "\u20ac1,234.50",
+                "-\u20ac1,234.50",
+                "\u20ac0.00",
+                "\u20ac1,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_en",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u00a50",
+                "\u00a51,234",
+                "-\u00a51,234",
+                "\u00a50",
+                "\u00a51,234,568"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_en",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "BHD\u00a00.000",
+                "BHD\u00a01,234.500",
+                "-BHD\u00a01,234.500",
+                "BHD\u00a00.005",
+                "BHD\u00a01,234,567.891"
+            ]
+        },
+        {
+            "name": "currency_format_INR_en",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'en'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20b90.00",
+                "\u20b91,234.50",
+                "-\u20b91,234.50",
+                "\u20b90.00",
+                "\u20b91,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_en",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'en'), Currency::name($c, 'en')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "$",
+                    "US Dollar"
+                ],
+                [
+                    "\u20ac",
+                    "Euro"
+                ],
+                [
+                    "\u00a3",
+                    "British Pound"
+                ],
+                [
+                    "\u00a5",
+                    "Japanese Yen"
+                ],
+                [
+                    "BHD",
+                    "Bahraini Dinar"
+                ],
+                [
+                    "AED",
+                    "United Arab Emirates Dirham"
+                ],
+                [
+                    "\u20b9",
+                    "Indian Rupee"
+                ],
+                [
+                    "CHF",
+                    "Swiss Franc"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_en",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'en'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 bytes",
+                "1 byte",
+                "1,023 bytes",
+                "1 kB",
+                "1.5 kB",
+                "1 MB",
+                "5 GB",
+                "2,048 TB"
+            ]
+        },
+        {
+            "name": "number_format_default_de",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1.234,5",
+                "-1.234,5",
+                "0,005",
+                "1.234.567,891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_de",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00",
+                "1.234,50",
+                "-1.234,50",
+                "0,00",
+                "1.234.567,89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_de",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1.234,5",
+                "-1.234,5",
+                "0",
+                "1.234.567,9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_de",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0$",
+                "1.234,50\u00a0$",
+                "-1.234,50\u00a0$",
+                "0,00\u00a0$",
+                "1.234.567,89\u00a0$"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_de",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0\u20ac",
+                "1.234,50\u00a0\u20ac",
+                "-1.234,50\u00a0\u20ac",
+                "0,00\u00a0\u20ac",
+                "1.234.567,89\u00a0\u20ac"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_de",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0\u00a0\u00a5",
+                "1.234\u00a0\u00a5",
+                "-1.234\u00a0\u00a5",
+                "0\u00a0\u00a5",
+                "1.234.568\u00a0\u00a5"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_de",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,000\u00a0BHD",
+                "1.234,500\u00a0BHD",
+                "-1.234,500\u00a0BHD",
+                "0,005\u00a0BHD",
+                "1.234.567,891\u00a0BHD"
+            ]
+        },
+        {
+            "name": "currency_format_INR_de",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'de'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0\u20b9",
+                "1.234,50\u00a0\u20b9",
+                "-1.234,50\u00a0\u20b9",
+                "0,00\u00a0\u20b9",
+                "1.234.567,89\u00a0\u20b9"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_de",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'de'), Currency::name($c, 'de')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "$",
+                    "US-Dollar"
+                ],
+                [
+                    "\u20ac",
+                    "Euro"
+                ],
+                [
+                    "\u00a3",
+                    "Britisches Pfund"
+                ],
+                [
+                    "\u00a5",
+                    "Japanischer Yen"
+                ],
+                [
+                    "BHD",
+                    "Bahrain-Dinar"
+                ],
+                [
+                    "AED",
+                    "VAE-Dirham"
+                ],
+                [
+                    "\u20b9",
+                    "Indische Rupie"
+                ],
+                [
+                    "CHF",
+                    "Schweizer Franken"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_de",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'de'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 Byte",
+                "1\u00a0Byte",
+                "1.023 Byte",
+                "1 kB",
+                "1,5 kB",
+                "1 MB",
+                "5\u00a0GB",
+                "2.048 TB"
+            ]
+        },
+        {
+            "name": "number_format_default_fr",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1\u202f234,5",
+                "-1\u202f234,5",
+                "0,005",
+                "1\u202f234\u202f567,891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_fr",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00",
+                "1\u202f234,50",
+                "-1\u202f234,50",
+                "0,00",
+                "1\u202f234\u202f567,89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_fr",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1\u202f234,5",
+                "-1\u202f234,5",
+                "0",
+                "1\u202f234\u202f567,9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_fr",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0$US",
+                "1\u202f234,50\u00a0$US",
+                "-1\u202f234,50\u00a0$US",
+                "0,00\u00a0$US",
+                "1\u202f234\u202f567,89\u00a0$US"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_fr",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0\u20ac",
+                "1\u202f234,50\u00a0\u20ac",
+                "-1\u202f234,50\u00a0\u20ac",
+                "0,00\u00a0\u20ac",
+                "1\u202f234\u202f567,89\u00a0\u20ac"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_fr",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0\u00a0JPY",
+                "1\u202f234\u00a0JPY",
+                "-1\u202f234\u00a0JPY",
+                "0\u00a0JPY",
+                "1\u202f234\u202f568\u00a0JPY"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_fr",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,000\u00a0BHD",
+                "1\u202f234,500\u00a0BHD",
+                "-1\u202f234,500\u00a0BHD",
+                "0,005\u00a0BHD",
+                "1\u202f234\u202f567,891\u00a0BHD"
+            ]
+        },
+        {
+            "name": "currency_format_INR_fr",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'fr'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00\u00a0\u20b9",
+                "1\u202f234,50\u00a0\u20b9",
+                "-1\u202f234,50\u00a0\u20b9",
+                "0,00\u00a0\u20b9",
+                "1\u202f234\u202f567,89\u00a0\u20b9"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_fr",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'fr'), Currency::name($c, 'fr')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "$US",
+                    "dollar des \u00c9tats-Unis"
+                ],
+                [
+                    "\u20ac",
+                    "euro"
+                ],
+                [
+                    "\u00a3GB",
+                    "livre sterling"
+                ],
+                [
+                    "JPY",
+                    "yen japonais"
+                ],
+                [
+                    "BHD",
+                    "dinar bahre\u00efni"
+                ],
+                [
+                    "AED",
+                    "dirham des \u00c9mirats arabes unis"
+                ],
+                [
+                    "\u20b9",
+                    "roupie indienne"
+                ],
+                [
+                    "CHF",
+                    "franc suisse"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_fr",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'fr'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0\u00a0octet",
+                "1\u00a0octet",
+                "1\u202f023\u00a0octets",
+                "1\u202fko",
+                "1,5\u202fko",
+                "1\u202fMo",
+                "5\u202fGo",
+                "2\u202f048\u202fTo"
+            ]
+        },
+        {
+            "name": "number_format_default_ar",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "\u200e-1,234.5",
+                "0.005",
+                "1,234,567.891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_ar",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0.00",
+                "1,234.50",
+                "\u200e-1,234.50",
+                "0.00",
+                "1,234,567.89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_ar",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "\u200e-1,234.5",
+                "0",
+                "1,234,567.9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_ar",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u200f0.00\u00a0US$",
+                "\u200f1,234.50\u00a0US$",
+                "\u200f\u200e-1,234.50\u00a0US$",
+                "\u200f0.00\u00a0US$",
+                "\u200f1,234,567.89\u00a0US$"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_ar",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u200f0.00\u00a0\u20ac",
+                "\u200f1,234.50\u00a0\u20ac",
+                "\u200f\u200e-1,234.50\u00a0\u20ac",
+                "\u200f0.00\u00a0\u20ac",
+                "\u200f1,234,567.89\u00a0\u20ac"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_ar",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u200f0\u00a0JP\u00a5",
+                "\u200f1,234\u00a0JP\u00a5",
+                "\u200f\u200e-1,234\u00a0JP\u00a5",
+                "\u200f0\u00a0JP\u00a5",
+                "\u200f1,234,568\u00a0JP\u00a5"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_ar",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u200f0.000\u00a0\u062f.\u0628.\u200f",
+                "\u200f1,234.500\u00a0\u062f.\u0628.\u200f",
+                "\u200f\u200e-1,234.500\u00a0\u062f.\u0628.\u200f",
+                "\u200f0.005\u00a0\u062f.\u0628.\u200f",
+                "\u200f1,234,567.891\u00a0\u062f.\u0628.\u200f"
+            ]
+        },
+        {
+            "name": "currency_format_INR_ar",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'ar'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u200f0.00\u00a0\u20b9",
+                "\u200f1,234.50\u00a0\u20b9",
+                "\u200f\u200e-1,234.50\u00a0\u20b9",
+                "\u200f0.00\u00a0\u20b9",
+                "\u200f1,234,567.89\u00a0\u20b9"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_ar",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'ar'), Currency::name($c, 'ar')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "US$",
+                    "\u062f\u0648\u0644\u0627\u0631 \u0623\u0645\u0631\u064a\u0643\u064a"
+                ],
+                [
+                    "\u20ac",
+                    "\u064a\u0648\u0631\u0648"
+                ],
+                [
+                    "UK\u00a3",
+                    "\u062c\u0646\u064a\u0647 \u0625\u0633\u062a\u0631\u0644\u064a\u0646\u064a"
+                ],
+                [
+                    "JP\u00a5",
+                    "\u064a\u0646 \u064a\u0627\u0628\u0627\u0646\u064a"
+                ],
+                [
+                    "\u062f.\u0628.\u200f",
+                    "\u062f\u064a\u0646\u0627\u0631 \u0628\u062d\u0631\u064a\u0646\u064a"
+                ],
+                [
+                    "\u062f.\u0625.\u200f",
+                    "\u062f\u0631\u0647\u0645 \u0625\u0645\u0627\u0631\u0627\u062a\u064a"
+                ],
+                [
+                    "\u20b9",
+                    "\u0631\u0648\u0628\u064a\u0629 \u0647\u0646\u062f\u064a"
+                ],
+                [
+                    "CHF",
+                    "\u0641\u0631\u0646\u0643 \u0633\u0648\u064a\u0633\u0631\u064a"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_ar",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'ar'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 \u0628\u0627\u064a\u062a",
+                "1 \u0628\u0627\u064a\u062a",
+                "1,023 \u0628\u0627\u064a\u062a",
+                "1 \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a",
+                "1.5 \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a",
+                "1 \u0645.\u0628",
+                "5 \u063a.\u0628",
+                "2,048 \u062a\u064a\u0631\u0627\u0628\u0627\u064a\u062a"
+            ]
+        },
+        {
+            "name": "number_format_default_hi_IN",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0.005",
+                "12,34,567.891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_hi_IN",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0.00",
+                "1,234.50",
+                "-1,234.50",
+                "0.00",
+                "12,34,567.89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_hi_IN",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0",
+                "12,34,567.9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_hi_IN",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "$0.00",
+                "$1,234.50",
+                "-$1,234.50",
+                "$0.00",
+                "$12,34,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_hi_IN",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20ac0.00",
+                "\u20ac1,234.50",
+                "-\u20ac1,234.50",
+                "\u20ac0.00",
+                "\u20ac12,34,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_hi_IN",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "JP\u00a50",
+                "JP\u00a51,234",
+                "-JP\u00a51,234",
+                "JP\u00a50",
+                "JP\u00a512,34,568"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_hi_IN",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "BHD\u00a00.000",
+                "BHD\u00a01,234.500",
+                "-BHD\u00a01,234.500",
+                "BHD\u00a00.005",
+                "BHD\u00a012,34,567.891"
+            ]
+        },
+        {
+            "name": "currency_format_INR_hi_IN",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'hi_IN'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20b90.00",
+                "\u20b91,234.50",
+                "-\u20b91,234.50",
+                "\u20b90.00",
+                "\u20b912,34,567.89"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_hi_IN",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'hi_IN'), Currency::name($c, 'hi_IN')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "$",
+                    "\u092f\u0942\u090f\u0938 \u0921\u0949\u0932\u0930"
+                ],
+                [
+                    "\u20ac",
+                    "\u092f\u0942\u0930\u094b"
+                ],
+                [
+                    "\u00a3",
+                    "\u092c\u094d\u0930\u093f\u091f\u093f\u0936 \u092a\u093e\u0909\u0902\u0921 \u0938\u094d\u091f\u0930\u094d\u0932\u093f\u0902\u0917"
+                ],
+                [
+                    "JP\u00a5",
+                    "\u091c\u093e\u092a\u093e\u0928\u0940 \u092f\u0947\u0928"
+                ],
+                [
+                    "BHD",
+                    "\u092c\u0939\u0930\u0940\u0928\u0940 \u0926\u093f\u0928\u093e\u0930"
+                ],
+                [
+                    "AED",
+                    "\u0938\u0902\u092f\u0941\u0915\u094d\u0924 \u0905\u0930\u092c \u0905\u092e\u0940\u0930\u093e\u0924 \u0926\u093f\u0930\u0939\u093e\u092e"
+                ],
+                [
+                    "\u20b9",
+                    "\u092d\u093e\u0930\u0924\u0940\u092f \u0930\u0941\u092a\u092f\u093e"
+                ],
+                [
+                    "CHF",
+                    "\u0938\u094d\u0935\u093f\u0938 \u092b\u093c\u094d\u0930\u0948\u0902\u0915"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_hi_IN",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'hi_IN'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 \u092c\u093e\u0907\u091f",
+                "1 \u092c\u093e\u0907\u091f",
+                "1,023 \u092c\u093e\u0907\u091f",
+                "1 kB",
+                "1.5 kB",
+                "1 MB",
+                "5 GB",
+                "2,048 TB"
+            ]
+        },
+        {
+            "name": "number_format_default_ja",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0.005",
+                "1,234,567.891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_ja",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0.00",
+                "1,234.50",
+                "-1,234.50",
+                "0.00",
+                "1,234,567.89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_ja",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1,234.5",
+                "-1,234.5",
+                "0",
+                "1,234,567.9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_ja",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "$0.00",
+                "$1,234.50",
+                "-$1,234.50",
+                "$0.00",
+                "$1,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_ja",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20ac0.00",
+                "\u20ac1,234.50",
+                "-\u20ac1,234.50",
+                "\u20ac0.00",
+                "\u20ac1,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_ja",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\uffe50",
+                "\uffe51,234",
+                "-\uffe51,234",
+                "\uffe50",
+                "\uffe51,234,568"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_ja",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "BHD\u00a00.000",
+                "BHD\u00a01,234.500",
+                "-BHD\u00a01,234.500",
+                "BHD\u00a00.005",
+                "BHD\u00a01,234,567.891"
+            ]
+        },
+        {
+            "name": "currency_format_INR_ja",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'ja'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20b90.00",
+                "\u20b91,234.50",
+                "-\u20b91,234.50",
+                "\u20b90.00",
+                "\u20b91,234,567.89"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_ja",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'ja'), Currency::name($c, 'ja')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "$",
+                    "\u7c73\u30c9\u30eb"
+                ],
+                [
+                    "\u20ac",
+                    "\u30e6\u30fc\u30ed"
+                ],
+                [
+                    "\u00a3",
+                    "\u82f1\u56fd\u30dd\u30f3\u30c9"
+                ],
+                [
+                    "\uffe5",
+                    "\u65e5\u672c\u5186"
+                ],
+                [
+                    "BHD",
+                    "\u30d0\u30fc\u30ec\u30fc\u30f3 \u30c7\u30a3\u30ca\u30fc\u30eb"
+                ],
+                [
+                    "AED",
+                    "\u30a2\u30e9\u30d6\u9996\u9577\u56fd\u9023\u90a6\u30c7\u30a3\u30eb\u30cf\u30e0"
+                ],
+                [
+                    "\u20b9",
+                    "\u30a4\u30f3\u30c9 \u30eb\u30d4\u30fc"
+                ],
+                [
+                    "CHF",
+                    "\u30b9\u30a4\u30b9 \u30d5\u30e9\u30f3"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_ja",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'ja'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 \u30d0\u30a4\u30c8",
+                "1 \u30d0\u30a4\u30c8",
+                "1,023 \u30d0\u30a4\u30c8",
+                "1 KB",
+                "1.5 KB",
+                "1 MB",
+                "5 GB",
+                "2,048 TB"
+            ]
+        },
+        {
+            "name": "number_format_default_pt_BR",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, locale: 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1.234,5",
+                "-1.234,5",
+                "0,005",
+                "1.234.567,891"
+            ]
+        },
+        {
+            "name": "number_format_precision_2_pt_BR",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, 2, locale: 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0,00",
+                "1.234,50",
+                "-1.234,50",
+                "0,00",
+                "1.234.567,89"
+            ]
+        },
+        {
+            "name": "number_format_max_precision_1_pt_BR",
+            "php": "array_map(fn ($n) => NumberFormat::format($n, maxPrecision: 1, locale: 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0",
+                "1.234,5",
+                "-1.234,5",
+                "0",
+                "1.234.567,9"
+            ]
+        },
+        {
+            "name": "currency_format_USD_pt_BR",
+            "php": "array_map(fn ($n) => Currency::format($n, 'USD', 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "US$\u00a00,00",
+                "US$\u00a01.234,50",
+                "-US$\u00a01.234,50",
+                "US$\u00a00,00",
+                "US$\u00a01.234.567,89"
+            ]
+        },
+        {
+            "name": "currency_format_EUR_pt_BR",
+            "php": "array_map(fn ($n) => Currency::format($n, 'EUR', 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20ac\u00a00,00",
+                "\u20ac\u00a01.234,50",
+                "-\u20ac\u00a01.234,50",
+                "\u20ac\u00a00,00",
+                "\u20ac\u00a01.234.567,89"
+            ]
+        },
+        {
+            "name": "currency_format_JPY_pt_BR",
+            "php": "array_map(fn ($n) => Currency::format($n, 'JPY', 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "JP\u00a5\u00a00",
+                "JP\u00a5\u00a01.234",
+                "-JP\u00a5\u00a01.234",
+                "JP\u00a5\u00a00",
+                "JP\u00a5\u00a01.234.568"
+            ]
+        },
+        {
+            "name": "currency_format_BHD_pt_BR",
+            "php": "array_map(fn ($n) => Currency::format($n, 'BHD', 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "BHD\u00a00,000",
+                "BHD\u00a01.234,500",
+                "-BHD\u00a01.234,500",
+                "BHD\u00a00,005",
+                "BHD\u00a01.234.567,891"
+            ]
+        },
+        {
+            "name": "currency_format_INR_pt_BR",
+            "php": "array_map(fn ($n) => Currency::format($n, 'INR', 'pt_BR'), array (\n  0 => 0,\n  1 => 1234.5,\n  2 => -1234.5,\n  3 => 0.005,\n  4 => 1234567.891,\n))",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "\u20b9\u00a00,00",
+                "\u20b9\u00a01.234,50",
+                "-\u20b9\u00a01.234,50",
+                "\u20b9\u00a00,00",
+                "\u20b9\u00a01.234.567,89"
+            ]
+        },
+        {
+            "name": "currency_symbol_name_pt_BR",
+            "php": "array_map(fn ($c) => [Currency::symbol($c, 'pt_BR'), Currency::name($c, 'pt_BR')], ['USD', 'EUR', 'GBP', 'JPY', 'BHD', 'AED', 'INR', 'CHF'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                [
+                    "US$",
+                    "D\u00f3lar americano"
+                ],
+                [
+                    "\u20ac",
+                    "Euro"
+                ],
+                [
+                    "\u00a3",
+                    "Libra esterlina"
+                ],
+                [
+                    "JP\u00a5",
+                    "Iene japon\u00eas"
+                ],
+                [
+                    "BHD",
+                    "Dinar bareinita"
+                ],
+                [
+                    "AED",
+                    "Dirham dos Emirados \u00c1rabes Unidos"
+                ],
+                [
+                    "\u20b9",
+                    "Rupia indiana"
+                ],
+                [
+                    "CHF",
+                    "Franco su\u00ed\u00e7o"
+                ]
+            ]
+        },
+        {
+            "name": "file_size_pt_BR",
+            "php": "array_map(fn ($b) => NumberFormat::fileSize($b, locale: 'pt_BR'), [0, 1, 1023, 1024, 1536, 1048576, 5368709120, 1099511627776 * 2048])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "0 byte",
+                "1 byte",
+                "1.023 bytes",
+                "1 kB",
+                "1,5 kB",
+                "1 MB",
+                "5 GB",
+                "2.048 TB"
+            ]
+        },
+        {
+            "name": "currency_format_minor_units",
+            "php": "[Currency::format(123456, 'USD', 'en', inMinorUnits: true), Currency::format(123456, 'JPY', 'en', inMinorUnits: true), Currency::format(123456, 'BHD', 'en', inMinorUnits: true), Currency::format(-5, 'USD', 'en', inMinorUnits: true), Currency::format(null, 'USD', 'en')]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "$1,234.56",
+                "\u00a5123,456",
+                "BHD\u00a0123.456",
+                "-$0.05",
+                "$0.00"
+            ]
+        },
+        {
+            "name": "currency_format_default_currency_and_locale",
+            "php": "[Currency::format(10), Currency::default()]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "$10.00",
+                "USD"
+            ]
+        },
+        {
+            "name": "currency_format_app_locale_de",
+            "php": "Currency::format(1234.5, 'EUR')",
+            "context": {
+                "app.locale": "de"
+            },
+            "json": "1.234,50\u00a0\u20ac"
+        },
+        {
+            "name": "currency_decimals",
+            "php": "array_map(fn ($c) => Currency::decimals($c), ['USD' => 'USD', 'JPY' => 'JPY', 'BHD' => 'BHD', 'KWD' => 'KWD', 'CLP' => 'CLP', 'ISK' => 'ISK', 'XXX' => 'XXX', 'ZZZ' => 'ZZZ', 'usd' => 'usd'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": {
+                "USD": 2,
+                "JPY": 0,
+                "BHD": 3,
+                "KWD": 3,
+                "CLP": 0,
+                "ISK": 0,
+                "XXX": 2,
+                "ZZZ": 2,
+                "usd": 2
+            }
+        },
+        {
+            "name": "currency_normalize",
+            "php": "array_map(function ($c) { try { return Currency::normalize($c); } catch (\\Throwable $e) { return get_class($e).': '.$e->getMessage(); } }, [' usd ', 'eur', 'US', 'USDT', '12A'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "USD",
+                "EUR",
+                "InvalidArgumentException: [US] is not an ISO 4217 currency code.",
+                "InvalidArgumentException: [USDT] is not an ISO 4217 currency code.",
+                "InvalidArgumentException: [12A] is not an ISO 4217 currency code."
+            ]
+        },
+        {
+            "name": "currency_to_minor_units",
+            "php": "[Currency::toMinorUnits('12.345', 'USD'), Currency::toMinorUnits(12.344, 'USD'), Currency::toMinorUnits('-0.005', 'USD'), Currency::toMinorUnits('1234.6', 'JPY'), Currency::toMinorUnits('1.2345', 'BHD'), Currency::toMinorUnits(1.005, 'USD'), Currency::toMinorUnits('0.285', 'USD')]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                1235,
+                1234,
+                -1,
+                1235,
+                1235,
+                100,
+                28
+            ]
+        },
+        {
+            "name": "currency_from_minor_units",
+            "php": "[Currency::fromMinorUnits(123456, 'USD'), Currency::fromMinorUnits(5, 'USD'), Currency::fromMinorUnits(-5, 'USD'), Currency::fromMinorUnits(-123456, 'BHD'), Currency::fromMinorUnits(7, 'BHD'), Currency::fromMinorUnits(1234, 'JPY'), Currency::fromMinorUnits(0, 'USD')]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "1234.56",
+                "0.05",
+                "-0.05",
+                "-123.456",
+                "0.007",
+                "1234",
+                "0.00"
+            ]
+        },
+        {
+            "name": "currency_options_subset",
+            "php": "Currency::options(['usd', 'EUR', 'JPY'], 'en')",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": {
+                "USD": "US Dollar (USD)",
+                "EUR": "Euro (EUR)",
+                "JPY": "Japanese Yen (JPY)"
+            }
+        },
+        {
+            "name": "currency_codes_count_and_sample",
+            "php": "(fn ($codes) => ['count' => count($codes), 'first' => array_slice($codes, 0, 5), 'has_USD' => in_array('USD', $codes, true)])(Currency::codes())",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": {
+                "count": 154,
+                "first": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "AOA"
+                ],
+                "has_USD": true
+            }
+        },
+        {
+            "name": "html_from",
+            "php": "[Html::from('a < b & \"c\"'), Html::from(new HtmlString('<b>x</b>')), Html::from(null), Html::from(12), Html::from(\"it's\")]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "a &lt; b &amp; &quot;c&quot;",
+                "<b>x</b>",
+                null,
+                "12",
+                "it&#039;s"
+            ]
+        },
+        {
+            "name": "html_to_text",
+            "php": "[Html::toText('<b>Bold</b> &amp; <i>it</i>'), Html::toText(new HtmlString('<p>x</p><p>y</p>')), Html::toText(null), Html::toText('a &lt; b')]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "<b>Bold</b> &amp; <i>it</i>",
+                "xy",
+                "",
+                "a &lt; b"
+            ]
+        },
+        {
+            "name": "html_sanitize",
+            "php": "[\n                Html::sanitize('<p onclick=\"x()\">Hi <script>alert(1)</script><a href=\"javascript:alert(1)\">j</a> <a href=\"https://e.com\" target=\"_blank\">e</a></p>'),\n                Html::sanitize('<img src=\"https://e.com/a.png\" onerror=\"x()\"><img src=\"data:image/png;base64,AAAA\"><iframe src=\"https://e.com\"></iframe>'),\n                Html::sanitize('<span style=\"color:red;background:url(x)\">s</span><mark>m</mark><table><tr><td colspan=\"2\">t</td></tr></table>'),\n                Html::sanitize('<h1 class=\"x\" id=\"y\">h</h1><ul><li>a</li></ul><pre><code class=\"language-php\">x</code></pre>'),\n                Html::sanitize(null),\n            ]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "<p>Hi <a rel=\"noopener noreferrer nofollow\">j</a> <a href=\"https://e.com\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">e</a></p>",
+                "<img src=\"https://e.com/a.png\" /><img src=\"data:image/png;base64,AAAA\" />",
+                "<span style=\"color: red\">s</span><mark>m</mark><table><tbody><tr><td colspan=\"2\">t</td></tr></tbody></table>",
+                "<h1>h</h1><ul><li>a</li></ul><pre><code class=\"language-php\">x</code></pre>",
+                ""
+            ]
+        },
+        {
+            "name": "html_markdown",
+            "php": "[Html::markdown('# Title\n\n**b** _i_ `c` [l](https://e.com) [j](javascript:x)\n\n<b>raw</b>'), Html::markdown('| a | b |\n|---|---|\n| 1 | 2 |'), Html::markdown('<b>raw</b>', sanitize: false), Html::markdown('line1\nline2')]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "<h1>Title</h1>\n<p><strong>b</strong> <em>i</em> <code>c</code> <a href=\"https://e.com\" rel=\"noopener noreferrer nofollow\">l</a> <a rel=\"noopener noreferrer nofollow\">j</a></p>\n<p>&lt;b&gt;raw&lt;/b&gt;</p>\n",
+                "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n",
+                "<p>&lt;b&gt;raw&lt;/b&gt;</p>\n",
+                "<p>line1\nline2</p>\n"
+            ]
+        },
+        {
+            "name": "url_sanitize",
+            "php": "array_map(fn ($u) => Url::sanitize($u), ['https://e.com', 'http://e.com', '/rel', 'rel/path', '#frag', '?q=1', 'mailto:a@b.c', 'tel:+1', 'ftp://e.com', 'javascript:alert(1)', 'JaVaScRiPt:x', ' java\tscript:x', \"\u200bjavascript:x\", 'javascript&colon;x', 'javascript&amp;colon;x', '//e.com', '/\\\\e.com', 'data:text/html,x', 'vbscript:x', '', '   ', 'a:b/c', 'https:', 'x?y:z'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "https://e.com",
+                "http://e.com",
+                "/rel",
+                "rel/path",
+                "#frag",
+                "?q=1",
+                "mailto:a@b.c",
+                "tel:+1",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "//e.com",
+                "/\\e.com",
+                null,
+                null,
+                null,
+                null,
+                null,
+                "https:",
+                "x?y:z"
+            ]
+        },
+        {
+            "name": "url_sanitize_custom_schemes",
+            "php": "[Url::sanitize('ftp://e.com', ['ftp']), Url::sanitize('//e.com', ['mailto']), Url::sanitize('https://e.com', ['mailto'])]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "ftp://e.com",
+                null,
+                null
+            ]
+        },
+        {
+            "name": "css_color_sanitize",
+            "php": "array_map(fn ($c) => \\AlfaSix\\Alfakit\\Support\\Colors\\CssColor::sanitize($c), ['#abc', '#abcd', '#aabbcc', '#aabbccdd', '#abcde', 'rgb(1,2,3)', 'rgba(1, 2, 3, 0.5)', 'rgb(1 2 3 / 50%)', 'hsl(120deg 50% 50%)', 'hwb(1 2% 3%)', 'lab(50% 40 59.5)', 'oklch(0.7 0.1 none)', 'color(srgb 1 0 0)', 'red', 'transparent', 'currentColor', 'a', 'verylongcolornamethatexceeds', 'rgb(calc(1),2,3)', 'rgb(1,2,3);x', 'var(--a)', 12, null, ' blue '])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "#abc",
+                "#abcd",
+                "#aabbcc",
+                "#aabbccdd",
+                null,
+                "rgb(1,2,3)",
+                "rgba(1, 2, 3, 0.5)",
+                "rgb(1 2 3 / 50%)",
+                "hsl(120deg 50% 50%)",
+                "hwb(1 2% 3%)",
+                "lab(50% 40 59.5)",
+                "oklch(0.7 0.1 none)",
+                null,
+                "red",
+                "transparent",
+                "currentColor",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "blue"
+            ]
+        },
+        {
+            "name": "labels_from_name",
+            "php": "array_map(fn ($n) => \\AlfaSix\\Alfakit\\Support\\Labels::fromName($n), ['name', 'first_name', 'firstName', 'author.name', 'author.title', 'category_id', 'author_uuid', 'userId', 'api_key', 'html_url', 'meta.seo_title', 'iban', 'is_vat_registered', 'created_at', 'kebab-case-name', 'a__b', '_id', 'address.street.line_1', 'x.label'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "Name",
+                "First name",
+                "First name",
+                "Author",
+                "Author",
+                "Category",
+                "Author",
+                "User",
+                "API key",
+                "HTML URL",
+                "Meta SEO title",
+                "IBAN",
+                "Is VAT registered",
+                "Created at",
+                "Kebab case name",
+                "A b",
+                "ID",
+                "Address street line 1",
+                "X"
+            ]
+        },
+        {
+            "name": "labels_from_name_form_field",
+            "php": "array_map(fn ($n) => \\AlfaSix\\Alfakit\\Support\\Labels::fromName($n, isRelationshipPath: false), ['author.name', 'meta.seo_title', 'items.0.price'])",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                "Name",
+                "SEO title",
+                "Price"
+            ]
+        },
+        {
+            "name": "record_state_get",
+            "php": "(function () { $o = Order::query()->find(1); return [\n                'scalar' => RecordState::get($o, 'number'),\n                'json_path' => RecordState::get($o, 'meta.nested.a'),\n                'belongs_to' => RecordState::get($o, 'customer.name'),\n                'nested_has_one' => RecordState::get($o, 'customer.profile.bio'),\n                'many' => RecordState::get($o, 'tags.name'),\n                'many_ids' => RecordState::get($o, 'items.qty'),\n                'missing' => RecordState::get($o, 'nope.x'),\n                'array_list' => RecordState::get(['a' => [['b' => 1], ['b' => 2]]], 'a.1.b'),\n                'empty_path' => RecordState::get(['x' => 1], ''),\n            ]; })()",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": {
+                "scalar": "ORD-0001",
+                "json_path": 1,
+                "belongs_to": "Ada Lovelace",
+                "nested_has_one": "Analyst",
+                "many": [
+                    "php",
+                    "rust",
+                    "go"
+                ],
+                "many_ids": [
+                    2,
+                    10
+                ],
+                "missing": null,
+                "array_list": 2,
+                "empty_path": {
+                    "x": 1
+                }
+            }
+        },
+        {
+            "name": "enum_state",
+            "php": "[\\AlfaSix\\Alfakit\\Support\\EnumState::options(Status::class), \\AlfaSix\\Alfakit\\Support\\EnumState::options(Priority::class), \\AlfaSix\\Alfakit\\Support\\EnumState::options(Size::class), \\AlfaSix\\Alfakit\\Support\\EnumState::resolve('3', Priority::class)?->name, \\AlfaSix\\Alfakit\\Support\\EnumState::resolve('x', Priority::class), \\AlfaSix\\Alfakit\\Support\\EnumState::resolve('Small', Size::class)?->name]",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": [
+                {
+                    "draft": "Draft copy",
+                    "review": "In review",
+                    "published": "Live"
+                },
+                {
+                    "1": "Low",
+                    "3": "Very High"
+                },
+                {
+                    "Small": "Small",
+                    "ExtraLarge": "Extra Large"
+                },
+                "VeryHigh",
+                null,
+                "Small"
+            ]
+        },
+        {
+            "name": "carbon_formats_used_by_entries",
+            "php": "(function () { $d = Carbon::parse('2026-03-02 22:30:00', 'UTC')->setTimezone('Asia/Dubai'); return ['M j, Y' => $d->translatedFormat('M j, Y'), 'M j, Y H:i' => $d->translatedFormat('M j, Y H:i'), 'H:i' => $d->translatedFormat('H:i'), 'L' => $d->isoFormat('L'), 'LLL' => $d->isoFormat('LLL'), 'LT' => $d->isoFormat('LT'), 'diff' => $d->diffForHumans(), 'json' => json_encode($d), 'string' => (string) $d]; })()",
+            "context": {
+                "app.locale": "en"
+            },
+            "json": {
+                "M j, Y": "Mar 3, 2026",
+                "M j, Y H:i": "Mar 3, 2026 02:30",
+                "H:i": "02:30",
+                "L": "03/03/2026",
+                "LLL": "March 3, 2026 2:30 AM",
+                "LT": "2:30 AM",
+                "diff": "9 months ago",
+                "json": "\"2026-03-02T22:30:00.000000Z\"",
+                "string": "2026-03-03 02:30:00"
+            }
+        },
+        {
+            "name": "carbon_formats_locale_de",
+            "php": "(function () { $d = Carbon::parse('2026-03-02 22:30:00', 'UTC')->setTimezone('Asia/Dubai'); return ['M j, Y' => $d->translatedFormat('M j, Y'), 'L' => $d->isoFormat('L'), 'LLL' => $d->isoFormat('LLL'), 'LT' => $d->isoFormat('LT'), 'diff' => $d->diffForHumans()]; })()",
+            "context": {
+                "app.locale": "de"
+            },
+            "json": {
+                "M j, Y": "M\u00e4r 3, 2026",
+                "L": "03.03.2026",
+                "LLL": "3. M\u00e4rz 2026 02:30",
+                "LT": "02:30",
+                "diff": "vor 9 Monaten"
+            }
+        },
+        {
+            "name": "carbon_formats_locale_ar",
+            "php": "(function () { $d = Carbon::parse('2026-03-02 22:30:00', 'UTC')->setTimezone('Asia/Dubai'); return ['M j, Y' => $d->translatedFormat('M j, Y'), 'L' => $d->isoFormat('L'), 'LLL' => $d->isoFormat('LLL'), 'LT' => $d->isoFormat('LT'), 'diff' => $d->diffForHumans()]; })()",
+            "context": {
+                "app.locale": "ar"
+            },
+            "json": {
+                "M j, Y": "\u0645\u0627\u0631\u0633 3, 2026",
+                "L": "3/3/2026",
+                "LLL": "3 \u0645\u0627\u0631\u0633 2026 02:30",
+                "LT": "02:30",
+                "diff": "\u0645\u0646\u0630 9 \u0623\u0634\u0647\u0631"
+            }
+        }
+    ],
+    "normalised": []
+}

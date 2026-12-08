@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,17 +57,16 @@
         }
     },
     "methods": [
-        "public function badge(Closure|bool $condition = true): static  // ColorEntry via HasTextStyles",
-        "public function copyMessage(Closure|string|null $message): static  // ColorEntry via HasTextStyles",
-        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // ColorEntry via HasTextStyles",
-        "public function copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static  // ColorEntry via HasTextStyles",
-        "public function fontFamily(Closure|string|null $family): static  // ColorEntry via HasTextStyles",
-        "public function lineClamp(Closure|int|null $lines): static  // ColorEntry via HasTextStyles",
-        "public function size(Closure|string|null $size): static  // ColorEntry via HasTextStyles",
-        "public function weight(Closure|string|null $weight): static  // ColorEntry via HasTextStyles",
-        "public function wrap(Closure|bool $condition = true): static  // ColorEntry via HasTextStyles"
+        "public function badge(Closure|bool $condition = true): static  // Support/Concerns/HasTextStyles.php:57",
+        "public function copyMessage(Closure|string|null $message): static  // Support/Concerns/HasTextStyles.php:82",
+        "public function copyMessageDuration(Closure|int|null $milliseconds): static  // Support/Concerns/HasTextStyles.php:92",
+        "public function copyable(Closure|bool $condition = true, Closure|string|null $message = null, Closure|int|null $duration = null): static  // Support/Concerns/HasTextStyles.php:64",
+        "public function fontFamily(Closure|string|null $family): static  // Support/Concerns/HasTextStyles.php:43",
+        "public function lineClamp(Closure|int|null $lines): static  // Support/Concerns/HasTextStyles.php:50",
+        "public function size(Closure|string|null $size): static  // Support/Concerns/HasTextStyles.php:29",
+        "public function weight(Closure|string|null $weight): static  // Support/Concerns/HasTextStyles.php:36",
+        "public function wrap(Closure|bool $condition = true): static  // Support/Concerns/HasTextStyles.php:99"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "hex",

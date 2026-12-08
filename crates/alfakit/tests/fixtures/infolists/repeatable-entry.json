@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,14 +57,13 @@
         }
     },
     "methods": [
-        "public function contained(Closure|bool $condition = true): static  // RepeatableEntry",
-        "public function getTableColumns(): array  // RepeatableEntry via HasTableLayout",
-        "public function grid(Closure|array|int|null $columns = 2): static  // RepeatableEntry",
-        "public function isTable(): bool  // RepeatableEntry via HasTableLayout",
-        "public function table(Closure|array|null $columns): static  // RepeatableEntry via HasTableLayout",
-        "public function toSchema(): array  // RepeatableEntry"
+        "public function contained(Closure|bool $condition = true): static  // Infolists/Components/RepeatableEntry.php:24",
+        "public function getTableColumns(): array  // Forms/Components/Concerns/HasTableLayout.php:36",
+        "public function grid(Closure|array|int|null $columns = 2): static  // Infolists/Components/RepeatableEntry.php:34",
+        "public function isTable(): bool  // Forms/Components/Concerns/HasTableLayout.php:41",
+        "public function table(Closure|array|null $columns): static  // Forms/Components/Concerns/HasTableLayout.php:26",
+        "public function toSchema(): array  // Infolists/Components/RepeatableEntry.php:41"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "has_many_models",
@@ -823,7 +825,7 @@
             },
             "json": {
                 "exception": "TypeError",
-                "message": "{closure}(): Argument #1 ($record) must be of type Fx\\OrderItem, Fx\\Order given, called in /Users/faizan/Herd/alfakit/packages/alfakit/src/Support/Concerns/EvaluatesClosures.php on line 58"
+                "message": "{closure}(): Argument #1 ($record) must be of type Fx\\OrderItem, Fx\\Order given, called in <alfakit>/packages/alfakit/src/Support/Concerns/EvaluatesClosures.php on line 58"
             }
         },
         {
@@ -854,5 +856,7 @@
             }
         }
     ],
-    "normalised": []
+    "normalised": [
+        "typed_item_closure_throws_template_pass: $.message"
+    ]
 }

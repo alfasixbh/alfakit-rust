@@ -5,7 +5,10 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
     },
     "seed": {
         "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
@@ -54,10 +57,9 @@
         }
     },
     "methods": [
-        "public function keyLabel(Closure|string|null $label): static  // KeyValueEntry",
-        "public function valueLabel(Closure|string|null $label): static  // KeyValueEntry"
+        "public function keyLabel(Closure|string|null $label): static  // Infolists/Components/KeyValueEntry.php:15",
+        "public function valueLabel(Closure|string|null $label): static  // Infolists/Components/KeyValueEntry.php:22"
     ],
-    "notes": null,
     "cases": [
         {
             "name": "array_cast",

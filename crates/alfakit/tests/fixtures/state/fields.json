@@ -1,0 +1,2370 @@
+{
+    "class": "AlfaSix\\Alfakit\\Forms\\Components\\Field",
+    "versions": {
+        "php": "8.4.27",
+        "icu": "77.1",
+        "carbon": "3.15.2",
+        "laravel": "v13.45.0",
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
+        ]
+    },
+    "seed": {
+        "tables": "users(1 Ada Lovelace, 2 Bob), profiles(user 1: bio Analyst, twitter @ada), categories(1 Books), tags(1 php, 2 rust, 3 go), orders(1 ORD-0001 full, 2 ORD-0002 empty), order_tag(1:1,2,3), order_items(1 Book 1999c x2 sort1, 2 Pen 250c x10 sort2), order_notes(order 1)",
+        "order_1_attributes": {
+            "customer_id": 1,
+            "category_id": 1,
+            "number": "ORD-0001",
+            "title": "The quick brown fox jumps over the lazy dog",
+            "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two",
+            "status": "review (cast Fx\\Status)",
+            "priority": "3 (cast Fx\\Priority int enum)",
+            "size": "ExtraLarge (no cast)",
+            "is_paid": "true (boolean)",
+            "total_cents": "123456 (integer)",
+            "amount": "'1234.5' (decimal:2)",
+            "currency": "EUR",
+            "ratio": 0.4567,
+            "ordered_on": "2026-03-01 (date)",
+            "shipped_at": "2026-03-02 22:30:00 (datetime, stored UTC)",
+            "paid_at": "2026-12-08 11:15:00 (immutable_datetime)",
+            "cutoff": "17:45:00 (no cast)",
+            "meta": "{color:red,size:XL,nested:{a:1}} (array)",
+            "tags_list": "[alpha,beta,gamma,delta,epsilon] (array)",
+            "images": "[orders/a.png, orders/b.jpg, https://cdn.example.com/c.webp] (array)",
+            "options": "{gift:true,wrap:blue} (collection)",
+            "payload": "{id:7,path:'/a/b',name:'Zo\u00eb',list:[1,2.5,null]} (json)",
+            "color": "#ff8800",
+            "website": "https://example.com/a?b=1",
+            "secret": "do-not-leak ($hidden)"
+        },
+        "casts": {
+            "id": "int",
+            "status": "Fx\\Status",
+            "priority": "Fx\\Priority",
+            "is_paid": "boolean",
+            "total_cents": "integer",
+            "amount": "decimal:2",
+            "ordered_on": "date",
+            "shipped_at": "datetime",
+            "paid_at": "immutable_datetime",
+            "meta": "array",
+            "tags_list": "array",
+            "images": "array",
+            "options": "collection",
+            "payload": "json"
+        }
+    },
+    "methods": [
+        "Field::public function aboveContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:59",
+        "Field::public function aboveErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Forms/Components/Concerns/HasErrorMessageSlots.php:16",
+        "Field::public function aboveLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:35",
+        "Field::public function activeUrl(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:325",
+        "Field::public function after(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:469",
+        "Field::public function afterContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:69",
+        "Field::public function afterLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:49",
+        "Field::public function afterOrEqual(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:474",
+        "Field::public function afterStateHydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:190",
+        "Field::public function afterStateUpdated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:203",
+        "Field::public function allowHtmlValidationMessages(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:689",
+        "Field::public function alpha(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:330",
+        "Field::public function alphaDash(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:335",
+        "Field::public function alphaNum(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:340",
+        "Field::public function areHtmlValidationMessagesAllowed(): bool  // Forms/Components/Concerns/HasValidationRules.php:696",
+        "Field::public function ascii(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:345",
+        "Field::public function autofocus(Closure|bool $condition = true): static  // Forms/Components/Concerns/CanBeAutofocused.php:13",
+        "Field::public function before(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:479",
+        "Field::public function beforeContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:64",
+        "Field::public function beforeLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:40",
+        "Field::public function beforeOrEqual(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:484",
+        "Field::public function beforeStateDehydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:216",
+        "Field::public function belowContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:74",
+        "Field::public function belowErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Forms/Components/Concerns/HasErrorMessageSlots.php:21",
+        "Field::public function belowLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:54",
+        "Field::public function callAfterStateHydrated(): void  // Forms/Components/Concerns/HasState.php:521",
+        "Field::public function callAfterStateUpdated(mixed $old = null): void  // Forms/Components/Concerns/HasState.php:531",
+        "Field::public function callBeforeStateDehydrated(): void  // Forms/Components/Concerns/HasState.php:540",
+        "Field::public function confirmed(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:280",
+        "Field::public function date(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:464",
+        "Field::public function default(mixed $state): static  // Forms/Components/Concerns/HasState.php:60",
+        "Field::public function dehydrateState(): mixed  // Forms/Components/Concerns/HasState.php:568",
+        "Field::public function dehydrateStateInto(array $data, string $path): void  // Forms/Components/Concerns/HasState.php:592",
+        "Field::public function dehydrateStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:176",
+        "Field::public function dehydrated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:88",
+        "Field::public function dehydratedWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:156",
+        "Field::public function different(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:290",
+        "Field::public function distinct(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:320",
+        "Field::public function doesntEndWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:524",
+        "Field::public function doesntStartWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:519",
+        "Field::public function endsWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:514",
+        "Field::public function enum(Closure|string $enum, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:385",
+        "Field::public function exists(Closure|string|null $table = null, Closure|string|null $column = null, ?Closure $modifyRuleUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:153",
+        "Field::public function extraFieldWrapperAttributes(Closure|array $attributes, bool $merge = false): static  // Forms/Components/Concerns/HasExtraFieldWrapperAttributes.php:22",
+        "Field::public function extraInputAttributes(Closure|array $attributes, bool $merge = false): static  // Forms/Components/Concerns/HasExtraInputAttributes.php:17",
+        "Field::public function filled(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:355",
+        "Field::public function formatStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:166",
+        "Field::public function getAdditionalDehydratedState(): array  // Forms/Components/Concerns/HasState.php:609",
+        "Field::public function getContentSlotNames(): array  // Forms/Components/Concerns/HasErrorMessageSlots.php:29",
+        "Field::public function getDefaultLiveDebounce(): int  // Forms/Components/Concerns/HasState.php:362",
+        "Field::public function getDefaultState(): mixed  // Forms/Components/Concerns/HasState.php:73",
+        "Field::public function getDefaultStateForTemplate(): mixed  // Forms/Components/Concerns/HasState.php:509",
+        "Field::public function getExtraFieldWrapperAttributes(): array  // Forms/Components/Concerns/HasExtraFieldWrapperAttributes.php:36",
+        "Field::public function getExtraInputAttributes(): array  // Forms/Components/Concerns/HasExtraInputAttributes.php:31",
+        "Field::public function getFieldAction(string $name): ?Action  // Schemas/Components/Concerns/HasFieldActions.php:140",
+        "Field::public function getFieldActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:126",
+        "Field::public function getHelperText(): ?string  // Forms/Components/Concerns/HasHelperText.php:50",
+        "Field::public function getHint(): ?string  // Forms/Components/Concerns/HasHelperText.php:55",
+        "Field::public function getHintActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:105",
+        "Field::public function getHintColor(): ?string  // Forms/Components/Concerns/HasHelperText.php:65",
+        "Field::public function getHintIcon(): ?string  // Forms/Components/Concerns/HasHelperText.php:60",
+        "Field::public function getLiveDebounce(): ?int  // Forms/Components/Concerns/HasState.php:351",
+        "Field::public function getName(): string  // Forms/Components/Concerns/HasName.php:18",
+        "Field::public function getPartialRenderTargets(): ?array  // Forms/Components/Concerns/HasState.php:291",
+        "Field::public function getPlaceholder(): ?string  // Forms/Components/Concerns/HasPlaceholder.php:20",
+        "Field::public function getPrefixActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:89",
+        "Field::public function getRawState(): mixed  // Forms/Components/Concerns/HasState.php:473",
+        "Field::public function getSlotActions(): array  // Schemas/Components/Concerns/HasContentSlots.php:131",
+        "Field::public function getSlotAlignment(string $slot): string  // Schemas/Components/Concerns/HasContentSlots.php:111",
+        "Field::public function getSlotItems(string $slot): array  // Schemas/Components/Concerns/HasContentSlots.php:102",
+        "Field::public function getState(): mixed  // Forms/Components/Concerns/HasState.php:463",
+        "Field::public function getStatePath(bool $isAbsolute = true): string  // Forms/Components/Concerns/HasState.php:392",
+        "Field::public function getStatePathRelativeTo(string $containerPath): string  // Forms/Components/Concerns/HasState.php:412",
+        "Field::public function getSuffixActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:97",
+        "Field::public function getValidationAttribute(): string  // Forms/Components/Concerns/HasValidationRules.php:737",
+        "Field::public function getValidationAttributesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:706",
+        "Field::public function getValidationMessages(): array  // Forms/Components/Concerns/HasValidationRules.php:745",
+        "Field::public function getValidationMessagesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:716",
+        "Field::public function getValidationRules(): array  // Forms/Components/Concerns/HasValidationRules.php:618",
+        "Field::public function getValidationRulesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:651",
+        "Field::public function getValidationStateByPath(): array  // Forms/Components/Concerns/CanMutateStateForValidation.php:52",
+        "Field::public function gt(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:403",
+        "Field::public function gte(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:408",
+        "Field::public function hasDefault(): bool  // Forms/Components/Concerns/HasState.php:68",
+        "Field::public function helperText(Htmlable|Closure|string|null $text): static  // Forms/Components/Concerns/HasHelperText.php:22",
+        "Field::public function hexColor(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:360",
+        "Field::public function hint(Htmlable|Closure|string|null $hint): static  // Forms/Components/Concerns/HasHelperText.php:29",
+        "Field::public function hintAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:67",
+        "Field::public function hintActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:79",
+        "Field::public function hintColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasHelperText.php:43",
+        "Field::public function hintIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasHelperText.php:36",
+        "Field::public function hydrateState(bool $useDefaults): void  // Forms/Components/Concerns/HasState.php:485",
+        "Field::public function in(Closure|array $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:262",
+        "Field::public function ip(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:499",
+        "Field::public function ipv4(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:365",
+        "Field::public function ipv6(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:370",
+        "Field::public function isAutofocused(): bool  // Forms/Components/Concerns/CanBeAutofocused.php:20",
+        "Field::public function isDehydrated(): bool  // Forms/Components/Concerns/HasState.php:547",
+        "Field::public function isDehydratedWhenDisabled(): bool  // Forms/Components/Concerns/HasState.php:99",
+        "Field::public function isLive(): bool  // Forms/Components/Concerns/HasState.php:239",
+        "Field::public function isLiveOnBlur(): bool  // Forms/Components/Concerns/HasState.php:346",
+        "Field::public function isMarkedAsRequired(): bool  // Forms/Components/Concerns/HasValidationRules.php:603",
+        "Field::public function isNestedInRepeater(?Schema $boundary = null): bool  // Forms/Components/Concerns/HasState.php:440",
+        "Field::public function isNullable(): bool  // Forms/Components/Concerns/HasValidationRules.php:608",
+        "Field::public function isReadOnly(): bool  // Forms/Components/Concerns/CanBeReadOnly.php:20",
+        "Field::public function isRequired(): bool  // Forms/Components/Concerns/HasValidationRules.php:598",
+        "Field::public function isSaved(): bool  // Forms/Components/Concerns/HasState.php:123",
+        "Field::public function isValidatedWhenNotDehydrated(): bool  // Forms/Components/Concerns/HasValidationRules.php:671",
+        "Field::public function json(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:504",
+        "Field::public function live(Closure|bool $condition = true, Closure|bool $onBlur = false, Closure|string|int|null $debounce = null): static  // Forms/Components/Concerns/HasState.php:230",
+        "Field::public function loadStateFromRelationships(): void  // Forms/Components/Concerns/HasState.php:624",
+        "Field::public function lt(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:413",
+        "Field::public function lte(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:418",
+        "Field::public function macAddress(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:375",
+        "Field::public function makesLiveRequests(): bool  // Forms/Components/Concerns/HasState.php:341",
+        "Field::public function markAsRequired(bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:74",
+        "Field::public function matchesStatePathPattern(string $path): bool  // Forms/Components/Concerns/HasState.php:424",
+        "Field::public function multipleOf(Closure|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:390",
+        "Field::public function mutateDehydratedStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:183",
+        "Field::public function mutateStateForValidationUsing(?Closure $callback): static  // Forms/Components/Concerns/CanMutateStateForValidation.php:21",
+        "Field::public function name(string $name): static  // Forms/Components/Concerns/HasName.php:11",
+        "Field::public function normalizeClientState(): void  // Forms/Components/Concerns/HasState.php:519",
+        "Field::public function notIn(Closure|array $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:270",
+        "Field::public function notRegex(Closure|string $pattern, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:395",
+        "Field::public function nullable(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:67",
+        "Field::public function partiallyRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:261",
+        "Field::public function partiallyRenderComponentsAfterStateUpdated(Closure|array $components): static  // Forms/Components/Concerns/HasState.php:251",
+        "Field::public function placeholder(Closure|string|null $placeholder): static  // Forms/Components/Concerns/HasPlaceholder.php:13",
+        "Field::public function prefixAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:29",
+        "Field::public function prefixActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:41",
+        "Field::public function prohibited(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:315",
+        "Field::public function prohibitedIf(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:423",
+        "Field::public function prohibitedUnless(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:428",
+        "Field::public function prohibits(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:438",
+        "Field::public function readOnly(Closure|bool $condition = true): static  // Forms/Components/Concerns/CanBeReadOnly.php:13",
+        "Field::public function regex(Closure|string $pattern, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:275",
+        "Field::public function required(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:60",
+        "Field::public function requiredIf(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:305",
+        "Field::public function requiredIfAccepted(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:443",
+        "Field::public function requiredUnless(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:310",
+        "Field::public function requiredWith(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:295",
+        "Field::public function requiredWithAll(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:451",
+        "Field::public function requiredWithout(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:300",
+        "Field::public function requiredWithoutAll(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:459",
+        "Field::public function rule(mixed $rule, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:53",
+        "Field::public function rules(Closure|array|string $rules, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:46",
+        "Field::public function same(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:285",
+        "Field::public function saveRelationships(): void  // Forms/Components/Concerns/HasState.php:626",
+        "Field::public function saveRelationshipsWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:131",
+        "Field::public function saved(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:116",
+        "Field::public function scopedExists(Closure|string|null $model = null, Closure|string|null $column = null, ?Closure $modifyQueryUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:212",
+        "Field::public function scopedUnique(Closure|string|null $model = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyQueryUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:180",
+        "Field::public function shouldSaveRelationships(): bool  // Forms/Components/Concerns/HasState.php:147",
+        "Field::public function shouldSaveRelationshipsWhenHidden(): bool  // Forms/Components/Concerns/HasState.php:138",
+        "Field::public function shouldSkipRenderAfterStateUpdated(): bool  // Forms/Components/Concerns/HasState.php:280",
+        "Field::public function skipRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:273",
+        "Field::public function startsWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:509",
+        "Field::public function state(mixed $state): static  // Forms/Components/Concerns/HasState.php:478",
+        "Field::public function statePath(?string $path): static  // Forms/Components/Concerns/HasState.php:81",
+        "Field::public function string(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:350",
+        "Field::public function suffixAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:48",
+        "Field::public function suffixActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:60",
+        "Field::public function toSchema(): array  // Forms/Components/Field.php:54",
+        "Field::public function ulid(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:494",
+        "Field::public function unique(Closure|string|null $table = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyRuleUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:106",
+        "Field::public function uuid(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:489",
+        "Field::public function validatedWhenNotDehydrated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:664",
+        "Field::public function validationAttribute(Closure|string|null $label): static  // Forms/Components/Concerns/HasValidationRules.php:81",
+        "Field::public function validationMessages(array $messages): static  // Forms/Components/Concerns/HasValidationRules.php:91",
+        "Field::public static function make(mixed ...$arguments): static  // Forms/Components/Field.php:49",
+        "Field::public static function parseDebounce(mixed $debounce): ?int  // Forms/Components/Concerns/HasState.php:371",
+        "MoneyInput::protected function bindRuleToThisComponent(mixed $rule): mixed  // Forms/Components/Concerns/HasValidationRules.php:534",
+        "MoneyInput::protected function canCheckOn(array $entries): bool  // Schemas/Components/Concerns/CanBeHidden.php:136",
+        "MoneyInput::protected function evaluateUserAuthorization(mixed $value): bool  // Support/Concerns/EvaluatesClosures.php:69",
+        "MoneyInput::protected function formatRuleParameters(array $values): string  // Forms/Components/Concerns/HasValidationRules.php:557",
+        "MoneyInput::protected function generateKey(): string  // Schemas/Components/Concerns/HasKey.php:68",
+        "MoneyInput::protected function getChildComponentsStateVersion(): ?int  // Schemas/Components/Concerns/HasChildComponents.php:101",
+        "MoneyInput::protected function getContentSlotsSchema(): ?array  // Schemas/Components/Concerns/HasContentSlots.php:184",
+        "MoneyInput::protected function getDefaultColumns(): array  // Schemas/Components/Component.php:89",
+        "MoneyInput::protected function getDefaultLabel(): ?string  // Schemas/Components/Concerns/HasLabel.php:50",
+        "MoneyInput::protected function getDefaultStateWhenEmpty(): mixed  // Forms/Components/Concerns/HasState.php:504",
+        "MoneyInput::protected function getEvaluationIdentifier(): string  // Support/Concerns/EvaluatesClosures.php:29",
+        "MoneyInput::protected function getExtraFieldActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:116",
+        "MoneyInput::protected function getFieldActionsSchema(): array  // Schemas/Components/Concerns/HasFieldActions.php:172",
+        "MoneyInput::protected function getGrowSchema(): ?bool  // Schemas/Components/Concerns/CanGrow.php:32",
+        "MoneyInput::protected function getOnOwner(): ?object  // Schemas/Components/Concerns/CanBeHidden.php:147",
+        "MoneyInput::protected function getSchemaProps(): array  // Forms/Components/MoneyInput.php:133",
+        "MoneyInput::protected function getTypeValidationRules(): array  // Forms/Components/MoneyInput.php:112",
+        "MoneyInput::protected function isRecordOfRuleTable(Model $record, string $table): bool  // Forms/Components/Concerns/HasValidationRules.php:142",
+        "MoneyInput::protected function makeScopedRuleQueryModifier(?Closure $modifyQueryUsing): Closure  // Forms/Components/Concerns/HasValidationRules.php:244",
+        "MoneyInput::protected function matchesOn(array $entries): bool  // Schemas/Components/Concerns/CanBeHidden.php:112",
+        "MoneyInput::protected function mutateDehydratedState(mixed $state): mixed  // Forms/Components/MoneyInput.php:97",
+        "MoneyInput::protected function mutateStateForValidation(mixed $state): mixed  // Forms/Components/Concerns/CanMutateStateForValidation.php:41",
+        "MoneyInput::protected function normalizeBreakpoints(mixed $value): ?array  // Schemas/Components/Concerns/HasColumnSpan.php:101",
+        "MoneyInput::protected function normalizeSlotContent(mixed $content): array  // Schemas/Components/Concerns/HasContentSlots.php:149",
+        "MoneyInput::protected function prepareFieldAction(Action $action): Action  // Schemas/Components/Concerns/HasFieldActions.php:164",
+        "MoneyInput::protected function resolveClosureDependencyForEvaluation(ReflectionParameter $parameter, array $namedInjections, array $typedInjections): mixed  // Support/Concerns/EvaluatesClosures.php:97",
+        "MoneyInput::protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): array  // Schemas/Components/Component.php:156",
+        "MoneyInput::protected function resolveDefaultClosureDependencyForEvaluationByType(string $parameterType): array  // Schemas/Components/Component.php:174",
+        "MoneyInput::protected function resolveFieldActions(array $actions): array  // Schemas/Components/Concerns/HasFieldActions.php:149",
+        "MoneyInput::protected function resolvePartialRenderTarget(string $name): string  // Forms/Components/Concerns/HasState.php:315",
+        "MoneyInput::protected function resolveRuleFieldPath(mixed $path): string  // Forms/Components/Concerns/HasValidationRules.php:576",
+        "MoneyInput::protected function resolveRuleFieldPaths(Closure|array|string $fields): string  // Forms/Components/Concerns/HasValidationRules.php:591",
+        "MoneyInput::protected function resolveScopedRuleModel(Closure|string|null $model): ?string  // Forms/Components/Concerns/HasValidationRules.php:229",
+        "MoneyInput::protected function serializeRecordAttributes(Model $record, array $attributes): array  // Schemas/Components/Concerns/HasFrontendContext.php:87",
+        "MoneyInput::protected function setSlotContent(string $slot, mixed $content, Alignment|Closure|string|null $alignment): static  // Schemas/Components/Concerns/HasContentSlots.php:79",
+        "MoneyInput::protected function setUp(): void  // Support/Concerns/Configurable.php:65",
+        "MoneyInput::protected function sharesContainerStatePath(string $statePath): bool  // Schemas/Components/Concerns/HasKey.php:57",
+        "MoneyInput::protected function shouldBeValidated(): bool  // Forms/Components/Concerns/HasValidationRules.php:676",
+        "MoneyInput::protected function shouldMutateStateForValidation(): bool  // Forms/Components/Concerns/CanMutateStateForValidation.php:32",
+        "MoneyInput::public function aboveContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:59",
+        "MoneyInput::public function aboveErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Forms/Components/Concerns/HasErrorMessageSlots.php:16",
+        "MoneyInput::public function aboveLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:35",
+        "MoneyInput::public function activeUrl(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:325",
+        "MoneyInput::public function after(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:469",
+        "MoneyInput::public function afterContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:69",
+        "MoneyInput::public function afterLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:49",
+        "MoneyInput::public function afterOrEqual(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:474",
+        "MoneyInput::public function afterStateHydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:190",
+        "MoneyInput::public function afterStateUpdated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:203",
+        "MoneyInput::public function allowHtmlValidationMessages(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:689",
+        "MoneyInput::public function alpha(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:330",
+        "MoneyInput::public function alphaDash(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:335",
+        "MoneyInput::public function alphaNum(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:340",
+        "MoneyInput::public function areHtmlValidationMessagesAllowed(): bool  // Forms/Components/Concerns/HasValidationRules.php:696",
+        "MoneyInput::public function ascii(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:345",
+        "MoneyInput::public function autofocus(Closure|bool $condition = true): static  // Forms/Components/Concerns/CanBeAutofocused.php:13",
+        "MoneyInput::public function before(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:479",
+        "MoneyInput::public function beforeContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:64",
+        "MoneyInput::public function beforeLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:40",
+        "MoneyInput::public function beforeOrEqual(Closure|string $date, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:484",
+        "MoneyInput::public function beforeStateDehydrated(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:216",
+        "MoneyInput::public function belowContent(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:74",
+        "MoneyInput::public function belowErrorMessage(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Forms/Components/Concerns/HasErrorMessageSlots.php:21",
+        "MoneyInput::public function belowLabel(mixed $content, Alignment|Closure|string|null $alignment = null): static  // Schemas/Components/Concerns/HasContentSlots.php:54",
+        "MoneyInput::public function callAfterStateHydrated(): void  // Forms/Components/Concerns/HasState.php:521",
+        "MoneyInput::public function callAfterStateUpdated(mixed $old = null): void  // Forms/Components/Concerns/HasState.php:531",
+        "MoneyInput::public function callBeforeStateDehydrated(): void  // Forms/Components/Concerns/HasState.php:540",
+        "MoneyInput::public function canGrow(): bool  // Schemas/Components/Concerns/CanGrow.php:24",
+        "MoneyInput::public function columnOrder(Closure|array|int|null $order): static  // Schemas/Components/Concerns/HasColumnSpan.php:57",
+        "MoneyInput::public function columnSpan(Closure|array|string|int|null $span): static  // Schemas/Components/Concerns/HasColumnSpan.php:26",
+        "MoneyInput::public function columnSpanFull(): static  // Schemas/Components/Concerns/HasColumnSpan.php:33",
+        "MoneyInput::public function columnStart(Closure|array|string|int|null $start): static  // Schemas/Components/Concerns/HasColumnSpan.php:43",
+        "MoneyInput::public function columns(Closure|array|int|null $columns = 2): static  // Schemas/Components/Concerns/HasColumns.php:21",
+        "MoneyInput::public function components(Closure|array $components): static  // Schemas/Components/Concerns/HasChildComponents.php:35",
+        "MoneyInput::public function configure(): static  // Support/Concerns/Configurable.php:48",
+        "MoneyInput::public function confirmed(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:280",
+        "MoneyInput::public function container(Schema $container): static  // Schemas/Components/Concerns/BelongsToContainer.php:14",
+        "MoneyInput::public function currency(Closure|string|null $currency): static  // Forms/Components/MoneyInput.php:37",
+        "MoneyInput::public function date(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:464",
+        "MoneyInput::public function default(mixed $state): static  // Forms/Components/Concerns/HasState.php:60",
+        "MoneyInput::public function dehydrateState(): mixed  // Forms/Components/Concerns/HasState.php:568",
+        "MoneyInput::public function dehydrateStateInto(array $data, string $path): void  // Forms/Components/Concerns/HasState.php:592",
+        "MoneyInput::public function dehydrateStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:176",
+        "MoneyInput::public function dehydrated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:88",
+        "MoneyInput::public function dehydratedWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:156",
+        "MoneyInput::public function dense(Closure|bool $condition = true): static  // Schemas/Components/Concerns/HasGap.php:19",
+        "MoneyInput::public function different(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:290",
+        "MoneyInput::public function disabled(Closure|bool $condition = true): static  // Schemas/Components/Concerns/CanBeDisabled.php:17",
+        "MoneyInput::public function disabledOn(Operation|array|string $operations): static  // Schemas/Components/Concerns/CanBeDisabled.php:29",
+        "MoneyInput::public function distinct(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:320",
+        "MoneyInput::public function doesntEndWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:524",
+        "MoneyInput::public function doesntStartWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:519",
+        "MoneyInput::public function endsWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:514",
+        "MoneyInput::public function enum(Closure|string $enum, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:385",
+        "MoneyInput::public function evaluate(mixed $value, array $namedInjections = [], array $typedInjections = []): mixed  // Support/Concerns/EvaluatesClosures.php:38",
+        "MoneyInput::public function exists(Closure|string|null $table = null, Closure|string|null $column = null, ?Closure $modifyRuleUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:153",
+        "MoneyInput::public function exposeContext(Closure|bool $condition = true, Closure|array|null $record = null, Closure|array|null $data = null): static  // Schemas/Components/Concerns/HasFrontendContext.php:35",
+        "MoneyInput::public function exposesContext(): bool  // Schemas/Components/Concerns/HasFrontendContext.php:50",
+        "MoneyInput::public function extraAttributes(Closure|array $attributes, bool $merge = false): static  // Support/Concerns/HasExtraAttributes.php:19",
+        "MoneyInput::public function extraFieldWrapperAttributes(Closure|array $attributes, bool $merge = false): static  // Forms/Components/Concerns/HasExtraFieldWrapperAttributes.php:22",
+        "MoneyInput::public function extraInputAttributes(Closure|array $attributes, bool $merge = false): static  // Forms/Components/Concerns/HasExtraInputAttributes.php:17",
+        "MoneyInput::public function filled(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:355",
+        "MoneyInput::public function flushChildSchema(): static  // Schemas/Components/Concerns/HasChildComponents.php:110",
+        "MoneyInput::public function formatStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:166",
+        "MoneyInput::public function gap(Closure|bool $condition = true): static  // Schemas/Components/Concerns/HasGap.php:26",
+        "MoneyInput::public function generatedKey(string $key): static  // Schemas/Components/Concerns/HasKey.php:94",
+        "MoneyInput::public function getAdditionalDehydratedState(): array  // Forms/Components/Concerns/HasState.php:609",
+        "MoneyInput::public function getAffixes(): array  // Forms/Components/Concerns/HasAffixes.php:89",
+        "MoneyInput::public function getChildComponents(): array  // Schemas/Components/Concerns/HasChildComponents.php:43",
+        "MoneyInput::public function getChildSchema(?string $statePath = null): Schema  // Schemas/Components/Concerns/HasChildComponents.php:64",
+        "MoneyInput::public function getColumnOrder(): ?array  // Schemas/Components/Concerns/HasColumnSpan.php:67",
+        "MoneyInput::public function getColumnSpan(): ?array  // Schemas/Components/Concerns/HasColumnSpan.php:81",
+        "MoneyInput::public function getColumnStart(): ?array  // Schemas/Components/Concerns/HasColumnSpan.php:89",
+        "MoneyInput::public function getColumns(): array  // Schemas/Components/Concerns/HasColumns.php:31",
+        "MoneyInput::public function getContainer(): Schema  // Schemas/Components/Concerns/BelongsToContainer.php:21",
+        "MoneyInput::public function getContentSlotNames(): array  // Forms/Components/Concerns/HasErrorMessageSlots.php:29",
+        "MoneyInput::public function getCurrency(): string  // Forms/Components/MoneyInput.php:68",
+        "MoneyInput::public function getDefaultLiveDebounce(): int  // Forms/Components/Concerns/HasState.php:362",
+        "MoneyInput::public function getDefaultState(): mixed  // Forms/Components/Concerns/HasState.php:73",
+        "MoneyInput::public function getDefaultStateForTemplate(): mixed  // Forms/Components/Concerns/HasState.php:509",
+        "MoneyInput::public function getExtraAttributes(): array  // Support/Concerns/HasExtraAttributes.php:33",
+        "MoneyInput::public function getExtraFieldWrapperAttributes(): array  // Forms/Components/Concerns/HasExtraFieldWrapperAttributes.php:36",
+        "MoneyInput::public function getExtraInputAttributes(): array  // Forms/Components/Concerns/HasExtraInputAttributes.php:31",
+        "MoneyInput::public function getFieldAction(string $name): ?Action  // Schemas/Components/Concerns/HasFieldActions.php:140",
+        "MoneyInput::public function getFieldActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:126",
+        "MoneyInput::public function getFrontendContext(): ?array  // Schemas/Components/Concerns/HasFrontendContext.php:61",
+        "MoneyInput::public function getHelperText(): ?string  // Forms/Components/Concerns/HasHelperText.php:50",
+        "MoneyInput::public function getHiddenReason(): ?string  // Schemas/Components/Concerns/CanBeHidden.php:63",
+        "MoneyInput::public function getHint(): ?string  // Forms/Components/Concerns/HasHelperText.php:55",
+        "MoneyInput::public function getHintActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:105",
+        "MoneyInput::public function getHintColor(): ?string  // Forms/Components/Concerns/HasHelperText.php:65",
+        "MoneyInput::public function getHintIcon(): ?string  // Forms/Components/Concerns/HasHelperText.php:60",
+        "MoneyInput::public function getId(): ?string  // Schemas/Components/Concerns/HasId.php:20",
+        "MoneyInput::public function getKey(): string  // Schemas/Components/Concerns/HasKey.php:28",
+        "MoneyInput::public function getLabel(): ?string  // Schemas/Components/Concerns/HasLabel.php:39",
+        "MoneyInput::public function getLiveDebounce(): ?int  // Forms/Components/Concerns/HasState.php:351",
+        "MoneyInput::public function getMeta(): array  // Schemas/Components/Concerns/HasMeta.php:27",
+        "MoneyInput::public function getModel(): ?string  // Schemas/Components/Concerns/BelongsToContainer.php:39",
+        "MoneyInput::public function getModelInstance(): ?Model  // Schemas/Components/Concerns/BelongsToContainer.php:44",
+        "MoneyInput::public function getName(): string  // Forms/Components/Concerns/HasName.php:18",
+        "MoneyInput::public function getNestedFieldByStatePath(string $path): ?Field  // Schemas/Components/Component.php:223",
+        "MoneyInput::public function getOperation(): ?string  // Schemas/Components/Concerns/BelongsToContainer.php:49",
+        "MoneyInput::public function getPartialRenderTargets(): ?array  // Forms/Components/Concerns/HasState.php:291",
+        "MoneyInput::public function getPlaceholder(): ?string  // Forms/Components/Concerns/HasPlaceholder.php:20",
+        "MoneyInput::public function getPrefixActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:89",
+        "MoneyInput::public function getPrefixIcon(): ?string  // Forms/Components/Concerns/HasAffixes.php:73",
+        "MoneyInput::public function getRawState(): mixed  // Forms/Components/Concerns/HasState.php:473",
+        "MoneyInput::public function getRecord(): ?Model  // Schemas/Components/Concerns/BelongsToContainer.php:31",
+        "MoneyInput::public function getRootHeadingLevel(): ?int  // Schemas/Concerns/HasRootHeadingLevel.php:30",
+        "MoneyInput::public function getSlotActions(): array  // Schemas/Components/Concerns/HasContentSlots.php:131",
+        "MoneyInput::public function getSlotAlignment(string $slot): string  // Schemas/Components/Concerns/HasContentSlots.php:111",
+        "MoneyInput::public function getSlotItems(string $slot): array  // Schemas/Components/Concerns/HasContentSlots.php:102",
+        "MoneyInput::public function getState(): mixed  // Forms/Components/Concerns/HasState.php:463",
+        "MoneyInput::public function getStatePath(bool $isAbsolute = true): string  // Forms/Components/Concerns/HasState.php:392",
+        "MoneyInput::public function getStatePathRelativeTo(string $containerPath): string  // Forms/Components/Concerns/HasState.php:412",
+        "MoneyInput::public function getSuffixActions(): array  // Schemas/Components/Concerns/HasFieldActions.php:97",
+        "MoneyInput::public function getSuffixIcon(): ?string  // Forms/Components/Concerns/HasAffixes.php:81",
+        "MoneyInput::public function getType(): string  // Schemas/Components/Component.php:74",
+        "MoneyInput::public function getValidationAttribute(): string  // Forms/Components/Concerns/HasValidationRules.php:737",
+        "MoneyInput::public function getValidationAttributesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:706",
+        "MoneyInput::public function getValidationMessages(): array  // Forms/Components/Concerns/HasValidationRules.php:745",
+        "MoneyInput::public function getValidationMessagesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:716",
+        "MoneyInput::public function getValidationRules(): array  // Forms/Components/Concerns/HasValidationRules.php:618",
+        "MoneyInput::public function getValidationRulesByPath(): array  // Forms/Components/Concerns/HasValidationRules.php:651",
+        "MoneyInput::public function getValidationStateByPath(): array  // Forms/Components/Concerns/CanMutateStateForValidation.php:52",
+        "MoneyInput::public function grow(Closure|bool $condition = true): static  // Schemas/Components/Concerns/CanGrow.php:17",
+        "MoneyInput::public function gt(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:403",
+        "MoneyInput::public function gte(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:408",
+        "MoneyInput::public function hasChildComponents(): bool  // Schemas/Components/Concerns/HasChildComponents.php:48",
+        "MoneyInput::public function hasContainer(): bool  // Schemas/Components/Concerns/BelongsToContainer.php:26",
+        "MoneyInput::public function hasDefault(): bool  // Forms/Components/Concerns/HasState.php:68",
+        "MoneyInput::public function hasGap(): bool  // Schemas/Components/Concerns/HasGap.php:38",
+        "MoneyInput::public function hasInlineLabel(): bool  // Schemas/Components/Concerns/HasInlineLabel.php:26",
+        "MoneyInput::public function helperText(Htmlable|Closure|string|null $text): static  // Forms/Components/Concerns/HasHelperText.php:22",
+        "MoneyInput::public function hexColor(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:360",
+        "MoneyInput::public function hidden(Closure|bool $condition = true): static  // Schemas/Components/Concerns/CanBeHidden.php:22",
+        "MoneyInput::public function hiddenLabel(Closure|bool $condition = true): static  // Schemas/Components/Concerns/HasLabel.php:32",
+        "MoneyInput::public function hiddenOn(Operation|array|string $operations): static  // Schemas/Components/Concerns/CanBeHidden.php:42",
+        "MoneyInput::public function hint(Htmlable|Closure|string|null $hint): static  // Forms/Components/Concerns/HasHelperText.php:29",
+        "MoneyInput::public function hintAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:67",
+        "MoneyInput::public function hintActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:79",
+        "MoneyInput::public function hintColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasHelperText.php:43",
+        "MoneyInput::public function hintIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasHelperText.php:36",
+        "MoneyInput::public function hydrateState(bool $useDefaults): void  // Forms/Components/MoneyInput.php:78",
+        "MoneyInput::public function id(Closure|string|null $id): static  // Schemas/Components/Concerns/HasId.php:13",
+        "MoneyInput::public function in(Closure|array $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:262",
+        "MoneyInput::public function inlineLabel(Closure|bool|null $condition = true): static  // Schemas/Components/Concerns/HasInlineLabel.php:19",
+        "MoneyInput::public function ip(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:499",
+        "MoneyInput::public function ipv4(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:365",
+        "MoneyInput::public function ipv6(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:370",
+        "MoneyInput::public function isAutofocused(): bool  // Forms/Components/Concerns/CanBeAutofocused.php:20",
+        "MoneyInput::public function isDehydrated(): bool  // Forms/Components/Concerns/HasState.php:547",
+        "MoneyInput::public function isDehydratedWhenDisabled(): bool  // Forms/Components/Concerns/HasState.php:99",
+        "MoneyInput::public function isDense(): bool  // Schemas/Components/Concerns/HasGap.php:33",
+        "MoneyInput::public function isDisabled(): bool  // Schemas/Components/Concerns/CanBeDisabled.php:36",
+        "MoneyInput::public function isHidden(): bool  // Schemas/Components/Concerns/CanBeHidden.php:84",
+        "MoneyInput::public function isHiddenInTree(): bool  // Schemas/Components/Concerns/CanBeHidden.php:165",
+        "MoneyInput::public function isLabelHidden(): bool  // Schemas/Components/Concerns/HasLabel.php:66",
+        "MoneyInput::public function isLive(): bool  // Forms/Components/Concerns/HasState.php:239",
+        "MoneyInput::public function isLiveOnBlur(): bool  // Forms/Components/Concerns/HasState.php:346",
+        "MoneyInput::public function isMarkedAsRequired(): bool  // Forms/Components/Concerns/HasValidationRules.php:603",
+        "MoneyInput::public function isNestedInRepeater(?Schema $boundary = null): bool  // Forms/Components/Concerns/HasState.php:440",
+        "MoneyInput::public function isNullable(): bool  // Forms/Components/Concerns/HasValidationRules.php:608",
+        "MoneyInput::public function isReadOnly(): bool  // Forms/Components/Concerns/CanBeReadOnly.php:20",
+        "MoneyInput::public function isRequired(): bool  // Forms/Components/Concerns/HasValidationRules.php:598",
+        "MoneyInput::public function isSaved(): bool  // Forms/Components/Concerns/HasState.php:123",
+        "MoneyInput::public function isStoredInMinorUnits(): bool  // Forms/Components/MoneyInput.php:73",
+        "MoneyInput::public function isValidatedWhenNotDehydrated(): bool  // Forms/Components/Concerns/HasValidationRules.php:671",
+        "MoneyInput::public function isVisible(): bool  // Schemas/Components/Concerns/CanBeHidden.php:157",
+        "MoneyInput::public function json(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:504",
+        "MoneyInput::public function key(Closure|string|null $key): static  // Schemas/Components/Concerns/HasKey.php:16",
+        "MoneyInput::public function label(Closure|string|null $label): static  // Schemas/Components/Concerns/HasLabel.php:18",
+        "MoneyInput::public function live(Closure|bool $condition = true, Closure|bool $onBlur = false, Closure|string|int|null $debounce = null): static  // Forms/Components/Concerns/HasState.php:230",
+        "MoneyInput::public function loadStateFromRelationships(): void  // Forms/Components/Concerns/HasState.php:624",
+        "MoneyInput::public function lt(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:413",
+        "MoneyInput::public function lte(Closure|string|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:418",
+        "MoneyInput::public function macAddress(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:375",
+        "MoneyInput::public function makeGetUtility(): Get  // Schemas/Components/Component.php:187",
+        "MoneyInput::public function makeSetUtility(): Set  // Schemas/Components/Component.php:192",
+        "MoneyInput::public function makesLiveRequests(): bool  // Forms/Components/Concerns/HasState.php:341",
+        "MoneyInput::public function managesChildFieldState(): bool  // Schemas/Components/Component.php:215",
+        "MoneyInput::public function markAsRequired(bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:74",
+        "MoneyInput::public function matchesStatePathPattern(string $path): bool  // Forms/Components/Concerns/HasState.php:424",
+        "MoneyInput::public function maxValue(Closure|int|float|null $value): static  // Forms/Components/MoneyInput.php:61",
+        "MoneyInput::public function meta(array $meta, bool $merge = true): static  // Schemas/Components/Concerns/HasMeta.php:17",
+        "MoneyInput::public function minValue(Closure|int|float|null $value): static  // Forms/Components/MoneyInput.php:53",
+        "MoneyInput::public function minorUnits(Closure|bool $condition = true): static  // Forms/Components/MoneyInput.php:45",
+        "MoneyInput::public function multipleOf(Closure|int|float $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:390",
+        "MoneyInput::public function mutateDehydratedStateUsing(?Closure $callback): static  // Forms/Components/Concerns/HasState.php:183",
+        "MoneyInput::public function mutateStateForValidationUsing(?Closure $callback): static  // Forms/Components/Concerns/CanMutateStateForValidation.php:21",
+        "MoneyInput::public function name(string $name): static  // Forms/Components/Concerns/HasName.php:11",
+        "MoneyInput::public function normalizeClientState(): void  // Forms/Components/Concerns/HasState.php:519",
+        "MoneyInput::public function notIn(Closure|array $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:270",
+        "MoneyInput::public function notRegex(Closure|string $pattern, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:395",
+        "MoneyInput::public function nullable(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:67",
+        "MoneyInput::public function partiallyRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:261",
+        "MoneyInput::public function partiallyRenderComponentsAfterStateUpdated(Closure|array $components): static  // Forms/Components/Concerns/HasState.php:251",
+        "MoneyInput::public function placeholder(Closure|string|null $placeholder): static  // Forms/Components/Concerns/HasPlaceholder.php:13",
+        "MoneyInput::public function prefix(Closure|string|null $label): static  // Forms/Components/Concerns/HasAffixes.php:25",
+        "MoneyInput::public function prefixAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:29",
+        "MoneyInput::public function prefixActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:41",
+        "MoneyInput::public function prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasAffixes.php:39",
+        "MoneyInput::public function prefixIconColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasAffixes.php:56",
+        "MoneyInput::public function prepare(): void  // Schemas/Components/Component.php:209",
+        "MoneyInput::public function prohibited(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:315",
+        "MoneyInput::public function prohibitedIf(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:423",
+        "MoneyInput::public function prohibitedUnless(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:428",
+        "MoneyInput::public function prohibits(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:438",
+        "MoneyInput::public function readOnly(Closure|bool $condition = true): static  // Forms/Components/Concerns/CanBeReadOnly.php:13",
+        "MoneyInput::public function regex(Closure|string $pattern, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:275",
+        "MoneyInput::public function required(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:60",
+        "MoneyInput::public function requiredIf(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:305",
+        "MoneyInput::public function requiredIfAccepted(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:443",
+        "MoneyInput::public function requiredUnless(Closure|string $field, mixed $value, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:310",
+        "MoneyInput::public function requiredWith(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:295",
+        "MoneyInput::public function requiredWithAll(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:451",
+        "MoneyInput::public function requiredWithout(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:300",
+        "MoneyInput::public function requiredWithoutAll(Closure|array|string $fields, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:459",
+        "MoneyInput::public function rootHeadingLevel(Closure|int|null $level): static  // Schemas/Concerns/HasRootHeadingLevel.php:23",
+        "MoneyInput::public function rule(mixed $rule, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:53",
+        "MoneyInput::public function rules(Closure|array|string $rules, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:46",
+        "MoneyInput::public function same(Closure|string $field, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:285",
+        "MoneyInput::public function saveRelationships(): void  // Forms/Components/Concerns/HasState.php:626",
+        "MoneyInput::public function saveRelationshipsWhenHidden(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:131",
+        "MoneyInput::public function saved(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:116",
+        "MoneyInput::public function schema(Closure|array $components): static  // Schemas/Components/Concerns/HasChildComponents.php:24",
+        "MoneyInput::public function scopedExists(Closure|string|null $model = null, Closure|string|null $column = null, ?Closure $modifyQueryUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:212",
+        "MoneyInput::public function scopedUnique(Closure|string|null $model = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyQueryUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:180",
+        "MoneyInput::public function shouldRenderDeferredPlaceholder(): bool  // Schemas/Components/Component.php:138",
+        "MoneyInput::public function shouldSaveRelationships(): bool  // Forms/Components/Concerns/HasState.php:147",
+        "MoneyInput::public function shouldSaveRelationshipsWhenHidden(): bool  // Forms/Components/Concerns/HasState.php:138",
+        "MoneyInput::public function shouldSkipRenderAfterStateUpdated(): bool  // Forms/Components/Concerns/HasState.php:280",
+        "MoneyInput::public function skipRenderAfterStateUpdated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasState.php:273",
+        "MoneyInput::public function startsWith(Closure|array|string $values, Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:509",
+        "MoneyInput::public function state(mixed $state): static  // Forms/Components/Concerns/HasState.php:478",
+        "MoneyInput::public function statePath(?string $path): static  // Forms/Components/Concerns/HasState.php:81",
+        "MoneyInput::public function string(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:350",
+        "MoneyInput::public function suffix(Closure|string|null $label): static  // Forms/Components/Concerns/HasAffixes.php:32",
+        "MoneyInput::public function suffixAction(Action|Closure|null $action): static  // Schemas/Components/Concerns/HasFieldActions.php:48",
+        "MoneyInput::public function suffixActions(Closure|array $actions): static  // Schemas/Components/Concerns/HasFieldActions.php:60",
+        "MoneyInput::public function suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasAffixes.php:46",
+        "MoneyInput::public function suffixIconColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasAffixes.php:63",
+        "MoneyInput::public function toSchema(): array  // Forms/Components/Field.php:54",
+        "MoneyInput::public function translateLabel(bool $shouldTranslateLabel = true): static  // Schemas/Components/Concerns/HasLabel.php:25",
+        "MoneyInput::public function type(string $type): static  // Schemas/Components/Component.php:79",
+        "MoneyInput::public function ulid(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:494",
+        "MoneyInput::public function unique(Closure|string|null $table = null, Closure|string|null $column = null, Model|Closure|null $ignorable = null, bool $ignoreRecord = true, ?Closure $modifyRuleUsing = null): static  // Forms/Components/Concerns/HasValidationRules.php:106",
+        "MoneyInput::public function uuid(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:489",
+        "MoneyInput::public function validatedWhenNotDehydrated(Closure|bool $condition = true): static  // Forms/Components/Concerns/HasValidationRules.php:664",
+        "MoneyInput::public function validationAttribute(Closure|string|null $label): static  // Forms/Components/Concerns/HasValidationRules.php:81",
+        "MoneyInput::public function validationMessages(array $messages): static  // Forms/Components/Concerns/HasValidationRules.php:91",
+        "MoneyInput::public function visible(Closure|bool $condition = true): static  // Schemas/Components/Concerns/CanBeHidden.php:29",
+        "MoneyInput::public function visibleOn(Operation|array|string $operations): static  // Schemas/Components/Concerns/CanBeHidden.php:52",
+        "MoneyInput::public static function clearConfigurations(): void  // Support/Concerns/Configurable.php:67",
+        "MoneyInput::public static function configureUsing(Closure $callback, ?Closure $during = null, bool $isImportant = false): mixed  // Support/Concerns/Configurable.php:24",
+        "MoneyInput::public static function flushMacros()  // Illuminate/Macroable/Traits/Macroable.php:74",
+        "MoneyInput::public static function hasMacro($name)  // Illuminate/Macroable/Traits/Macroable.php:64",
+        "MoneyInput::public static function macro($name, $macro)  // Illuminate/Macroable/Traits/Macroable.php:31",
+        "MoneyInput::public static function make(mixed ...$arguments): static  // Forms/Components/Field.php:49",
+        "MoneyInput::public static function mixin($mixin, $replace = true)  // Illuminate/Macroable/Traits/Macroable.php:45",
+        "MoneyInput::public static function parseDebounce(mixed $debounce): ?int  // Forms/Components/Concerns/HasState.php:371",
+        "DatePicker::protected function denormalizeDate(mixed $value): ?string  // Forms/Components/DatePicker.php:317",
+        "DatePicker::protected function formatBoundForDisplay(mixed $bound): mixed  // Forms/Components/DatePicker.php:477",
+        "DatePicker::protected function getDisabledDays(): array  // Forms/Components/DatePicker.php:446",
+        "DatePicker::protected function getPositiveStep(Closure|int|null $step): ?int  // Forms/Components/DatePicker.php:238",
+        "DatePicker::protected function getSchemaProps(): array  // Forms/Components/DatePicker.php:492",
+        "DatePicker::protected function getStorageTimezone(): string  // Forms/Components/DatePicker.php:340",
+        "DatePicker::protected function getTypeValidationRules(): array  // Forms/Components/DatePicker.php:391",
+        "DatePicker::protected function mutateDehydratedState(mixed $state): mixed  // Forms/Components/DatePicker.php:378",
+        "DatePicker::protected function normalizeDate(mixed $value): ?string  // Forms/Components/DatePicker.php:297",
+        "DatePicker::protected function normalizeFocusedDate(mixed $date): mixed  // Forms/Components/DatePicker.php:461",
+        "DatePicker::protected function setUp(): void  // Forms/Components/DatePicker.php:59",
+        "DatePicker::protected function shiftsTimezone(): bool  // Forms/Components/DatePicker.php:335",
+        "DatePicker::public function closeOnDateSelection(Closure|bool $condition = true): static  // Forms/Components/DatePicker.php:245",
+        "DatePicker::public function datalist(Closure|array|null $options): static  // Forms/Components/DatePicker.php:157",
+        "DatePicker::public function defaultFocusedDate(DateTimeInterface|Closure|string|null $date): static  // Forms/Components/DatePicker.php:231",
+        "DatePicker::public function disabledDates(Closure|array $dates): static  // Forms/Components/DatePicker.php:101",
+        "DatePicker::public function displayFormat(Closure|string|null $format): static  // Forms/Components/DatePicker.php:77",
+        "DatePicker::public function firstDayOfWeek(Closure|int|null $day): static  // Forms/Components/DatePicker.php:125",
+        "DatePicker::public function format(Closure|string|null $format): static  // Forms/Components/DatePicker.php:70",
+        "DatePicker::public function formatStateForFrontend(mixed $state): mixed  // Forms/Components/DatePicker.php:365",
+        "DatePicker::public function getAffixes(): array  // Forms/Components/Concerns/HasAffixes.php:89",
+        "DatePicker::public function getDatalist(): ?array  // Forms/Components/DatePicker.php:167",
+        "DatePicker::public function getDefaultLiveDebounce(): int  // Forms/Components/DatePicker.php:521",
+        "DatePicker::public function getDisabledDates(): array  // Forms/Components/DatePicker.php:428",
+        "DatePicker::public function getFirstDayOfWeek(): int  // Forms/Components/DatePicker.php:188",
+        "DatePicker::public function getFormat(): string  // Forms/Components/DatePicker.php:274",
+        "DatePicker::public function getLocale(): ?string  // Forms/Components/DatePicker.php:143",
+        "DatePicker::public function getPrefixIcon(): ?string  // Forms/Components/Concerns/HasAffixes.php:73",
+        "DatePicker::public function getSuffixIcon(): ?string  // Forms/Components/Concerns/HasAffixes.php:81",
+        "DatePicker::public function getTimezone(): string  // Forms/Components/DatePicker.php:289",
+        "DatePicker::public function hasDate(): bool  // Forms/Components/DatePicker.php:264",
+        "DatePicker::public function hasSeconds(): bool  // Forms/Components/DatePicker.php:269",
+        "DatePicker::public function hasTime(): bool  // Forms/Components/DatePicker.php:259",
+        "DatePicker::public function hoursStep(Closure|int|null $step): static  // Forms/Components/DatePicker.php:204",
+        "DatePicker::public function hydrateState(bool $useDefaults): void  // Forms/Components/DatePicker.php:345",
+        "DatePicker::public function locale(Closure|string|null $locale): static  // Forms/Components/DatePicker.php:136",
+        "DatePicker::public function maxDate(DateTimeInterface|Closure|string|null $date): static  // Forms/Components/DatePicker.php:91",
+        "DatePicker::public function minDate(DateTimeInterface|Closure|string|null $date): static  // Forms/Components/DatePicker.php:84",
+        "DatePicker::public function minutesStep(Closure|int|null $step): static  // Forms/Components/DatePicker.php:214",
+        "DatePicker::public function native(Closure|bool $condition = true): static  // Forms/Components/DatePicker.php:108",
+        "DatePicker::public function prefix(Closure|string|null $label): static  // Forms/Components/Concerns/HasAffixes.php:25",
+        "DatePicker::public function prefixIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasAffixes.php:39",
+        "DatePicker::public function prefixIconColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasAffixes.php:56",
+        "DatePicker::public function seconds(Closure|bool $condition = true): static  // Forms/Components/DatePicker.php:252",
+        "DatePicker::public function secondsStep(Closure|int|null $step): static  // Forms/Components/DatePicker.php:221",
+        "DatePicker::public function suffix(Closure|string|null $label): static  // Forms/Components/Concerns/HasAffixes.php:32",
+        "DatePicker::public function suffixIcon(BackedEnum|Htmlable|Closure|string|null $icon): static  // Forms/Components/Concerns/HasAffixes.php:46",
+        "DatePicker::public function suffixIconColor(Closure|string|null $color): static  // Forms/Components/Concerns/HasAffixes.php:63",
+        "DatePicker::public function timezone(Closure|string|null $timezone): static  // Forms/Components/DatePicker.php:115",
+        "DatePicker::public function weekStartsOnMonday(): static  // Forms/Components/DatePicker.php:178",
+        "DatePicker::public function weekStartsOnSunday(): static  // Forms/Components/DatePicker.php:183"
+    ],
+    "cases": [
+        {
+            "name": "text_input_from_int_and_decimal_columns",
+            "php": "[TextInput::make('total_cents'), TextInput::make('amount'), TextInput::make('ratio')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "total_cents": 123456,
+                    "amount": "1234.50",
+                    "ratio": 0.4567
+                },
+                "dehydrated": {
+                    "total_cents": 123456,
+                    "amount": "1234.50",
+                    "ratio": 0.4567
+                },
+                "dehydrated_types": {
+                    "total_cents": "int",
+                    "amount": "string",
+                    "ratio": "float"
+                }
+            }
+        },
+        {
+            "name": "text_input_numeric_integer_dehydrate",
+            "php": "[TextInput::make('a')->numeric(), TextInput::make('b')->numeric(), TextInput::make('c')->integer(), TextInput::make('d')->integer(), TextInput::make('e')->numeric(), TextInput::make('f')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "12.50",
+                    "b": "1e3",
+                    "c": "42",
+                    "d": "abc",
+                    "e": "",
+                    "f": 12
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": null,
+                    "c": null,
+                    "d": null,
+                    "e": null,
+                    "f": null
+                },
+                "state_after_client": {
+                    "a": "12.50",
+                    "b": "1e3",
+                    "c": "42",
+                    "d": "abc",
+                    "e": "",
+                    "f": 12
+                },
+                "dehydrated": {
+                    "a": 12.5,
+                    "b": 1000,
+                    "c": 42,
+                    "d": "abc",
+                    "e": null,
+                    "f": 12
+                },
+                "dehydrated_types": {
+                    "a": "float",
+                    "b": "float",
+                    "c": "int",
+                    "d": "string",
+                    "e": "null",
+                    "f": "int"
+                }
+            }
+        },
+        {
+            "name": "text_input_trim_and_strip",
+            "php": "[TextInput::make('a'), TextInput::make('b')->trim(), TextInput::make('c')->stripCharacters([',', ' ']), TextInput::make('d')->numeric()->stripCharacters(',')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "  padded  ",
+                    "b": "  trimmed  ",
+                    "c": "1, 234",
+                    "d": "1,234.5"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": null,
+                    "c": null,
+                    "d": null
+                },
+                "state_after_client": {
+                    "a": "  padded  ",
+                    "b": "  trimmed  ",
+                    "c": "1, 234",
+                    "d": "1,234.5"
+                },
+                "dehydrated": {
+                    "a": "  padded  ",
+                    "b": "trimmed",
+                    "c": "1234",
+                    "d": 1234.5
+                },
+                "dehydrated_types": {
+                    "a": "string",
+                    "b": "string",
+                    "c": "string",
+                    "d": "float"
+                }
+            }
+        },
+        {
+            "name": "textarea_trim_empty",
+            "php": "[Textarea::make('a'), Textarea::make('b'), Textarea::make('c')->trim(), Textarea::make('d')->trim()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "  line\n  ",
+                    "b": "   ",
+                    "c": "  line\n  ",
+                    "d": "   "
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": null,
+                    "c": null,
+                    "d": null
+                },
+                "state_after_client": {
+                    "a": "  line\n  ",
+                    "b": "   ",
+                    "c": "  line\n  ",
+                    "d": "   "
+                },
+                "dehydrated": {
+                    "a": "  line\n  ",
+                    "b": "   ",
+                    "c": "line",
+                    "d": null
+                },
+                "dehydrated_types": {
+                    "a": "string",
+                    "b": "string",
+                    "c": "string",
+                    "d": "null"
+                }
+            }
+        },
+        {
+            "name": "toggle_checkbox_from_record",
+            "php": "[Toggle::make('is_paid'), Checkbox::make('is_paid_copy')->default(true)]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "is_paid": true,
+                    "is_paid_copy": true
+                },
+                "dehydrated": {
+                    "is_paid": true,
+                    "is_paid_copy": true
+                },
+                "dehydrated_types": {
+                    "is_paid": "bool",
+                    "is_paid_copy": "bool"
+                }
+            }
+        },
+        {
+            "name": "toggle_checkbox_dehydrate",
+            "php": "[Toggle::make('a'), Toggle::make('b'), Checkbox::make('c'), Checkbox::make('d')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "1",
+                    "b": "0",
+                    "c": "on",
+                    "d": null
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": false,
+                    "b": false,
+                    "c": false,
+                    "d": false
+                },
+                "state_after_client": {
+                    "a": "1",
+                    "b": "0",
+                    "c": "on",
+                    "d": null
+                },
+                "dehydrated": {
+                    "a": true,
+                    "b": false,
+                    "c": true,
+                    "d": false
+                },
+                "dehydrated_types": {
+                    "a": "bool",
+                    "b": "bool",
+                    "c": "bool",
+                    "d": "bool"
+                }
+            }
+        },
+        {
+            "name": "radio_boolean_and_plain",
+            "php": "[Radio::make('a')->boolean(), Radio::make('b')->boolean(), Radio::make('c')->options(['x' => 'X'])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "1",
+                    "b": "",
+                    "c": "x"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": null,
+                    "c": null
+                },
+                "state_after_client": {
+                    "a": "1",
+                    "b": "",
+                    "c": "x"
+                },
+                "dehydrated": {
+                    "a": true,
+                    "b": null,
+                    "c": "x"
+                },
+                "dehydrated_types": {
+                    "a": "bool",
+                    "b": "null",
+                    "c": "string"
+                }
+            }
+        },
+        {
+            "name": "select_enum_cast_value",
+            "php": "[Select::make('status')->options(Status::class), Select::make('priority')->options(Priority::class)]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "status": "review",
+                    "priority": 3
+                },
+                "dehydrated": {
+                    "status": "review",
+                    "priority": 3
+                },
+                "dehydrated_types": {
+                    "status": "string",
+                    "priority": "int"
+                }
+            }
+        },
+        {
+            "name": "select_dehydrate_single_multiple_boolean",
+            "php": "[Select::make('a')->options(['1' => 'One']), Select::make('b')->options(['x' => 'X'])->multiple(), Select::make('c')->options(['x' => 'X'])->multiple(), Select::make('d')->boolean(), Select::make('e')->options(['x' => 'X'])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "1",
+                    "b": "x",
+                    "c": null,
+                    "d": "0",
+                    "e": ""
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": [],
+                    "c": [],
+                    "d": null,
+                    "e": null
+                },
+                "state_after_client": {
+                    "a": "1",
+                    "b": "x",
+                    "c": null,
+                    "d": "0",
+                    "e": ""
+                },
+                "dehydrated": {
+                    "a": "1",
+                    "b": [
+                        "x"
+                    ],
+                    "c": [],
+                    "d": false,
+                    "e": null
+                },
+                "dehydrated_types": {
+                    "a": "string",
+                    "b": [
+                        "string"
+                    ],
+                    "c": "array(empty)",
+                    "d": "bool",
+                    "e": "null"
+                }
+            }
+        },
+        {
+            "name": "select_belongs_to_relationship",
+            "php": "[Select::make('customer_id')->relationship('customer', 'name'), Select::make('category_id')->relationship('category', 'name')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "customer_id": 1,
+                    "category_id": 1
+                },
+                "dehydrated": {
+                    "customer_id": 1,
+                    "category_id": 1
+                },
+                "dehydrated_types": {
+                    "customer_id": "int",
+                    "category_id": "int"
+                }
+            }
+        },
+        {
+            "name": "select_belongs_to_many_load_and_sync",
+            "php": "[Select::make('tags')->relationship('tags', 'name')->multiple()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "tags": [
+                        "1",
+                        "3"
+                    ]
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "tags": [
+                        "1",
+                        "2",
+                        "3"
+                    ]
+                },
+                "state_after_client": {
+                    "tags": [
+                        "1",
+                        "3"
+                    ]
+                },
+                "dehydrated": [],
+                "dehydrated_types": "array(empty)",
+                "db": {
+                    "order_tag": [
+                        {
+                            "order_id": 1,
+                            "tag_id": 1
+                        },
+                        {
+                            "order_id": 1,
+                            "tag_id": 3
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "checkbox_list_relationship_sync",
+            "php": "[CheckboxList::make('tags')->relationship('tags', 'name')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "tags": [
+                        "2"
+                    ]
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "tags": [
+                        "1",
+                        "2",
+                        "3"
+                    ]
+                },
+                "state_after_client": {
+                    "tags": [
+                        "2"
+                    ]
+                },
+                "dehydrated": [],
+                "dehydrated_types": "array(empty)",
+                "db": {
+                    "order_tag": [
+                        {
+                            "order_id": 1,
+                            "tag_id": 2
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "checkbox_list_plain_dehydrate",
+            "php": "[CheckboxList::make('a')->options(['x' => 'X', 'y' => 'Y']), CheckboxList::make('b')->options(['x' => 'X'])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": {
+                        "y": "y",
+                        "x": "x"
+                    },
+                    "b": "x"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": [],
+                    "b": []
+                },
+                "state_after_client": {
+                    "a": {
+                        "y": "y",
+                        "x": "x"
+                    },
+                    "b": "x"
+                },
+                "dehydrated": {
+                    "a": [
+                        "y",
+                        "x"
+                    ],
+                    "b": [
+                        "x"
+                    ]
+                },
+                "dehydrated_types": {
+                    "a": [
+                        "string",
+                        "string"
+                    ],
+                    "b": [
+                        "string"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "toggle_buttons",
+            "php": "[ToggleButtons::make('a')->options(['x' => 'X']), ToggleButtons::make('b')->options(['x' => 'X', 'y' => 'Y'])->multiple(), ToggleButtons::make('c')->boolean()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "",
+                    "b": [
+                        "y"
+                    ],
+                    "c": "true"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": [],
+                    "c": null
+                },
+                "state_after_client": {
+                    "a": "",
+                    "b": [
+                        "y"
+                    ],
+                    "c": "true"
+                },
+                "dehydrated": {
+                    "a": null,
+                    "b": [
+                        "y"
+                    ],
+                    "c": true
+                },
+                "dehydrated_types": {
+                    "a": "null",
+                    "b": [
+                        "string"
+                    ],
+                    "c": "bool"
+                }
+            }
+        },
+        {
+            "name": "date_picker_from_date_cast",
+            "php": "[DatePicker::make('ordered_on')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": "2026-03-01"
+                },
+                "dehydrated": {
+                    "ordered_on": "2026-03-01"
+                },
+                "dehydrated_types": {
+                    "ordered_on": "string"
+                }
+            }
+        },
+        {
+            "name": "date_time_picker_shifts_to_panel_timezone",
+            "php": "[DateTimePicker::make('shipped_at'), DateTimePicker::make('paid_at')->seconds(false)]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "shipped_at": "2026-03-03 02:30",
+                    "paid_at": "2026-12-08 15:15"
+                },
+                "dehydrated": {
+                    "shipped_at": "2026-03-02 22:30",
+                    "paid_at": "2026-12-08 11:15"
+                },
+                "dehydrated_types": {
+                    "shipped_at": "string",
+                    "paid_at": "string"
+                }
+            }
+        },
+        {
+            "name": "time_picker_no_shift",
+            "php": "[TimePicker::make('cutoff'), TimePicker::make('cutoff_copy')->default('08:05')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "cutoff": "17:45",
+                    "cutoff_copy": "08:05"
+                },
+                "dehydrated": {
+                    "cutoff": "17:45",
+                    "cutoff_copy": "08:05"
+                },
+                "dehydrated_types": {
+                    "cutoff": "string",
+                    "cutoff_copy": "string"
+                }
+            }
+        },
+        {
+            "name": "date_picker_custom_format_and_timezone",
+            "php": "[DatePicker::make('ordered_on')->format('d/m/Y'), DateTimePicker::make('shipped_at')->timezone('America/New_York'), DateTimePicker::make('created_at')->format('Y-m-d\\\\TH:i')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": "01/03/2026",
+                    "shipped_at": "2026-03-02 17:30",
+                    "created_at": "2026-12-08T16:00"
+                },
+                "dehydrated": {
+                    "ordered_on": "03/01/2026",
+                    "shipped_at": "2026-03-02 22:30",
+                    "created_at": "2026-12-08T12:00"
+                },
+                "dehydrated_types": {
+                    "ordered_on": "string",
+                    "shipped_at": "string",
+                    "created_at": "string"
+                }
+            }
+        },
+        {
+            "name": "date_pickers_dehydrate_to_storage_timezone",
+            "php": "[DatePicker::make('ordered_on'), DateTimePicker::make('shipped_at'), TimePicker::make('cutoff'), DateTimePicker::make('blank')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-05 03:00:00",
+                    "cutoff": "09:30",
+                    "blank": ""
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": null,
+                    "shipped_at": null,
+                    "cutoff": null,
+                    "blank": null
+                },
+                "state_after_client": {
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-05 03:00:00",
+                    "cutoff": "09:30",
+                    "blank": ""
+                },
+                "dehydrated": {
+                    "ordered_on": "2026-04-05",
+                    "shipped_at": "2026-04-04 23:00",
+                    "cutoff": "09:30",
+                    "blank": null
+                },
+                "dehydrated_types": {
+                    "ordered_on": "string",
+                    "shipped_at": "string",
+                    "cutoff": "string",
+                    "blank": "null"
+                }
+            }
+        },
+        {
+            "name": "date_picker_day_first_format_round_trip",
+            "php": "[DatePicker::make('ordered_on')->format('d/m/Y')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "ordered_on": "01/03/2026"
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": "01/03/2026"
+                },
+                "state_after_client": {
+                    "ordered_on": "01/03/2026"
+                },
+                "dehydrated": {
+                    "ordered_on": "03/01/2026"
+                },
+                "dehydrated_types": {
+                    "ordered_on": "string"
+                },
+                "db": {
+                    "orders": [
+                        {
+                            "id": 1,
+                            "ordered_on": "2026-03-01 00:00:00"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "date_picker_unparsable_left_for_validation",
+            "php": "[DatePicker::make('ordered_on')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "ordered_on": "not a date"
+                },
+                "flow": "validate() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "ordered_on": null
+                },
+                "state_after_client": {
+                    "ordered_on": "not a date"
+                },
+                "validation_errors": {
+                    "ordered_on": [
+                        "The ordered on field must be a valid date."
+                    ]
+                }
+            }
+        },
+        {
+            "name": "date_picker_carbon_default_payload",
+            "php": "[DateTimePicker::make('at')->default(Carbon::parse('2026-01-01 20:30:00', 'UTC'))]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "at": "2026-01-02 00:30"
+                },
+                "dehydrated": {
+                    "at": "2026-01-01 20:30"
+                },
+                "dehydrated_types": {
+                    "at": "string"
+                }
+            }
+        },
+        {
+            "name": "money_input_decimal_column",
+            "php": "[MoneyInput::make('amount')->currency('USD')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "amount": "1234.50"
+                },
+                "dehydrated": {
+                    "amount": "1234.50"
+                },
+                "dehydrated_types": {
+                    "amount": "string"
+                }
+            }
+        },
+        {
+            "name": "money_input_minor_units",
+            "php": "[MoneyInput::make('total_cents')->currency('USD')->minorUnits(), MoneyInput::make('jpy')->currency('JPY')->minorUnits()->default(1234), MoneyInput::make('bhd')->currency('BHD')->minorUnits()->default(1234), MoneyInput::make('neg')->currency('USD')->minorUnits()->default(-5)]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "total_cents": "1234.56",
+                    "jpy": "1234",
+                    "bhd": "1.234",
+                    "neg": "-0.05"
+                },
+                "dehydrated": {
+                    "total_cents": 123456,
+                    "jpy": 1234,
+                    "bhd": 1234,
+                    "neg": -5
+                },
+                "dehydrated_types": {
+                    "total_cents": "int",
+                    "jpy": "int",
+                    "bhd": "int",
+                    "neg": "int"
+                }
+            }
+        },
+        {
+            "name": "money_input_currency_from_get",
+            "php": "[TextInput::make('currency'), MoneyInput::make('amount')->currency(fn ($get) => $get('currency'))]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "amount": "1234.50",
+                    "currency": "EUR"
+                },
+                "dehydrated": {
+                    "currency": "EUR",
+                    "amount": "1234.50"
+                },
+                "dehydrated_types": {
+                    "currency": "string",
+                    "amount": "string"
+                }
+            }
+        },
+        {
+            "name": "money_input_dehydrate",
+            "php": "[MoneyInput::make('a')->currency('USD'), MoneyInput::make('b')->currency('USD')->minorUnits(), MoneyInput::make('c')->currency('JPY')->minorUnits(), MoneyInput::make('d')->currency('BHD')->minorUnits(), MoneyInput::make('e')->currency('USD'), MoneyInput::make('f')->currency('USD')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": "12.345",
+                    "b": "12.345",
+                    "c": "1234.6",
+                    "d": "1.2345",
+                    "e": "",
+                    "f": "abc"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": null,
+                    "b": null,
+                    "c": null,
+                    "d": null,
+                    "e": null,
+                    "f": null
+                },
+                "state_after_client": {
+                    "a": "12.345",
+                    "b": "12.345",
+                    "c": "1234.6",
+                    "d": "1.2345",
+                    "e": "",
+                    "f": "abc"
+                },
+                "dehydrated": {
+                    "a": "12.35",
+                    "b": 1235,
+                    "c": 1235,
+                    "d": 1235,
+                    "e": null,
+                    "f": "abc"
+                },
+                "dehydrated_types": {
+                    "a": "string",
+                    "b": "int",
+                    "c": "int",
+                    "d": "int",
+                    "e": "null",
+                    "f": "string"
+                }
+            }
+        },
+        {
+            "name": "money_input_save_minor_units",
+            "php": "[MoneyInput::make('total_cents')->currency('USD')->minorUnits(), MoneyInput::make('amount')->currency('EUR')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "total_cents": "99.99",
+                    "amount": "0.5"
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "total_cents": "1234.56",
+                    "amount": "1234.50"
+                },
+                "state_after_client": {
+                    "total_cents": "99.99",
+                    "amount": "0.5"
+                },
+                "dehydrated": {
+                    "total_cents": 9999,
+                    "amount": "0.50"
+                },
+                "dehydrated_types": {
+                    "total_cents": "int",
+                    "amount": "string"
+                },
+                "db": {
+                    "orders": [
+                        {
+                            "id": 1,
+                            "total_cents": 9999,
+                            "amount": 0.5
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "tags_input_array_and_separator",
+            "php": "[TagsInput::make('tags_list'), TagsInput::make('title')->separator(' ')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "title": [
+                        "The",
+                        "quick",
+                        "brown",
+                        "fox",
+                        "jumps",
+                        "over",
+                        "the",
+                        "lazy",
+                        "dog"
+                    ],
+                    "tags_list": [
+                        "alpha",
+                        "beta",
+                        "gamma",
+                        "delta",
+                        "epsilon"
+                    ]
+                },
+                "dehydrated": {
+                    "tags_list": [
+                        "alpha",
+                        "beta",
+                        "gamma",
+                        "delta",
+                        "epsilon"
+                    ],
+                    "title": "The quick brown fox jumps over the lazy dog"
+                },
+                "dehydrated_types": {
+                    "tags_list": [
+                        "string",
+                        "string",
+                        "string",
+                        "string",
+                        "string"
+                    ],
+                    "title": "string"
+                }
+            }
+        },
+        {
+            "name": "tags_input_dehydrate",
+            "php": "[TagsInput::make('a'), TagsInput::make('b')->separator(','), TagsInput::make('c')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": [
+                        " x",
+                        "",
+                        "y",
+                        [
+                            "nested"
+                        ]
+                    ],
+                    "b": [
+                        "p",
+                        " q "
+                    ],
+                    "c": null
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": [],
+                    "b": [],
+                    "c": []
+                },
+                "state_after_client": {
+                    "a": [
+                        " x",
+                        "",
+                        "y",
+                        [
+                            "nested"
+                        ]
+                    ],
+                    "b": [
+                        "p",
+                        " q "
+                    ],
+                    "c": null
+                },
+                "dehydrated": {
+                    "a": [
+                        " x",
+                        "y"
+                    ],
+                    "b": "p, q ",
+                    "c": []
+                },
+                "dehydrated_types": {
+                    "a": [
+                        "string",
+                        "string"
+                    ],
+                    "b": "string",
+                    "c": "array(empty)"
+                }
+            }
+        },
+        {
+            "name": "key_value_from_array_cast",
+            "php": "[KeyValue::make('meta'), KeyValue::make('options')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    },
+                    "options": {
+                        "gift": true,
+                        "wrap": "blue"
+                    }
+                },
+                "dehydrated": {
+                    "meta": {
+                        "color": "red",
+                        "size": "XL",
+                        "nested": {
+                            "a": 1
+                        }
+                    },
+                    "options": {
+                        "gift": true,
+                        "wrap": "blue"
+                    }
+                },
+                "dehydrated_types": {
+                    "meta": {
+                        "color": "string",
+                        "size": "string",
+                        "nested": {
+                            "a": "int"
+                        }
+                    },
+                    "options": {
+                        "gift": "bool",
+                        "wrap": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "key_value_dehydrate_rows_and_map",
+            "php": "[KeyValue::make('a'), KeyValue::make('b'), KeyValue::make('c')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "a": [
+                        {
+                            "key": "k",
+                            "value": "v"
+                        },
+                        {
+                            "key": "k",
+                            "value": "dup wins"
+                        },
+                        {
+                            "key": 5,
+                            "value": null
+                        },
+                        {
+                            "key": [
+                                "x"
+                            ],
+                            "value": "bad key"
+                        }
+                    ],
+                    "b": {
+                        "x": "1",
+                        "": "blank key"
+                    },
+                    "c": "not an array"
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "a": [],
+                    "b": [],
+                    "c": []
+                },
+                "state_after_client": {
+                    "a": [
+                        {
+                            "key": "k",
+                            "value": "v"
+                        },
+                        {
+                            "key": "k",
+                            "value": "dup wins"
+                        },
+                        {
+                            "key": 5,
+                            "value": null
+                        },
+                        {
+                            "key": [
+                                "x"
+                            ],
+                            "value": "bad key"
+                        }
+                    ],
+                    "b": {
+                        "x": "1",
+                        "": "blank key"
+                    },
+                    "c": "not an array"
+                },
+                "dehydrated": {
+                    "a": {
+                        "k": "dup wins",
+                        "5": null
+                    },
+                    "b": {
+                        "x": "1"
+                    },
+                    "c": []
+                },
+                "dehydrated_types": {
+                    "a": {
+                        "k": "string",
+                        "5": "null"
+                    },
+                    "b": {
+                        "x": "string"
+                    },
+                    "c": "array(empty)"
+                }
+            }
+        },
+        {
+            "name": "color_picker_and_slider",
+            "php": "[ColorPicker::make('color'), ColorPicker::make('blank'), Slider::make('one')->range(0, 100), Slider::make('two')->range(0, 100)->multiple()]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "color": "#ff8800",
+                    "blank": "",
+                    "one": "42",
+                    "two": [
+                        "80",
+                        "20"
+                    ]
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "color": null,
+                    "blank": null,
+                    "one": null,
+                    "two": [
+                        0,
+                        100
+                    ]
+                },
+                "state_after_client": {
+                    "color": "#ff8800",
+                    "blank": "",
+                    "one": "42",
+                    "two": [
+                        "80",
+                        "20"
+                    ]
+                },
+                "dehydrated": {
+                    "color": "#ff8800",
+                    "blank": null,
+                    "one": 42,
+                    "two": [
+                        20,
+                        80
+                    ]
+                },
+                "dehydrated_types": {
+                    "color": "string",
+                    "blank": "null",
+                    "one": "int",
+                    "two": [
+                        "int",
+                        "int"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "markdown_and_rich_editor",
+            "php": "[MarkdownEditor::make('notes'), RichEditor::make('body'), MarkdownEditor::make('blank')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "client": {
+                    "notes": "**x**",
+                    "body": "<p>Hello <script>x</script><strong>w</strong></p>",
+                    "blank": ""
+                },
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "notes": null,
+                    "body": null,
+                    "blank": null
+                },
+                "state_after_client": {
+                    "notes": "**x**",
+                    "body": "<p>Hello <script>x</script><strong>w</strong></p>",
+                    "blank": ""
+                },
+                "dehydrated": {
+                    "notes": "**x**",
+                    "body": "<p>Hello <script>x</script><strong>w</strong></p>",
+                    "blank": null
+                },
+                "dehydrated_types": {
+                    "notes": "string",
+                    "body": "string",
+                    "blank": "null"
+                }
+            }
+        },
+        {
+            "name": "rich_editor_from_record",
+            "php": "[RichEditor::make('notes')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+                },
+                "dehydrated": {
+                    "notes": "**Bold** note with <script>alert(1)</script> and <a href=\"javascript:alert(1)\" onclick=\"x()\">link</a>\n\n- one\n- two"
+                },
+                "dehydrated_types": {
+                    "notes": "string"
+                }
+            }
+        },
+        {
+            "name": "repeater_json_column",
+            "php": "[Repeater::make('payload.list')->simple(TextInput::make('v')), Repeater::make('lines')->schema([TextInput::make('sku'), TextInput::make('qty')->integer()])->default([['sku' => 'A', 'qty' => 1]])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "operation": "create",
+                "fill": "fill() with defaults",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "payload": {
+                        "list": [
+                            {
+                                "v": null
+                            }
+                        ]
+                    },
+                    "lines": [
+                        {
+                            "sku": "A",
+                            "qty": 1
+                        }
+                    ]
+                },
+                "dehydrated": {
+                    "payload": {
+                        "list": [
+                            null
+                        ]
+                    },
+                    "lines": [
+                        {
+                            "sku": "A",
+                            "qty": 1
+                        }
+                    ]
+                },
+                "dehydrated_types": {
+                    "payload": {
+                        "list": [
+                            "null"
+                        ]
+                    },
+                    "lines": [
+                        {
+                            "sku": "string",
+                            "qty": "int"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "repeater_has_many_relationship_fill",
+            "php": "[Repeater::make('items')->relationship()->schema([TextInput::make('name'), MoneyInput::make('price_cents')->currency('USD')->minorUnits(), TextInput::make('qty')->integer()])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order_id": 1,
+                            "name": "Book",
+                            "price_cents": "19.99",
+                            "qty": 2,
+                            "sort": 1,
+                            "created_at": "2026-12-08T12:00:00.000000Z",
+                            "updated_at": "2026-12-08T12:00:00.000000Z"
+                        },
+                        {
+                            "id": 2,
+                            "order_id": 1,
+                            "name": "Pen",
+                            "price_cents": "2.50",
+                            "qty": 10,
+                            "sort": 2,
+                            "created_at": "2026-12-08T12:00:00.000000Z",
+                            "updated_at": "2026-12-08T12:00:00.000000Z"
+                        }
+                    ]
+                },
+                "dehydrated": [],
+                "dehydrated_types": "array(empty)"
+            }
+        },
+        {
+            "name": "repeater_has_many_relationship_save",
+            "php": "[Repeater::make('items')->relationship()->orderColumn('sort')->schema([TextInput::make('name'), MoneyInput::make('price_cents')->currency('USD')->minorUnits(), TextInput::make('qty')->integer()])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "items": [
+                        {
+                            "id": 2,
+                            "name": "Pen (edited)",
+                            "price_cents": "3.00",
+                            "qty": "5"
+                        },
+                        {
+                            "name": "Ink",
+                            "price_cents": "7.5",
+                            "qty": "1"
+                        }
+                    ]
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order_id": 1,
+                            "name": "Book",
+                            "price_cents": "19.99",
+                            "qty": 2,
+                            "sort": 1,
+                            "created_at": "2026-12-08T12:00:00.000000Z",
+                            "updated_at": "2026-12-08T12:00:00.000000Z"
+                        },
+                        {
+                            "id": 2,
+                            "order_id": 1,
+                            "name": "Pen",
+                            "price_cents": "2.50",
+                            "qty": 10,
+                            "sort": 2,
+                            "created_at": "2026-12-08T12:00:00.000000Z",
+                            "updated_at": "2026-12-08T12:00:00.000000Z"
+                        }
+                    ]
+                },
+                "state_after_client": {
+                    "items": [
+                        {
+                            "id": 2,
+                            "name": "Pen (edited)",
+                            "price_cents": "3.00",
+                            "qty": "5"
+                        },
+                        {
+                            "name": "Ink",
+                            "price_cents": "7.5",
+                            "qty": "1"
+                        }
+                    ]
+                },
+                "dehydrated": [],
+                "dehydrated_types": "array(empty)",
+                "db": {
+                    "order_items": [
+                        {
+                            "id": 2,
+                            "order_id": 1,
+                            "name": "Pen (edited)",
+                            "price_cents": 300,
+                            "qty": 5,
+                            "sort": 0
+                        },
+                        {
+                            "id": 3,
+                            "order_id": 1,
+                            "name": "Ink",
+                            "price_cents": 750,
+                            "qty": 1,
+                            "sort": 1
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "section_has_one_relationship",
+            "php": "[TextInput::make('number'), Section::make('Note')->relationship('note')->schema([Textarea::make('body')])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "number": "ORD-0001",
+                    "note": {
+                        "body": "  Ring twice  "
+                    }
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "number": "ORD-0001",
+                    "note": {
+                        "body": "Leave at the door"
+                    }
+                },
+                "state_after_client": {
+                    "number": "ORD-0001",
+                    "note": {
+                        "body": "  Ring twice  "
+                    }
+                },
+                "dehydrated": {
+                    "number": "ORD-0001"
+                },
+                "dehydrated_types": {
+                    "number": "string"
+                },
+                "db": {
+                    "orders": [
+                        {
+                            "id": 1,
+                            "number": "ORD-0001"
+                        }
+                    ],
+                    "order_notes": [
+                        {
+                            "id": 1,
+                            "order_id": 1,
+                            "body": "  Ring twice  "
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "section_has_one_relationship_create_related",
+            "php": "[Section::make('Note')->relationship('note')->schema([Textarea::make('body')])]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\Order#2",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "client": {
+                    "note": {
+                        "body": "First note"
+                    }
+                },
+                "flow": "validate(); $record->fill($data)->save(); $schema->saveRelationships()"
+            },
+            "json": {
+                "payload_state": {
+                    "note": {
+                        "body": null
+                    }
+                },
+                "state_after_client": {
+                    "note": {
+                        "body": "First note"
+                    }
+                },
+                "dehydrated": [],
+                "dehydrated_types": "array(empty)",
+                "db": {
+                    "order_notes": [
+                        {
+                            "id": 1,
+                            "order_id": 1,
+                            "body": "Leave at the door"
+                        },
+                        {
+                            "id": 2,
+                            "order_id": 2,
+                            "body": "First note"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "group_has_one_on_user",
+            "php": "[TextInput::make('name'), Group::make([TextInput::make('bio'), TextInput::make('twitter')])->relationship('profile')]",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "record": "Fx\\User#1",
+                "operation": "edit",
+                "fill": "fill() from record",
+                "flow": "getState() (not saved)"
+            },
+            "json": {
+                "payload_state": {
+                    "name": "Ada Lovelace",
+                    "profile": {
+                        "bio": "Analyst",
+                        "twitter": "@ada"
+                    }
+                },
+                "dehydrated": {
+                    "name": "Ada Lovelace"
+                },
+                "dehydrated_types": {
+                    "name": "string"
+                }
+            }
+        }
+    ],
+    "normalised": []
+}

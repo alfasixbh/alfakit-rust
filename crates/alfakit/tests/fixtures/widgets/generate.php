@@ -419,6 +419,24 @@ class HeadingOnlyStats extends StatsOverviewWidget
     }
 }
 PHP,
+    'OrderTableStats' => <<<'PHP'
+class OrderTableStats extends StatsOverviewWidget
+{
+    use \AlfaSix\Alfakit\Widgets\Concerns\InteractsWithPageTable;
+
+    protected static bool $isLazy = false;
+
+    protected function getStats(): array
+    {
+        return [
+            Stat::make('Matching', $this->getPageTableQuery()->count()),
+            Stat::make('Total cents', (int) $this->getPageTableQuery()->sum('total_cents')),
+            Stat::make('Records on page', $this->getPageTableRecords()->count()),
+            Stat::make('Records count', $this->getPageTableRecordsCount()),
+        ];
+    }
+}
+PHP,
     'LiveOrdersStats' => <<<'PHP'
 class LiveOrdersStats extends StatsOverviewWidget
 {
@@ -732,6 +750,39 @@ class TableDashboard extends \AlfaSix\Alfakit\Pages\Dashboard
     }
 }
 PHP,
+    'OrderResource' => <<<'PHP'
+class OrderResource extends \AlfaSix\Alfakit\Resources\Resource
+{
+    protected static ?string $model = \Fx\Order::class;
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([\AlfaSix\Alfakit\Forms\Components\TextInput::make('number')]);
+    }
+
+    public static function table(\AlfaSix\Alfakit\Tables\Table $table): \AlfaSix\Alfakit\Tables\Table
+    {
+        return $table
+            ->columns([\AlfaSix\Alfakit\Tables\Columns\TextColumn::make('number')->searchable()])
+            ->filters([\AlfaSix\Alfakit\Tables\Filters\SelectFilter::make('currency')->options(['EUR' => 'Euro', 'USD' => 'Dollar'])]);
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ListOrders::route('/')];
+    }
+}
+
+class ListOrders extends \AlfaSix\Alfakit\Resources\Pages\ListRecords
+{
+    protected static string $resource = OrderResource::class;
+
+    protected function getHeaderWidgets(): array
+    {
+        return [OrderTableStats::class];
+    }
+}
+PHP,
 ];
 
 function dashboard_declare(): void
@@ -1042,23 +1093,40 @@ $builders = [
                 return ['first' => page_parts($first), 'lazy' => page_parts($http->partial($url, $first['page']['component'], 'alfakitLazy'))];
             }, 'GET /admin?widgetFilters[<FilteredChart id>]=month&chartFilters[<FormFiltersChart id>][range]=w; partial alfakitLazy', [DASHBOARD_SOURCES['TableDashboard']]);
 
+        $cases[] = widget_http_case('page_table_widget_on_list_page', ['OrderTableStats'],
+            '->resources([OrderResource::class])',
+            function ($http) {
+                $parts = static fn (array $r): array => ['status' => $r['status'], 'headerWidgets' => collect($r['page']['props']['page']['content'] ?? [])->firstWhere('key', 'headerWidgets')];
+
+                return [
+                    'all' => $parts($http->inertia('/admin/orders')),
+                    'search' => $parts($http->inertia('/admin/orders?search=0002')),
+                    'filter' => $parts($http->inertia('/admin/orders?filters[currency][value]=EUR')),
+                ];
+            }, 'GET /admin/orders; GET /admin/orders?search=0002; GET /admin/orders?filters[currency][value]=EUR (header widgets block only)', [DASHBOARD_SOURCES['OrderResource']]);
+
+        $cases[] = widget_http_case('live_widget_on_realtime_panel', ['LiveOrdersStats'],
+            '->widgets([LiveOrdersStats::class])->realtime()',
+            fn ($http) => page_parts($http->inertia('/admin')), 'GET /admin on a realtime() panel', []);
+
         return [
             'class' => Dashboard::class,
             'versions' => fx_versions(),
-            'methods' => [
-                ...fx_methods(Dashboard::class, \AlfaSix\Alfakit\Pages\Page::class, withProtected: true, withProperties: true),
-                ...array_map(static fn (string $m): string => $m, fx_methods(\AlfaSix\Alfakit\Pages\Concerns\HasWidgets::class, null, withProtected: true)),
-            ],
-            'related' => [
-                'HasFiltersForm' => fx_methods(\AlfaSix\Alfakit\Pages\Dashboard\Concerns\HasFiltersForm::class, null, withProtected: true, withProperties: true),
-                'HasFiltersAction' => fx_methods(\AlfaSix\Alfakit\Pages\Dashboard\Concerns\HasFiltersAction::class, null, withProtected: true, withProperties: true),
-                'DashboardFilters' => fx_methods(\AlfaSix\Alfakit\Pages\Dashboard\DashboardFilters::class, null, withProtected: true),
-                'FilterAction' => fx_methods(\AlfaSix\Alfakit\Pages\Dashboard\Actions\FilterAction::class, \AlfaSix\Alfakit\Actions\Action::class, withProtected: true),
-                'DashboardLayout' => fx_methods(\AlfaSix\Alfakit\Pages\Dashboard\Layouts\DashboardLayout::class, \Illuminate\Database\Eloquent\Model::class),
-                'InteractsWithPageFilters' => fx_methods(\AlfaSix\Alfakit\Widgets\Concerns\InteractsWithPageFilters::class, null, withProtected: true, withProperties: true),
-                'InteractsWithPageTable' => fx_methods(\AlfaSix\Alfakit\Widgets\Concerns\InteractsWithPageTable::class, null, withProtected: true, withProperties: true),
-                'HasFiltersSchema' => fx_methods(\AlfaSix\Alfakit\Widgets\ChartWidget\Concerns\HasFiltersSchema::class, null, withProtected: true),
-            ],
+            'methods' => array_merge(...array_map(
+                static fn (array $t): array => array_map(static fn (string $m): string => class_basename($t[0]).'::'.$m, fx_methods(...$t)),
+                [
+                    [Dashboard::class, \AlfaSix\Alfakit\Pages\Page::class, true, true],
+                    [\AlfaSix\Alfakit\Pages\Concerns\HasWidgets::class, null, true],
+                    [\AlfaSix\Alfakit\Pages\Dashboard\Concerns\HasFiltersForm::class, null, true, true],
+                    [\AlfaSix\Alfakit\Pages\Dashboard\Concerns\HasFiltersAction::class, null, true, true],
+                    [\AlfaSix\Alfakit\Pages\Dashboard\DashboardFilters::class, null, true],
+                    [\AlfaSix\Alfakit\Pages\Dashboard\Actions\FilterAction::class, \AlfaSix\Alfakit\Actions\Action::class, true],
+                    [\AlfaSix\Alfakit\Pages\Dashboard\Layouts\DashboardLayout::class, \Illuminate\Database\Eloquent\Model::class],
+                    [\AlfaSix\Alfakit\Widgets\Concerns\InteractsWithPageFilters::class, null, true, true],
+                    [\AlfaSix\Alfakit\Widgets\Concerns\InteractsWithPageTable::class, null, true, true],
+                    [\AlfaSix\Alfakit\Widgets\ChartWidget\Concerns\HasFiltersSchema::class, null, true],
+                ],
+            )),
             'cases' => $cases,
             'normalised' => [],
         ];

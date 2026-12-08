@@ -5,128 +5,113 @@
         "icu": "77.1",
         "carbon": "3.15.2",
         "laravel": "v13.45.0",
-        "alfakit_head": "13fa800c"
-    },
-    "methods": [
-        "protected ?array $cachedDashboardLayout = null  // property",
-        "protected ?array $cachedLibraryWidgets = null  // property",
-        "protected ?bool $hasStoredDashboardLayout = null  // property",
-        "protected function flushCaches(): void  // Dashboard",
-        "protected function flushDashboardLayoutCaches(): void  // Dashboard via IsCustomizable",
-        "protected function getContentBlocks(): array  // Dashboard",
-        "protected function getDashboardGridColumns(): array  // Dashboard via IsCustomizable",
-        "protected function getDashboardLayoutTenantKey(): ?string  // Dashboard via IsCustomizable",
-        "protected function getDashboardLayoutUser(): ?Authenticatable  // Dashboard via IsCustomizable",
-        "protected function getDashboardMaxColumns(): int  // Dashboard via IsCustomizable",
-        "protected function getVisibleLayoutWidgets(): array  // Dashboard via IsCustomizable",
-        "protected function getWidgetDefaultSpan(Widget $widget): int  // Dashboard via IsCustomizable",
-        "protected function getWidgetSpanOptions(Widget $widget): array  // Dashboard via IsCustomizable",
-        "protected function isDefaultDashboardWidget(Widget $widget): bool  // Dashboard via IsCustomizable",
-        "protected function serializeCustomizableWidgets(): array  // Dashboard via IsCustomizable",
-        "protected function spanToColumnSpan(int $span, array $columns): array  // Dashboard via IsCustomizable",
-        "protected static ?int $navigationSort = -2  // property",
-        "protected static ?string $navigationIcon = 'layout-dashboard'  // property",
-        "protected static ?string $routePath = '/'  // property",
-        "protected static array $customizableDashboards = []  // property",
-        "protected static function getDashboardLabel(): string  // Dashboard",
-        "public function applyDashboardLayout(array $instances): array  // Dashboard via IsCustomizable",
-        "public function getAllWidgetInstances(): array  // Dashboard",
-        "public function getAvailableWidgets(): array  // Dashboard via IsCustomizable",
-        "public function getColumns(): array|int  // Dashboard",
-        "public function getDashboardLayout(): array  // Dashboard via IsCustomizable",
-        "public function getDefaultDashboardLayout(): array  // Dashboard via IsCustomizable",
-        "public function getLibraryWidgets(): array  // Dashboard via IsCustomizable",
-        "public function getTitle(): string  // Dashboard",
-        "public function getWidgets(): array  // Dashboard",
-        "public function hasCustomDashboardLayout(): bool  // Dashboard via IsCustomizable",
-        "public function isCustomizable(): bool  // Dashboard via IsCustomizable",
-        "public function normalizeDashboardLayout(array $layout): array  // Dashboard via IsCustomizable",
-        "public function saveDashboardLayout(?array $layout): void  // Dashboard via IsCustomizable",
-        "public function serializeCustomizableWidgetsWith(array $visible, bool $lazyPlaceholders): array  // Dashboard via IsCustomizable",
-        "public static function customizable(?bool $condition = true): void  // Dashboard via IsCustomizable",
-        "public static function getDashboardLayoutKey(): string  // Dashboard via IsCustomizable",
-        "public static function getNavigationLabel(): string  // Dashboard",
-        "public static function getRoutePath(): string  // Dashboard",
-        "public static function isMainDashboard(): bool  // Dashboard",
-        "protected function fillWidgetData(Widget $widget): void  // HasWidgets",
-        "protected function getFooterWidgets(): array  // HasWidgets",
-        "protected function getHeaderWidgets(): array  // HasWidgets",
-        "protected function instantiateWidgets(array $widgets): array  // HasWidgets",
-        "protected function serializeWidgets(array $widgets, array|int $columns, string $key): ?array  // HasWidgets",
-        "public function getAllWidgetInstances(): array  // HasWidgets",
-        "public function getFooterWidgetsColumns(): array|int  // HasWidgets",
-        "public function getHeaderWidgetsColumns(): array|int  // HasWidgets",
-        "public function getWidgetData(): array  // HasWidgets",
-        "public function getWidgetInstance(string $id): ?Widget  // HasWidgets"
-    ],
-    "related": {
-        "HasFiltersForm": [
-            "protected function applyLiveFilters(): void  // HasFiltersForm",
-            "protected function fillForm(): void  // HasFiltersForm",
-            "protected function getContentBlocks(): array  // HasFiltersForm",
-            "protected function getFiltersStore(): DashboardFilters  // HasFiltersForm",
-            "protected function getFormActions(): array  // HasFiltersForm",
-            "protected static bool $persistsFiltersInSession = true  // property",
-            "public function applyFilters(array $data): mixed  // HasFiltersForm",
-            "public function filtersForm(Schema $schema): Schema  // HasFiltersForm",
-            "public function form(Schema $schema): Schema  // HasFiltersForm",
-            "public function getFilters(): array  // HasFiltersForm",
-            "public function getFiltersQueryKey(): string  // HasFiltersForm",
-            "public function getFiltersSessionKey(): string  // HasFiltersForm",
-            "public function hasLiveFilters(): bool  // HasFiltersForm",
-            "public function hasOnlyLiveFilters(): bool  // HasFiltersForm",
-            "public function persistsFiltersInSession(): bool  // HasFiltersForm",
-            "public function resetFilters(): mixed  // HasFiltersForm"
-        ],
-        "HasFiltersAction": [
-            "protected function getFiltersStore(): DashboardFilters  // HasFiltersAction",
-            "protected static bool $persistsFiltersInSession = true  // property",
-            "public function applyFilters(array $data): mixed  // HasFiltersAction",
-            "public function getFilters(): array  // HasFiltersAction",
-            "public function getFiltersQueryKey(): string  // HasFiltersAction",
-            "public function getFiltersSessionKey(): string  // HasFiltersAction",
-            "public function persistsFiltersInSession(): bool  // HasFiltersAction",
-            "public function resetFilters(): mixed  // HasFiltersAction"
-        ],
-        "DashboardFilters": [
-            "protected function pageUrl(): string  // DashboardFilters",
-            "public function forget(): ?RedirectResponse  // DashboardFilters",
-            "public function get(): array  // DashboardFilters",
-            "public function store(array $data): ?RedirectResponse  // DashboardFilters",
-            "public function url(array $filters): string  // DashboardFilters"
-        ],
-        "FilterAction": [
-            "protected function getAppliedFilters(): array  // FilterAction",
-            "protected function setUp(): void  // FilterAction",
-            "public static function getDefaultName(): string  // FilterAction",
-            "public static function make(?string $name = null): static  // FilterAction"
-        ],
-        "DashboardLayout": [
-            "public function getTable(): string  // DashboardLayout",
-            "public static function findLayout(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): ?array  // DashboardLayout",
-            "public static function forget(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): void  // DashboardLayout",
-            "public static function scopeFor(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): array  // DashboardLayout",
-            "public static function store(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey, array $layout): void  // DashboardLayout"
-        ],
-        "InteractsWithPageFilters": [
-            "protected array $pageFilters = []  // property",
-            "public function getPageFilters(): array  // InteractsWithPageFilters",
-            "public function page(?Page $page): static  // InteractsWithPageFilters"
-        ],
-        "InteractsWithPageTable": [
-            "protected ?Page $tablePage = null  // property",
-            "protected function getTablePage(): ?string  // InteractsWithPageTable",
-            "public function getPageTable(): ?Table  // InteractsWithPageTable",
-            "public function getPageTableQuery(): Builder  // InteractsWithPageTable",
-            "public function getPageTableRecords(): Collection  // InteractsWithPageTable",
-            "public function getPageTableRecordsCount(): int  // InteractsWithPageTable",
-            "public function getTablePageInstance(): ?Page  // InteractsWithPageTable"
-        ],
-        "HasFiltersSchema": [
-            "protected function makeFiltersSchema(): ?Schema  // HasFiltersSchema",
-            "public function filtersSchema(Schema $schema): Schema  // HasFiltersSchema"
+        "alfakit_head": "13fa800c",
+        "alfakit_dirty_src": [
+            "M packages/alfakit/src/Pages/Concerns/ComposesPageContent.php"
         ]
     },
+    "methods": [
+        "Dashboard::protected ?array $cachedDashboardLayout = null  // property",
+        "Dashboard::protected ?array $cachedLibraryWidgets = null  // property",
+        "Dashboard::protected ?bool $hasStoredDashboardLayout = null  // property",
+        "Dashboard::protected function flushCaches(): void  // Pages/Dashboard.php:120",
+        "Dashboard::protected function flushDashboardLayoutCaches(): void  // Pages/Dashboard/Concerns/IsCustomizable.php:402",
+        "Dashboard::protected function getContentBlocks(): array  // Pages/Dashboard.php:127",
+        "Dashboard::protected function getDashboardGridColumns(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:290",
+        "Dashboard::protected function getDashboardLayoutTenantKey(): ?string  // Pages/Dashboard/Concerns/IsCustomizable.php:395",
+        "Dashboard::protected function getDashboardLayoutUser(): ?Authenticatable  // Pages/Dashboard/Concerns/IsCustomizable.php:390",
+        "Dashboard::protected function getDashboardMaxColumns(): int  // Pages/Dashboard/Concerns/IsCustomizable.php:297",
+        "Dashboard::protected function getVisibleLayoutWidgets(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:192",
+        "Dashboard::protected function getWidgetDefaultSpan(Widget $widget): int  // Pages/Dashboard/Concerns/IsCustomizable.php:330",
+        "Dashboard::protected function getWidgetSpanOptions(Widget $widget): array  // Pages/Dashboard/Concerns/IsCustomizable.php:307",
+        "Dashboard::protected function isDefaultDashboardWidget(Widget $widget): bool  // Pages/Dashboard/Concerns/IsCustomizable.php:371",
+        "Dashboard::protected function serializeCustomizableWidgets(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:233",
+        "Dashboard::protected function spanToColumnSpan(int $span, array $columns): array  // Pages/Dashboard/Concerns/IsCustomizable.php:356",
+        "Dashboard::protected static ?int $navigationSort = -2  // property",
+        "Dashboard::protected static ?string $navigationIcon = 'layout-dashboard'  // property",
+        "Dashboard::protected static ?string $routePath = '/'  // property",
+        "Dashboard::protected static array $customizableDashboards = []  // property",
+        "Dashboard::protected static function getDashboardLabel(): string  // Pages/Dashboard.php:78",
+        "Dashboard::public function applyDashboardLayout(array $instances): array  // Pages/Dashboard/Concerns/IsCustomizable.php:205",
+        "Dashboard::public function getAllWidgetInstances(): array  // Pages/Dashboard.php:107",
+        "Dashboard::public function getAvailableWidgets(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:67",
+        "Dashboard::public function getColumns(): array|int  // Pages/Dashboard.php:96",
+        "Dashboard::public function getDashboardLayout(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:105",
+        "Dashboard::public function getDefaultDashboardLayout(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:87",
+        "Dashboard::public function getLibraryWidgets(): array  // Pages/Dashboard/Concerns/IsCustomizable.php:77",
+        "Dashboard::public function getTitle(): string  // Pages/Dashboard.php:69",
+        "Dashboard::public function getWidgets(): array  // Pages/Dashboard.php:88",
+        "Dashboard::public function hasCustomDashboardLayout(): bool  // Pages/Dashboard/Concerns/IsCustomizable.php:118",
+        "Dashboard::public function isCustomizable(): bool  // Pages/Dashboard/Concerns/IsCustomizable.php:52",
+        "Dashboard::public function normalizeDashboardLayout(array $layout): array  // Pages/Dashboard/Concerns/IsCustomizable.php:131",
+        "Dashboard::public function saveDashboardLayout(?array $layout): void  // Pages/Dashboard/Concerns/IsCustomizable.php:165",
+        "Dashboard::public function serializeCustomizableWidgetsWith(array $visible, bool $lazyPlaceholders): array  // Pages/Dashboard/Concerns/IsCustomizable.php:250",
+        "Dashboard::public static function customizable(?bool $condition = true): void  // Pages/Dashboard/Concerns/IsCustomizable.php:41",
+        "Dashboard::public static function getDashboardLayoutKey(): string  // Pages/Dashboard/Concerns/IsCustomizable.php:385",
+        "Dashboard::public static function getNavigationLabel(): string  // Pages/Dashboard.php:47",
+        "Dashboard::public static function getRoutePath(): string  // Pages/Dashboard.php:29",
+        "Dashboard::public static function isMainDashboard(): bool  // Pages/Dashboard.php:38",
+        "HasWidgets::protected function fillWidgetData(Widget $widget): void  // Pages/Concerns/HasWidgets.php:61",
+        "HasWidgets::protected function getFooterWidgets(): array  // Pages/Concerns/HasWidgets.php:26",
+        "HasWidgets::protected function getHeaderWidgets(): array  // Pages/Concerns/HasWidgets.php:18",
+        "HasWidgets::protected function instantiateWidgets(array $widgets): array  // Pages/Concerns/HasWidgets.php:82",
+        "HasWidgets::protected function serializeWidgets(array $widgets, array|int $columns, string $key): ?array  // Pages/Concerns/HasWidgets.php:127",
+        "HasWidgets::public function getAllWidgetInstances(): array  // Pages/Concerns/HasWidgets.php:108",
+        "HasWidgets::public function getFooterWidgetsColumns(): array|int  // Pages/Concerns/HasWidgets.php:42",
+        "HasWidgets::public function getHeaderWidgetsColumns(): array|int  // Pages/Concerns/HasWidgets.php:34",
+        "HasWidgets::public function getWidgetData(): array  // Pages/Concerns/HasWidgets.php:53",
+        "HasWidgets::public function getWidgetInstance(string $id): ?Widget  // Pages/Concerns/HasWidgets.php:117",
+        "HasFiltersForm::protected function applyLiveFilters(): void  // Pages/Dashboard/Concerns/HasFiltersForm.php:146",
+        "HasFiltersForm::protected function fillForm(): void  // Pages/Dashboard/Concerns/HasFiltersForm.php:172",
+        "HasFiltersForm::protected function getContentBlocks(): array  // Pages/Dashboard/Concerns/HasFiltersForm.php:200",
+        "HasFiltersForm::protected function getFiltersStore(): DashboardFilters  // Pages/Dashboard/Concerns/HasFiltersForm.php:80",
+        "HasFiltersForm::protected function getFormActions(): array  // Pages/Dashboard/Concerns/HasFiltersForm.php:179",
+        "HasFiltersForm::protected static bool $persistsFiltersInSession = true  // property",
+        "HasFiltersForm::public function applyFilters(array $data): mixed  // Pages/Dashboard/Concerns/HasFiltersForm.php:162",
+        "HasFiltersForm::public function filtersForm(Schema $schema): Schema  // Pages/Dashboard/Concerns/HasFiltersForm.php:85",
+        "HasFiltersForm::public function form(Schema $schema): Schema  // Pages/Dashboard/Concerns/HasFiltersForm.php:90",
+        "HasFiltersForm::public function getFilters(): array  // Pages/Dashboard/Concerns/HasFiltersForm.php:62",
+        "HasFiltersForm::public function getFiltersQueryKey(): string  // Pages/Dashboard/Concerns/HasFiltersForm.php:51",
+        "HasFiltersForm::public function getFiltersSessionKey(): string  // Pages/Dashboard/Concerns/HasFiltersForm.php:67",
+        "HasFiltersForm::public function hasLiveFilters(): bool  // Pages/Dashboard/Concerns/HasFiltersForm.php:106",
+        "HasFiltersForm::public function hasOnlyLiveFilters(): bool  // Pages/Dashboard/Concerns/HasFiltersForm.php:120",
+        "HasFiltersForm::public function persistsFiltersInSession(): bool  // Pages/Dashboard/Concerns/HasFiltersForm.php:43",
+        "HasFiltersForm::public function resetFilters(): mixed  // Pages/Dashboard/Concerns/HasFiltersForm.php:167",
+        "HasFiltersAction::protected function getFiltersStore(): DashboardFilters  // Pages/Dashboard/Concerns/HasFiltersAction.php:78",
+        "HasFiltersAction::protected static bool $persistsFiltersInSession = true  // property",
+        "HasFiltersAction::public function applyFilters(array $data): mixed  // Pages/Dashboard/Concerns/HasFiltersAction.php:89",
+        "HasFiltersAction::public function getFilters(): array  // Pages/Dashboard/Concerns/HasFiltersAction.php:60",
+        "HasFiltersAction::public function getFiltersQueryKey(): string  // Pages/Dashboard/Concerns/HasFiltersAction.php:49",
+        "HasFiltersAction::public function getFiltersSessionKey(): string  // Pages/Dashboard/Concerns/HasFiltersAction.php:65",
+        "HasFiltersAction::public function persistsFiltersInSession(): bool  // Pages/Dashboard/Concerns/HasFiltersAction.php:41",
+        "HasFiltersAction::public function resetFilters(): mixed  // Pages/Dashboard/Concerns/HasFiltersAction.php:94",
+        "DashboardFilters::protected function pageUrl(): string  // Pages/Dashboard/DashboardFilters.php:112",
+        "DashboardFilters::public function forget(): ?RedirectResponse  // Pages/Dashboard/DashboardFilters.php:74",
+        "DashboardFilters::public function get(): array  // Pages/Dashboard/DashboardFilters.php:30",
+        "DashboardFilters::public function store(array $data): ?RedirectResponse  // Pages/Dashboard/DashboardFilters.php:63",
+        "DashboardFilters::public function url(array $filters): string  // Pages/Dashboard/DashboardFilters.php:90",
+        "FilterAction::protected function getAppliedFilters(): array  // Pages/Dashboard/Actions/FilterAction.php:70",
+        "FilterAction::protected function setUp(): void  // Pages/Dashboard/Actions/FilterAction.php:31",
+        "FilterAction::public static function getDefaultName(): string  // Pages/Dashboard/Actions/FilterAction.php:21",
+        "FilterAction::public static function make(?string $name = null): static  // Pages/Dashboard/Actions/FilterAction.php:26",
+        "DashboardLayout::public function getTable(): string  // Pages/Dashboard/Layouts/DashboardLayout.php:26",
+        "DashboardLayout::public static function findLayout(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): ?array  // Pages/Dashboard/Layouts/DashboardLayout.php:53",
+        "DashboardLayout::public static function forget(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): void  // Pages/Dashboard/Layouts/DashboardLayout.php:74",
+        "DashboardLayout::public static function scopeFor(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey): array  // Pages/Dashboard/Layouts/DashboardLayout.php:39",
+        "DashboardLayout::public static function store(string $panel, string $dashboard, Authenticatable $user, ?string $tenantKey, array $layout): void  // Pages/Dashboard/Layouts/DashboardLayout.php:69",
+        "InteractsWithPageFilters::protected array $pageFilters = []  // property",
+        "InteractsWithPageFilters::public function getPageFilters(): array  // Widgets/Concerns/InteractsWithPageFilters.php:30",
+        "InteractsWithPageFilters::public function page(?Page $page): static  // Widgets/Concerns/InteractsWithPageFilters.php:18",
+        "InteractsWithPageTable::protected ?Page $tablePage = null  // property",
+        "InteractsWithPageTable::protected function getTablePage(): ?string  // Widgets/Concerns/InteractsWithPageTable.php:49",
+        "InteractsWithPageTable::public function getPageTable(): ?Table  // Widgets/Concerns/InteractsWithPageTable.php:80",
+        "InteractsWithPageTable::public function getPageTableQuery(): Builder  // Widgets/Concerns/InteractsWithPageTable.php:94",
+        "InteractsWithPageTable::public function getPageTableRecords(): Collection  // Widgets/Concerns/InteractsWithPageTable.php:110",
+        "InteractsWithPageTable::public function getPageTableRecordsCount(): int  // Widgets/Concerns/InteractsWithPageTable.php:119",
+        "InteractsWithPageTable::public function getTablePageInstance(): ?Page  // Widgets/Concerns/InteractsWithPageTable.php:54",
+        "HasFiltersSchema::protected function makeFiltersSchema(): ?Schema  // Widgets/ChartWidget/Concerns/HasFiltersSchema.php:42",
+        "HasFiltersSchema::public function filtersSchema(Schema $schema): Schema  // Widgets/ChartWidget/Concerns/HasFiltersSchema.php:37"
+    ],
     "cases": [
         {
             "name": "panel_widgets_lazy_placeholders",
@@ -2386,6 +2371,195 @@
                         }
                     }
                 }
+            }
+        },
+        {
+            "name": "page_table_widget_on_list_page",
+            "php": "namespace Fx\\Widgets;\n\nclass OrderTableStats extends StatsOverviewWidget\n{\n    use \\AlfaSix\\Alfakit\\Widgets\\Concerns\\InteractsWithPageTable;\n\n    protected static bool $isLazy = false;\n\n    protected function getStats(): array\n    {\n        return [\n            Stat::make('Matching', $this->getPageTableQuery()->count()),\n            Stat::make('Total cents', (int) $this->getPageTableQuery()->sum('total_cents')),\n            Stat::make('Records on page', $this->getPageTableRecords()->count()),\n            Stat::make('Records count', $this->getPageTableRecordsCount()),\n        ];\n    }\n}\n\nclass OrderResource extends \\AlfaSix\\Alfakit\\Resources\\Resource\n{\n    protected static ?string $model = \\Fx\\Order::class;\n\n    public static function form(Schema $schema): Schema\n    {\n        return $schema->components([\\AlfaSix\\Alfakit\\Forms\\Components\\TextInput::make('number')]);\n    }\n\n    public static function table(\\AlfaSix\\Alfakit\\Tables\\Table $table): \\AlfaSix\\Alfakit\\Tables\\Table\n    {\n        return $table\n            ->columns([\\AlfaSix\\Alfakit\\Tables\\Columns\\TextColumn::make('number')->searchable()])\n            ->filters([\\AlfaSix\\Alfakit\\Tables\\Filters\\SelectFilter::make('currency')->options(['EUR' => 'Euro', 'USD' => 'Dollar'])]);\n    }\n\n    public static function getPages(): array\n    {\n        return ['index' => ListOrders::route('/')];\n    }\n}\n\nclass ListOrders extends \\AlfaSix\\Alfakit\\Resources\\Pages\\ListRecords\n{\n    protected static string $resource = OrderResource::class;\n\n    protected function getHeaderWidgets(): array\n    {\n        return [OrderTableStats::class];\n    }\n}\n\n// panel\n$panel->resources([OrderResource::class]);\n\n// requests (as user 1)\nGET /admin/orders; GET /admin/orders?search=0002; GET /admin/orders?filters[currency][value]=EUR (header widgets block only)",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "all": {
+                    "status": 200,
+                    "headerWidgets": {
+                        "type": "Widgets",
+                        "key": "headerWidgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-order-table-stats",
+                                "id": "fx-widgets-order-table-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Matching",
+                                        "value": 2
+                                    },
+                                    {
+                                        "label": "Total cents",
+                                        "value": 123456
+                                    },
+                                    {
+                                        "label": "Records on page",
+                                        "value": 2
+                                    },
+                                    {
+                                        "label": "Records count",
+                                        "value": 2
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "search": {
+                    "status": 200,
+                    "headerWidgets": {
+                        "type": "Widgets",
+                        "key": "headerWidgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-order-table-stats",
+                                "id": "fx-widgets-order-table-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Matching",
+                                        "value": 1
+                                    },
+                                    {
+                                        "label": "Total cents",
+                                        "value": 0
+                                    },
+                                    {
+                                        "label": "Records on page",
+                                        "value": 1
+                                    },
+                                    {
+                                        "label": "Records count",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "filter": {
+                    "status": 200,
+                    "headerWidgets": {
+                        "type": "Widgets",
+                        "key": "headerWidgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-order-table-stats",
+                                "id": "fx-widgets-order-table-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Matching",
+                                        "value": 1
+                                    },
+                                    {
+                                        "label": "Total cents",
+                                        "value": 123456
+                                    },
+                                    {
+                                        "label": "Records on page",
+                                        "value": 1
+                                    },
+                                    {
+                                        "label": "Records count",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "live_widget_on_realtime_panel",
+            "php": "namespace Fx\\Widgets;\n\nclass LiveOrdersStats extends StatsOverviewWidget\n{\n    protected static bool $isLazy = false;\n\n    protected bool|\\Closure $hasLiveUpdates = true;\n\n    protected array|\\Closure|null $liveModels = [Order::class];\n\n    protected function getStats(): array\n    {\n        return [Stat::make('Orders', Order::query()->count())];\n    }\n}\n\n// panel\n$panel->widgets([LiveOrdersStats::class])->realtime();\n\n// requests (as user 1)\nGET /admin on a realtime() panel",
+            "context": {
+                "now": "2026-12-08 12:00:00 UTC",
+                "app.timezone": "UTC",
+                "panel.timezone": "Asia/Dubai",
+                "panel.currency": "USD",
+                "locale": "en",
+                "panel": "id admin, path /admin, timezone Asia/Dubai, currency USD, user Fx\\User#1 signed in"
+            },
+            "json": {
+                "status": 200,
+                "component": "Alfakit/Page",
+                "page.title": "Dashboard",
+                "page.content": [
+                    {
+                        "type": "Widgets",
+                        "key": "widgets",
+                        "columns": {
+                            "default": 1,
+                            "lg": 2
+                        },
+                        "widgets": [
+                            {
+                                "type": "StatsOverviewWidget",
+                                "key": "fx-widgets-live-orders-stats",
+                                "id": "fx-widgets-live-orders-stats",
+                                "columnSpan": {
+                                    "default": "full"
+                                },
+                                "live": {
+                                    "channels": [
+                                        "alfakit.admin._.Fx-Order"
+                                    ],
+                                    "debounce": 500,
+                                    "fallbackPollingInterval": "30s"
+                                },
+                                "stats": [
+                                    {
+                                        "label": "Orders",
+                                        "value": 2
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "page.keys": [
+                    "class",
+                    "layout",
+                    "title",
+                    "heading",
+                    "content",
+                    "token"
+                ]
             }
         }
     ],
