@@ -253,7 +253,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, ses
     let context = Context::open(params.token.as_deref(), &panel.id, &panel_user.key).map_err(rejected)?;
 
     // The create and edit pages' own form buttons.
-    if params.component.is_none() && matches!((context.page.as_str(), params.action.as_str()), ("create", "create") | ("edit", "save")) {
+    if params.component.as_deref().is_none_or(|component| component == "page") && matches!((context.page.as_str(), params.action.as_str()), ("create", "create") | ("edit", "save")) {
         return page_form(panel, panel_user, &context, &params, &session, &inertia).await;
     }
 

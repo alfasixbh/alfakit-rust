@@ -6,11 +6,19 @@ use crate::models::User;
 /// The panel's sign-in for local testing: admin@example.com / password.
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    create!(User::factory() {
+    let admin = create!(User::factory() {
         name: "Ada Admin",
         email: "admin@example.com",
     })
     .await?;
+
+    alfakit::notifications::Notification::make()
+        .title("Welcome to the panel")
+        .body("Notifications sent with send_to_database() show up here.")
+        .info()
+        .actions([alfakit::notifications::NotificationAction::make("posts").label("Open posts").url("/admin/posts").mark_as_read()])
+        .send_to_database(admin.id)
+        .await?;
 
     let statuses = ["draft", "review", "published"];
 

@@ -17,6 +17,7 @@ pub fn routes(route: &mut Router) {
     Panel::<User>::new("admin")
         .brand("AlfaKit Rust")
         .login_url("/admin/login")
+        .database_notifications()
         .resource(posts::PostResource)
         .routes(route);
 }
