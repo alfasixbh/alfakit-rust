@@ -31,9 +31,25 @@ pub trait Resource: Send + Sync + 'static {
         0
     }
 
+    /// The navigation label (default: the plural label, capitalised).
+    fn navigation_label(&self) -> String {
+        crate::support::headline(self.plural_model_label())
+    }
+
     /// The attribute that names a record in headings and breadcrumbs.
     fn record_title_attribute(&self) -> Option<&str> {
         None
+    }
+
+    /// The columns global search looks in (default: the record title attribute); empty
+    /// keeps the resource out of global search. Only these declared names reach SQL.
+    fn globally_searchable_attributes(&self) -> Vec<String> {
+        self.record_title_attribute().map(str::to_owned).into_iter().collect()
+    }
+
+    /// At most this many global search results per resource (50).
+    fn global_search_results_limit(&self) -> u64 {
+        50
     }
 
     /// Where the records come from.

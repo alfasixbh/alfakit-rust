@@ -1,0 +1,67 @@
+{
+    "ar": {
+        "label": "العربية",
+        "direction": "rtl",
+        "firstDayOfWeek": 6
+    },
+    "de": {
+        "label": "Deutsch",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "en": {
+        "label": "English",
+        "direction": "ltr",
+        "firstDayOfWeek": 0
+    },
+    "es": {
+        "label": "Español",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "fa": {
+        "label": "فارسی",
+        "direction": "rtl",
+        "firstDayOfWeek": 6
+    },
+    "fr": {
+        "label": "Français",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "it": {
+        "label": "Italiano",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "ja": {
+        "label": "日本語",
+        "direction": "ltr",
+        "firstDayOfWeek": 0
+    },
+    "nl": {
+        "label": "Nederlands",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "pt_BR": {
+        "label": "Português (Brasil)",
+        "direction": "ltr",
+        "firstDayOfWeek": 0
+    },
+    "ru": {
+        "label": "Русский",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "tr": {
+        "label": "Türkçe",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    },
+    "zh_CN": {
+        "label": "中文（中国）",
+        "direction": "ltr",
+        "firstDayOfWeek": 1
+    }
+}

@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "هل أنت متأكد من أنك تريد القيام بذلك؟",
+            "confirm": "تأكيد",
+            "submit": "إرسال",
+            "cancel": "إلغاء",
+            "close": "إغلاق"
+        },
+        "create": {
+            "label": "إضافة :label",
+            "modal": {
+                "heading": "إنشاء :label",
+                "submit": "إنشاء"
+            },
+            "notification": "تم الإنشاء",
+            "create_another": "إنشاء وإضافة آخر"
+        },
+        "edit": {
+            "label": "تعديل",
+            "modal": {
+                "heading": "تعديل :label",
+                "submit": "حفظ"
+            },
+            "notification": "تم الحفظ"
+        },
+        "view": {
+            "label": "عرض",
+            "modal": {
+                "heading": "عرض :label"
+            }
+        },
+        "delete": {
+            "label": "حذف",
+            "modal": {
+                "heading": "حذف :label",
+                "submit": "حذف"
+            },
+            "notification": "تم الحذف",
+            "bulk": {
+                "heading": "حذف السجلات المحددة",
+                "notification": "تم الحذف"
+            }
+        },
+        "restore": {
+            "label": "استعادة",
+            "modal": {
+                "heading": "استعادة :label",
+                "submit": "استعادة"
+            },
+            "notification": "تمت الاستعادة",
+            "bulk": {
+                "heading": "استعادة السجلات المحددة",
+                "notification": "تمت الاستعادة"
+            }
+        },
+        "force_delete": {
+            "label": "حذف نهائي",
+            "modal": {
+                "heading": "حذف :label نهائيًا",
+                "description": "لا يمكن التراجع عن هذا الإجراء.",
+                "submit": "حذف"
+            },
+            "notification": "تم الحذف نهائيًا",
+            "bulk": {
+                "heading": "حذف السجلات المحددة نهائيًا",
+                "notification": "تم الحذف نهائيًا"
+            }
+        },
+        "replicate": {
+            "label": "تكرار",
+            "modal": {
+                "heading": "تكرار :label",
+                "submit": "تكرار"
+            },
+            "notification": "تم التكرار"
+        },
+        "attach": {
+            "label": "إرفاق",
+            "modal": {
+                "heading": "إرفاق :label",
+                "submit": "إرفاق"
+            },
+            "notification": "تم الإرفاق"
+        },
+        "detach": {
+            "label": "فصل",
+            "modal": {
+                "heading": "فصل :label",
+                "submit": "فصل"
+            },
+            "notification": "تم الفصل"
+        },
+        "associate": {
+            "label": "ربط",
+            "modal": {
+                "heading": "ربط :label",
+                "submit": "ربط"
+            },
+            "notification": "تم الربط"
+        },
+        "dissociate": {
+            "label": "إلغاء الربط",
+            "modal": {
+                "heading": "إلغاء ربط :label",
+                "submit": "إلغاء الربط"
+            },
+            "notification": "تم إلغاء الربط"
+        },
+        "detach_bulk": {
+            "heading": "فصل السجلات المحددة",
+            "notification": "تم الفصل"
+        },
+        "dissociate_bulk": {
+            "heading": "إلغاء ربط السجلات المحددة",
+            "notification": "تم إلغاء الربط"
+        },
+        "rate_limited": {
+            "title": "محاولات كثيرة جدًا",
+            "body": "يرجى الانتظار :seconds ثانية قبل المحاولة مرة أخرى.|يرجى الانتظار :seconds ثانية قبل المحاولة مرة أخرى."
+        },
+        "password_confirmation": {
+            "incorrect": "كلمة المرور غير صحيحة.",
+            "throttled": "محاولات كثيرة جدًا. حاول مرة أخرى بعد :seconds ثانية."
+        },
+        "bulk": {
+            "unauthorized_records": "تم تخطي :count سجل محدد لأنه غير مسموح لك بتعديله.|تم تخطي :count سجلات محددة لأنه غير مسموح لك بتعديلها.",
+            "all_failed": "تعذرت معالجة السجل.|تعذرت معالجة جميع السجلات البالغ عددها :count.",
+            "some_failed": "تعذرت معالجة :failure من أصل :total سجل.|تعذرت معالجة :failure من أصل :total سجلات."
+        },
+        "history": {
+            "label": "السجل",
+            "modal": {
+                "heading": "سجل :label",
+                "close": "إغلاق"
+            },
+            "empty": "لا توجد إصدارات بعد.",
+            "events": {
+                "created": "تم الإنشاء",
+                "updated": "تم التحديث",
+                "deleted": "تم الحذف",
+                "restored": "تمت الاستعادة",
+                "reverted": "تمت استعادة إصدار سابق",
+                "baseline": "قبل بدء السجل"
+            },
+            "restore": {
+                "label": "استعادة هذا الإصدار",
+                "modal": {
+                    "heading": "هل تريد استعادة هذا الإصدار؟",
+                    "description": "ستعود الحقول المتتبَّعة إلى قيمها في هذا الإصدار. تبقى القيم الحالية في السجل.",
+                    "submit": "استعادة"
+                },
+                "notification": "تمت استعادة الإصدار"
+            }
+        },
+        "undo": {
+            "done": "تم",
+            "notification": "تم التراجع",
+            "expired": "لم يعد بالإمكان التراجع عن هذا.",
+            "conflict": "تم تغيير السجل منذ ذلك الحين، لذا لا يمكن التراجع.",
+            "unavailable": "لم يعد بالإمكان التراجع لأن السجل لم يعد موجودًا."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "تسجيل الدخول",
+            "heading": "سجّل الدخول إلى حسابك",
+            "email": "البريد الإلكتروني",
+            "password": "كلمة المرور",
+            "remember": "تذكرني",
+            "submit": "تسجيل الدخول",
+            "forgot_password": "هل نسيت كلمة المرور؟",
+            "register": "ليس لديك حساب؟ أنشئ حسابًا",
+            "failed": "بيانات الاعتماد هذه غير متطابقة مع سجلاتنا.",
+            "throttled": "محاولات تسجيل دخول كثيرة جدًا. يرجى المحاولة مرة أخرى بعد :seconds ثانية."
+        },
+        "register": {
+            "title": "إنشاء حساب",
+            "heading": "إنشاء حساب جديد",
+            "name": "الاسم",
+            "email": "البريد الإلكتروني",
+            "password": "كلمة المرور",
+            "password_confirmation": "تأكيد كلمة المرور",
+            "submit": "إنشاء حساب",
+            "login": "لديك حساب بالفعل؟ سجّل الدخول"
+        },
+        "password_reset": {
+            "request": {
+                "title": "إعادة تعيين كلمة المرور",
+                "heading": "هل نسيت كلمة المرور؟",
+                "description": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة التعيين.",
+                "email": "البريد الإلكتروني",
+                "submit": "إرسال رابط إعادة التعيين",
+                "back": "العودة إلى تسجيل الدخول",
+                "sent": "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط إعادة تعيين كلمة المرور.",
+                "throttled": "يرجى الانتظار قبل إعادة المحاولة."
+            },
+            "reset": {
+                "title": "إعادة تعيين كلمة المرور",
+                "heading": "اختر كلمة مرور جديدة",
+                "email": "البريد الإلكتروني",
+                "password": "كلمة المرور الجديدة",
+                "password_confirmation": "تأكيد كلمة المرور الجديدة",
+                "submit": "إعادة تعيين كلمة المرور",
+                "done": "تمت إعادة تعيين كلمة المرور."
+            }
+        },
+        "email_verification": {
+            "title": "تأكيد البريد الإلكتروني",
+            "heading": "تأكيد عنوان البريد الإلكتروني",
+            "description": "أرسلنا رابط تأكيد إلى :email. انقر عليه للمتابعة.",
+            "resend": "إعادة إرسال رسالة التأكيد",
+            "sent": "تم إرسال رابط تأكيد جديد.",
+            "verified": "تم تأكيد عنوان بريدك الإلكتروني."
+        },
+        "profile": {
+            "title": "الملف الشخصي",
+            "name": "الاسم",
+            "email": "البريد الإلكتروني",
+            "password": "كلمة المرور الجديدة",
+            "password_confirmation": "تأكيد كلمة المرور الجديدة",
+            "password_hint": "اتركه فارغًا للإبقاء على كلمة المرور الحالية.",
+            "current_password": "كلمة المرور الحالية",
+            "current_password_hint": "مطلوبة لتغيير بريدك الإلكتروني أو كلمة المرور.",
+            "save": "حفظ التغييرات",
+            "saved": "تم حفظ الملف الشخصي.",
+            "back": "رجوع"
+        },
+        "invitation": {
+            "required": "التسجيل متاح بالدعوة فقط.",
+            "invalid": "هذه الدعوة لعنوان بريد إلكتروني آخر، أو انتهت صلاحيتها.",
+            "mail": {
+                "subject": "أنت مدعو إلى :app",
+                "greeting": "مرحبًا!",
+                "intro": "تمت دعوتك لإنشاء حساب على :app.",
+                "action": "أنشئ حسابك",
+                "expiry": "تنتهي صلاحية هذا الرابط خلال :days يوم.|تنتهي صلاحية هذا الرابط خلال :days أيام."
+            }
+        },
+        "sessions": {
+            "device": ":browser على :platform"
+        },
+        "account": {
+            "title": "الحساب",
+            "logout": "تسجيل الخروج",
+            "profile": {
+                "heading": "معلومات الملف الشخصي",
+                "description": "اسمك وعنوان بريدك الإلكتروني.",
+                "current_password_hint": "مطلوبة لتغيير عنوان بريدك الإلكتروني."
+            },
+            "password": {
+                "heading": "كلمة المرور",
+                "description": "استخدم كلمة مرور طويلة وفريدة للحفاظ على أمان حسابك.",
+                "submit": "تحديث كلمة المرور",
+                "saved": "تم تحديث كلمة المرور."
+            },
+            "two_factor": {
+                "heading": "التحقق بخطوتين",
+                "description": "أضف خطوة ثانية عند تسجيل الدخول، باستخدام تطبيق مصادقة أو رموز تُرسل بالبريد الإلكتروني."
+            },
+            "sessions": {
+                "heading": "جلسات المتصفح",
+                "description": "المتصفحات والأجهزة التي سجّلت الدخول عليها. سجّل الخروج من التي لا تعرفها.",
+                "unavailable": "لا يمكن عرض جلساتك هنا، لكن لا يزال بإمكانك تسجيل الخروج من جميع الجلسات الأخرى.",
+                "this_device": "هذا الجهاز",
+                "logout_others": "تسجيل الخروج من الجلسات الأخرى",
+                "logout_others_description": "أدخل كلمة المرور لتسجيل الخروج من حسابك على جميع المتصفحات والأجهزة الأخرى.",
+                "logged_out": "تم تسجيل الخروج من الجلسات الأخرى."
+            },
+            "delete": {
+                "heading": "حذف الحساب",
+                "description": "احذف حسابك وجميع بياناته نهائيًا.",
+                "submit": "حذف الحساب",
+                "confirm_heading": "هل تريد حذف حسابك؟",
+                "confirm_description": "لا يمكن التراجع عن هذا الإجراء. أدخل كلمة المرور للتأكيد.",
+                "done": "تم حذف حسابك."
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "تطبيق عوامل التصفية",
+            "reset": "إعادة تعيين",
+            "label": "تصفية"
+        }
+    },
+    "email-change": {
+        "sent": "أرسلنا رابطًا إلى :email. سيتغير بريدك الإلكتروني عند فتحه.",
+        "pending_heading": "تغيير البريد الإلكتروني قيد الانتظار",
+        "pending": "افتح الرابط الذي أرسلناه إلى :email لتأكيد عنوانك الجديد.",
+        "cancel": "إلغاء التغيير",
+        "cancelled": "تم إلغاء تغيير البريد الإلكتروني.",
+        "verified": "تم تغيير بريدك الإلكتروني.",
+        "blocked": "تم إلغاء تغيير البريد الإلكتروني.",
+        "invalid": "هذا الرابط لم يعد صالحًا.",
+        "verify_mail": {
+            "subject": "أكّد بريدك الإلكتروني الجديد",
+            "intro": "انقر على الزر أدناه لاستخدام هذا العنوان لحسابك.",
+            "action": "تأكيد البريد الإلكتروني",
+            "expiry": "{1} تنتهي صلاحية الرابط خلال :minutes دقيقة.|[2,*] تنتهي صلاحية الرابط خلال :minutes دقائق.",
+            "ignore": "إذا لم تطلب هذا التغيير، يمكنك تجاهل هذه الرسالة."
+        },
+        "notice_mail": {
+            "subject": "طلب تغيير البريد الإلكتروني",
+            "intro": "طلب أحدهم تغيير البريد الإلكتروني لحسابك إلى :email.",
+            "no_action": "إذا كنت أنت، فلا داعي لأي إجراء. وإلا فألغِ التغيير وغيّر كلمة المرور.",
+            "action": "إلغاء التغيير"
+        }
+    },
+    "export": {
+        "label": "تصدير :label",
+        "bulk_label": "تصدير المحدد",
+        "modal": {
+            "heading": "تصدير :label",
+            "submit": "تصدير",
+            "columns": "الأعمدة",
+            "description": "يعمل التصدير في الخلفية. سيصلك إشعار عندما تصبح الملفات جاهزة.",
+            "column_labels": "تسميات الأعمدة"
+        },
+        "notifications": {
+            "started": {
+                "title": "بدأ التصدير",
+                "body": "جارٍ تصدير :count صف. سيصلك إشعار عندما تصبح الملفات جاهزة."
+            },
+            "completed": {
+                "title": "اكتمل التصدير",
+                "body": "{0} لم يتم تصدير أي صف.|[1,*] تم تصدير :count صف.",
+                "failed": "فشل :count صف.",
+                "download_csv": "تنزيل .csv",
+                "download_xlsx": "تنزيل .xlsx"
+            },
+            "max_rows": {
+                "title": "عدد الصفوف كبير جدًا",
+                "body": "يمكنك تصدير :count صف كحد أقصى في المرة الواحدة."
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "نعم",
+                "false": "لا"
+            },
+            "placeholder": "اختر خيارًا",
+            "search_prompt": "ابدأ الكتابة للبحث…",
+            "no_search_results": "لا توجد خيارات مطابقة لبحثك.",
+            "loading": "جارٍ التحميل…"
+        },
+        "key_value": {
+            "locked": "لا يمكن تغيير صفوف :attribute بهذه الطريقة.",
+            "key": "المفتاح",
+            "value": "القيمة",
+            "add": "إضافة صف",
+            "delete": "حذف الصف",
+            "reorder": "إعادة الترتيب"
+        },
+        "repeater": {
+            "cannot_add": "لا يمكن إضافة عناصر إلى :attribute.",
+            "cannot_delete": "لا يمكن إزالة عناصر من :attribute.",
+            "cannot_reorder": "لا يمكن إعادة ترتيب عناصر :attribute.",
+            "add": "إضافة إلى :label",
+            "delete": "حذف",
+            "clone": "تكرار",
+            "move_up": "نقل لأعلى",
+            "move_down": "نقل لأسفل",
+            "collapse": "طي",
+            "expand": "توسيع",
+            "reorder": "إعادة الترتيب",
+            "collapse_all": "طي الكل",
+            "expand_all": "توسيع الكل"
+        },
+        "wizard": {
+            "next": "التالي",
+            "previous": "السابق",
+            "submit": "إرسال"
+        },
+        "file_upload": {
+            "drop": "اسحب الملفات وأفلتها أو",
+            "browse": "تصفّح",
+            "uploading": "جارٍ الرفع…",
+            "remove": "إزالة",
+            "download": "تنزيل",
+            "too_large": "هذا الملف كبير جدًا.",
+            "invalid_type": "نوع الملف هذا غير مسموح به.",
+            "too_small": "هذا الملف صغير جدًا.",
+            "unavailable": "لم يعد هذا الملف المرفوع متاحًا. ارفع الملف مرة أخرى.",
+            "invalid_dimensions": "أبعاد الصورة غير مسموح بها.",
+            "invalid_aspect_ratio": "نسبة أبعاد الصورة غير مسموح بها.",
+            "chunk_failed": "الرفع غير مكتمل. ارفع الملف مرة أخرى.",
+            "types": {
+                "images": "صور",
+                "videos": "مقاطع فيديو",
+                "audio": "ملفات صوتية",
+                "text": "ملفات نصية"
+            }
+        },
+        "tags_input": {
+            "placeholder": "إضافة وسم…"
+        },
+        "rich_editor": {
+            "link_prompt": "أدخل عنوان URL",
+            "insert_block": "إدراج :block",
+            "edit_block": "تعديل :block",
+            "save_block": "حفظ",
+            "insert": "إدراج",
+            "text_colors": {
+                "red": "أحمر",
+                "orange": "برتقالي",
+                "amber": "كهرماني",
+                "green": "أخضر",
+                "teal": "أزرق مخضر",
+                "blue": "أزرق",
+                "indigo": "نيلي",
+                "purple": "أرجواني",
+                "pink": "وردي",
+                "gray": "رمادي"
+            }
+        },
+        "actions": {
+            "save": "حفظ التغييرات",
+            "create": "إنشاء",
+            "create_another": "إنشاء وإضافة آخر",
+            "cancel": "إلغاء",
+            "saved": "تم الحفظ",
+            "created": "تم الإنشاء"
+        },
+        "builder": {
+            "add": "إضافة إلى :label",
+            "block_max_items": "{1} يمكن استخدام :block مرة واحدة.|[2,*] يمكن استخدام :block حتى :count مرات."
+        },
+        "slider": {
+            "difference": "يجب أن يكون الفرق بين القيم بين :min و:max."
+        },
+        "modal_table_select": {
+            "heading": "تحديد :label",
+            "select": "تحديد"
+        },
+        "translatable": {
+            "attribute": ":attribute (:locale)",
+            "editing_language": "لغة التحرير"
+        },
+        "morph_to_select": {
+            "type": "النوع"
+        },
+        "icon_picker": {
+            "invalid": "الأيقونة المحددة غير متاحة."
+        }
+    },
+    "impersonation": {
+        "action": "انتحال الهوية",
+        "modal_heading": "تسجيل الدخول باسم :name؟",
+        "modal_description": "سترى اللوحة كهذا المستخدم حتى تغادر.",
+        "banner": "أنت مسجّل الدخول باسم :name.",
+        "leave": "مغادرة"
+    },
+    "import": {
+        "label": "استيراد :label",
+        "column_number": "العمود :number",
+        "modal": {
+            "heading": "استيراد :label",
+            "max_rows": "يمكن أن تحتوي الملفات على ما يصل إلى :count صف.",
+            "submit": "استيراد",
+            "file": "ملف CSV",
+            "columns": "الأعمدة",
+            "skip_column": "عدم الاستيراد",
+            "example": "تنزيل ملف CSV نموذجي"
+        },
+        "validation": {
+            "max_rows": "يمكن أن يحتوي الملف على :count صف كحد أقصى."
+        },
+        "notifications": {
+            "started": {
+                "title": "بدأ الاستيراد",
+                "body": "جارٍ استيراد :count صف. سيصلك إشعار عند الانتهاء."
+            },
+            "completed": {
+                "title": "اكتمل الاستيراد",
+                "body": "{0} لم يتم استيراد أي صف.|[1,*] تم استيراد :count صف.",
+                "failed": "فشل :count صف.",
+                "download_failed_rows": "تنزيل الصفوف الفاشلة"
+            }
+        },
+        "failures": {
+            "record_not_found": "لم يتم العثور على السجل المطلوب تحديثه.",
+            "relationship_not_found": "لا يوجد :attribute يطابق \":value\".",
+            "unauthorized": "غير مسموح لك بتحديث هذا السجل.",
+            "unexpected": "تعذّر استيراد الصف."
+        },
+        "failed_rows": {
+            "error": "خطأ"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "جميع الحقوق محفوظة."
+        },
+        "notification": {
+            "greeting": "مرحبًا!",
+            "error_greeting": "عذرًا!",
+            "salutation": "مع التحية،",
+            "trouble": "إذا لم يعمل زر \":actionText\"، فانسخ هذا الرابط والصقه في متصفحك:"
+        },
+        "groups": {
+            "authentication": "المصادقة",
+            "users": "المستخدمون"
+        },
+        "templates": {
+            "multi_factor_code": "رمز تسجيل الدخول",
+            "email_change_verify": "تأكيد عنوان بريد جديد",
+            "email_change_notice": "طلب تغيير البريد",
+            "password_reset": "إعادة تعيين كلمة المرور",
+            "email_verification": "التحقق من عنوان البريد",
+            "users_invitation": "دعوة مستخدم",
+            "users_invitation_description": "يرسله مورد المستخدمين الذي ينشئه alfakit:users."
+        },
+        "tags": {
+            "name": "اسم المستلم",
+            "code": "الرمز",
+            "minutes": "الدقائق حتى انتهاء الصلاحية",
+            "app": "اسم التطبيق",
+            "url": "الرابط",
+            "button": "الزر",
+            "old_email": "عنوان البريد السابق",
+            "new_email": "عنوان البريد الجديد",
+            "days": "الأيام حتى انتهاء الصلاحية",
+            "team": "الفريق",
+            "inviter": "المرسل للدعوة",
+            "role": "الدور",
+            "expires": "تاريخ الانتهاء",
+            "reference": "مرجع التذكرة",
+            "subject": "الموضوع",
+            "author": "الكاتب",
+            "message": "الرسالة",
+            "rate_button": "زر التقييم",
+            "type": "نوع المستند",
+            "number": "الرقم",
+            "customer": "العميل",
+            "total": "الإجمالي",
+            "amount_due": "المبلغ المستحق",
+            "due_date": "تاريخ الاستحقاق",
+            "seller": "البائع",
+            "form": "النموذج",
+            "answers": "الإجابات",
+            "date": "التاريخ",
+            "title": "العنوان",
+            "failures": "عمليات التسليم الفاشلة"
+        },
+        "preview": {
+            "navigation": "معاينات البريد",
+            "title": "معاينات البريد",
+            "description": "كل رسائل التطبيق ببيانات نموذجية، بالوضعين الفاتح والداكن، ومن اليسار إلى اليمين ومن اليمين إلى اليسار.",
+            "columns": {
+                "mail": "البريد",
+                "group": "المجموعة",
+                "key": "المفتاح",
+                "editable": "قابل للتعديل"
+            },
+            "actions": {
+                "preview": "معاينة"
+            },
+            "empty": "لا توجد رسائل للمعاينة",
+            "variants": {
+                "light_ltr": "فاتح · من اليسار إلى اليمين",
+                "dark_ltr": "داكن · من اليسار إلى اليمين",
+                "light_rtl": "فاتح · من اليمين إلى اليسار",
+                "dark_rtl": "داكن · من اليمين إلى اليسار"
+            },
+            "error": "تعذّر عرض هذه المعاينة: :message",
+            "frame": "معاينة :mail (:variant)",
+            "subject": "الموضوع:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "مفعّل",
+        "not_enabled": "غير مُعدّ",
+        "set_up": "إعداد",
+        "confirm": "تأكيد",
+        "code": "الرمز",
+        "remove": "إزالة",
+        "remove_description": "لن يُطلب منك هذا الرمز بعد الآن عند تسجيل الدخول.",
+        "current_password": "كلمة المرور الحالية",
+        "invalid_code": "هذا الرمز غير صالح.",
+        "required": "أعدّ المصادقة متعددة العوامل لمواصلة استخدام حسابك.",
+        "app": {
+            "label": "تطبيق المصادقة",
+            "description": "استخدم رموزًا من تطبيق مصادقة عند تسجيل الدخول.",
+            "challenge": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+            "set_up_heading": "إعداد تطبيق مصادقة",
+            "set_up_description": "امسح رمز QR بتطبيق المصادقة، ثم أدخل الرمز الذي يظهر.",
+            "qr_alt": "رمز QR لمسحه بتطبيق المصادقة",
+            "manual_entry": "أو أدخل هذا المفتاح يدويًا:",
+            "remove_heading": "إزالة تطبيق المصادقة؟",
+            "enabled": "تم إعداد تطبيق المصادقة.",
+            "disabled": "تمت إزالة تطبيق المصادقة."
+        },
+        "email": {
+            "label": "رموز البريد الإلكتروني",
+            "description": "استلم رمزًا عبر البريد الإلكتروني عند تسجيل الدخول.",
+            "challenge": "أدخل الرمز الذي أرسلناه إلى :email.",
+            "set_up_heading": "إعداد رموز البريد الإلكتروني",
+            "set_up_description": "أدخل الرمز الذي أرسلناه إلى :email.",
+            "remove_heading": "إيقاف استخدام رموز البريد الإلكتروني؟",
+            "enabled": "تم تفعيل رموز البريد الإلكتروني.",
+            "disabled": "تم إيقاف رموز البريد الإلكتروني.",
+            "resend": "إرسال رمز جديد",
+            "sent": "تم إرسال رمز جديد.",
+            "throttled": "يرجى الانتظار دقيقة قبل طلب رمز آخر.",
+            "mail": {
+                "subject": "رمز تسجيل الدخول",
+                "greeting": "مرحبًا :name،",
+                "greeting_anonymous": "مرحبًا،",
+                "intro": "استخدم هذا الرمز لإكمال تسجيل الدخول:",
+                "expiry": "{1} تنتهي صلاحية الرمز خلال :minutes دقيقة.|[2,*] تنتهي صلاحية الرمز خلال :minutes دقائق.",
+                "ignore": "إذا لم تحاول تسجيل الدخول، فغيّر كلمة المرور."
+            }
+        },
+        "recovery": {
+            "heading": "رموز الاسترداد",
+            "description": "احفظ هذه الرموز في مكان آمن. يتيح لك كل رمز تسجيل الدخول مرة واحدة إذا فقدت تطبيق المصادقة. تُعرض الآن فقط.",
+            "download": "تنزيل",
+            "dismiss": "لقد حفظتها",
+            "regenerate": "رموز استرداد جديدة",
+            "regenerate_description": "ستتوقف رموز الاسترداد الحالية عن العمل.",
+            "regenerated": "تم إنشاء رموز استرداد جديدة.",
+            "remaining": "{1} يتبقى :count رمز استرداد.|[2,*] يتبقى :count رموز استرداد.",
+            "challenge": "أدخل أحد رموز الاسترداد.",
+            "code": "رمز الاسترداد",
+            "use": "استخدام رمز استرداد"
+        },
+        "challenge": {
+            "title": "التحقق بخطوتين",
+            "heading": "تأكيد هويتك",
+            "remember_device": "{1} الوثوق بهذا الجهاز لمدة :days يوم|[2,*] الوثوق بهذا الجهاز لمدة :days أيام",
+            "submit": "تحقق",
+            "expired": "انتهت صلاحية تسجيل الدخول. سجّل الدخول مرة أخرى.",
+            "throttled": "محاولات كثيرة جدًا. حاول مرة أخرى بعد :seconds ثانية.",
+            "use": "استخدام :method بدلاً من ذلك",
+            "back": "العودة إلى تسجيل الدخول",
+            "method": "طريقة التحقق",
+            "unavailable": "قم بإعداد التحقق بخطوتين في ملفك الشخصي أولًا."
+        }
+    },
+    "notifications": {
+        "title": "الإشعارات",
+        "empty": "لا توجد إشعارات",
+        "mark_all_as_read": "تحديد الكل كمقروء",
+        "clear": "مسح",
+        "unread": "غير مقروءة"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "لوحة التحكم",
+            "customize": {
+                "span": "{1} :count عمود|[2,*] :count أعمدة",
+                "span_full": "العرض الكامل",
+                "invalid": "تخطيط لوحة التحكم هذا غير صالح."
+            }
+        },
+        "global_search": {
+            "placeholder": "بحث…",
+            "no_results": "لم يتم العثور على نتائج."
+        },
+        "resources": {
+            "list": "القائمة",
+            "create": {
+                "title": "إنشاء :label",
+                "breadcrumb": "إنشاء"
+            },
+            "edit": {
+                "title": "تعديل :label",
+                "breadcrumb": "تعديل"
+            },
+            "view": {
+                "title": "عرض :label",
+                "breadcrumb": "عرض"
+            },
+            "api": {
+                "failed": "فشل الطلب",
+                "unreachable": "تعذر الوصول إلى مصدر البيانات. يرجى المحاولة مرة أخرى.",
+                "error": "أعاد مصدر البيانات خطأ (:status). يرجى المحاولة مرة أخرى.",
+                "invalid": "رفض مصدر البيانات البيانات المرسلة."
+            }
+        },
+        "tenancy": {
+            "switch": "تبديل الفريق",
+            "register": "فريق جديد",
+            "profile": "إعدادات الفريق"
+        },
+        "errors": {
+            "default": {
+                "title": "حدث خطأ ما",
+                "body": "تعذّر إكمال الطلب. يرجى المحاولة مرة أخرى."
+            },
+            "403": {
+                "title": "تم رفض الوصول",
+                "body": "غير مسموح لك بالقيام بذلك."
+            },
+            "404": {
+                "title": "غير موجود",
+                "body": "الصفحة أو السجل الذي تبحث عنه غير موجود."
+            }
+        },
+        "command_palette": {
+            "placeholder": "اكتب أمرًا أو ابحث…",
+            "create": ":label جديد"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "لم يتم الحفظ: تم تغيير السجل",
+                "refused_body": "قام شخص آخر بحفظ هذا السجل بعد أن فتحته. راجع تغييراته ثم احفظ مجددًا أو احتفظ بتغييراتك.",
+                "yes": "نعم",
+                "no": "لا"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "محايد",
+                "description": "التصميم الكلاسيكي: محتوى داخلي بجانب شريط جانبي، وعناوين بسيطة، وبطاقات بحدود."
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "التصميم المميز لعلامة AlfaKit: الأزرق الداكن Alfa Navy والبرتقالي Fox Orange على خلفية كريمية دافئة، وعناوين بخط Montserrat ونصوص بخط Inter، وشريط جانبي عائم بتنقل على شكل أقراص، ولافتة رئيسية في كل صفحة، وبطاقات مرتفعة، وحقول معبأة، وأزرار دائرية الأطراف."
+            },
+            "minimal": {
+                "label": "بسيط",
+                "description": "بدون شريط جانبي: يمتد التنقل عبر الأعلى كعلامات تبويب مسطّرة. أسطح مسطحة بخطوط رفيعة، وحقول مسطّرة، وأزرار مربعة، وتصميم مضغوط."
+            },
+            "soft": {
+                "label": "ناعم",
+                "description": "شريط أيقونات نحيف، وعناوين كبيرة بخط مذيّل، وبطاقات ملونة بلا حدود، وحقول معبأة مستديرة، وجداول مخططة."
+            },
+            "corporate": {
+                "label": "مؤسسي",
+                "description": "شريط جانبي كحلي بتنقل يُبرز العنصر النشط بشريط ملوّن، وشريط عنوان بعرض كامل، وأسطح مربعة بحدود، وجداول مخططة كثيفة."
+            },
+            "filament": {
+                "label": "نمط Filament",
+                "description": "خلفية رمادية، وشريط جانبي شفاف، وبطاقات بيضاء محاطة بإطار، ولمسات كهرمانية، وخط Inter، مثل FilamentPHP."
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "غير متصل",
+                "heading": "أنت غير متصل بالإنترنت",
+                "body": "تحقق من اتصالك. ستُعاد تحميل هذه الصفحة تلقائيًا عند عودة الاتصال.",
+                "retry": "حاول مرة أخرى"
+            }
+        }
+    },
+    "tables": {
+        "record": "سجل",
+        "records": "سجلات",
+        "search": {
+            "placeholder": "بحث",
+            "label": "بحث"
+        },
+        "filters": {
+            "label": "عوامل التصفية",
+            "reset": "إعادة تعيين عوامل التصفية",
+            "apply": "تطبيق",
+            "indicator": "عوامل التصفية النشطة",
+            "select": {
+                "placeholder": "الكل",
+                "empty": "لا شيء"
+            },
+            "ternary": {
+                "all": "الكل",
+                "true": "نعم",
+                "false": "لا"
+            },
+            "trashed": {
+                "label": "السجلات المحذوفة",
+                "without": "بدون السجلات المحذوفة",
+                "with": "مع السجلات المحذوفة",
+                "only": "السجلات المحذوفة فقط"
+            },
+            "remove_all": "إزالة جميع عوامل التصفية"
+        },
+        "columns": {
+            "toggle": "إظهار/إخفاء الأعمدة",
+            "actions": "الإجراءات",
+            "reset": "إعادة تعيين"
+        },
+        "selection": {
+            "selected": "المحدد: :count",
+            "select_all": "تحديد الكل (:count)",
+            "select_page": "تحديد الصفحة",
+            "deselect_all": "إلغاء تحديد الكل",
+            "bulk_actions": "إجراءات جماعية",
+            "max_exceeded": "يمكنك تحديد :count سجل كحد أقصى.|يمكنك تحديد :count سجلات كحد أقصى.",
+            "one_group_only": "حدد سجلات مجموعة واحدة فقط."
+        },
+        "pagination": {
+            "showing": "عرض :first إلى :last من أصل :total",
+            "per_page": "لكل صفحة",
+            "all": "الكل",
+            "previous": "السابق",
+            "next": "التالي"
+        },
+        "empty": {
+            "heading": "لا توجد سجلات (:label)",
+            "description": "أنشئ :label للبدء."
+        },
+        "list": {
+            "more": "و:count أخرى"
+        },
+        "reorder": {
+            "start": "إعادة ترتيب السجلات",
+            "stop": "إنهاء إعادة الترتيب"
+        },
+        "sort": {
+            "ascending": "ترتيب تصاعدي",
+            "descending": "ترتيب تنازلي"
+        },
+        "summaries": {
+            "sum": "المجموع",
+            "average": "المتوسط",
+            "count": "العدد",
+            "range": "النطاق",
+            "range_value": ":from – :to",
+            "page": "هذه الصفحة",
+            "all": "كل :label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "بدون قيمة",
+            "trigger": "تجميع السجلات"
+        },
+        "query_builder": {
+            "label": "منشئ الاستعلام",
+            "value": "«:value»",
+            "operators": {
+                "contains": "يحتوي على",
+                "not_contains": "لا يحتوي على",
+                "starts_with": "يبدأ بـ",
+                "not_starts_with": "لا يبدأ بـ",
+                "ends_with": "ينتهي بـ",
+                "not_ends_with": "لا ينتهي بـ",
+                "equals": "يساوي",
+                "not_equals": "لا يساوي",
+                "is_filled": "ممتلئ",
+                "is_blank": "فارغ",
+                "gt": "أكبر من",
+                "gte": "على الأقل",
+                "lt": "أصغر من",
+                "lte": "على الأكثر",
+                "is_after": "بعد",
+                "is_before": "قبل",
+                "is_date": "في",
+                "is_not_date": "ليس في",
+                "is_true": "صحيح",
+                "is_false": "خطأ",
+                "is": "هو",
+                "is_not": "ليس",
+                "has": "لديه",
+                "has_min": "لديه على الأقل",
+                "has_max": "لديه على الأكثر",
+                "is_empty": "ليس لديه أي",
+                "is_not_empty": "لديه بعض",
+                "is_month": "هو الشهر",
+                "is_year": "هو العام"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "يمكن أن يغيّر الحفظ :max خلية كحد أقصى.",
+            "not_editable": "لا يمكن تحرير هذه الخلية.",
+            "record_missing": "لم يعد هذا السجل موجودًا.",
+            "forbidden": "لا يُسمح لك بتحرير هذا السجل.",
+            "conflict": "غيّر شخص آخر هذه الخلية في هذه الأثناء."
+        },
+        "views": {
+            "too_many": "يمكنك الاحتفاظ بـ :max طريقة عرض كحد أقصى في هذا الجدول.",
+            "invalid_name": "أدخل اسمًا لطريقة العرض لا يتجاوز 120 حرفًا."
+        }
+    },
+    "tenancy": {
+        "billing": "الفوترة"
+    },
+    "ui": {
+        "actions": "الإجراءات",
+        "cancel": "إلغاء",
+        "close": "إغلاق",
+        "confirm": "تأكيد",
+        "save": "حفظ",
+        "submit": "إرسال",
+        "search": "بحث",
+        "loading": "جارٍ التحميل…",
+        "no_results": "لا توجد نتائج.",
+        "select_option": "اختر خيارًا",
+        "clear": "مسح",
+        "remove": "إزالة",
+        "add": "إضافة",
+        "copy": "نسخ",
+        "copied": "تم النسخ",
+        "developed_by": "تطوير :company",
+        "toggle_sidebar": "إظهار/إخفاء الشريط الجانبي",
+        "toggle_theme": "تبديل المظهر",
+        "light": "فاتح",
+        "dark": "داكن",
+        "system": "النظام",
+        "logout": "تسجيل الخروج",
+        "sign_in": "تسجيل الدخول",
+        "profile": "الملف الشخصي",
+        "notifications": "الإشعارات",
+        "mark_all_read": "تحديد الكل كمقروء",
+        "clear_notifications": "مسح الإشعارات",
+        "no_notifications": "ليست لديك إشعارات.",
+        "unsaved_changes": "لديك تغييرات غير محفوظة. هل تريد المغادرة على أي حال؟",
+        "language": "اللغة",
+        "navigation": "التنقل",
+        "more": "المزيد",
+        "sidebar": "الشريط الجانبي",
+        "open": "فتح",
+        "download": "تنزيل",
+        "toggle": "تبديل",
+        "toggle_section": "طي/توسيع القسم",
+        "steps": "الخطوات",
+        "pagination": "ترقيم الصفحات",
+        "mark_as_read": "تحديد كمقروء",
+        "mobile_sidebar": "يعرض الشريط الجانبي للجوال.",
+        "chart": "مخطط",
+        "command_palette": "لوحة الأوامر",
+        "command_palette_description": "ابحث عن أمر لتنفيذه…",
+        "load_more": "تحميل المزيد",
+        "retry": "إعادة المحاولة",
+        "request_failed": "تعذّر تنفيذ الطلب.",
+        "request_timeout": "استغرق الطلب وقتًا طويلًا.",
+        "request_timeout_body": "تحقق من اتصالك وحاول مرة أخرى.",
+        "page_expired": "انتهت صلاحية هذه الصفحة.",
+        "page_expired_body": "لم تُحفظ تغييراتك. انسخ ما تحتاجه ثم أعد تحميل الصفحة للمتابعة.",
+        "page_expired_reload": "إعادة التحميل",
+        "exit_fullscreen": "خروج",
+        "widget_not_registered": "مكوّن الأداة :component غير مسجّل.",
+        "widget_failed": "تعذّر تحميل هذه الأداة.",
+        "component_not_registered": "المكوّن :component غير مسجّل.",
+        "page_not_registered": "مكوّن الصفحة :component غير مسجّل في createAlfakit({ pages }).",
+        "breadcrumbs": "مسار التنقل",
+        "opens_in_new_tab": "(يفتح في علامة تبويب جديدة)",
+        "chart_filter": "عامل تصفية المخطط",
+        "table": {
+            "filters": "عوامل التصفية",
+            "reset_filters": "إعادة تعيين",
+            "columns": "الأعمدة",
+            "per_page": "لكل صفحة",
+            "showing": ":first–:last من :total",
+            "selected": "المحدد: :count",
+            "select_all": "تحديد الكل",
+            "deselect_all": "إلغاء تحديد الكل",
+            "bulk_actions": "إجراءات جماعية",
+            "empty": "لم يتم العثور على سجلات.",
+            "previous": "السابق",
+            "next": "التالي",
+            "all": "الكل",
+            "select_page": "تحديد الصفحة",
+            "select_row": "تحديد الصف",
+            "remove_filter": "إزالة عامل التصفية",
+            "reorder_start": "إعادة الترتيب",
+            "reorder_stop": "تم",
+            "row_moved": "نُقل الصف إلى الموضع :position من :total",
+            "reorder_failed": "تعذّر حفظ الترتيب الجديد",
+            "showing_range": "عرض :first–:last",
+            "move_column_up": "نقل :column للأعلى",
+            "move_column_down": "نقل :column للأسفل",
+            "reset_column_order": "إعادة ترتيب الأعمدة الافتراضي",
+            "column_order_failed": "تعذّر حفظ ترتيب الأعمدة",
+            "show_details": "عرض التفاصيل",
+            "hide_details": "إخفاء التفاصيل",
+            "sort_by": "ترتيب حسب",
+            "sort_ascending": "تصاعدي",
+            "sort_descending": "تنازلي",
+            "loading_more": "جارٍ تحميل المزيد…",
+            "load_more_failed": "تعذّر تحميل مزيد من السجلات.",
+            "select_group": "تحديد المجموعة :group",
+            "max_selected": "يمكنك تحديد :count سجل كحد أقصى|يمكنك تحديد :count سجلات كحد أقصى",
+            "first_page": "الصفحة الأولى",
+            "last_page": "الصفحة الأخيرة",
+            "reset_columns": "إعادة تعيين",
+            "remove_all_filters": "إزالة جميع عوامل التصفية",
+            "column_manager": {
+                "position": "الموضع :position من :count.",
+                "position_in_group": "الموضع :position من :count في :group.",
+                "reordered": "تم نقل :column إلى الموضع :position من :count.",
+                "reordered_deferred": "تم نقل :column إلى الموضع :position من :count. طبّق الأعمدة لحفظ التغييرات.",
+                "reordered_in_group": "تم نقل :column إلى الموضع :position من :count في :group.",
+                "reordered_in_group_deferred": "تم نقل :column إلى الموضع :position من :count في :group. طبّق الأعمدة لحفظ التغييرات."
+            },
+            "views": {
+                "label": "طرق العرض",
+                "all": "الكل",
+                "presets": "طرق العرض",
+                "shared": "طرق عرض الفريق",
+                "personal": "طرق العرض الخاصة بي",
+                "modified": "معدّل",
+                "actions": "خيارات طريقة العرض",
+                "save_new": "حفظ كطريقة عرض جديدة",
+                "update": "تحديث طريقة العرض",
+                "reset": "إعادة تعيين التغييرات",
+                "rename": "إعادة تسمية طريقة العرض",
+                "delete": "حذف طريقة العرض",
+                "share": "مشاركة مع الفريق",
+                "unshare": "إيقاف المشاركة",
+                "set_default": "تعيين كافتراضي لي",
+                "clear_default": "مسح الافتراضي الخاص بي",
+                "name": "الاسم",
+                "name_help": "يحفظ عوامل التصفية والبحث والترتيب والأعمدة والتجميع.",
+                "saved": "تم حفظ طريقة العرض",
+                "deleted": "تم حذف طريقة العرض",
+                "failed": "تعذّر حفظ طريقة العرض",
+                "delete_confirm": "هل تريد حذف طريقة العرض \":name\"؟",
+                "shared_badge": "مشترك",
+                "default_badge": "افتراضي"
+            },
+            "spreadsheet": {
+                "open": "تحرير كجدول بيانات",
+                "label": "جدول بيانات",
+                "save": "حفظ التغييرات",
+                "undo": "تراجع",
+                "undo_save": "التراجع عن آخر حفظ",
+                "discard": "تجاهل",
+                "close": "تم",
+                "discard_confirm": "هل تريد تجاهل التغييرات غير المحفوظة؟",
+                "unsaved": "تغييرات غير محفوظة: :count",
+                "errors": "أخطاء: :count",
+                "help": "تنقّل مفاتيح الأسهم بين الخلايا. يحرّر Enter أو F2 الخلية، ويلغي Escape، وينتقل Tab إلى الخلية التالية. ينسخ Ctrl+C، ويلصق Ctrl+V، ويملأ Ctrl+D للأسفل، ويتراجع Ctrl+Z، ويحفظ Ctrl+S.",
+                "empty": "لا توجد سجلات لتحريرها.",
+                "no_value": "—",
+                "yes": "نعم",
+                "no": "لا",
+                "request_failed": "تعذّر حفظ التغييرات",
+                "cell_error": "الصف :row، :column: :message",
+                "paste_title": "لصق الخلايا",
+                "paste_summary": "الخلايا التي ستتغير: :count",
+                "paste_skipped": "الخلايا للقراءة فقط التي تم تخطيها: :count",
+                "paste_validating": "جارٍ التحقق من القيم…",
+                "paste_apply": "تطبيق",
+                "filled": "الخلايا المعبأة: :count",
+                "cleared": "الخلايا الممسوحة: :count",
+                "undone": "التغييرات المتراجع عنها: :count",
+                "copied": "الخلايا المنسوخة: :count",
+                "pasted": "الخلايا الملصقة: :count",
+                "saved": "الخلايا المحفوظة: :count",
+                "save_failed": "الخلايا التي تعذّر حفظها: :count",
+                "invalid_option": "«:text» ليس خيارًا في :column (الصف :row)",
+                "invalid_boolean": "«:text» ليس نعم أو لا في :column (الصف :row)",
+                "invalid_number": "«:text» ليس رقمًا في :column (الصف :row)"
+            }
+        },
+        "form": {
+            "required": "مطلوب",
+            "drop_files": "أفلت الملفات هنا أو انقر للتصفح",
+            "uploading": "جارٍ الرفع…",
+            "add_row": "إضافة صف",
+            "add_item": "إضافة عنصر",
+            "remove_item": "إزالة",
+            "move_up": "نقل لأعلى",
+            "move_down": "نقل لأسفل",
+            "search_placeholder": "اكتب للبحث…",
+            "next_step": "التالي",
+            "previous_step": "السابق",
+            "file_too_large": "هذا الملف كبير جدًا.",
+            "file_too_small": "هذا الملف صغير جدًا.",
+            "upload_not_saved": "لم يُرفع أحد الملفات. أزِله أو ارفعه مجددًا قبل الحفظ.",
+            "min_files": "{1} ملف واحد على الأقل|[2,*] :count ملفات على الأقل",
+            "clone": "تكرار",
+            "remove_row": "إزالة الصف",
+            "pick_color": "اختر لونًا",
+            "link_prompt": "عنوان URL للرابط",
+            "pick_date": "اختر تاريخًا",
+            "previous_month": "الشهر السابق",
+            "next_month": "الشهر التالي",
+            "show_password": "إظهار كلمة المرور",
+            "hide_password": "إخفاء كلمة المرور",
+            "tag_moved": "نُقل :tag إلى الموضع :position من :total",
+            "reorder_tags_hint": "اضغط Alt مع مفتاح سهم لنقل هذا الوسم.",
+            "remove_tag": "إزالة :tag",
+            "file_invalid_type": "نوع الملف هذا غير مسموح به.",
+            "no_options": "لا توجد خيارات متاحة.",
+            "searching": "جارٍ البحث…",
+            "reorder_item": "إعادة الترتيب",
+            "collapse_item": "طي",
+            "expand_item": "توسيع",
+            "collapse_all": "طي الكل",
+            "expand_all": "توسيع الكل",
+            "file_missing": "لم يعد هذا الملف موجودًا.",
+            "option_moved": "تم نقل :option إلى الموضع :position من :total",
+            "reorder_options_hint": "اضغط Alt مع مفتاح سهم لنقل هذا الخيار.",
+            "color_opacity": "الشفافية",
+            "item_moved": "تم نقل العنصر إلى الموضع :position من :total",
+            "labelled_item_moved": "تم نقل :item إلى الموضع :position من :total",
+            "icon_picker": {
+                "placeholder": "اختر أيقونة",
+                "search": "ابحث عن الأيقونات…",
+                "search_label": "البحث عن الأيقونات",
+                "set": "مجموعة الأيقونات",
+                "all_sets": "كل المجموعات",
+                "icons": "الأيقونات",
+                "loading": "جارٍ تحميل الأيقونات…",
+                "error": "تعذّر تحميل الأيقونات.",
+                "no_results": "لم يتم العثور على أيقونات.",
+                "results": ":count أيقونة|:count أيقونات",
+                "load_more": "تحميل المزيد من الأيقونات",
+                "clear": "مسح الأيقونة",
+                "custom_svg": "SVG مخصص",
+                "custom_svg_label": "الصق شيفرة SVG",
+                "use_svg": "استخدام SVG"
+            },
+            "upload_failed": "تعذّر رفع الملف."
+        },
+        "editor": {
+            "bold": "غامق",
+            "italic": "مائل",
+            "underline": "تسطير",
+            "strike": "يتوسطه خط",
+            "link": "رابط",
+            "h2": "عنوان 2",
+            "h3": "عنوان 3",
+            "heading": "عنوان",
+            "blockquote": "اقتباس",
+            "code_block": "كتلة برمجية",
+            "bullet_list": "قائمة نقطية",
+            "ordered_list": "قائمة مرقمة",
+            "divider": "فاصل",
+            "image": "إدراج صورة",
+            "undo": "تراجع",
+            "redo": "إعادة",
+            "custom_blocks": "إدراج كتلة",
+            "merge_tags": "إدراج وسم دمج",
+            "edit_block": "تعديل الكتلة",
+            "remove_block": "إزالة الكتلة",
+            "suggestions": "اقتراحات",
+            "subscript": "نص سفلي",
+            "superscript": "نص علوي",
+            "code": "رمز",
+            "highlight": "تمييز",
+            "text_color": "لون النص",
+            "h1": "عنوان 1",
+            "align_start": "محاذاة إلى البداية",
+            "align_center": "توسيط",
+            "align_end": "محاذاة إلى النهاية",
+            "align_justify": "ضبط",
+            "details": "قسم قابل للطي",
+            "details_summary": "الملخص",
+            "table": "إدراج جدول",
+            "table_add_column_before": "إضافة عمود قبل",
+            "table_add_column_after": "إضافة عمود بعد",
+            "table_delete_column": "حذف العمود",
+            "table_add_row_before": "إضافة صف أعلاه",
+            "table_add_row_after": "إضافة صف أدناه",
+            "table_delete_row": "حذف الصف",
+            "table_merge_cells": "دمج الخلايا",
+            "table_split_cell": "تقسيم الخلية",
+            "table_toggle_header_row": "تبديل صف العناوين",
+            "table_toggle_header_cell": "تبديل خلية العنوان",
+            "table_delete": "حذف الجدول",
+            "clear_formatting": "مسح التنسيق",
+            "custom_color": "لون مخصص",
+            "remove_color": "إزالة اللون",
+            "toolbar": "التنسيق",
+            "floating_toolbar": "تنسيق التحديد",
+            "custom_blocks_heading": "كتل مخصصة",
+            "merge_tags_heading": "وسوم الدمج",
+            "close_panel": "إغلاق اللوحة",
+            "search_blocks": "البحث في الكتل",
+            "lead": "فقرة افتتاحية",
+            "small": "نص صغير",
+            "grid": "إدراج أعمدة",
+            "grid_delete": "حذف الأعمدة",
+            "grid_columns": "عدد الأعمدة (2–6)",
+            "h4": "عنوان 4",
+            "h5": "عنوان 5",
+            "h6": "عنوان 6",
+            "paragraph": "فقرة",
+            "grid_add_column_before": "إضافة عمود قبل",
+            "grid_add_column_after": "إضافة عمود بعد",
+            "grid_delete_column": "حذف العمود"
+        },
+        "tenancy": {
+            "switch": "تبديل",
+            "register": "جديد",
+            "profile": "الإعدادات",
+            "search": "بحث"
+        },
+        "builder": {
+            "pick_block": "اختر كتلة",
+            "empty": "لا توجد كتل بعد.",
+            "edit_block": "تعديل الكتلة",
+            "search_blocks": "البحث في الكتل…",
+            "empty_heading": "أضف أول كتلة",
+            "empty_description": "اختر واحدة للبدء. يمكنك إضافة المزيد وإعادة ترتيبها وحذفها في أي وقت.",
+            "block_actions": "إجراءات :block",
+            "duplicate_block": "تكرار"
+        },
+        "slider": {
+            "thumb": "القيمة :number",
+            "minimum": "الحد الأدنى",
+            "maximum": "الحد الأقصى"
+        },
+        "code_editor": {
+            "tab_hint": "يضيف مفتاح Tab مسافة بادئة. اضغط Escape ثم Tab لمغادرة المحرر."
+        },
+        "table_select": {
+            "change": "تغيير",
+            "clear": "مسح التحديد",
+            "remove": "إزالة :label",
+            "confirm": "تحديد",
+            "none": "لم يتم تحديد شيء",
+            "load_failed": "تعذّر تحميل السجلات.",
+            "select_record": "تحديد :label",
+            "max_reached": "{1} يمكنك تحديد سجل واحد كحد أقصى.|[2,*] يمكنك تحديد :count سجلات كحد أقصى."
+        },
+        "confirm_password": "أكّد كلمة المرور للمتابعة",
+        "current_password": "كلمة المرور الحالية",
+        "sub_navigation": "تنقّل الصفحة",
+        "table_grouping": {
+            "group_by": "التجميع حسب",
+            "none": "بدون تجميع",
+            "direction": "اتجاه التجميع",
+            "ascending": "تصاعدي",
+            "descending": "تنازلي",
+            "collapse": "طي المجموعة",
+            "expand": "توسيع المجموعة"
+        },
+        "table_filters": {
+            "apply": "تطبيق",
+            "cancel": "إلغاء"
+        },
+        "query_builder": {
+            "add_rule": "إضافة قاعدة",
+            "add_group": "إضافة مجموعة",
+            "remove_rule": "إزالة القاعدة",
+            "remove_group": "إزالة المجموعة",
+            "and": "و",
+            "or": "أو",
+            "combinator": "دمج القواعد باستخدام",
+            "constraint": "الحقل",
+            "operator": "العامل",
+            "value": "القيمة",
+            "empty": "لا توجد قواعد بعد.",
+            "select_placeholder": "اختر…",
+            "search_options": "البحث في الخيارات"
+        },
+        "translatable": {
+            "languages": "ترجمات :field",
+            "has_errors": "يحتوي على أخطاء"
+        },
+        "schema_contract": {
+            "title": "لا يمكن عرض هذه الصفحة",
+            "body": "يرسل الخادم عقد مخطط AlfaKit :server، لكن هذه الواجهة بُنيت للعقد :client. حدّث alfasix/alfakit وحزم @alfakit إلى نفس الإصدار الرئيسي ثم أعد بناء الواجهة."
+        },
+        "debug": {
+            "title": "تصحيح الأخطاء",
+            "open": "افتح لوحة تصحيح الأخطاء",
+            "description": "شجرة المخطط وحالة النموذج والطلبات الداخلية وأوقات هذه الصفحة. تظهر فقط عندما يكون app.debug مفعّلاً.",
+            "schema": "المخطط",
+            "form": "النموذج",
+            "requests": "الطلبات",
+            "timings": "الأوقات",
+            "hidden": "مخفي",
+            "unauthorized": "غير مصرّح",
+            "processing": "جارٍ المعالجة",
+            "refreshing": "جارٍ التحديث",
+            "no_forms": "لا توجد نماذج في هذه الصفحة.",
+            "no_requests": "لا توجد طلبات داخلية بعد.",
+            "clear": "مسح",
+            "server_time": "وقت الخادم",
+            "memory": "ذروة الذاكرة",
+            "queries": "الاستعلامات",
+            "payload": "حمولة الصفحة",
+            "closures": "الدوال المُقيَّمة",
+            "no_closures": "لم يتم تقييم أي دالة.",
+            "deprecations": "الميزات المهملة",
+            "times": "×:count",
+            "page": "الصفحة",
+            "values": "القيم",
+            "errors": "الأخطاء",
+            "dirty": "الحقول المعدَّلة",
+            "status": "الحالة",
+            "duration": "المدة",
+            "failed": "فشل",
+            "size": "الحجم",
+            "no_tree": "لم يرسل الخادم شجرة مخطط لهذه الصفحة."
+        },
+        "file_upload": {
+            "remove": "إزالة :name",
+            "move_up": "نقل :name لأعلى",
+            "move_down": "نقل :name لأسفل",
+            "edit": "تعديل :name",
+            "open": "فتح :name",
+            "download": "تنزيل :name"
+        },
+        "image_editor": {
+            "title": "تعديل الصورة",
+            "keyboard_hint": "مفاتيح الأسهم تحرك منطقة القص. Shift مع الأسهم يغير حجمها.",
+            "crop_area": "منطقة القص",
+            "aspect_ratio": "نسبة العرض إلى الارتفاع",
+            "free": "حر",
+            "rotate_left": "تدوير لليسار",
+            "rotate_right": "تدوير لليمين",
+            "flip_horizontal": "قلب أفقيًا",
+            "flip_vertical": "قلب عموديًا",
+            "reset": "إعادة تعيين",
+            "cancel": "إلغاء",
+            "save": "تطبيق",
+            "zoom_in": "تكبير",
+            "zoom_out": "تصغير",
+            "zoom_hint": "مفتاحا الجمع والطرح يكبّران الصورة ويصغّرانها.",
+            "inputs": "الموضع والحجم",
+            "x": "X",
+            "y": "Y",
+            "width": "العرض",
+            "height": "الارتفاع",
+            "rotation": "الدوران",
+            "scale_x": "قلب أفقي",
+            "scale_y": "قلب عمودي",
+            "load_failed": "تعذّر فتح الصورة."
+        },
+        "unsaved_changes_close": "لديك تغييرات غير محفوظة. هل تريد الإغلاق على أي حال؟",
+        "chart_empty": "لا توجد بيانات لعرضها",
+        "list": {
+            "show_more": "+:count أخرى",
+            "show_less": "عرض أقل"
+        },
+        "unread_notifications": "غير مقروءة",
+        "global_search": {
+            "results": ":count نتيجة متاحة.|:count نتائج متاحة."
+        },
+        "palette": {
+            "placeholder": "اكتب أمرًا أو ابحث…",
+            "groups": {
+                "recent": "الأخيرة",
+                "actions": "الإجراءات",
+                "commands": "الأوامر",
+                "create": "إنشاء",
+                "navigation": "انتقال إلى",
+                "search": "نتائج البحث",
+                "theme": "السمة",
+                "help": "المساعدة"
+            },
+            "theme": {
+                "light": "السمة الفاتحة",
+                "dark": "السمة الداكنة",
+                "system": "سمة النظام"
+            },
+            "shortcuts": "اختصارات لوحة المفاتيح"
+        },
+        "shortcuts": {
+            "then": "ثم",
+            "open_palette": "فتح لوحة الأوامر",
+            "show_overlay": "إظهار اختصارات لوحة المفاتيح",
+            "focus_search": "البحث في الجدول",
+            "go_dashboard": "الانتقال إلى لوحة التحكم",
+            "title": "اختصارات لوحة المفاتيح",
+            "description": "الاختصارات المتاحة في هذه الصفحة.",
+            "groups": {
+                "general": "عام",
+                "navigation": "التنقل",
+                "commands": "الأوامر",
+                "actions": "الإجراءات في هذه الصفحة"
+            },
+            "saved": "تم حفظ الاختصار.",
+            "save_failed": "تعذر حفظ الاختصار.",
+            "cancelled": "تم إلغاء التغيير.",
+            "conflict": "مستخدم بالفعل بواسطة “:label”.",
+            "recording": "اضغط المفاتيح الجديدة لـ “:label”. يلغي Escape.",
+            "press_keys": "اضغط المفاتيح…",
+            "off": "متوقف",
+            "change": "تغيير",
+            "change_label": "تغيير اختصار :label",
+            "turn_off": "إيقاف",
+            "turn_off_label": "إيقاف اختصار :label",
+            "reset": "إعادة تعيين",
+            "reset_label": "إعادة تعيين اختصار :label"
+        },
+        "versions": {
+            "list": "الإصدارات",
+            "current": "الحالي",
+            "by": ":author · :time",
+            "restore_label": "استعادة إصدار :time",
+            "no_changes": "لم تتغير أي حقول متتبَّعة.",
+            "empty_value": "فارغ",
+            "added": "أضيف:",
+            "removed": "أزيل:",
+            "old_value": "قبل:",
+            "new_value": "بعد:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "تخطيط لوحة التحكم",
+                "edit": "تعديل لوحة التحكم",
+                "save": "حفظ",
+                "cancel": "إلغاء",
+                "reset": "إعادة إلى الافتراضي",
+                "move_help": "استخدم مفاتيح الأسهم لتحريك الأداة، و Home أو End لنقلها إلى البداية أو النهاية.",
+                "empty": "لا توجد أدوات في لوحة التحكم هذه بعد.",
+                "pending": "ستظهر :widget بعد الحفظ.",
+                "move": "تحريك :widget",
+                "sortable": "قابل للترتيب",
+                "size": "حجم :widget",
+                "hide": "إخفاء :widget",
+                "library": "مكتبة الأدوات",
+                "add": "إضافة أداة",
+                "library_empty": "جميع الأدوات موجودة في لوحة التحكم.",
+                "add_widget": "إضافة :widget",
+                "editing": "جارٍ تعديل لوحة التحكم",
+                "moved": "تم نقل :widget إلى الموضع :position من :total",
+                "hidden": "تم إخفاء :widget",
+                "added": "تمت إضافة :widget",
+                "reset_done": "تمت استعادة التخطيط الافتراضي",
+                "saved": "تم حفظ لوحة التحكم",
+                "failed": "تعذر حفظ لوحة التحكم."
+            }
+        },
+        "undo": {
+            "label": "تراجع",
+            "aria": "تراجع (Ctrl+Z)، متبقٍ :seconds ثانية"
+        },
+        "realtime": {
+            "presence": {
+                "label": "موجودون أيضًا على هذا السجل",
+                "editing": ":name يعدّل",
+                "viewing": ":name يشاهد",
+                "more": "{1} و:count شخص آخر|[2,*] و:count أشخاص آخرين"
+            },
+            "conflict": {
+                "refused": "لم تُحفظ تغييراتك: تم تغيير هذا السجل بعد أن فتحته.",
+                "saved_by": "حفظ :name تغييرات :time",
+                "saved_by_someone": "حفظ شخص ما تغييرات :time",
+                "deleted_by": "حذف :name هذا السجل :time",
+                "deleted_by_someone": "حذف شخص ما هذا السجل :time",
+                "review": "مراجعة التغييرات",
+                "reload": "إعادة التحميل",
+                "keep_mine": "الاحتفاظ بتغييراتي",
+                "dismiss": "إغلاق",
+                "loading": "جارٍ تحميل التغييرات…",
+                "failed": "تعذّر تحميل التغييرات.",
+                "no_changes": "لا يوجد حقل مختلف عمّا قمت بتحميله.",
+                "caption": "الحقول التي تغيّرت منذ فتحك للسجل",
+                "field": "الحقل",
+                "theirs": "المحفوظ",
+                "mine": "قيمتك",
+                "actions": "الإجراءات",
+                "both_changed": "غيّره الطرفان",
+                "empty": "فارغ",
+                "use_theirs": "استخدام القيمة المحفوظة",
+                "use_theirs_label": "استخدام القيمة المحفوظة لـ :field"
+            },
+            "new_records": "{1} :count سجل جديد — عرض|[2,*] :count سجلات جديدة — عرض"
+        },
+        "starter_kit": {
+            "choose_tenant": "اختر مستأجرًا"
+        },
+        "dev_tools": {
+            "open": "فتح فاحص المخطط",
+            "title": "فاحص المخطط",
+            "server_time": "وقت الخادم",
+            "not_measured": "غير مقيس",
+            "milliseconds": ":value مللي ثانية",
+            "payload": "حجم البيانات",
+            "context": "رمز السياق",
+            "panel": "اللوحة",
+            "page": "الصفحة",
+            "component": "المكوّن",
+            "tenant": "المستأجر",
+            "bound_to_user": "مرتبط بالمستخدم",
+            "yes": "نعم",
+            "no": "لا",
+            "issued_at": "أُصدر",
+            "expires_at": "ينتهي",
+            "never": "أبدًا",
+            "classes": "الأصناف",
+            "roles": {
+                "page": "الصفحة",
+                "resource": "المورد",
+                "model": "النموذج"
+            },
+            "open_in_editor": "فتح :class في :editor",
+            "no_editor": "عيّن APP_EDITOR (الإعداد app.editor) لفتح هذه الأصناف في محررك.",
+            "schema": "المخطط",
+            "copy": "نسخ JSON",
+            "copied": "تم النسخ",
+            "search": "ابحث في المفاتيح والقيم",
+            "no_matches": "لا شيء يطابق «:query».",
+            "collapse": "طي :key",
+            "expand": "توسيع :key"
+        },
+        "change_language": "تغيير اللغة",
+        "powered_by": "مدعوم من :product · :company",
+        "close_notification": "إغلاق الإشعار",
+        "pwa": {
+            "install": "تثبيت التطبيق",
+            "ios_hint": "لتثبيت هذا التطبيق، اضغط على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
+            "update_available": "يتوفر إصدار جديد",
+            "reload": "إعادة التحميل",
+            "notifications": {
+                "enable": "تشغيل الإشعارات",
+                "disable": "إيقاف الإشعارات",
+                "enabled": "الإشعارات مفعّلة على هذا الجهاز",
+                "disabled": "الإشعارات متوقفة على هذا الجهاز",
+                "blocked": "الإشعارات محظورة في إعدادات المتصفح",
+                "failed": "تعذّر تغيير الإشعارات. حاول مرة أخرى."
+            }
+        }
+    },
+    "users": {
+        "model_label": "مستخدم",
+        "plural_model_label": "المستخدمون",
+        "never": "أبدًا",
+        "sections": {
+            "account": "الحساب",
+            "security": "الأمان"
+        },
+        "fields": {
+            "name": "الاسم",
+            "email": "البريد الإلكتروني",
+            "password": "كلمة المرور",
+            "password_help": "اتركه فارغًا للإبقاء على كلمة المرور الحالية.",
+            "password_confirmation": "تأكيد كلمة المرور",
+            "current_password": "كلمة المرور الحالية",
+            "new_password": "كلمة المرور الجديدة",
+            "password_change_required": "طلب كلمة مرور جديدة",
+            "password_change_required_help": "يجب على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول التالي.",
+            "roles": "الأدوار",
+            "status": "الحالة",
+            "ban_reason": "السبب",
+            "created_at": "تاريخ الإنشاء",
+            "last_login_at": "آخر تسجيل دخول",
+            "last_login_ip": "عنوان IP لآخر تسجيل دخول",
+            "two_factor": "المصادقة الثنائية"
+        },
+        "status": {
+            "active": "نشط",
+            "invited": "مدعو",
+            "suspended": "موقوف",
+            "banned": "محظور"
+        },
+        "actions": {
+            "invite": {
+                "label": "دعوة مستخدم",
+                "heading": "دعوة مستخدم",
+                "description": "سيصله بريد إلكتروني برابط لاختيار كلمة المرور.",
+                "submit": "إرسال الدعوة",
+                "done": "تم إرسال الدعوة"
+            },
+            "resend_invitation": {
+                "label": "إعادة إرسال الدعوة",
+                "done": "تمت إعادة إرسال الدعوة"
+            },
+            "suspend": {
+                "label": "إيقاف",
+                "description": "سيتم تسجيل خروج المستخدم ولن يتمكن من الدخول حتى ترفع الإيقاف.",
+                "done": "تم إيقاف المستخدم"
+            },
+            "unsuspend": {
+                "label": "رفع الإيقاف",
+                "done": "يمكن للمستخدم تسجيل الدخول مجددًا"
+            },
+            "ban": {
+                "label": "حظر",
+                "description": "سيتم تسجيل خروج المستخدم وحظره من اللوحة. يظهر السبب للمشرفين فقط.",
+                "done": "تم حظر المستخدم"
+            },
+            "unban": {
+                "label": "رفع الحظر",
+                "done": "تم رفع الحظر"
+            },
+            "require_password_change": {
+                "label": "طلب كلمة مرور جديدة",
+                "description": "يجب على المستخدم اختيار كلمة مرور جديدة قبل استخدام اللوحة مجددًا.",
+                "done": "سيُطلب من المستخدم كلمة مرور جديدة"
+            },
+            "reset_two_factor": {
+                "label": "إعادة تعيين المصادقة الثنائية",
+                "description": "يوقف جميع عوامل التحقق الثانية ورموز الاسترداد. يسجل المستخدم الدخول بكلمة المرور ويمكنه إعدادها من جديد.",
+                "done": "تمت إعادة تعيين المصادقة الثنائية"
+            },
+            "revoke_session": {
+                "label": "تسجيل الخروج من جلسة",
+                "session": "الجلسة",
+                "done": "تم تسجيل الخروج من الجلسة"
+            },
+            "revoke_sessions": {
+                "label": "تسجيل الخروج من كل مكان",
+                "description": "ينهي جميع جلسات هذا المستخدم على جميع الأجهزة.",
+                "done": "تم تسجيل الخروج من كل مكان"
+            }
+        },
+        "blocked": {
+            "suspended": "حسابك موقوف. تواصل مع أحد المشرفين.",
+            "banned": "تم حظر حسابك."
+        },
+        "invitation": {
+            "title": "قبول الدعوة",
+            "heading": "مرحبًا بك في :app",
+            "submit": "تعيين كلمة المرور وتسجيل الدخول",
+            "accepted": "مرحبًا! تم تعيين كلمة المرور.",
+            "invalid": "رابط الدعوة هذا غير صالح أو تم استخدامه بالفعل.",
+            "mail": {
+                "subject": "أنت مدعو إلى :app",
+                "greeting": "مرحبًا!",
+                "intro": "تمت دعوتك إلى :app. اختر كلمة مرور لتفعيل حسابك.",
+                "action": "قبول الدعوة",
+                "expiry": "تنتهي صلاحية هذا الرابط خلال :days أيام."
+            }
+        },
+        "change_password": {
+            "title": "اختر كلمة مرور جديدة",
+            "heading": "اختر كلمة مرور جديدة",
+            "description": "طلب منك أحد المشرفين تغيير كلمة المرور قبل المتابعة.",
+            "submit": "حفظ كلمة المرور",
+            "done": "تم تغيير كلمة المرور."
+        },
+        "sessions": {
+            "heading": "الجلسات",
+            "description": "المتصفحات والأجهزة التي سجل فيها هذا المستخدم الدخول.",
+            "empty": "لا توجد جلسات نشطة",
+            "device": "الجهاز",
+            "ip_address": "عنوان IP",
+            "last_active": "آخر نشاط",
+            "unknown_device": "جهاز غير معروف"
+        }
+    }
+}

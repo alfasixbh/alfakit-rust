@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "この操作を実行してもよろしいですか？",
+            "confirm": "確認",
+            "submit": "送信",
+            "cancel": "キャンセル",
+            "close": "閉じる"
+        },
+        "create": {
+            "label": ":labelを新規作成",
+            "modal": {
+                "heading": ":labelを作成",
+                "submit": "作成"
+            },
+            "notification": "作成しました",
+            "create_another": "作成して続けて作成"
+        },
+        "edit": {
+            "label": "編集",
+            "modal": {
+                "heading": ":labelを編集",
+                "submit": "保存"
+            },
+            "notification": "保存しました"
+        },
+        "view": {
+            "label": "表示",
+            "modal": {
+                "heading": ":labelを表示"
+            }
+        },
+        "delete": {
+            "label": "削除",
+            "modal": {
+                "heading": ":labelを削除",
+                "submit": "削除"
+            },
+            "notification": "削除しました",
+            "bulk": {
+                "heading": "選択したレコードを削除",
+                "notification": "削除しました"
+            }
+        },
+        "restore": {
+            "label": "復元",
+            "modal": {
+                "heading": ":labelを復元",
+                "submit": "復元"
+            },
+            "notification": "復元しました",
+            "bulk": {
+                "heading": "選択したレコードを復元",
+                "notification": "復元しました"
+            }
+        },
+        "force_delete": {
+            "label": "完全に削除",
+            "modal": {
+                "heading": ":labelを完全に削除",
+                "description": "この操作は元に戻せません。",
+                "submit": "削除"
+            },
+            "notification": "完全に削除しました",
+            "bulk": {
+                "heading": "選択したレコードを完全に削除",
+                "notification": "完全に削除しました"
+            }
+        },
+        "replicate": {
+            "label": "複製",
+            "modal": {
+                "heading": ":labelを複製",
+                "submit": "複製"
+            },
+            "notification": "複製しました"
+        },
+        "attach": {
+            "label": "紐付け",
+            "modal": {
+                "heading": ":labelを紐付け",
+                "submit": "紐付け"
+            },
+            "notification": "紐付けました"
+        },
+        "detach": {
+            "label": "紐付け解除",
+            "modal": {
+                "heading": ":labelの紐付けを解除",
+                "submit": "解除"
+            },
+            "notification": "紐付けを解除しました"
+        },
+        "associate": {
+            "label": "関連付け",
+            "modal": {
+                "heading": ":labelを関連付け",
+                "submit": "関連付け"
+            },
+            "notification": "関連付けました"
+        },
+        "dissociate": {
+            "label": "関連付け解除",
+            "modal": {
+                "heading": ":labelの関連付けを解除",
+                "submit": "解除"
+            },
+            "notification": "関連付けを解除しました"
+        },
+        "detach_bulk": {
+            "heading": "選択したレコードの関連付けを解除",
+            "notification": "関連付けを解除しました"
+        },
+        "dissociate_bulk": {
+            "heading": "選択したレコードの紐付けを解除",
+            "notification": "紐付けを解除しました"
+        },
+        "rate_limited": {
+            "title": "試行回数が多すぎます",
+            "body": ":seconds 秒待ってからもう一度お試しください。|:seconds 秒待ってからもう一度お試しください。"
+        },
+        "password_confirmation": {
+            "incorrect": "パスワードが正しくありません。",
+            "throttled": "試行回数が多すぎます。:seconds 秒後にもう一度お試しください。"
+        },
+        "bulk": {
+            "unauthorized_records": "変更する権限がないため、選択した :count 件のレコードをスキップしました。|変更する権限がないため、選択した :count 件のレコードをスキップしました。",
+            "all_failed": "レコードを処理できませんでした。|:count 件のレコードをいずれも処理できませんでした。",
+            "some_failed": ":total 件中 :failure 件を処理できませんでした。|:total 件中 :failure 件を処理できませんでした。"
+        },
+        "history": {
+            "label": "履歴",
+            "modal": {
+                "heading": ":label の履歴",
+                "close": "閉じる"
+            },
+            "empty": "まだバージョンはありません。",
+            "events": {
+                "created": "作成",
+                "updated": "更新",
+                "deleted": "削除",
+                "restored": "復元",
+                "reverted": "以前のバージョンを復元",
+                "baseline": "履歴の開始前"
+            },
+            "restore": {
+                "label": "このバージョンを復元",
+                "modal": {
+                    "heading": "このバージョンを復元しますか？",
+                    "description": "追跡対象のフィールドがこのバージョンの値に戻ります。現在の値は履歴に残ります。",
+                    "submit": "復元"
+                },
+                "notification": "バージョンを復元しました"
+            }
+        },
+        "undo": {
+            "done": "完了",
+            "notification": "元に戻しました",
+            "expired": "これはもう元に戻せません。",
+            "conflict": "レコードがその後変更されたため、元に戻せません。",
+            "unavailable": "レコードが存在しないため、元に戻せません。"
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "ログイン",
+            "heading": "アカウントにログイン",
+            "email": "メールアドレス",
+            "password": "パスワード",
+            "remember": "ログイン状態を保持する",
+            "submit": "ログイン",
+            "forgot_password": "パスワードをお忘れですか？",
+            "register": "アカウントをお持ちでない場合は新規登録",
+            "failed": "認証情報が正しくありません。",
+            "throttled": "ログイン試行回数が多すぎます。:seconds秒後に再度お試しください。"
+        },
+        "register": {
+            "title": "新規登録",
+            "heading": "アカウントを作成",
+            "name": "名前",
+            "email": "メールアドレス",
+            "password": "パスワード",
+            "password_confirmation": "パスワード（確認）",
+            "submit": "登録",
+            "login": "すでにアカウントをお持ちの場合はログイン"
+        },
+        "password_reset": {
+            "request": {
+                "title": "パスワードのリセット",
+                "heading": "パスワードをお忘れですか？",
+                "description": "メールアドレスを入力すると、リセット用のリンクをお送りします。",
+                "email": "メールアドレス",
+                "submit": "リセット用リンクを送信",
+                "back": "ログインに戻る",
+                "sent": "該当するアカウントが存在する場合、パスワードリセット用のリンクを送信しました。",
+                "throttled": "しばらく待ってから再度お試しください。"
+            },
+            "reset": {
+                "title": "パスワードのリセット",
+                "heading": "新しいパスワードを設定",
+                "email": "メールアドレス",
+                "password": "新しいパスワード",
+                "password_confirmation": "新しいパスワード（確認）",
+                "submit": "パスワードをリセット",
+                "done": "パスワードをリセットしました。"
+            }
+        },
+        "email_verification": {
+            "title": "メールアドレスの確認",
+            "heading": "メールアドレスを確認してください",
+            "description": ":email に確認用リンクを送信しました。リンクをクリックして続行してください。",
+            "resend": "確認メールを再送信",
+            "sent": "新しい確認用リンクを送信しました。",
+            "verified": "メールアドレスが確認されました。"
+        },
+        "profile": {
+            "title": "プロフィール",
+            "name": "名前",
+            "email": "メールアドレス",
+            "password": "新しいパスワード",
+            "password_confirmation": "新しいパスワード（確認）",
+            "password_hint": "現在のパスワードを変更しない場合は空欄のままにしてください。",
+            "current_password": "現在のパスワード",
+            "current_password_hint": "メールアドレスまたはパスワードを変更するには必須です。",
+            "save": "変更を保存",
+            "saved": "プロフィールを保存しました。",
+            "back": "戻る"
+        },
+        "invitation": {
+            "required": "登録は招待制です。",
+            "invalid": "この招待は別のメールアドレス宛てか、有効期限が切れています。",
+            "mail": {
+                "subject": ":app への招待",
+                "greeting": "こんにちは。",
+                "intro": ":app でアカウントを作成するよう招待されました。",
+                "action": "アカウントを作成",
+                "expiry": "このリンクの有効期限は :days 日です。|このリンクの有効期限は :days 日です。"
+            }
+        },
+        "sessions": {
+            "device": ":platform の :browser"
+        },
+        "account": {
+            "title": "アカウント",
+            "logout": "サインアウト",
+            "profile": {
+                "heading": "プロフィール情報",
+                "description": "お名前とメールアドレス。",
+                "current_password_hint": "メールアドレスを変更するには必要です。"
+            },
+            "password": {
+                "heading": "パスワード",
+                "description": "アカウントを安全に保つため、長く固有のパスワードを使用してください。",
+                "submit": "パスワードを更新",
+                "saved": "パスワードを更新しました。"
+            },
+            "two_factor": {
+                "heading": "2段階認証",
+                "description": "サインイン時に、認証アプリまたはメールで届くコードによる2つ目のステップを追加します。"
+            },
+            "sessions": {
+                "heading": "ブラウザーセッション",
+                "description": "サインインしているブラウザーとデバイスです。心当たりのないものはサインアウトしてください。",
+                "unavailable": "ここではセッションを一覧表示できませんが、他のすべてのセッションからサインアウトすることはできます。",
+                "this_device": "このデバイス",
+                "logout_others": "他のセッションからサインアウト",
+                "logout_others_description": "パスワードを入力すると、他のすべてのブラウザーとデバイスでアカウントからサインアウトします。",
+                "logged_out": "他のセッションからサインアウトしました。"
+            },
+            "delete": {
+                "heading": "アカウントを削除",
+                "description": "アカウントとそのすべてのデータを完全に削除します。",
+                "submit": "アカウントを削除",
+                "confirm_heading": "アカウントを削除しますか？",
+                "confirm_description": "この操作は元に戻せません。確認のためパスワードを入力してください。",
+                "done": "アカウントを削除しました。"
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "フィルターを適用",
+            "reset": "リセット",
+            "label": "絞り込み"
+        }
+    },
+    "email-change": {
+        "sent": ":email にリンクを送信しました。リンクを開くとメールアドレスが変更されます。",
+        "pending_heading": "メールアドレスの変更を保留中",
+        "pending": "新しいアドレスを確認するには、:email に送信したリンクを開いてください。",
+        "cancel": "変更をキャンセル",
+        "cancelled": "メールアドレスの変更をキャンセルしました。",
+        "verified": "メールアドレスを変更しました。",
+        "blocked": "メールアドレスの変更はキャンセルされました。",
+        "invalid": "このリンクは無効になりました。",
+        "verify_mail": {
+            "subject": "新しいメールアドレスを確認してください",
+            "intro": "下のボタンをクリックすると、このアドレスがアカウントで使用されます。",
+            "action": "メールアドレスを確認",
+            "expiry": "{1} このリンクの有効期限は :minutes 分です。|[2,*] このリンクの有効期限は :minutes 分です。",
+            "ignore": "この変更をリクエストしていない場合は、このメールを無視してください。"
+        },
+        "notice_mail": {
+            "subject": "メールアドレスの変更がリクエストされました",
+            "intro": "アカウントのメールアドレスを :email に変更するリクエストがありました。",
+            "no_action": "ご自身によるものであれば、操作は不要です。心当たりがない場合は、変更をキャンセルしてパスワードを変更してください。",
+            "action": "変更をキャンセル"
+        }
+    },
+    "export": {
+        "label": ":labelをエクスポート",
+        "bulk_label": "選択項目をエクスポート",
+        "modal": {
+            "heading": ":labelをエクスポート",
+            "submit": "エクスポート",
+            "columns": "列",
+            "description": "エクスポートはバックグラウンドで実行されます。ファイルの準備ができたら通知します。",
+            "column_labels": "列ラベル"
+        },
+        "notifications": {
+            "started": {
+                "title": "エクスポートを開始しました",
+                "body": ":count 行をエクスポートしています。ファイルの準備ができたら通知します。"
+            },
+            "completed": {
+                "title": "エクスポートが完了しました",
+                "body": "{0} エクスポートされた行はありません。|[1,*] :count 行をエクスポートしました。",
+                "failed": ":count 行が失敗しました。",
+                "download_csv": ".csv をダウンロード",
+                "download_xlsx": ".xlsx をダウンロード"
+            },
+            "max_rows": {
+                "title": "行数が多すぎます",
+                "body": "一度にエクスポートできるのは最大 :count 行です。"
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "はい",
+                "false": "いいえ"
+            },
+            "placeholder": "選択してください",
+            "search_prompt": "入力して検索…",
+            "no_search_results": "検索条件に一致する選択肢がありません。",
+            "loading": "読み込み中…"
+        },
+        "key_value": {
+            "locked": ":attribute の行はそのようには変更できません。",
+            "key": "キー",
+            "value": "値",
+            "add": "行を追加",
+            "delete": "行を削除",
+            "reorder": "並べ替え"
+        },
+        "repeater": {
+            "cannot_add": ":attributeに項目を追加することはできません。",
+            "cannot_delete": ":attributeから項目を削除することはできません。",
+            "cannot_reorder": ":attributeの項目は並べ替えできません。",
+            "add": ":labelに追加",
+            "delete": "削除",
+            "clone": "複製",
+            "move_up": "上へ移動",
+            "move_down": "下へ移動",
+            "collapse": "折りたたむ",
+            "expand": "展開",
+            "reorder": "並べ替え",
+            "collapse_all": "すべて折りたたむ",
+            "expand_all": "すべて展開"
+        },
+        "wizard": {
+            "next": "次へ",
+            "previous": "戻る",
+            "submit": "送信"
+        },
+        "file_upload": {
+            "drop": "ファイルをドラッグ＆ドロップ、または",
+            "browse": "参照",
+            "uploading": "アップロード中…",
+            "remove": "削除",
+            "download": "ダウンロード",
+            "too_large": "ファイルサイズが大きすぎます。",
+            "invalid_type": "このファイル形式は許可されていません。",
+            "too_small": "このファイルは小さすぎます。",
+            "unavailable": "このアップロードは利用できなくなりました。もう一度アップロードしてください。",
+            "invalid_dimensions": "画像のサイズが許可されていません。",
+            "invalid_aspect_ratio": "画像のアスペクト比が許可されていません。",
+            "chunk_failed": "アップロードが完了していません。もう一度ファイルをアップロードしてください。",
+            "types": {
+                "images": "画像",
+                "videos": "動画",
+                "audio": "音声",
+                "text": "テキストファイル"
+            }
+        },
+        "tags_input": {
+            "placeholder": "タグを追加…"
+        },
+        "rich_editor": {
+            "link_prompt": "URLを入力",
+            "insert_block": ":blockを挿入",
+            "edit_block": ":blockを編集",
+            "save_block": "保存",
+            "insert": "挿入",
+            "text_colors": {
+                "red": "赤",
+                "orange": "オレンジ",
+                "amber": "アンバー",
+                "green": "緑",
+                "teal": "ティール",
+                "blue": "青",
+                "indigo": "インディゴ",
+                "purple": "紫",
+                "pink": "ピンク",
+                "gray": "グレー"
+            }
+        },
+        "actions": {
+            "save": "変更を保存",
+            "create": "作成",
+            "create_another": "作成して続けて作成",
+            "cancel": "キャンセル",
+            "saved": "保存しました",
+            "created": "作成しました"
+        },
+        "builder": {
+            "add": ":label に追加",
+            "block_max_items": ":block は1回だけ使用できます。|:block は最大 :count 回まで使用できます。"
+        },
+        "slider": {
+            "difference": "値の差は :min から :max の範囲にしてください。"
+        },
+        "modal_table_select": {
+            "heading": ":label を選択",
+            "select": "選択"
+        },
+        "translatable": {
+            "attribute": ":attribute（:locale）",
+            "editing_language": "編集言語"
+        },
+        "morph_to_select": {
+            "type": "種類"
+        },
+        "icon_picker": {
+            "invalid": "選択したアイコンは使用できません。"
+        }
+    },
+    "impersonation": {
+        "action": "なりすまし",
+        "modal_heading": ":name としてサインインしますか?",
+        "modal_description": "終了するまで、このユーザーとしてパネルを表示します。",
+        "banner": ":name としてサインインしています。",
+        "leave": "終了"
+    },
+    "import": {
+        "label": ":labelをインポート",
+        "column_number": "列 :number",
+        "modal": {
+            "heading": ":labelをインポート",
+            "max_rows": "ファイルには最大 :count 行まで含めることができます。",
+            "submit": "インポート",
+            "file": "CSV ファイル",
+            "columns": "列",
+            "skip_column": "インポートしない",
+            "example": "サンプル CSV をダウンロード"
+        },
+        "validation": {
+            "max_rows": "ファイルに含められるのは最大 :count 行です。"
+        },
+        "notifications": {
+            "started": {
+                "title": "インポートを開始しました",
+                "body": ":count 行をインポートしています。完了したら通知します。"
+            },
+            "completed": {
+                "title": "インポートが完了しました",
+                "body": "{0} インポートされた行はありません。|[1,*] :count 行をインポートしました。",
+                "failed": ":count 行が失敗しました。",
+                "download_failed_rows": "失敗した行をダウンロード"
+            }
+        },
+        "failures": {
+            "record_not_found": "更新するレコードが見つかりませんでした。",
+            "relationship_not_found": "「:value」に一致する :attribute がありません。",
+            "unauthorized": "このレコードを更新する権限がありません。",
+            "unexpected": "この行をインポートできませんでした。"
+        },
+        "failed_rows": {
+            "error": "エラー"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "All rights reserved."
+        },
+        "notification": {
+            "greeting": "こんにちは。",
+            "error_greeting": "申し訳ありません。",
+            "salutation": "よろしくお願いいたします。",
+            "trouble": "「:actionText」ボタンが機能しない場合は、次の URL をブラウザーに貼り付けてください:"
+        },
+        "groups": {
+            "authentication": "認証",
+            "users": "ユーザー"
+        },
+        "templates": {
+            "multi_factor_code": "サインインコード",
+            "email_change_verify": "新しいメールアドレスの確認",
+            "email_change_notice": "メールアドレス変更のリクエスト",
+            "password_reset": "パスワードのリセット",
+            "email_verification": "メールアドレスの確認",
+            "users_invitation": "ユーザー招待",
+            "users_invitation_description": "alfakit:users が生成するユーザーリソースから送信されます。"
+        },
+        "tags": {
+            "name": "受信者の名前",
+            "code": "コード",
+            "minutes": "有効期限までの分数",
+            "app": "アプリケーション名",
+            "url": "リンク",
+            "button": "ボタン",
+            "old_email": "以前のメールアドレス",
+            "new_email": "新しいメールアドレス",
+            "days": "有効期限までの日数",
+            "team": "チーム",
+            "inviter": "招待した人",
+            "role": "役割",
+            "expires": "有効期限",
+            "reference": "チケット番号",
+            "subject": "件名",
+            "author": "作成者",
+            "message": "メッセージ",
+            "rate_button": "評価ボタン",
+            "type": "書類の種類",
+            "number": "番号",
+            "customer": "顧客",
+            "total": "合計",
+            "amount_due": "未払い額",
+            "due_date": "支払期日",
+            "seller": "販売者",
+            "form": "フォーム",
+            "answers": "回答",
+            "date": "日付",
+            "title": "タイトル",
+            "failures": "失敗した配信"
+        },
+        "preview": {
+            "navigation": "メールのプレビュー",
+            "title": "メールのプレビュー",
+            "description": "アプリケーションのすべてのメールを、サンプルデータでライト・ダーク、左から右・右から左で表示します。",
+            "columns": {
+                "mail": "メール",
+                "group": "グループ",
+                "key": "キー",
+                "editable": "編集可能"
+            },
+            "actions": {
+                "preview": "プレビュー"
+            },
+            "empty": "プレビューするメールはありません",
+            "variants": {
+                "light_ltr": "ライト · 左から右",
+                "dark_ltr": "ダーク · 左から右",
+                "light_rtl": "ライト · 右から左",
+                "dark_rtl": "ダーク · 右から左"
+            },
+            "error": "このプレビューを表示できませんでした: :message",
+            "frame": ":mail のプレビュー（:variant）",
+            "subject": "件名:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "有効",
+        "not_enabled": "未設定",
+        "set_up": "設定",
+        "confirm": "確認",
+        "code": "コード",
+        "remove": "削除",
+        "remove_description": "今後、サインイン時にこのコードは求められません。",
+        "current_password": "現在のパスワード",
+        "invalid_code": "このコードは無効です。",
+        "required": "アカウントを引き続き使用するには、多要素認証を設定してください。",
+        "app": {
+            "label": "認証アプリ",
+            "description": "サインイン時に認証アプリのコードを使用します。",
+            "challenge": "認証アプリに表示される6桁のコードを入力してください。",
+            "set_up_heading": "認証アプリを設定",
+            "set_up_description": "認証アプリでQRコードをスキャンし、表示されたコードを入力してください。",
+            "qr_alt": "認証アプリでスキャンするQRコード",
+            "manual_entry": "または、このキーを手動で入力してください:",
+            "remove_heading": "認証アプリを削除しますか?",
+            "enabled": "認証アプリを設定しました。",
+            "disabled": "認証アプリを削除しました。"
+        },
+        "email": {
+            "label": "メールのコード",
+            "description": "サインイン時にメールでコードを受け取ります。",
+            "challenge": ":email に送信したコードを入力してください。",
+            "set_up_heading": "メールのコードを設定",
+            "set_up_description": ":email に送信したコードを入力してください。",
+            "remove_heading": "メールのコードの使用をやめますか?",
+            "enabled": "メールのコードを有効にしました。",
+            "disabled": "メールのコードを無効にしました。",
+            "resend": "新しいコードを送信",
+            "sent": "新しいコードを送信しました。",
+            "throttled": "別のコードをリクエストするまで1分お待ちください。",
+            "mail": {
+                "subject": "サインインコード",
+                "greeting": ":name 様",
+                "greeting_anonymous": "こんにちは",
+                "intro": "サインインを完了するには、このコードを使用してください:",
+                "expiry": "{1} このコードの有効期限は :minutes 分です。|[2,*] このコードの有効期限は :minutes 分です。",
+                "ignore": "サインインしようとしていない場合は、パスワードを変更してください。"
+            }
+        },
+        "recovery": {
+            "heading": "リカバリーコード",
+            "description": "これらのコードを安全な場所に保管してください。認証アプリを紛失した場合、各コードで1回サインインできます。表示されるのは今回だけです。",
+            "download": "ダウンロード",
+            "dismiss": "保存しました",
+            "regenerate": "新しいリカバリーコード",
+            "regenerate_description": "現在のリカバリーコードは使用できなくなります。",
+            "regenerated": "新しいリカバリーコードを生成しました。",
+            "remaining": "{1} 残りのリカバリーコード: :count 個|[2,*] 残りのリカバリーコード: :count 個",
+            "challenge": "リカバリーコードのいずれかを入力してください。",
+            "code": "リカバリーコード",
+            "use": "リカバリーコードを使用"
+        },
+        "challenge": {
+            "title": "2段階認証",
+            "heading": "本人確認",
+            "remember_device": "{1} このデバイスを :days 日間信頼する|[2,*] このデバイスを :days 日間信頼する",
+            "submit": "確認",
+            "expired": "サインインの有効期限が切れました。もう一度サインインしてください。",
+            "throttled": "試行回数が多すぎます。:seconds 秒後にもう一度お試しください。",
+            "use": "代わりに :method を使用",
+            "back": "サインインに戻る",
+            "method": "確認方法",
+            "unavailable": "先にプロフィールで 2 段階認証を設定してください。"
+        }
+    },
+    "notifications": {
+        "title": "通知",
+        "empty": "通知はありません",
+        "mark_all_as_read": "すべて既読にする",
+        "clear": "クリア",
+        "unread": "未読"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "ダッシュボード",
+            "customize": {
+                "span": "{1} :count 列|[2,*] :count 列",
+                "span_full": "全幅",
+                "invalid": "このダッシュボードのレイアウトは無効です。"
+            }
+        },
+        "global_search": {
+            "placeholder": "検索…",
+            "no_results": "結果が見つかりません。"
+        },
+        "resources": {
+            "list": "一覧",
+            "create": {
+                "title": ":labelを作成",
+                "breadcrumb": "作成"
+            },
+            "edit": {
+                "title": ":labelを編集",
+                "breadcrumb": "編集"
+            },
+            "view": {
+                "title": ":labelを表示",
+                "breadcrumb": "表示"
+            },
+            "api": {
+                "failed": "リクエストに失敗しました",
+                "unreachable": "データソースに接続できませんでした。もう一度お試しください。",
+                "error": "データソースがエラーを返しました (:status)。もう一度お試しください。",
+                "invalid": "データソースがデータを拒否しました。"
+            }
+        },
+        "tenancy": {
+            "switch": "チームを切り替え",
+            "register": "新規チーム",
+            "profile": "チーム設定"
+        },
+        "errors": {
+            "default": {
+                "title": "エラーが発生しました",
+                "body": "リクエストを完了できませんでした。もう一度お試しください。"
+            },
+            "403": {
+                "title": "アクセスが拒否されました",
+                "body": "この操作を行う権限がありません。"
+            },
+            "404": {
+                "title": "見つかりません",
+                "body": "お探しのページまたはレコードは存在しません。"
+            }
+        },
+        "command_palette": {
+            "placeholder": "コマンドを入力または検索…",
+            "create": "新規 :label"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "保存されませんでした：レコードが変更されています",
+                "refused_body": "開いた後に他のユーザーがこのレコードを保存しました。変更を確認してから再度保存するか、自分の変更を保持してください。",
+                "yes": "はい",
+                "no": "いいえ"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "ニュートラル",
+                "description": "定番のデザイン: サイドバーの横にインセットされたコンテンツ、シンプルなヘッダー、枠線付きのカード。"
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "AlfaKit ブランドを象徴するデザイン: 温かみのあるクリーム地に Alfa Navy と Fox Orange、Montserrat の見出しと Inter の本文、ピル型ナビゲーションのフローティングサイドバー、各ページのヒーローバナー、浮き上がったカード、塗りつぶし入力欄、ピル型ボタン。"
+            },
+            "minimal": {
+                "label": "ミニマル",
+                "description": "サイドバーなし: ナビゲーションは上部に下線付きタブとして並びます。細線のフラットな面、下線付きの入力欄、角張ったボタン、コンパクト。"
+            },
+            "soft": {
+                "label": "ソフト",
+                "description": "細いアイコンレール、大きなセリフ体の見出し、色付きの枠なしカード、角丸の塗りつぶし入力欄、ストライプのテーブル。"
+            },
+            "corporate": {
+                "label": "コーポレート",
+                "description": "アクセントバー付きナビゲーションのネイビーのサイドバー、全幅のタイトル帯、角張った枠線付きの面、密なストライプのテーブル。"
+            },
+            "filament": {
+                "label": "Filament スタイル",
+                "description": "グレーのキャンバス、透明なサイドバー、リング付きの白いカード、アンバーのアクセントと Inter。FilamentPHP 風。"
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "オフライン",
+                "heading": "オフラインです",
+                "body": "接続を確認してください。オンラインに戻ると、このページは自動的に再読み込みされます。",
+                "retry": "再試行"
+            }
+        }
+    },
+    "tables": {
+        "record": "レコード",
+        "records": "レコード",
+        "search": {
+            "placeholder": "検索",
+            "label": "検索"
+        },
+        "filters": {
+            "label": "フィルター",
+            "reset": "フィルターをリセット",
+            "apply": "適用",
+            "indicator": "適用中のフィルター",
+            "select": {
+                "placeholder": "すべて",
+                "empty": "なし"
+            },
+            "ternary": {
+                "all": "すべて",
+                "true": "はい",
+                "false": "いいえ"
+            },
+            "trashed": {
+                "label": "削除済みレコード",
+                "without": "削除済みレコードを除く",
+                "with": "削除済みレコードを含む",
+                "only": "削除済みレコードのみ"
+            },
+            "remove_all": "すべてのフィルターを解除"
+        },
+        "columns": {
+            "toggle": "列の表示切り替え",
+            "actions": "操作",
+            "reset": "リセット"
+        },
+        "selection": {
+            "selected": ":count件選択中",
+            "select_all": ":count件すべて選択",
+            "select_page": "ページを選択",
+            "deselect_all": "すべて選択解除",
+            "bulk_actions": "一括操作",
+            "max_exceeded": "選択できるのは最大 :count 件です。|選択できるのは最大 :count 件です。",
+            "one_group_only": "1 つのグループのレコードだけを選択してください。"
+        },
+        "pagination": {
+            "showing": ":total件中 :first〜:last件を表示",
+            "per_page": "表示件数",
+            "all": "すべて",
+            "previous": "前へ",
+            "next": "次へ"
+        },
+        "empty": {
+            "heading": ":labelはありません",
+            "description": ":labelを作成して始めましょう。"
+        },
+        "list": {
+            "more": "他:count件"
+        },
+        "reorder": {
+            "start": "レコードを並べ替え",
+            "stop": "並べ替えを完了"
+        },
+        "sort": {
+            "ascending": "昇順で並べ替え",
+            "descending": "降順で並べ替え"
+        },
+        "summaries": {
+            "sum": "合計",
+            "average": "平均",
+            "count": "件数",
+            "range": "範囲",
+            "range_value": ":from – :to",
+            "page": "このページ",
+            "all": "すべての:label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "値なし",
+            "trigger": "レコードをグループ化"
+        },
+        "query_builder": {
+            "label": "クエリビルダー",
+            "value": "「:value」",
+            "operators": {
+                "contains": "を含む",
+                "not_contains": "を含まない",
+                "starts_with": "で始まる",
+                "not_starts_with": "で始まらない",
+                "ends_with": "で終わる",
+                "not_ends_with": "で終わらない",
+                "equals": "と等しい",
+                "not_equals": "と等しくない",
+                "is_filled": "が入力済み",
+                "is_blank": "が空",
+                "gt": "より大きい",
+                "gte": "以上",
+                "lt": "より小さい",
+                "lte": "以下",
+                "is_after": "より後",
+                "is_before": "より前",
+                "is_date": "である日",
+                "is_not_date": "ではない日",
+                "is_true": "が真",
+                "is_false": "が偽",
+                "is": "である",
+                "is_not": "ではない",
+                "has": "がある",
+                "has_min": "が次の数以上",
+                "has_max": "が次の数以下",
+                "is_empty": "がない",
+                "is_not_empty": "がある（1件以上）",
+                "is_month": "月が",
+                "is_year": "年が"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "1 回の保存で変更できるのは最大 :max セルです。",
+            "not_editable": "このセルは編集できません。",
+            "record_missing": "このレコードはもう存在しません。",
+            "forbidden": "このレコードを編集する権限がありません。",
+            "conflict": "その間に他のユーザーがこのセルを変更しました。"
+        },
+        "views": {
+            "too_many": "この表に保存できるビューは最大 :max 個です。",
+            "invalid_name": "ビューには 120 文字以内の名前を付けてください。"
+        }
+    },
+    "tenancy": {
+        "billing": "請求"
+    },
+    "ui": {
+        "actions": "操作",
+        "cancel": "キャンセル",
+        "close": "閉じる",
+        "confirm": "確認",
+        "save": "保存",
+        "submit": "送信",
+        "search": "検索",
+        "loading": "読み込み中…",
+        "no_results": "結果がありません。",
+        "select_option": "選択してください",
+        "clear": "クリア",
+        "remove": "削除",
+        "add": "追加",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "developed_by": ":company が開発",
+        "toggle_sidebar": "サイドバーの切り替え",
+        "toggle_theme": "テーマの切り替え",
+        "light": "ライト",
+        "dark": "ダーク",
+        "system": "システム",
+        "logout": "ログアウト",
+        "sign_in": "ログイン",
+        "profile": "プロフィール",
+        "notifications": "通知",
+        "mark_all_read": "すべて既読にする",
+        "clear_notifications": "通知をクリア",
+        "no_notifications": "通知はありません。",
+        "unsaved_changes": "保存されていない変更があります。このページを離れてもよろしいですか？",
+        "language": "言語",
+        "navigation": "ナビゲーション",
+        "more": "その他",
+        "sidebar": "サイドバー",
+        "open": "開く",
+        "download": "ダウンロード",
+        "toggle": "切り替え",
+        "toggle_section": "セクションの切り替え",
+        "steps": "ステップ",
+        "pagination": "ページネーション",
+        "mark_as_read": "既読にする",
+        "mobile_sidebar": "モバイル用サイドバーを表示します。",
+        "chart": "グラフ",
+        "command_palette": "コマンドパレット",
+        "command_palette_description": "実行するコマンドを検索…",
+        "load_more": "さらに読み込む",
+        "retry": "再試行",
+        "request_failed": "リクエストに失敗しました。",
+        "request_timeout": "リクエストに時間がかかりすぎました。",
+        "request_timeout_body": "接続を確認して、もう一度お試しください。",
+        "page_expired": "このページの有効期限が切れました。",
+        "page_expired_body": "変更は保存されていません。必要な内容をコピーしてから、ページを再読み込みしてください。",
+        "page_expired_reload": "再読み込み",
+        "exit_fullscreen": "終了",
+        "widget_not_registered": "ウィジェットコンポーネント :component は登録されていません。",
+        "widget_failed": "このウィジェットを読み込めませんでした。",
+        "component_not_registered": "コンポーネント :component は登録されていません。",
+        "page_not_registered": "ページコンポーネント :component は createAlfakit({ pages }) に登録されていません。",
+        "breadcrumbs": "パンくずリスト",
+        "opens_in_new_tab": "（新しいタブで開きます）",
+        "chart_filter": "グラフのフィルター",
+        "table": {
+            "filters": "フィルター",
+            "reset_filters": "リセット",
+            "columns": "列",
+            "per_page": "表示件数",
+            "showing": ":first–:last / :total件",
+            "selected": ":count件選択中",
+            "select_all": "すべて選択",
+            "deselect_all": "すべて選択解除",
+            "bulk_actions": "一括操作",
+            "empty": "レコードが見つかりません。",
+            "previous": "前へ",
+            "next": "次へ",
+            "all": "すべて",
+            "select_page": "ページを選択",
+            "select_row": "行を選択",
+            "remove_filter": "フィルターを解除",
+            "reorder_start": "並べ替え",
+            "reorder_stop": "完了",
+            "row_moved": "行を :total 件中 :position 番目に移動しました",
+            "reorder_failed": "新しい並び順を保存できませんでした",
+            "showing_range": ":first–:last 件を表示",
+            "move_column_up": ":column を上へ移動",
+            "move_column_down": ":column を下へ移動",
+            "reset_column_order": "列の並び順をリセット",
+            "column_order_failed": "列の並び順を保存できませんでした",
+            "show_details": "詳細を表示",
+            "hide_details": "詳細を隠す",
+            "sort_by": "並べ替え",
+            "sort_ascending": "昇順",
+            "sort_descending": "降順",
+            "loading_more": "さらに読み込み中…",
+            "load_more_failed": "さらにレコードを読み込めませんでした。",
+            "select_group": "グループ :group を選択",
+            "max_selected": "選択できるのは最大 :count 件です|選択できるのは最大 :count 件です",
+            "first_page": "最初のページ",
+            "last_page": "最後のページ",
+            "reset_columns": "リセット",
+            "remove_all_filters": "すべてのフィルターを解除",
+            "column_manager": {
+                "position": ":count 中 :position 番目。",
+                "position_in_group": ":group の :count 中 :position 番目。",
+                "reordered": ":column を :count 中 :position 番目に移動しました。",
+                "reordered_deferred": ":column を :count 中 :position 番目に移動しました。変更を保存するには列を適用してください。",
+                "reordered_in_group": ":column を :group の :count 中 :position 番目に移動しました。",
+                "reordered_in_group_deferred": ":column を :group の :count 中 :position 番目に移動しました。変更を保存するには列を適用してください。"
+            },
+            "views": {
+                "label": "ビュー",
+                "all": "すべて",
+                "presets": "ビュー",
+                "shared": "チームのビュー",
+                "personal": "マイビュー",
+                "modified": "変更あり",
+                "actions": "ビューのオプション",
+                "save_new": "新しいビューとして保存",
+                "update": "ビューを更新",
+                "reset": "変更をリセット",
+                "rename": "ビューの名前を変更",
+                "delete": "ビューを削除",
+                "share": "チームと共有",
+                "unshare": "共有を停止",
+                "set_default": "自分のデフォルトに設定",
+                "clear_default": "デフォルトを解除",
+                "name": "名前",
+                "name_help": "フィルター、検索、並べ替え、列、グループ化を保存します。",
+                "saved": "ビューを保存しました",
+                "deleted": "ビューを削除しました",
+                "failed": "ビューを保存できませんでした",
+                "delete_confirm": "ビュー「:name」を削除しますか?",
+                "shared_badge": "共有",
+                "default_badge": "デフォルト"
+            },
+            "spreadsheet": {
+                "open": "スプレッドシートとして編集",
+                "label": "スプレッドシート",
+                "save": "変更を保存",
+                "undo": "元に戻す",
+                "undo_save": "最後の保存を元に戻す",
+                "discard": "破棄",
+                "close": "完了",
+                "discard_confirm": "保存されていない変更を破棄しますか?",
+                "unsaved": "未保存の変更: :count件",
+                "errors": "エラー: :count件",
+                "help": "矢印キーでセル間を移動します。Enter または F2 で編集、Escape で取り消し、Tab で次のセルへ移動します。Ctrl+C でコピー、Ctrl+V で貼り付け、Ctrl+D で下方向にコピー、Ctrl+Z で元に戻し、Ctrl+S で保存します。",
+                "empty": "編集するレコードがありません。",
+                "no_value": "—",
+                "yes": "はい",
+                "no": "いいえ",
+                "request_failed": "変更を保存できませんでした",
+                "cell_error": ":row 行目、:column: :message",
+                "paste_title": "セルを貼り付け",
+                "paste_summary": "変更されるセル: :count件",
+                "paste_skipped": "読み取り専用のためスキップ: :count件",
+                "paste_validating": "値を確認しています…",
+                "paste_apply": "適用",
+                "filled": "入力したセル: :count件",
+                "cleared": "クリアしたセル: :count件",
+                "undone": "元に戻した変更: :count件",
+                "copied": "コピーしたセル: :count件",
+                "pasted": "貼り付けたセル: :count件",
+                "saved": "保存したセル: :count件",
+                "save_failed": "保存できなかったセル: :count件",
+                "invalid_option": "「:text」は :column の選択肢ではありません(:row 行目)",
+                "invalid_boolean": "「:text」は :column のはい/いいえではありません(:row 行目)",
+                "invalid_number": "「:text」は :column の数値ではありません(:row 行目)"
+            }
+        },
+        "form": {
+            "required": "必須",
+            "drop_files": "ここにファイルをドロップ、またはクリックして参照",
+            "uploading": "アップロード中…",
+            "add_row": "行を追加",
+            "add_item": "項目を追加",
+            "remove_item": "削除",
+            "move_up": "上へ移動",
+            "move_down": "下へ移動",
+            "search_placeholder": "入力して検索…",
+            "next_step": "次へ",
+            "previous_step": "戻る",
+            "file_too_large": "ファイルサイズが大きすぎます。",
+            "file_too_small": "ファイルサイズが小さすぎます。",
+            "upload_not_saved": "アップロードされていないファイルがあります。保存する前に削除するか、もう一度アップロードしてください。",
+            "min_files": ":count 個以上のファイル",
+            "clone": "複製",
+            "remove_row": "行を削除",
+            "pick_color": "色を選択",
+            "link_prompt": "リンクURL",
+            "pick_date": "日付を選択",
+            "previous_month": "前の月",
+            "next_month": "次の月",
+            "show_password": "パスワードを表示",
+            "hide_password": "パスワードを隠す",
+            "tag_moved": ":tag を :total 件中 :position 番目に移動しました",
+            "reorder_tags_hint": "Alt と矢印キーでこのタグを移動できます。",
+            "remove_tag": ":tag を削除",
+            "file_invalid_type": "このファイル形式は許可されていません。",
+            "no_options": "選択肢がありません。",
+            "searching": "検索中…",
+            "reorder_item": "並べ替え",
+            "collapse_item": "折りたたむ",
+            "expand_item": "展開",
+            "collapse_all": "すべて折りたたむ",
+            "expand_all": "すべて展開",
+            "file_missing": "このファイルは存在しません。",
+            "option_moved": ":option を :total 件中 :position 番目に移動しました",
+            "reorder_options_hint": "Alt と矢印キーでこの選択肢を移動します。",
+            "color_opacity": "不透明度",
+            "item_moved": "項目を :total 件中 :position 番目に移動しました",
+            "labelled_item_moved": ":item を :total 件中 :position 番目に移動しました",
+            "icon_picker": {
+                "placeholder": "アイコンを選択",
+                "search": "アイコンを検索…",
+                "search_label": "アイコンを検索",
+                "set": "アイコンセット",
+                "all_sets": "すべてのセット",
+                "icons": "アイコン",
+                "loading": "アイコンを読み込み中…",
+                "error": "アイコンを読み込めませんでした。",
+                "no_results": "アイコンが見つかりません。",
+                "results": ":count 個のアイコン",
+                "load_more": "さらにアイコンを読み込む",
+                "clear": "アイコンをクリア",
+                "custom_svg": "カスタム SVG",
+                "custom_svg_label": "SVG マークアップを貼り付け",
+                "use_svg": "SVG を使用"
+            },
+            "upload_failed": "ファイルをアップロードできませんでした。"
+        },
+        "editor": {
+            "bold": "太字",
+            "italic": "斜体",
+            "underline": "下線",
+            "strike": "取り消し線",
+            "link": "リンク",
+            "h2": "見出し2",
+            "h3": "見出し3",
+            "heading": "見出し",
+            "blockquote": "引用",
+            "code_block": "コードブロック",
+            "bullet_list": "箇条書き",
+            "ordered_list": "番号付きリスト",
+            "divider": "区切り線",
+            "image": "画像を挿入",
+            "undo": "元に戻す",
+            "redo": "やり直す",
+            "custom_blocks": "ブロックを挿入",
+            "merge_tags": "差し込みタグを挿入",
+            "edit_block": "ブロックを編集",
+            "remove_block": "ブロックを削除",
+            "suggestions": "候補",
+            "subscript": "下付き",
+            "superscript": "上付き",
+            "code": "コード",
+            "highlight": "ハイライト",
+            "text_color": "文字色",
+            "h1": "見出し 1",
+            "align_start": "先頭揃え",
+            "align_center": "中央揃え",
+            "align_end": "末尾揃え",
+            "align_justify": "両端揃え",
+            "details": "折りたたみセクション",
+            "details_summary": "概要",
+            "table": "表を挿入",
+            "table_add_column_before": "前に列を追加",
+            "table_add_column_after": "後に列を追加",
+            "table_delete_column": "列を削除",
+            "table_add_row_before": "上に行を追加",
+            "table_add_row_after": "下に行を追加",
+            "table_delete_row": "行を削除",
+            "table_merge_cells": "セルを結合",
+            "table_split_cell": "セルを分割",
+            "table_toggle_header_row": "見出し行の切り替え",
+            "table_toggle_header_cell": "見出しセルの切り替え",
+            "table_delete": "表を削除",
+            "clear_formatting": "書式をクリア",
+            "custom_color": "カスタムカラー",
+            "remove_color": "色を削除",
+            "toolbar": "書式",
+            "floating_toolbar": "選択範囲の書式",
+            "custom_blocks_heading": "カスタムブロック",
+            "merge_tags_heading": "差し込みタグ",
+            "close_panel": "パネルを閉じる",
+            "search_blocks": "ブロックを検索",
+            "lead": "リード文",
+            "small": "小さい文字",
+            "grid": "列を挿入",
+            "grid_delete": "列を削除",
+            "grid_columns": "列数（2〜6）",
+            "h4": "見出し 4",
+            "h5": "見出し 5",
+            "h6": "見出し 6",
+            "paragraph": "段落",
+            "grid_add_column_before": "前に列を追加",
+            "grid_add_column_after": "後に列を追加",
+            "grid_delete_column": "列を削除"
+        },
+        "tenancy": {
+            "switch": "切り替え",
+            "register": "新規",
+            "profile": "設定",
+            "search": "検索"
+        },
+        "builder": {
+            "pick_block": "ブロックを選択",
+            "empty": "ブロックはまだありません。",
+            "edit_block": "ブロックを編集",
+            "search_blocks": "ブロックを検索…",
+            "empty_heading": "最初のブロックを追加",
+            "empty_description": "まず1つ選んでください。追加・並べ替え・削除はいつでもできます。",
+            "block_actions": ":block の操作",
+            "duplicate_block": "複製"
+        },
+        "slider": {
+            "thumb": "値 :number",
+            "minimum": "最小",
+            "maximum": "最大"
+        },
+        "code_editor": {
+            "tab_hint": "Tab キーでインデントします。エディターから移動するには Escape を押してから Tab を押してください。"
+        },
+        "table_select": {
+            "change": "変更",
+            "clear": "選択を解除",
+            "remove": ":label を削除",
+            "confirm": "選択",
+            "none": "選択されていません",
+            "load_failed": "レコードを読み込めませんでした。",
+            "select_record": ":label を選択",
+            "max_reached": "最大 :count 件まで選択できます。|最大 :count 件まで選択できます。"
+        },
+        "confirm_password": "続行するにはパスワードを確認してください",
+        "current_password": "現在のパスワード",
+        "sub_navigation": "ページナビゲーション",
+        "table_grouping": {
+            "group_by": "グループ化",
+            "none": "グループ化なし",
+            "direction": "グループの並び順",
+            "ascending": "昇順",
+            "descending": "降順",
+            "collapse": "グループを折りたたむ",
+            "expand": "グループを展開"
+        },
+        "table_filters": {
+            "apply": "適用",
+            "cancel": "キャンセル"
+        },
+        "query_builder": {
+            "add_rule": "ルールを追加",
+            "add_group": "グループを追加",
+            "remove_rule": "ルールを削除",
+            "remove_group": "グループを削除",
+            "and": "かつ",
+            "or": "または",
+            "combinator": "ルールの結合方法",
+            "constraint": "項目",
+            "operator": "演算子",
+            "value": "値",
+            "empty": "ルールはまだありません。",
+            "select_placeholder": "選択…",
+            "search_options": "選択肢を検索"
+        },
+        "translatable": {
+            "languages": ":field の翻訳",
+            "has_errors": "エラーがあります"
+        },
+        "schema_contract": {
+            "title": "このページを表示できません",
+            "body": "サーバーは AlfaKit スキーマ契約 :server を送信していますが、このフロントエンドは契約 :client 向けにビルドされています。alfasix/alfakit と @alfakit パッケージを同じメジャーバージョンに更新し、フロントエンドを再ビルドしてください。"
+        },
+        "debug": {
+            "title": "デバッグ",
+            "open": "デバッグパネルを開く",
+            "description": "このページのスキーマツリー、フォームの状態、内部リクエスト、処理時間。app.debug が有効なときだけ表示されます。",
+            "schema": "スキーマ",
+            "form": "フォーム",
+            "requests": "リクエスト",
+            "timings": "処理時間",
+            "hidden": "非表示",
+            "unauthorized": "権限なし",
+            "processing": "処理中",
+            "refreshing": "更新中",
+            "no_forms": "このページにフォームはありません。",
+            "no_requests": "内部リクエストはまだありません。",
+            "clear": "クリア",
+            "server_time": "サーバー時間",
+            "memory": "最大メモリ",
+            "queries": "クエリ",
+            "payload": "ページのペイロード",
+            "closures": "評価されたクロージャ",
+            "no_closures": "評価されたクロージャはありません。",
+            "deprecations": "非推奨",
+            "times": "×:count",
+            "page": "ページ",
+            "values": "値",
+            "errors": "エラー",
+            "dirty": "変更されたフィールド",
+            "status": "ステータス",
+            "duration": "所要時間",
+            "failed": "失敗",
+            "size": "サイズ",
+            "no_tree": "サーバーはこのページのスキーマツリーを送信しませんでした。"
+        },
+        "file_upload": {
+            "remove": ":name を削除",
+            "move_up": ":name を上へ移動",
+            "move_down": ":name を下へ移動",
+            "edit": ":name を編集",
+            "open": ":name を開く",
+            "download": ":name をダウンロード"
+        },
+        "image_editor": {
+            "title": "画像を編集",
+            "keyboard_hint": "矢印キーで切り抜き範囲を移動、Shift と矢印キーでサイズを変更します。",
+            "crop_area": "切り抜き範囲",
+            "aspect_ratio": "アスペクト比",
+            "free": "自由",
+            "rotate_left": "左に回転",
+            "rotate_right": "右に回転",
+            "flip_horizontal": "左右反転",
+            "flip_vertical": "上下反転",
+            "reset": "リセット",
+            "cancel": "キャンセル",
+            "save": "適用",
+            "zoom_in": "拡大",
+            "zoom_out": "縮小",
+            "zoom_hint": "プラスキーとマイナスキーで画像を拡大・縮小します。",
+            "inputs": "位置とサイズ",
+            "x": "X",
+            "y": "Y",
+            "width": "幅",
+            "height": "高さ",
+            "rotation": "回転",
+            "scale_x": "左右反転",
+            "scale_y": "上下反転",
+            "load_failed": "画像を開けませんでした。"
+        },
+        "unsaved_changes_close": "保存されていない変更があります。閉じてもよろしいですか？",
+        "chart_empty": "表示するデータがありません",
+        "list": {
+            "show_more": "他 :count 件",
+            "show_less": "表示を減らす"
+        },
+        "unread_notifications": "未読",
+        "global_search": {
+            "results": ":count 件の結果があります。|:count 件の結果があります。"
+        },
+        "palette": {
+            "placeholder": "コマンドを入力または検索…",
+            "groups": {
+                "recent": "最近",
+                "actions": "アクション",
+                "commands": "コマンド",
+                "create": "作成",
+                "navigation": "移動",
+                "search": "検索結果",
+                "theme": "テーマ",
+                "help": "ヘルプ"
+            },
+            "theme": {
+                "light": "ライトテーマ",
+                "dark": "ダークテーマ",
+                "system": "システムのテーマ"
+            },
+            "shortcuts": "キーボードショートカット"
+        },
+        "shortcuts": {
+            "then": "次に",
+            "open_palette": "コマンドパレットを開く",
+            "show_overlay": "キーボードショートカットを表示",
+            "focus_search": "テーブルを検索",
+            "go_dashboard": "ダッシュボードへ移動",
+            "title": "キーボードショートカット",
+            "description": "このページで使えるショートカット。",
+            "groups": {
+                "general": "一般",
+                "navigation": "ナビゲーション",
+                "commands": "コマンド",
+                "actions": "このページのアクション"
+            },
+            "saved": "ショートカットを保存しました。",
+            "save_failed": "ショートカットを保存できませんでした。",
+            "cancelled": "変更をキャンセルしました。",
+            "conflict": "「:label」で既に使われています。",
+            "recording": "「:label」の新しいキーを押してください。Escape でキャンセルします。",
+            "press_keys": "キーを押してください…",
+            "off": "オフ",
+            "change": "変更",
+            "change_label": ":label のショートカットを変更",
+            "turn_off": "オフにする",
+            "turn_off_label": ":label のショートカットをオフにする",
+            "reset": "リセット",
+            "reset_label": ":label のショートカットをリセット"
+        },
+        "versions": {
+            "list": "バージョン",
+            "current": "現在",
+            "by": ":author · :time",
+            "restore_label": ":time のバージョンを復元",
+            "no_changes": "追跡対象のフィールドは変更されていません。",
+            "empty_value": "空",
+            "added": "追加:",
+            "removed": "削除:",
+            "old_value": "変更前:",
+            "new_value": "変更後:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "ダッシュボードのレイアウト",
+                "edit": "ダッシュボードを編集",
+                "save": "保存",
+                "cancel": "キャンセル",
+                "reset": "デフォルトに戻す",
+                "move_help": "矢印キーでウィジェットを移動し、Home または End で先頭または末尾へ移動します。",
+                "empty": "このダッシュボードにはまだウィジェットがありません。",
+                "pending": ":widget は保存後に表示されます。",
+                "move": ":widget を移動",
+                "sortable": "並べ替え可能",
+                "size": ":widget のサイズ",
+                "hide": ":widget を非表示",
+                "library": "ウィジェットライブラリ",
+                "add": "ウィジェットを追加",
+                "library_empty": "すべてのウィジェットがダッシュボードにあります。",
+                "add_widget": ":widget を追加",
+                "editing": "ダッシュボードを編集中",
+                "moved": ":widget を :total 中 :position 番目に移動しました",
+                "hidden": ":widget を非表示にしました",
+                "added": ":widget を追加しました",
+                "reset_done": "デフォルトのレイアウトに戻しました",
+                "saved": "ダッシュボードを保存しました",
+                "failed": "ダッシュボードを保存できませんでした。"
+            }
+        },
+        "undo": {
+            "label": "元に戻す",
+            "aria": "元に戻す (Ctrl+Z)、残り :seconds 秒"
+        },
+        "realtime": {
+            "presence": {
+                "label": "このレコードを開いているユーザー",
+                "editing": ":name が編集中",
+                "viewing": ":name が閲覧中",
+                "more": "他 :count 人"
+            },
+            "conflict": {
+                "refused": "変更は保存されませんでした。開いた後にこのレコードが変更されています。",
+                "saved_by": ":name が :time に変更を保存しました",
+                "saved_by_someone": "誰かが :time に変更を保存しました",
+                "deleted_by": ":name が :time にこのレコードを削除しました",
+                "deleted_by_someone": "誰かが :time にこのレコードを削除しました",
+                "review": "変更を確認",
+                "reload": "再読み込み",
+                "keep_mine": "自分の変更を保持",
+                "dismiss": "閉じる",
+                "loading": "変更を読み込み中…",
+                "failed": "変更を読み込めませんでした。",
+                "no_changes": "読み込んだ内容と異なるフィールドはありません。",
+                "caption": "レコードを開いてから変更されたフィールド",
+                "field": "フィールド",
+                "theirs": "保存済み",
+                "mine": "あなたの値",
+                "actions": "操作",
+                "both_changed": "双方が変更",
+                "empty": "空",
+                "use_theirs": "保存済みの値を使用",
+                "use_theirs_label": ":field の保存済みの値を使用"
+            },
+            "new_records": "新しいレコード :count 件 — 表示"
+        },
+        "starter_kit": {
+            "choose_tenant": "テナントを選択"
+        },
+        "dev_tools": {
+            "open": "スキーマインスペクターを開く",
+            "title": "スキーマインスペクター",
+            "server_time": "サーバー時間",
+            "not_measured": "未計測",
+            "milliseconds": ":value ms",
+            "payload": "ペイロードサイズ",
+            "context": "コンテキストトークン",
+            "panel": "パネル",
+            "page": "ページ",
+            "component": "コンポーネント",
+            "tenant": "テナント",
+            "bound_to_user": "ユーザーに紐付け",
+            "yes": "はい",
+            "no": "いいえ",
+            "issued_at": "発行",
+            "expires_at": "有効期限",
+            "never": "なし",
+            "classes": "クラス",
+            "roles": {
+                "page": "ページ",
+                "resource": "リソース",
+                "model": "モデル"
+            },
+            "open_in_editor": ":class を :editor で開く",
+            "no_editor": "これらのクラスをエディターで開くには APP_EDITOR（設定 app.editor）を設定してください。",
+            "schema": "スキーマ",
+            "copy": "JSON をコピー",
+            "copied": "コピーしました",
+            "search": "キーと値を検索",
+            "no_matches": "「:query」に一致するものはありません。",
+            "collapse": ":key を折りたたむ",
+            "expand": ":key を展開"
+        },
+        "change_language": "言語を変更",
+        "powered_by": "Powered by :product · :company",
+        "close_notification": "通知を閉じる",
+        "pwa": {
+            "install": "アプリをインストール",
+            "ios_hint": "このアプリをインストールするには、共有ボタンをタップしてから「ホーム画面に追加」を選択してください。",
+            "update_available": "新しいバージョンがあります",
+            "reload": "再読み込み",
+            "notifications": {
+                "enable": "通知をオンにする",
+                "disable": "通知をオフにする",
+                "enabled": "このデバイスで通知がオンになりました",
+                "disabled": "このデバイスで通知がオフになりました",
+                "blocked": "ブラウザーの設定で通知がブロックされています",
+                "failed": "通知を変更できませんでした。もう一度お試しください。"
+            }
+        }
+    },
+    "users": {
+        "model_label": "ユーザー",
+        "plural_model_label": "ユーザー",
+        "never": "なし",
+        "sections": {
+            "account": "アカウント",
+            "security": "セキュリティ"
+        },
+        "fields": {
+            "name": "名前",
+            "email": "メールアドレス",
+            "password": "パスワード",
+            "password_help": "現在のパスワードを維持する場合は空欄のままにしてください。",
+            "password_confirmation": "パスワード（確認）",
+            "current_password": "現在のパスワード",
+            "new_password": "新しいパスワード",
+            "password_change_required": "新しいパスワードを要求",
+            "password_change_required_help": "次回のサインイン時に新しいパスワードの設定が必要になります。",
+            "roles": "ロール",
+            "status": "ステータス",
+            "ban_reason": "理由",
+            "created_at": "作成日",
+            "last_login_at": "最終サインイン",
+            "last_login_ip": "最終サインインの IP",
+            "two_factor": "二要素認証"
+        },
+        "status": {
+            "active": "有効",
+            "invited": "招待済み",
+            "suspended": "一時停止中",
+            "banned": "利用禁止"
+        },
+        "actions": {
+            "invite": {
+                "label": "ユーザーを招待",
+                "heading": "ユーザーを招待する",
+                "description": "パスワードを設定するためのリンクがメールで届きます。",
+                "submit": "招待を送信",
+                "done": "招待を送信しました"
+            },
+            "resend_invitation": {
+                "label": "招待を再送信",
+                "done": "招待を再送信しました"
+            },
+            "suspend": {
+                "label": "一時停止",
+                "description": "ユーザーはサインアウトされ、再開するまでサインインできません。",
+                "done": "ユーザーを一時停止しました"
+            },
+            "unsuspend": {
+                "label": "再開",
+                "done": "ユーザーは再びサインインできます"
+            },
+            "ban": {
+                "label": "利用禁止にする",
+                "description": "ユーザーはサインアウトされ、パネルの利用が禁止されます。理由は管理者にのみ表示されます。",
+                "done": "ユーザーを利用禁止にしました"
+            },
+            "unban": {
+                "label": "利用禁止を解除",
+                "done": "利用禁止を解除しました"
+            },
+            "require_password_change": {
+                "label": "新しいパスワードを要求",
+                "description": "パネルを再び使う前に新しいパスワードの設定が必要になります。",
+                "done": "ユーザーに新しいパスワードを求めます"
+            },
+            "reset_two_factor": {
+                "label": "二要素認証をリセット",
+                "description": "すべての二要素と復旧コードを無効にします。ユーザーはパスワードでサインインし、再設定できます。",
+                "done": "二要素認証をリセットしました"
+            },
+            "revoke_session": {
+                "label": "セッションをサインアウト",
+                "session": "セッション",
+                "done": "セッションをサインアウトしました"
+            },
+            "revoke_sessions": {
+                "label": "すべての場所からサインアウト",
+                "description": "このユーザーのすべてのデバイスのセッションを終了します。",
+                "done": "すべての場所からサインアウトしました"
+            }
+        },
+        "blocked": {
+            "suspended": "アカウントは一時停止されています。管理者に連絡してください。",
+            "banned": "アカウントは利用禁止になっています。"
+        },
+        "invitation": {
+            "title": "招待を承諾",
+            "heading": ":app へようこそ",
+            "submit": "パスワードを設定してサインイン",
+            "accepted": "ようこそ！パスワードを設定しました。",
+            "invalid": "この招待リンクは無効か、すでに使用されています。",
+            "mail": {
+                "subject": ":app に招待されました",
+                "greeting": "こんにちは！",
+                "intro": ":app に招待されました。パスワードを設定してアカウントを有効にしてください。",
+                "action": "招待を承諾",
+                "expiry": "このリンクの有効期限は :days 日です。"
+            }
+        },
+        "change_password": {
+            "title": "新しいパスワードを設定",
+            "heading": "新しいパスワードを設定",
+            "description": "続行する前にパスワードを変更するよう管理者から求められています。",
+            "submit": "パスワードを保存",
+            "done": "パスワードを変更しました。"
+        },
+        "sessions": {
+            "heading": "セッション",
+            "description": "このユーザーがサインインしているブラウザとデバイス。",
+            "empty": "アクティブなセッションはありません",
+            "device": "デバイス",
+            "ip_address": "IP アドレス",
+            "last_active": "最終アクティブ",
+            "unknown_device": "不明なデバイス"
+        }
+    }
+}

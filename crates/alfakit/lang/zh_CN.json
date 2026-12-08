@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "确定要执行此操作吗？",
+            "confirm": "确认",
+            "submit": "提交",
+            "cancel": "取消",
+            "close": "关闭"
+        },
+        "create": {
+            "label": "新建:label",
+            "modal": {
+                "heading": "创建:label",
+                "submit": "创建"
+            },
+            "notification": "已创建",
+            "create_another": "创建并继续创建"
+        },
+        "edit": {
+            "label": "编辑",
+            "modal": {
+                "heading": "编辑:label",
+                "submit": "保存"
+            },
+            "notification": "已保存"
+        },
+        "view": {
+            "label": "查看",
+            "modal": {
+                "heading": "查看:label"
+            }
+        },
+        "delete": {
+            "label": "删除",
+            "modal": {
+                "heading": "删除:label",
+                "submit": "删除"
+            },
+            "notification": "已删除",
+            "bulk": {
+                "heading": "删除所选记录",
+                "notification": "已删除"
+            }
+        },
+        "restore": {
+            "label": "恢复",
+            "modal": {
+                "heading": "恢复:label",
+                "submit": "恢复"
+            },
+            "notification": "已恢复",
+            "bulk": {
+                "heading": "恢复所选记录",
+                "notification": "已恢复"
+            }
+        },
+        "force_delete": {
+            "label": "强制删除",
+            "modal": {
+                "heading": "永久删除:label",
+                "description": "此操作无法撤销。",
+                "submit": "删除"
+            },
+            "notification": "已永久删除",
+            "bulk": {
+                "heading": "永久删除所选记录",
+                "notification": "已永久删除"
+            }
+        },
+        "replicate": {
+            "label": "复制",
+            "modal": {
+                "heading": "复制:label",
+                "submit": "复制"
+            },
+            "notification": "已复制"
+        },
+        "attach": {
+            "label": "附加",
+            "modal": {
+                "heading": "附加:label",
+                "submit": "附加"
+            },
+            "notification": "已附加"
+        },
+        "detach": {
+            "label": "取消附加",
+            "modal": {
+                "heading": "取消附加:label",
+                "submit": "取消附加"
+            },
+            "notification": "已取消附加"
+        },
+        "associate": {
+            "label": "关联",
+            "modal": {
+                "heading": "关联:label",
+                "submit": "关联"
+            },
+            "notification": "已关联"
+        },
+        "dissociate": {
+            "label": "取消关联",
+            "modal": {
+                "heading": "取消关联:label",
+                "submit": "取消关联"
+            },
+            "notification": "已取消关联"
+        },
+        "detach_bulk": {
+            "heading": "解除关联所选记录",
+            "notification": "已解除关联"
+        },
+        "dissociate_bulk": {
+            "heading": "取消关联所选记录",
+            "notification": "已取消关联"
+        },
+        "rate_limited": {
+            "title": "尝试次数过多",
+            "body": "请等待 :seconds 秒后再试。|请等待 :seconds 秒后再试。"
+        },
+        "password_confirmation": {
+            "incorrect": "密码不正确。",
+            "throttled": "尝试次数过多。请在 :seconds 秒后重试。"
+        },
+        "bulk": {
+            "unauthorized_records": "已跳过 :count 条所选记录，因为你无权修改。|已跳过 :count 条所选记录，因为你无权修改。",
+            "all_failed": "无法处理该记录。|:count 条记录均无法处理。",
+            "some_failed": ":total 条记录中有 :failure 条无法处理。|:total 条记录中有 :failure 条无法处理。"
+        },
+        "history": {
+            "label": "历史记录",
+            "modal": {
+                "heading": ":label 的历史记录",
+                "close": "关闭"
+            },
+            "empty": "暂无版本。",
+            "events": {
+                "created": "已创建",
+                "updated": "已更新",
+                "deleted": "已删除",
+                "restored": "已恢复",
+                "reverted": "已恢复较早的版本",
+                "baseline": "历史记录开始之前"
+            },
+            "restore": {
+                "label": "恢复此版本",
+                "modal": {
+                    "heading": "恢复此版本？",
+                    "description": "跟踪的字段将恢复为此版本中的值。当前值会保留在历史记录中。",
+                    "submit": "恢复"
+                },
+                "notification": "已恢复版本"
+            }
+        },
+        "undo": {
+            "done": "已完成",
+            "notification": "已撤销",
+            "expired": "已无法撤销。",
+            "conflict": "记录此后已被修改，无法撤销。",
+            "unavailable": "记录已不存在，无法撤销。"
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "登录",
+            "heading": "登录您的账户",
+            "email": "电子邮箱地址",
+            "password": "密码",
+            "remember": "记住我",
+            "submit": "登录",
+            "forgot_password": "忘记密码？",
+            "register": "还没有账户？立即注册",
+            "failed": "邮箱或密码错误。",
+            "throttled": "登录尝试次数过多，请在:seconds秒后重试。"
+        },
+        "register": {
+            "title": "注册",
+            "heading": "创建账户",
+            "name": "姓名",
+            "email": "电子邮箱地址",
+            "password": "密码",
+            "password_confirmation": "确认密码",
+            "submit": "注册",
+            "login": "已有账户？立即登录"
+        },
+        "password_reset": {
+            "request": {
+                "title": "重置密码",
+                "heading": "忘记密码？",
+                "description": "请输入您的电子邮箱，我们将向您发送重置链接。",
+                "email": "电子邮箱地址",
+                "submit": "发送重置链接",
+                "back": "返回登录",
+                "sent": "如果该邮箱已注册账户，我们已向其发送密码重置链接。",
+                "throttled": "请稍后再试。"
+            },
+            "reset": {
+                "title": "重置密码",
+                "heading": "设置新密码",
+                "email": "电子邮箱地址",
+                "password": "新密码",
+                "password_confirmation": "确认新密码",
+                "submit": "重置密码",
+                "done": "您的密码已重置。"
+            }
+        },
+        "email_verification": {
+            "title": "验证邮箱",
+            "heading": "验证您的电子邮箱地址",
+            "description": "我们已向 :email 发送验证链接，请点击该链接继续。",
+            "resend": "重新发送验证邮件",
+            "sent": "新的验证链接已发送。",
+            "verified": "您的电子邮箱地址已验证。"
+        },
+        "profile": {
+            "title": "个人资料",
+            "name": "姓名",
+            "email": "电子邮箱地址",
+            "password": "新密码",
+            "password_confirmation": "确认新密码",
+            "password_hint": "留空则保留当前密码。",
+            "current_password": "当前密码",
+            "current_password_hint": "更改电子邮件地址或密码时必填。",
+            "save": "保存更改",
+            "saved": "个人资料已保存。",
+            "back": "返回"
+        },
+        "invitation": {
+            "required": "仅限受邀注册。",
+            "invalid": "此邀请适用于其他电子邮件地址，或已过期。",
+            "mail": {
+                "subject": "您受邀加入 :app",
+                "greeting": "您好！",
+                "intro": "您受邀在 :app 上创建账户。",
+                "action": "创建账户",
+                "expiry": "此链接将在 :days 天后过期。|此链接将在 :days 天后过期。"
+            }
+        },
+        "sessions": {
+            "device": ":platform 上的 :browser"
+        },
+        "account": {
+            "title": "账户",
+            "logout": "退出登录",
+            "profile": {
+                "heading": "个人资料",
+                "description": "您的姓名和电子邮件地址。",
+                "current_password_hint": "更改电子邮件地址时需要填写。"
+            },
+            "password": {
+                "heading": "密码",
+                "description": "请使用较长且唯一的密码来保护您的账户。",
+                "submit": "更新密码",
+                "saved": "密码已更新。"
+            },
+            "two_factor": {
+                "heading": "两步验证",
+                "description": "登录时增加第二步验证，可使用身份验证器应用或电子邮件验证码。"
+            },
+            "sessions": {
+                "heading": "浏览器会话",
+                "description": "您已登录的浏览器和设备。请退出您不认识的会话。",
+                "unavailable": "此处无法列出您的会话，但您仍可退出所有其他会话。",
+                "this_device": "此设备",
+                "logout_others": "退出其他会话",
+                "logout_others_description": "输入密码以在所有其他浏览器和设备上退出您的账户。",
+                "logged_out": "已退出其他会话。"
+            },
+            "delete": {
+                "heading": "删除账户",
+                "description": "永久删除您的账户及其所有数据。",
+                "submit": "删除账户",
+                "confirm_heading": "删除您的账户？",
+                "confirm_description": "此操作无法撤销。请输入密码以确认。",
+                "done": "您的账户已删除。"
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "应用筛选",
+            "reset": "重置",
+            "label": "筛选"
+        }
+    },
+    "email-change": {
+        "sent": "我们已向 :email 发送链接。打开链接后你的邮箱地址将会更改。",
+        "pending_heading": "邮箱更改待确认",
+        "pending": "打开我们发送到 :email 的链接以确认新地址。",
+        "cancel": "取消更改",
+        "cancelled": "已取消邮箱更改。",
+        "verified": "你的邮箱地址已更改。",
+        "blocked": "邮箱更改已取消。",
+        "invalid": "此链接已失效。",
+        "verify_mail": {
+            "subject": "确认你的新邮箱地址",
+            "intro": "点击下面的按钮,将此地址用于你的账户。",
+            "action": "确认邮箱地址",
+            "expiry": "{1} 链接将在 :minutes 分钟后过期。|[2,*] 链接将在 :minutes 分钟后过期。",
+            "ignore": "如果你没有请求此更改,可以忽略此邮件。"
+        },
+        "notice_mail": {
+            "subject": "已请求更改邮箱",
+            "intro": "有人请求将你账户的邮箱地址更改为 :email。",
+            "no_action": "如果是你本人操作,无需任何处理。否则请取消更改并修改密码。",
+            "action": "取消更改"
+        }
+    },
+    "export": {
+        "label": "导出:label",
+        "bulk_label": "导出所选",
+        "modal": {
+            "heading": "导出:label",
+            "submit": "导出",
+            "columns": "列",
+            "description": "导出在后台运行。文件准备好后会通知你。",
+            "column_labels": "列标签"
+        },
+        "notifications": {
+            "started": {
+                "title": "导出已开始",
+                "body": "正在导出 :count 行。文件准备好后会通知你。"
+            },
+            "completed": {
+                "title": "导出已完成",
+                "body": "{0} 没有导出任何行。|[1,*] 已导出 :count 行。",
+                "failed": ":count 行导出失败。",
+                "download_csv": "下载 .csv",
+                "download_xlsx": "下载 .xlsx"
+            },
+            "max_rows": {
+                "title": "行数过多",
+                "body": "一次最多只能导出 :count 行。"
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "是",
+                "false": "否"
+            },
+            "placeholder": "请选择",
+            "search_prompt": "输入以搜索…",
+            "no_search_results": "没有与搜索匹配的选项。",
+            "loading": "加载中…"
+        },
+        "key_value": {
+            "locked": ":attribute 的行不能这样更改。",
+            "key": "键",
+            "value": "值",
+            "add": "添加行",
+            "delete": "删除行",
+            "reorder": "重新排序"
+        },
+        "repeater": {
+            "cannot_add": "无法向:attribute添加项目。",
+            "cannot_delete": "无法从:attribute删除项目。",
+            "cannot_reorder": "无法对:attribute中的项目重新排序。",
+            "add": "添加到:label",
+            "delete": "删除",
+            "clone": "复制",
+            "move_up": "上移",
+            "move_down": "下移",
+            "collapse": "折叠",
+            "expand": "展开",
+            "reorder": "重新排序",
+            "collapse_all": "全部折叠",
+            "expand_all": "全部展开"
+        },
+        "wizard": {
+            "next": "下一步",
+            "previous": "上一步",
+            "submit": "提交"
+        },
+        "file_upload": {
+            "drop": "拖放文件或",
+            "browse": "浏览",
+            "uploading": "上传中…",
+            "remove": "移除",
+            "download": "下载",
+            "too_large": "文件过大。",
+            "invalid_type": "不允许上传此类型的文件。",
+            "too_small": "此文件太小。",
+            "unavailable": "此上传已失效，请重新上传文件。",
+            "invalid_dimensions": "不允许此图片尺寸。",
+            "invalid_aspect_ratio": "不允许此图片宽高比。",
+            "chunk_failed": "上传不完整。请重新上传文件。",
+            "types": {
+                "images": "图片",
+                "videos": "视频",
+                "audio": "音频",
+                "text": "文本文件"
+            }
+        },
+        "tags_input": {
+            "placeholder": "添加标签…"
+        },
+        "rich_editor": {
+            "link_prompt": "输入 URL",
+            "insert_block": "插入:block",
+            "edit_block": "编辑:block",
+            "save_block": "保存",
+            "insert": "插入",
+            "text_colors": {
+                "red": "红色",
+                "orange": "橙色",
+                "amber": "琥珀色",
+                "green": "绿色",
+                "teal": "青绿色",
+                "blue": "蓝色",
+                "indigo": "靛蓝",
+                "purple": "紫色",
+                "pink": "粉色",
+                "gray": "灰色"
+            }
+        },
+        "actions": {
+            "save": "保存更改",
+            "create": "创建",
+            "create_another": "创建并继续创建",
+            "cancel": "取消",
+            "saved": "已保存",
+            "created": "已创建"
+        },
+        "builder": {
+            "add": "添加到:label",
+            "block_max_items": ":block 只能使用一次。|:block 最多可使用 :count 次。"
+        },
+        "slider": {
+            "difference": "数值之间的差距必须在 :min 到 :max 之间。"
+        },
+        "modal_table_select": {
+            "heading": "选择:label",
+            "select": "选择"
+        },
+        "translatable": {
+            "attribute": ":attribute（:locale）",
+            "editing_language": "编辑语言"
+        },
+        "morph_to_select": {
+            "type": "类型"
+        },
+        "icon_picker": {
+            "invalid": "所选图标不可用。"
+        }
+    },
+    "impersonation": {
+        "action": "模拟登录",
+        "modal_heading": "以 :name 身份登录?",
+        "modal_description": "在退出之前,你将以该用户的身份查看面板。",
+        "banner": "你正以 :name 的身份登录。",
+        "leave": "退出"
+    },
+    "import": {
+        "label": "导入:label",
+        "column_number": "第 :number 列",
+        "modal": {
+            "heading": "导入:label",
+            "max_rows": "文件最多可包含 :count 行。",
+            "submit": "导入",
+            "file": "CSV 文件",
+            "columns": "列",
+            "skip_column": "不导入",
+            "example": "下载示例 CSV"
+        },
+        "validation": {
+            "max_rows": "文件最多只能包含 :count 行。"
+        },
+        "notifications": {
+            "started": {
+                "title": "导入已开始",
+                "body": "正在导入 :count 行。完成后会通知你。"
+            },
+            "completed": {
+                "title": "导入已完成",
+                "body": "{0} 没有导入任何行。|[1,*] 已导入 :count 行。",
+                "failed": ":count 行导入失败。",
+                "download_failed_rows": "下载失败的行"
+            }
+        },
+        "failures": {
+            "record_not_found": "未找到要更新的记录。",
+            "relationship_not_found": "没有与“:value”匹配的 :attribute。",
+            "unauthorized": "你无权更新此记录。",
+            "unexpected": "无法导入该行。"
+        },
+        "failed_rows": {
+            "error": "错误"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "保留所有权利。"
+        },
+        "notification": {
+            "greeting": "您好！",
+            "error_greeting": "出错了！",
+            "salutation": "此致",
+            "trouble": "如果“:actionText”按钮无效，请将以下网址复制到浏览器中："
+        },
+        "groups": {
+            "authentication": "身份验证",
+            "users": "用户"
+        },
+        "templates": {
+            "multi_factor_code": "登录验证码",
+            "email_change_verify": "确认新邮箱地址",
+            "email_change_notice": "已请求更改邮箱",
+            "password_reset": "重置密码",
+            "email_verification": "邮箱地址验证",
+            "users_invitation": "用户邀请",
+            "users_invitation_description": "由 alfakit:users 生成的用户资源发送。"
+        },
+        "tags": {
+            "name": "收件人姓名",
+            "code": "验证码",
+            "minutes": "剩余有效分钟数",
+            "app": "应用名称",
+            "url": "链接",
+            "button": "按钮",
+            "old_email": "原邮箱地址",
+            "new_email": "新邮箱地址",
+            "days": "剩余有效天数",
+            "team": "团队",
+            "inviter": "邀请人",
+            "role": "角色",
+            "expires": "到期日期",
+            "reference": "工单编号",
+            "subject": "主题",
+            "author": "作者",
+            "message": "消息",
+            "rate_button": "评分按钮",
+            "type": "单据类型",
+            "number": "编号",
+            "customer": "客户",
+            "total": "合计",
+            "amount_due": "应付金额",
+            "due_date": "到期日",
+            "seller": "卖方",
+            "form": "表单",
+            "answers": "回答",
+            "date": "日期",
+            "title": "标题",
+            "failures": "失败的投递"
+        },
+        "preview": {
+            "navigation": "邮件预览",
+            "title": "邮件预览",
+            "description": "应用的所有邮件，使用示例数据，浅色和深色、从左到右和从右到左。",
+            "columns": {
+                "mail": "邮件",
+                "group": "分组",
+                "key": "键",
+                "editable": "可编辑"
+            },
+            "actions": {
+                "preview": "预览"
+            },
+            "empty": "没有可预览的邮件",
+            "variants": {
+                "light_ltr": "浅色 · 从左到右",
+                "dark_ltr": "深色 · 从左到右",
+                "light_rtl": "浅色 · 从右到左",
+                "dark_rtl": "深色 · 从右到左"
+            },
+            "error": "无法生成此预览：:message",
+            "frame": ":mail 的预览（:variant）",
+            "subject": "主题："
+        }
+    },
+    "multi-factor": {
+        "enabled": "已启用",
+        "not_enabled": "未设置",
+        "set_up": "设置",
+        "confirm": "确认",
+        "code": "验证码",
+        "remove": "移除",
+        "remove_description": "登录时将不再要求输入此验证码。",
+        "current_password": "当前密码",
+        "invalid_code": "此验证码无效。",
+        "required": "请设置多重身份验证以继续使用你的账户。",
+        "app": {
+            "label": "身份验证器应用",
+            "description": "登录时使用身份验证器应用中的验证码。",
+            "challenge": "请输入身份验证器应用中的 6 位验证码。",
+            "set_up_heading": "设置身份验证器应用",
+            "set_up_description": "用身份验证器应用扫描二维码,然后输入显示的验证码。",
+            "qr_alt": "用身份验证器应用扫描的二维码",
+            "manual_entry": "或手动输入此密钥:",
+            "remove_heading": "移除身份验证器应用?",
+            "enabled": "身份验证器应用已设置。",
+            "disabled": "身份验证器应用已移除。"
+        },
+        "email": {
+            "label": "邮件验证码",
+            "description": "登录时通过邮件接收验证码。",
+            "challenge": "请输入我们发送到 :email 的验证码。",
+            "set_up_heading": "设置邮件验证码",
+            "set_up_description": "请输入我们发送到 :email 的验证码。",
+            "remove_heading": "停止使用邮件验证码?",
+            "enabled": "邮件验证码已开启。",
+            "disabled": "邮件验证码已关闭。",
+            "resend": "发送新验证码",
+            "sent": "已发送新验证码。",
+            "throttled": "请等待一分钟后再请求新的验证码。",
+            "mail": {
+                "subject": "你的登录验证码",
+                "greeting": ":name，你好：",
+                "greeting_anonymous": "你好：",
+                "intro": "使用此验证码完成登录:",
+                "expiry": "{1} 验证码将在 :minutes 分钟后过期。|[2,*] 验证码将在 :minutes 分钟后过期。",
+                "ignore": "如果你没有尝试登录,请修改密码。"
+            }
+        },
+        "recovery": {
+            "heading": "你的恢复码",
+            "description": "请将这些恢复码保存在安全的地方。如果丢失身份验证器应用,每个恢复码可用于登录一次。它们只会显示这一次。",
+            "download": "下载",
+            "dismiss": "我已保存",
+            "regenerate": "生成新的恢复码",
+            "regenerate_description": "当前的恢复码将失效。",
+            "regenerated": "已生成新的恢复码。",
+            "remaining": "{1} 剩余 :count 个恢复码。|[2,*] 剩余 :count 个恢复码。",
+            "challenge": "请输入你的一个恢复码。",
+            "code": "恢复码",
+            "use": "使用恢复码"
+        },
+        "challenge": {
+            "title": "两步验证",
+            "heading": "验证你的身份",
+            "remember_device": "{1} 信任此设备 :days 天|[2,*] 信任此设备 :days 天",
+            "submit": "验证",
+            "expired": "登录已过期,请重新登录。",
+            "throttled": "尝试次数过多,请在 :seconds 秒后重试。",
+            "use": "改用:method",
+            "back": "返回登录",
+            "method": "验证方式",
+            "unavailable": "请先在个人资料中设置两步验证。"
+        }
+    },
+    "notifications": {
+        "title": "通知",
+        "empty": "暂无通知",
+        "mark_all_as_read": "全部标为已读",
+        "clear": "清除",
+        "unread": "未读"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "仪表盘",
+            "customize": {
+                "span": "{1} :count 列|[2,*] :count 列",
+                "span_full": "全宽",
+                "invalid": "此仪表盘布局无效。"
+            }
+        },
+        "global_search": {
+            "placeholder": "搜索…",
+            "no_results": "未找到结果。"
+        },
+        "resources": {
+            "list": "列表",
+            "create": {
+                "title": "创建:label",
+                "breadcrumb": "创建"
+            },
+            "edit": {
+                "title": "编辑:label",
+                "breadcrumb": "编辑"
+            },
+            "view": {
+                "title": "查看:label",
+                "breadcrumb": "查看"
+            },
+            "api": {
+                "failed": "请求失败",
+                "unreachable": "无法连接数据源，请重试。",
+                "error": "数据源返回错误 (:status)，请重试。",
+                "invalid": "数据源拒绝了这些数据。"
+            }
+        },
+        "tenancy": {
+            "switch": "切换团队",
+            "register": "新建团队",
+            "profile": "团队设置"
+        },
+        "errors": {
+            "default": {
+                "title": "出了点问题",
+                "body": "无法完成请求，请重试。"
+            },
+            "403": {
+                "title": "拒绝访问",
+                "body": "你无权执行此操作。"
+            },
+            "404": {
+                "title": "未找到",
+                "body": "你要查找的页面或记录不存在。"
+            }
+        },
+        "command_palette": {
+            "placeholder": "输入命令或搜索…",
+            "create": "新建:label"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "未保存：记录已被修改",
+                "refused_body": "您打开此记录后，其他人保存了它。请查看其更改，然后重新保存或保留您的更改。",
+                "yes": "是",
+                "no": "否"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "中性",
+                "description": "经典风格：侧边栏旁的内嵌内容、简洁的标题和带边框的卡片。"
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "AlfaKit 品牌的标志性设计：暖奶油色背景上的 Alfa Navy 与 Fox Orange、Montserrat 标题与 Inter 正文、带胶囊式导航的浮动侧边栏、每页的横幅、浮起的卡片、填充式输入框和胶囊按钮。"
+            },
+            "minimal": {
+                "label": "极简",
+                "description": "无侧边栏：导航以带下划线的标签横跨顶部。细线平面、下划线输入框、方形按钮，紧凑。"
+            },
+            "soft": {
+                "label": "柔和",
+                "description": "纤细的图标栏、大号衬线标题、无边框着色卡片、圆角填充输入框和条纹表格。"
+            },
+            "corporate": {
+                "label": "商务",
+                "description": "带强调条导航的海军蓝侧边栏、全宽标题带、方形带边框的表面和紧凑的条纹表格。"
+            },
+            "filament": {
+                "label": "Filament 风格",
+                "description": "灰色画布、透明侧边栏、带描边的白色卡片、琥珀色点缀和 Inter 字体，类似 FilamentPHP。"
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "离线",
+                "heading": "你已离线",
+                "body": "请检查网络连接。恢复联网后，此页面会自动重新加载。",
+                "retry": "重试"
+            }
+        }
+    },
+    "tables": {
+        "record": "记录",
+        "records": "记录",
+        "search": {
+            "placeholder": "搜索",
+            "label": "搜索"
+        },
+        "filters": {
+            "label": "筛选",
+            "reset": "重置筛选",
+            "apply": "应用",
+            "indicator": "已应用的筛选",
+            "select": {
+                "placeholder": "全部",
+                "empty": "无"
+            },
+            "ternary": {
+                "all": "全部",
+                "true": "是",
+                "false": "否"
+            },
+            "trashed": {
+                "label": "已删除的记录",
+                "without": "不含已删除的记录",
+                "with": "包含已删除的记录",
+                "only": "仅已删除的记录"
+            },
+            "remove_all": "清除所有筛选"
+        },
+        "columns": {
+            "toggle": "显示/隐藏列",
+            "actions": "操作",
+            "reset": "重置"
+        },
+        "selection": {
+            "selected": "已选择:count项",
+            "select_all": "全选:count项",
+            "select_page": "选择本页",
+            "deselect_all": "取消全选",
+            "bulk_actions": "批量操作",
+            "max_exceeded": "最多可选择 :count 条记录。|最多可选择 :count 条记录。",
+            "one_group_only": "请只选择同一分组的记录。"
+        },
+        "pagination": {
+            "showing": "显示第:first至:last条，共:total条",
+            "per_page": "每页",
+            "all": "全部",
+            "previous": "上一页",
+            "next": "下一页"
+        },
+        "empty": {
+            "heading": "暂无:label",
+            "description": "创建:label以开始使用。"
+        },
+        "list": {
+            "more": "及其他:count项"
+        },
+        "reorder": {
+            "start": "调整记录顺序",
+            "stop": "完成排序"
+        },
+        "sort": {
+            "ascending": "升序排列",
+            "descending": "降序排列"
+        },
+        "summaries": {
+            "sum": "合计",
+            "average": "平均值",
+            "count": "数量",
+            "range": "范围",
+            "range_value": ":from – :to",
+            "page": "本页",
+            "all": "全部:label"
+        },
+        "grouping": {
+            "title": ":label：:title",
+            "empty": "无值",
+            "trigger": "分组记录"
+        },
+        "query_builder": {
+            "label": "查询构建器",
+            "value": "“:value”",
+            "operators": {
+                "contains": "包含",
+                "not_contains": "不包含",
+                "starts_with": "开头是",
+                "not_starts_with": "开头不是",
+                "ends_with": "结尾是",
+                "not_ends_with": "结尾不是",
+                "equals": "等于",
+                "not_equals": "不等于",
+                "is_filled": "已填写",
+                "is_blank": "为空",
+                "gt": "大于",
+                "gte": "至少为",
+                "lt": "小于",
+                "lte": "至多为",
+                "is_after": "晚于",
+                "is_before": "早于",
+                "is_date": "是",
+                "is_not_date": "不是",
+                "is_true": "为真",
+                "is_false": "为假",
+                "is": "是",
+                "is_not": "不是",
+                "has": "包含记录",
+                "has_min": "至少包含",
+                "has_max": "至多包含",
+                "is_empty": "没有",
+                "is_not_empty": "有",
+                "is_month": "月份为",
+                "is_year": "年份为"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "一次保存最多可更改 :max 个单元格。",
+            "not_editable": "此单元格无法编辑。",
+            "record_missing": "此记录已不存在。",
+            "forbidden": "你无权编辑此记录。",
+            "conflict": "其他人在此期间更改了此单元格。"
+        },
+        "views": {
+            "too_many": "此表最多可保留 :max 个视图。",
+            "invalid_name": "请为视图设置不超过 120 个字符的名称。"
+        }
+    },
+    "tenancy": {
+        "billing": "账单"
+    },
+    "ui": {
+        "actions": "操作",
+        "cancel": "取消",
+        "close": "关闭",
+        "confirm": "确认",
+        "save": "保存",
+        "submit": "提交",
+        "search": "搜索",
+        "loading": "加载中…",
+        "no_results": "无结果。",
+        "select_option": "请选择",
+        "clear": "清除",
+        "remove": "移除",
+        "add": "添加",
+        "copy": "复制",
+        "copied": "已复制",
+        "developed_by": "由 :company 开发",
+        "toggle_sidebar": "切换侧边栏",
+        "toggle_theme": "切换主题",
+        "light": "浅色",
+        "dark": "深色",
+        "system": "跟随系统",
+        "logout": "退出登录",
+        "sign_in": "登录",
+        "profile": "个人资料",
+        "notifications": "通知",
+        "mark_all_read": "全部标为已读",
+        "clear_notifications": "清除通知",
+        "no_notifications": "您没有通知。",
+        "unsaved_changes": "您有未保存的更改，确定要离开吗？",
+        "language": "语言",
+        "navigation": "导航",
+        "more": "更多",
+        "sidebar": "侧边栏",
+        "open": "打开",
+        "download": "下载",
+        "toggle": "切换",
+        "toggle_section": "展开/折叠区块",
+        "steps": "步骤",
+        "pagination": "分页",
+        "mark_as_read": "标为已读",
+        "mobile_sidebar": "显示移动端侧边栏。",
+        "chart": "图表",
+        "command_palette": "命令面板",
+        "command_palette_description": "搜索要运行的命令…",
+        "load_more": "加载更多",
+        "retry": "重试",
+        "request_failed": "请求失败。",
+        "request_timeout": "请求耗时过长。",
+        "request_timeout_body": "请检查网络连接后重试。",
+        "page_expired": "此页面已过期。",
+        "page_expired_body": "您的更改尚未保存。请先复制需要的内容，然后重新加载页面以继续。",
+        "page_expired_reload": "重新加载",
+        "exit_fullscreen": "退出",
+        "widget_not_registered": "小部件组件 :component 未注册。",
+        "widget_failed": "无法加载此小组件。",
+        "component_not_registered": "组件 :component 未注册。",
+        "page_not_registered": "页面组件 :component 未在 createAlfakit({ pages }) 中注册。",
+        "breadcrumbs": "面包屑导航",
+        "opens_in_new_tab": "（在新标签页中打开）",
+        "chart_filter": "图表筛选",
+        "table": {
+            "filters": "筛选",
+            "reset_filters": "重置",
+            "columns": "列",
+            "per_page": "每页",
+            "showing": ":first–:last，共:total条",
+            "selected": "已选择:count项",
+            "select_all": "全选",
+            "deselect_all": "取消全选",
+            "bulk_actions": "批量操作",
+            "empty": "未找到记录。",
+            "previous": "上一页",
+            "next": "下一页",
+            "all": "全部",
+            "select_page": "选择本页",
+            "select_row": "选择行",
+            "remove_filter": "移除筛选",
+            "reorder_start": "排序",
+            "reorder_stop": "完成",
+            "row_moved": "已将行移至第 :position 位，共 :total 位",
+            "reorder_failed": "无法保存新的排序",
+            "showing_range": "显示第 :first–:last 条",
+            "move_column_up": "上移 :column",
+            "move_column_down": "下移 :column",
+            "reset_column_order": "重置列顺序",
+            "column_order_failed": "无法保存列顺序",
+            "show_details": "显示详情",
+            "hide_details": "隐藏详情",
+            "sort_by": "排序方式",
+            "sort_ascending": "升序",
+            "sort_descending": "降序",
+            "loading_more": "正在加载更多…",
+            "load_more_failed": "无法加载更多记录。",
+            "select_group": "选择分组 :group",
+            "max_selected": "最多可选择 :count 条记录|最多可选择 :count 条记录",
+            "first_page": "第一页",
+            "last_page": "最后一页",
+            "reset_columns": "重置",
+            "remove_all_filters": "清除所有筛选",
+            "column_manager": {
+                "position": "第 :position 位，共 :count 位。",
+                "position_in_group": ":group 中第 :position 位，共 :count 位。",
+                "reordered": ":column 已移至第 :position 位，共 :count 位。",
+                "reordered_deferred": ":column 已移至第 :position 位，共 :count 位。应用列以保存更改。",
+                "reordered_in_group": ":column 已移至 :group 中第 :position 位，共 :count 位。",
+                "reordered_in_group_deferred": ":column 已移至 :group 中第 :position 位，共 :count 位。应用列以保存更改。"
+            },
+            "views": {
+                "label": "视图",
+                "all": "全部",
+                "presets": "视图",
+                "shared": "团队视图",
+                "personal": "我的视图",
+                "modified": "已修改",
+                "actions": "视图选项",
+                "save_new": "另存为新视图",
+                "update": "更新视图",
+                "reset": "重置更改",
+                "rename": "重命名视图",
+                "delete": "删除视图",
+                "share": "与团队共享",
+                "unshare": "停止共享",
+                "set_default": "设为我的默认视图",
+                "clear_default": "清除我的默认视图",
+                "name": "名称",
+                "name_help": "保存筛选、搜索、排序、列和分组。",
+                "saved": "视图已保存",
+                "deleted": "视图已删除",
+                "failed": "无法保存视图",
+                "delete_confirm": "删除视图“:name”?",
+                "shared_badge": "已共享",
+                "default_badge": "默认"
+            },
+            "spreadsheet": {
+                "open": "以电子表格方式编辑",
+                "label": "电子表格",
+                "save": "保存更改",
+                "undo": "撤销",
+                "undo_save": "撤销上次保存",
+                "discard": "放弃",
+                "close": "完成",
+                "discard_confirm": "放弃未保存的更改?",
+                "unsaved": "未保存的更改::count 项",
+                "errors": "错误::count 个",
+                "help": "方向键在单元格间移动。Enter 或 F2 编辑单元格,Escape 取消,Tab 移到下一个单元格。Ctrl+C 复制,Ctrl+V 粘贴,Ctrl+D 向下填充,Ctrl+Z 撤销,Ctrl+S 保存。",
+                "empty": "没有可编辑的记录。",
+                "no_value": "—",
+                "yes": "是",
+                "no": "否",
+                "request_failed": "无法保存更改",
+                "cell_error": "第 :row 行,:column::message",
+                "paste_title": "粘贴单元格",
+                "paste_summary": "将更改 :count 个单元格",
+                "paste_skipped": "跳过 :count 个只读单元格",
+                "paste_validating": "正在检查值…",
+                "paste_apply": "应用",
+                "filled": "已填充 :count 个单元格",
+                "cleared": "已清空 :count 个单元格",
+                "undone": "已撤销 :count 项更改",
+                "copied": "已复制 :count 个单元格",
+                "pasted": "已粘贴 :count 个单元格",
+                "saved": "已保存 :count 个单元格",
+                "save_failed": "有 :count 个单元格无法保存",
+                "invalid_option": "“:text”不是 :column 的选项(第 :row 行)",
+                "invalid_boolean": "“:text”不是 :column 的是或否(第 :row 行)",
+                "invalid_number": "“:text”不是 :column 的数字(第 :row 行)"
+            }
+        },
+        "form": {
+            "required": "必填",
+            "drop_files": "将文件拖放到此处或点击浏览",
+            "uploading": "上传中…",
+            "add_row": "添加行",
+            "add_item": "添加项目",
+            "remove_item": "移除",
+            "move_up": "上移",
+            "move_down": "下移",
+            "search_placeholder": "输入以搜索…",
+            "next_step": "下一步",
+            "previous_step": "上一步",
+            "file_too_large": "文件过大。",
+            "file_too_small": "文件过小。",
+            "upload_not_saved": "有文件未上传成功。请在保存前将其移除或重新上传。",
+            "min_files": "至少 :count 个文件",
+            "clone": "复制",
+            "remove_row": "删除行",
+            "pick_color": "选择颜色",
+            "link_prompt": "链接 URL",
+            "pick_date": "选择日期",
+            "previous_month": "上个月",
+            "next_month": "下个月",
+            "show_password": "显示密码",
+            "hide_password": "隐藏密码",
+            "tag_moved": "已将 :tag 移至第 :position 位，共 :total 位",
+            "reorder_tags_hint": "按 Alt 和方向键可移动此标签。",
+            "remove_tag": "移除 :tag",
+            "file_invalid_type": "不允许此文件类型。",
+            "no_options": "没有可用选项。",
+            "searching": "正在搜索…",
+            "reorder_item": "重新排序",
+            "collapse_item": "折叠",
+            "expand_item": "展开",
+            "collapse_all": "全部折叠",
+            "expand_all": "全部展开",
+            "file_missing": "此文件已不存在。",
+            "option_moved": ":option 已移至第 :position 位（共 :total 项）",
+            "reorder_options_hint": "按 Alt 加方向键移动此选项。",
+            "color_opacity": "不透明度",
+            "item_moved": "项目已移至第 :position 位，共 :total 位",
+            "labelled_item_moved": ":item 已移至第 :position 位，共 :total 位",
+            "icon_picker": {
+                "placeholder": "选择图标",
+                "search": "搜索图标…",
+                "search_label": "搜索图标",
+                "set": "图标集",
+                "all_sets": "所有图标集",
+                "icons": "图标",
+                "loading": "正在加载图标…",
+                "error": "无法加载图标。",
+                "no_results": "未找到图标。",
+                "results": ":count 个图标",
+                "load_more": "加载更多图标",
+                "clear": "清除图标",
+                "custom_svg": "自定义 SVG",
+                "custom_svg_label": "粘贴 SVG 代码",
+                "use_svg": "使用 SVG"
+            },
+            "upload_failed": "无法上传文件。"
+        },
+        "editor": {
+            "bold": "粗体",
+            "italic": "斜体",
+            "underline": "下划线",
+            "strike": "删除线",
+            "link": "链接",
+            "h2": "标题 2",
+            "h3": "标题 3",
+            "heading": "标题",
+            "blockquote": "引用",
+            "code_block": "代码块",
+            "bullet_list": "无序列表",
+            "ordered_list": "有序列表",
+            "divider": "分隔线",
+            "image": "插入图片",
+            "undo": "撤销",
+            "redo": "重做",
+            "custom_blocks": "插入区块",
+            "merge_tags": "插入合并标签",
+            "edit_block": "编辑区块",
+            "remove_block": "移除区块",
+            "suggestions": "建议",
+            "subscript": "下标",
+            "superscript": "上标",
+            "code": "代码",
+            "highlight": "高亮",
+            "text_color": "文字颜色",
+            "h1": "标题 1",
+            "align_start": "起始对齐",
+            "align_center": "居中",
+            "align_end": "末尾对齐",
+            "align_justify": "两端对齐",
+            "details": "可折叠区块",
+            "details_summary": "摘要",
+            "table": "插入表格",
+            "table_add_column_before": "在前面插入列",
+            "table_add_column_after": "在后面插入列",
+            "table_delete_column": "删除列",
+            "table_add_row_before": "在上方插入行",
+            "table_add_row_after": "在下方插入行",
+            "table_delete_row": "删除行",
+            "table_merge_cells": "合并单元格",
+            "table_split_cell": "拆分单元格",
+            "table_toggle_header_row": "切换标题行",
+            "table_toggle_header_cell": "切换标题单元格",
+            "table_delete": "删除表格",
+            "clear_formatting": "清除格式",
+            "custom_color": "自定义颜色",
+            "remove_color": "移除颜色",
+            "toolbar": "格式",
+            "floating_toolbar": "所选内容格式",
+            "custom_blocks_heading": "自定义区块",
+            "merge_tags_heading": "合并标签",
+            "close_panel": "关闭面板",
+            "search_blocks": "搜索区块",
+            "lead": "导语段落",
+            "small": "小号文字",
+            "grid": "插入分栏",
+            "grid_delete": "删除分栏",
+            "grid_columns": "列数（2–6）",
+            "h4": "标题 4",
+            "h5": "标题 5",
+            "h6": "标题 6",
+            "paragraph": "段落",
+            "grid_add_column_before": "在前面添加列",
+            "grid_add_column_after": "在后面添加列",
+            "grid_delete_column": "删除列"
+        },
+        "tenancy": {
+            "switch": "切换",
+            "register": "新建",
+            "profile": "设置",
+            "search": "搜索"
+        },
+        "builder": {
+            "pick_block": "选择区块",
+            "empty": "还没有区块。",
+            "edit_block": "编辑区块",
+            "search_blocks": "搜索区块…",
+            "empty_heading": "添加第一个区块",
+            "empty_description": "选择一个开始。之后可随时添加、排序和删除。",
+            "block_actions": ":block 的操作",
+            "duplicate_block": "复制"
+        },
+        "slider": {
+            "thumb": "值 :number",
+            "minimum": "最小值",
+            "maximum": "最大值"
+        },
+        "code_editor": {
+            "tab_hint": "Tab 键用于缩进。按 Escape 再按 Tab 可离开编辑器。"
+        },
+        "table_select": {
+            "change": "更改",
+            "clear": "清除选择",
+            "remove": "移除 :label",
+            "confirm": "选择",
+            "none": "未选择任何内容",
+            "load_failed": "无法加载记录。",
+            "select_record": "选择 :label",
+            "max_reached": "最多可选择 :count 条记录。|最多可选择 :count 条记录。"
+        },
+        "confirm_password": "请确认密码以继续",
+        "current_password": "当前密码",
+        "sub_navigation": "页面导航",
+        "table_grouping": {
+            "group_by": "分组依据",
+            "none": "不分组",
+            "direction": "分组方向",
+            "ascending": "升序",
+            "descending": "降序",
+            "collapse": "折叠分组",
+            "expand": "展开分组"
+        },
+        "table_filters": {
+            "apply": "应用",
+            "cancel": "取消"
+        },
+        "query_builder": {
+            "add_rule": "添加规则",
+            "add_group": "添加分组",
+            "remove_rule": "删除规则",
+            "remove_group": "删除分组",
+            "and": "且",
+            "or": "或",
+            "combinator": "规则组合方式",
+            "constraint": "字段",
+            "operator": "运算符",
+            "value": "值",
+            "empty": "暂无规则。",
+            "select_placeholder": "请选择…",
+            "search_options": "搜索选项"
+        },
+        "translatable": {
+            "languages": ":field 的翻译",
+            "has_errors": "有错误"
+        },
+        "schema_contract": {
+            "title": "无法显示此页面",
+            "body": "服务器发送的是 AlfaKit 架构契约 :server，但此前端是为契约 :client 构建的。请将 alfasix/alfakit 和 @alfakit 软件包更新到相同的主版本，然后重新构建前端。"
+        },
+        "debug": {
+            "title": "调试",
+            "open": "打开调试面板",
+            "description": "此页面的架构树、表单状态、内部请求和耗时。仅在 app.debug 开启时可见。",
+            "schema": "架构",
+            "form": "表单",
+            "requests": "请求",
+            "timings": "耗时",
+            "hidden": "隐藏",
+            "unauthorized": "未授权",
+            "processing": "处理中",
+            "refreshing": "刷新中",
+            "no_forms": "此页面没有表单。",
+            "no_requests": "尚无内部请求。",
+            "clear": "清除",
+            "server_time": "服务器耗时",
+            "memory": "内存峰值",
+            "queries": "查询",
+            "payload": "页面负载",
+            "closures": "已执行的闭包",
+            "no_closures": "没有执行任何闭包。",
+            "deprecations": "已弃用项",
+            "times": "×:count",
+            "page": "页面",
+            "values": "值",
+            "errors": "错误",
+            "dirty": "已修改字段",
+            "status": "状态",
+            "duration": "耗时",
+            "failed": "失败",
+            "size": "大小",
+            "no_tree": "服务器没有为此页面发送架构树。"
+        },
+        "file_upload": {
+            "remove": "移除 :name",
+            "move_up": "上移 :name",
+            "move_down": "下移 :name",
+            "edit": "编辑 :name",
+            "open": "打开 :name",
+            "download": "下载 :name"
+        },
+        "image_editor": {
+            "title": "编辑图片",
+            "keyboard_hint": "方向键移动裁剪区域，Shift 加方向键调整大小。",
+            "crop_area": "裁剪区域",
+            "aspect_ratio": "宽高比",
+            "free": "自由",
+            "rotate_left": "向左旋转",
+            "rotate_right": "向右旋转",
+            "flip_horizontal": "水平翻转",
+            "flip_vertical": "垂直翻转",
+            "reset": "重置",
+            "cancel": "取消",
+            "save": "应用",
+            "zoom_in": "放大",
+            "zoom_out": "缩小",
+            "zoom_hint": "按加号和减号键缩放图片。",
+            "inputs": "位置和尺寸",
+            "x": "X",
+            "y": "Y",
+            "width": "宽度",
+            "height": "高度",
+            "rotation": "旋转",
+            "scale_x": "水平翻转",
+            "scale_y": "垂直翻转",
+            "load_failed": "无法打开图片。"
+        },
+        "unsaved_changes_close": "有未保存的更改。仍要关闭吗？",
+        "chart_empty": "暂无数据",
+        "list": {
+            "show_more": "另外 :count 项",
+            "show_less": "收起"
+        },
+        "unread_notifications": "未读",
+        "global_search": {
+            "results": "有 :count 个结果。|有 :count 个结果。"
+        },
+        "palette": {
+            "placeholder": "输入命令或搜索…",
+            "groups": {
+                "recent": "最近",
+                "actions": "操作",
+                "commands": "命令",
+                "create": "新建",
+                "navigation": "前往",
+                "search": "搜索结果",
+                "theme": "主题",
+                "help": "帮助"
+            },
+            "theme": {
+                "light": "浅色主题",
+                "dark": "深色主题",
+                "system": "跟随系统主题"
+            },
+            "shortcuts": "键盘快捷键"
+        },
+        "shortcuts": {
+            "then": "然后",
+            "open_palette": "打开命令面板",
+            "show_overlay": "显示键盘快捷键",
+            "focus_search": "搜索表格",
+            "go_dashboard": "前往仪表板",
+            "title": "键盘快捷键",
+            "description": "此页面可用的快捷键。",
+            "groups": {
+                "general": "常规",
+                "navigation": "导航",
+                "commands": "命令",
+                "actions": "此页面上的操作"
+            },
+            "saved": "快捷键已保存。",
+            "save_failed": "无法保存快捷键。",
+            "cancelled": "已取消更改。",
+            "conflict": "已被“:label”使用。",
+            "recording": "为“:label”按下新的按键。按 Escape 取消。",
+            "press_keys": "请按键…",
+            "off": "已关闭",
+            "change": "更改",
+            "change_label": "更改“:label”的快捷键",
+            "turn_off": "关闭",
+            "turn_off_label": "关闭“:label”的快捷键",
+            "reset": "重置",
+            "reset_label": "重置“:label”的快捷键"
+        },
+        "versions": {
+            "list": "版本",
+            "current": "当前",
+            "by": ":author · :time",
+            "restore_label": "恢复 :time 的版本",
+            "no_changes": "跟踪的字段没有变化。",
+            "empty_value": "空",
+            "added": "新增：",
+            "removed": "删除：",
+            "old_value": "之前：",
+            "new_value": "之后："
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "仪表盘布局",
+                "edit": "编辑仪表盘",
+                "save": "保存",
+                "cancel": "取消",
+                "reset": "恢复默认",
+                "move_help": "使用方向键移动小组件，按 Home 或 End 移到开头或末尾。",
+                "empty": "此仪表盘还没有小组件。",
+                "pending": "保存后将显示 :widget。",
+                "move": "移动 :widget",
+                "sortable": "可排序",
+                "size": ":widget 的大小",
+                "hide": "隐藏 :widget",
+                "library": "小组件库",
+                "add": "添加小组件",
+                "library_empty": "所有小组件都已在仪表盘上。",
+                "add_widget": "添加 :widget",
+                "editing": "正在编辑仪表盘",
+                "moved": "已将 :widget 移到第 :position 位（共 :total 个）",
+                "hidden": "已隐藏 :widget",
+                "added": "已添加 :widget",
+                "reset_done": "已恢复默认布局",
+                "saved": "仪表盘已保存",
+                "failed": "无法保存仪表盘。"
+            }
+        },
+        "undo": {
+            "label": "撤销",
+            "aria": "撤销 (Ctrl+Z)，剩余 :seconds 秒"
+        },
+        "realtime": {
+            "presence": {
+                "label": "也在查看此记录",
+                "editing": ":name 正在编辑",
+                "viewing": ":name 正在查看",
+                "more": "以及其他 :count 人"
+            },
+            "conflict": {
+                "refused": "您的更改未保存：此记录在您打开后已被修改。",
+                "saved_by": ":name 于 :time 保存了更改",
+                "saved_by_someone": "有人于 :time 保存了更改",
+                "deleted_by": ":name 于 :time 删除了此记录",
+                "deleted_by_someone": "有人于 :time 删除了此记录",
+                "review": "查看更改",
+                "reload": "重新加载",
+                "keep_mine": "保留我的更改",
+                "dismiss": "关闭",
+                "loading": "正在加载更改…",
+                "failed": "无法加载更改。",
+                "no_changes": "没有字段与您加载的内容不同。",
+                "caption": "自您打开记录以来已更改的字段",
+                "field": "字段",
+                "theirs": "已保存",
+                "mine": "您的",
+                "actions": "操作",
+                "both_changed": "双方均已更改",
+                "empty": "空",
+                "use_theirs": "使用已保存的值",
+                "use_theirs_label": "使用 :field 的已保存值"
+            },
+            "new_records": ":count 条新记录 — 显示"
+        },
+        "starter_kit": {
+            "choose_tenant": "选择租户"
+        },
+        "dev_tools": {
+            "open": "打开 Schema 检查器",
+            "title": "Schema 检查器",
+            "server_time": "服务器耗时",
+            "not_measured": "未测量",
+            "milliseconds": ":value 毫秒",
+            "payload": "负载大小",
+            "context": "上下文令牌",
+            "panel": "面板",
+            "page": "页面",
+            "component": "组件",
+            "tenant": "租户",
+            "bound_to_user": "绑定到用户",
+            "yes": "是",
+            "no": "否",
+            "issued_at": "签发时间",
+            "expires_at": "过期时间",
+            "never": "永不",
+            "classes": "类",
+            "roles": {
+                "page": "页面",
+                "resource": "资源",
+                "model": "模型"
+            },
+            "open_in_editor": "在 :editor 中打开 :class",
+            "no_editor": "设置 APP_EDITOR（配置 app.editor）即可在编辑器中打开这些类。",
+            "schema": "Schema",
+            "copy": "复制 JSON",
+            "copied": "已复制",
+            "search": "搜索键和值",
+            "no_matches": "没有与“:query”匹配的内容。",
+            "collapse": "折叠 :key",
+            "expand": "展开 :key"
+        },
+        "change_language": "更改语言",
+        "powered_by": "由 :product · :company 提供技术支持",
+        "close_notification": "关闭通知",
+        "pwa": {
+            "install": "安装应用",
+            "ios_hint": "要安装此应用，请点按“共享”按钮，然后选择“添加到主屏幕”。",
+            "update_available": "有新版本可用",
+            "reload": "重新加载",
+            "notifications": {
+                "enable": "开启通知",
+                "disable": "关闭通知",
+                "enabled": "此设备已开启通知",
+                "disabled": "此设备已关闭通知",
+                "blocked": "浏览器设置中已阻止通知",
+                "failed": "无法更改通知设置，请重试。"
+            }
+        }
+    },
+    "users": {
+        "model_label": "用户",
+        "plural_model_label": "用户",
+        "never": "从未",
+        "sections": {
+            "account": "账户",
+            "security": "安全"
+        },
+        "fields": {
+            "name": "姓名",
+            "email": "电子邮件地址",
+            "password": "密码",
+            "password_help": "留空以保留当前密码。",
+            "password_confirmation": "确认密码",
+            "current_password": "当前密码",
+            "new_password": "新密码",
+            "password_change_required": "要求设置新密码",
+            "password_change_required_help": "用户下次登录时必须设置新密码。",
+            "roles": "角色",
+            "status": "状态",
+            "ban_reason": "原因",
+            "created_at": "创建时间",
+            "last_login_at": "上次登录",
+            "last_login_ip": "上次登录 IP",
+            "two_factor": "双重身份验证"
+        },
+        "status": {
+            "active": "正常",
+            "invited": "已邀请",
+            "suspended": "已停用",
+            "banned": "已封禁"
+        },
+        "actions": {
+            "invite": {
+                "label": "邀请用户",
+                "heading": "邀请用户",
+                "description": "对方将收到一封包含设置密码链接的电子邮件。",
+                "submit": "发送邀请",
+                "done": "邀请已发送"
+            },
+            "resend_invitation": {
+                "label": "重新发送邀请",
+                "done": "邀请已重新发送"
+            },
+            "suspend": {
+                "label": "停用",
+                "description": "该用户将被登出，在你恢复之前无法登录。",
+                "done": "用户已停用"
+            },
+            "unsuspend": {
+                "label": "恢复",
+                "done": "用户可以重新登录"
+            },
+            "ban": {
+                "label": "封禁",
+                "description": "该用户将被登出并禁止访问面板。原因仅对管理员可见。",
+                "done": "用户已封禁"
+            },
+            "unban": {
+                "label": "解除封禁",
+                "done": "已解除封禁"
+            },
+            "require_password_change": {
+                "label": "要求设置新密码",
+                "description": "用户必须先设置新密码才能再次使用面板。",
+                "done": "系统将要求该用户设置新密码"
+            },
+            "reset_two_factor": {
+                "label": "重置双重身份验证",
+                "description": "关闭所有第二重验证方式和恢复代码。用户使用密码登录后可重新设置。",
+                "done": "双重身份验证已重置"
+            },
+            "revoke_session": {
+                "label": "登出某个会话",
+                "session": "会话",
+                "done": "会话已登出"
+            },
+            "revoke_sessions": {
+                "label": "在所有设备上登出",
+                "description": "结束该用户在所有设备上的全部会话。",
+                "done": "已在所有设备上登出"
+            }
+        },
+        "blocked": {
+            "suspended": "你的账户已被停用，请联系管理员。",
+            "banned": "你的账户已被封禁。"
+        },
+        "invitation": {
+            "title": "接受邀请",
+            "heading": "欢迎使用 :app",
+            "submit": "设置密码并登录",
+            "accepted": "欢迎！你的密码已设置。",
+            "invalid": "此邀请链接无效或已被使用。",
+            "mail": {
+                "subject": "你被邀请加入 :app",
+                "greeting": "你好！",
+                "intro": "你已被邀请加入 :app。请设置密码以激活账户。",
+                "action": "接受邀请",
+                "expiry": "此链接将在 :days 天后失效。"
+            }
+        },
+        "change_password": {
+            "title": "设置新密码",
+            "heading": "设置新密码",
+            "description": "管理员要求你在继续之前更改密码。",
+            "submit": "保存密码",
+            "done": "你的密码已更改。"
+        },
+        "sessions": {
+            "heading": "会话",
+            "description": "该用户已登录的浏览器和设备。",
+            "empty": "没有活动会话",
+            "device": "设备",
+            "ip_address": "IP 地址",
+            "last_active": "上次活动",
+            "unknown_device": "未知设备"
+        }
+    }
+}
