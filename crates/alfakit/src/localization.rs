@@ -21,6 +21,7 @@ pub enum SwitcherPosition {
 }
 
 impl SwitcherPosition {
+    /// The value the renderers read.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::UserMenu => "user-menu",
@@ -58,6 +59,7 @@ fn known() -> &'static HashMap<String, KnownLocale> {
 const RTL_LANGUAGES: &[&str] = &["ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"];
 
 impl Locale {
+    /// A language by code (`ar`, `pt_BR`, `en-US`).
     pub fn new(code: &str) -> Self {
         Self { code: normalize(code), label: None, direction: None, first_day_of_week: None }
     }
@@ -69,6 +71,7 @@ impl Locale {
         self
     }
 
+    /// Forces the text direction.
     #[must_use]
     pub fn rtl(mut self, rtl: bool) -> Self {
         self.direction = Some(if rtl { "rtl" } else { "ltr" });
@@ -82,10 +85,12 @@ impl Locale {
         self
     }
 
+    /// The normalised code (`pt_BR`).
     pub fn code(&self) -> &str {
         &self.code
     }
 
+    /// The language part of the code (`pt`).
     pub fn language(&self) -> &str {
         self.code.split('_').next().unwrap_or(&self.code)
     }
@@ -94,14 +99,17 @@ impl Locale {
         known().get(&self.code).or_else(|| known().get(self.language()))
     }
 
+    /// The BCP 47 tag (`pt-BR`).
     pub fn tag(&self) -> String {
         self.code.replace('_', "-")
     }
 
+    /// The name shown in the switcher.
     pub fn label_text(&self) -> String {
         self.label.clone().or_else(|| self.known().map(|known| known.label.clone())).unwrap_or_else(|| self.code.clone())
     }
 
+    /// `ltr` or `rtl`.
     pub fn direction(&self) -> &'static str {
         if let Some(direction) = self.direction {
             return direction;
@@ -115,6 +123,7 @@ impl Locale {
         }
     }
 
+    /// The first day of the week (0 = Sunday).
     pub fn first_day(&self) -> u8 {
         self.first_day_of_week.or_else(|| self.known().map(|known| known.first_day_of_week)).unwrap_or(1)
     }
@@ -185,6 +194,7 @@ impl Localization {
         }
     }
 
+    /// The language used when nothing else picks one.
     pub fn default_locale(&self) -> Locale {
         let locales = self.locales();
         let preferred = normalize(self.default_locale.as_deref().unwrap_or(crate::i18n::FALLBACK));
@@ -192,6 +202,7 @@ impl Localization {
         locales.iter().find(|locale| locale.code == preferred).cloned().unwrap_or_else(|| locales[0].clone())
     }
 
+    /// Whether the language switcher shows.
     pub fn has_switcher(&self) -> bool {
         self.switcher.unwrap_or(self.locales().len() > 1)
     }

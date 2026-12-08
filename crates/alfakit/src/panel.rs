@@ -125,6 +125,7 @@ pub struct Visit {
 }
 
 impl Visit {
+    /// The translator of the visit's language.
     pub fn translator(&self) -> Translator {
         Translator::new(self.locale.code())
     }
@@ -142,6 +143,7 @@ pub(crate) fn app_config() -> (String, bool) {
 }
 
 impl<U: HasPanelUser> Panel<U> {
+    /// A panel with this id; its path is the id until [`Panel::path`] changes it.
     pub fn new(id: impl Into<String>) -> Self {
         let id = id.into();
 
@@ -205,6 +207,7 @@ impl<U: HasPanelUser> Panel<U> {
 
     // ------------------------------------------------------------ identity and brand
 
+    /// The URL prefix (`admin` → `/admin`).
     #[must_use]
     pub fn path(mut self, path: impl Into<String>) -> Self {
         self.path = path.into().trim_matches('/').to_owned();
@@ -217,18 +220,21 @@ impl<U: HasPanelUser> Panel<U> {
         self.brand_name(brand)
     }
 
+    /// The name in the sidebar and the browser tab.
     #[must_use]
     pub fn brand_name(mut self, brand: impl Into<String>) -> Self {
         self.brand = Some(brand.into());
         self
     }
 
+    /// A logo URL shown instead of the brand name.
     #[must_use]
     pub fn brand_logo(mut self, url: impl Into<String>) -> Self {
         self.brand_logo = Some(url.into());
         self
     }
 
+    /// The logo in dark mode.
     #[must_use]
     pub fn dark_mode_brand_logo(mut self, url: impl Into<String>) -> Self {
         self.dark_mode_brand_logo = Some(url.into());
@@ -242,6 +248,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The favicon URL.
     #[must_use]
     pub fn favicon(mut self, url: impl Into<String>) -> Self {
         self.favicon = Some(url.into());
@@ -255,6 +262,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Where the footer credit links to.
     #[must_use]
     pub fn credit_url(mut self, url: impl Into<String>) -> Self {
         self.credit_url = url.into();
@@ -263,6 +271,7 @@ impl<U: HasPanelUser> Panel<U> {
 
     // ------------------------------------------------------------ content
 
+    /// Adds a resource (its list, create and edit pages and navigation item).
     #[must_use]
     pub fn resource(mut self, resource: impl Resource) -> Self {
         self.resources.push(Arc::new(resource));
@@ -336,6 +345,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The base corner radius (`0.625rem`).
     #[must_use]
     pub fn radius(mut self, radius: impl Into<String>) -> Self {
         self.theme.radius = Some(radius.into());
@@ -349,6 +359,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The font of headings (default: the theme's, or the text font).
     #[must_use]
     pub fn heading_font(mut self, family: impl Into<String>, provider: FontProvider, stylesheet_url: Option<&str>) -> Self {
         self.theme.heading_font = Some((family.into(), provider, stylesheet_url.map(str::to_owned)));
@@ -381,6 +392,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// `false`: no light/dark switcher; the default mode always applies.
     #[must_use]
     pub fn theme_switcher(mut self, condition: bool) -> Self {
         self.theme_switcher = condition;
@@ -401,12 +413,14 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Whether the sidebar collapses to icons on desktop (on).
     #[must_use]
     pub fn sidebar_collapsible_on_desktop(mut self, condition: bool) -> Self {
         self.sidebar_collapsible_on_desktop = condition;
         self
     }
 
+    /// Whether the sidebar hides completely on desktop.
     #[must_use]
     pub fn sidebar_fully_collapsible_on_desktop(mut self, condition: bool) -> Self {
         self.sidebar_fully_collapsible_on_desktop = condition;
@@ -420,6 +434,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The CSS width of the icon-only sidebar.
     #[must_use]
     pub fn collapsed_sidebar_width(mut self, width: impl Into<String>) -> Self {
         self.collapsed_sidebar_width = sanitize_length(&width.into());
@@ -440,6 +455,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Breadcrumbs above page headings (on).
     #[must_use]
     pub fn breadcrumbs(mut self, condition: bool) -> Self {
         self.breadcrumbs = condition;
@@ -474,6 +490,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Where toasts appear (top end by default).
     #[must_use]
     pub fn toast_position(mut self, position: ToastPosition) -> Self {
         self.toast_position = position;
@@ -510,6 +527,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// `false`: navigation groups never collapse.
     #[must_use]
     pub fn collapsible_navigation_groups(mut self, condition: bool) -> Self {
         self.collapsible_navigation_groups = condition;
@@ -524,6 +542,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Links of your own in the user menu.
     #[must_use]
     pub fn user_menu_items(mut self, items: impl IntoIterator<Item = MenuItem>) -> Self {
         self.user_menu_items.extend(items);
@@ -539,6 +558,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The keys that open global search (`mod+k`).
     #[must_use]
     pub fn global_search_key_bindings(mut self, bindings: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.global_search_key_bindings = bindings.into_iter().map(Into::into).collect();
@@ -552,12 +572,14 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Text at the end of the search field instead of the key hint.
     #[must_use]
     pub fn global_search_field_suffix(mut self, suffix: impl Into<String>) -> Self {
         self.global_search_suffix = Some(suffix.into());
         self
     }
 
+    /// `false`: no key binding hint in the search field.
     #[must_use]
     pub fn global_search_field_key_binding_suffix(mut self, condition: bool) -> Self {
         self.global_search_key_binding_suffix = condition;
@@ -585,6 +607,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Keyboard shortcuts (on), and whether users may change them.
     #[must_use]
     pub fn keyboard_shortcuts(mut self, condition: bool, customizable: bool) -> Self {
         self.keyboard_shortcuts = condition;
@@ -602,6 +625,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// The language used until the user or the browser picks one.
     #[must_use]
     pub fn default_locale(mut self, code: impl Into<String>) -> Self {
         self.localization.default_locale = Some(code.into());
@@ -615,6 +639,7 @@ impl<U: HasPanelUser> Panel<U> {
         self
     }
 
+    /// Where the language switcher shows (the user menu by default).
     #[must_use]
     pub fn language_switcher(mut self, position: SwitcherPosition) -> Self {
         self.localization.switcher_position = position;
@@ -644,14 +669,17 @@ impl<U: HasPanelUser> Panel<U> {
 
     // ------------------------------------------------------------ reading
 
+    /// The panel's id (route names, context tokens).
     pub fn id(&self) -> &str {
         &self.id
     }
 
+    /// The resource with this slug.
     pub fn find(&self, slug: &str) -> Option<&Arc<dyn Resource>> {
         self.resources.iter().find(|resource| resource.slug() == slug)
     }
 
+    /// The custom page with this slug.
     pub fn find_page(&self, slug: &str) -> Option<&Arc<dyn Page>> {
         self.pages.iter().find(|page| page.slug() == slug)
     }
@@ -663,6 +691,7 @@ impl<U: HasPanelUser> Panel<U> {
         if path.is_empty() { format!("/{}", self.path) } else { format!("/{}/{path}", self.path) }
     }
 
+    /// The panel's languages, currency and time zone.
     pub fn localization(&self) -> &Localization {
         &self.localization
     }

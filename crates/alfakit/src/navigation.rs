@@ -29,10 +29,12 @@ pub struct NavigationItem {
 }
 
 impl NavigationItem {
+    /// A navigation item with this label.
     pub fn make(label: impl Into<String>) -> Self {
         Self { label: label.into(), ..Self::default() }
     }
 
+    /// A Lucide icon name.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
@@ -46,12 +48,14 @@ impl NavigationItem {
         self
     }
 
+    /// Where the item links to.
     #[must_use]
     pub fn url(mut self, url: impl Into<String>) -> Self {
         self.url = Some(url.into());
         self
     }
 
+    /// Opens the link in a new tab.
     #[must_use]
     pub fn open_url_in_new_tab(mut self, condition: bool) -> Self {
         self.open_in_new_tab = condition;
@@ -72,6 +76,7 @@ impl NavigationItem {
         self
     }
 
+    /// The order within its group (lower first).
     #[must_use]
     pub fn sort(mut self, sort: i32) -> Self {
         self.sort = sort;
@@ -86,6 +91,7 @@ impl NavigationItem {
         self
     }
 
+    /// A tooltip on the badge.
     #[must_use]
     pub fn badge_tooltip(mut self, tooltip: impl Into<String>) -> Self {
         self.badge_tooltip = Some(tooltip.into());
@@ -99,12 +105,14 @@ impl NavigationItem {
         self
     }
 
+    /// Leaves the item out.
     #[must_use]
     pub fn hidden(mut self, hidden: bool) -> Self {
         self.hidden = hidden;
         self
     }
 
+    /// Items nested under this one.
     #[must_use]
     pub fn child_items(mut self, items: Vec<NavigationItem>) -> Self {
         self.children = items;
@@ -174,6 +182,7 @@ pub struct NavigationGroup {
 }
 
 impl NavigationGroup {
+    /// A group with this label.
     pub fn make(label: impl Into<String>) -> Self {
         Self { label: Some(label.into()), icon: None, collapsible: true, collapsed: false }
     }
@@ -182,18 +191,21 @@ impl NavigationGroup {
         Self { label: None, icon: None, collapsible: true, collapsed: false }
     }
 
+    /// A Lucide icon name.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// Whether the group can collapse (on).
     #[must_use]
     pub fn collapsible(mut self, collapsible: bool) -> Self {
         self.collapsible = collapsible;
         self
     }
 
+    /// Whether the group starts collapsed.
     #[must_use]
     pub fn collapsed(mut self, collapsed: bool) -> Self {
         self.collapsed = collapsed;
@@ -342,28 +354,33 @@ pub struct MenuItem {
 }
 
 impl MenuItem {
+    /// A user menu link with this label.
     pub fn make(label: impl Into<String>) -> Self {
         Self { label: label.into(), ..Self::default() }
     }
 
+    /// A Lucide icon name.
     #[must_use]
     pub fn icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// Where the item links to.
     #[must_use]
     pub fn url(mut self, url: impl Into<String>) -> Self {
         self.url = Some(url.into());
         self
     }
 
+    /// Opens the link in a new tab.
     #[must_use]
     pub fn open_url_in_new_tab(mut self, condition: bool) -> Self {
         self.open_in_new_tab = condition;
         self
     }
 
+    /// The entry's colour (`danger`, …).
     #[must_use]
     pub fn color(mut self, color: impl Into<String>) -> Self {
         self.color = Some(color.into());

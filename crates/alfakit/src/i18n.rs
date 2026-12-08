@@ -79,10 +79,12 @@ impl Default for Translator {
 }
 
 impl Translator {
+    /// A translator for a language code (`ar`, `pt_BR`).
     pub fn new(locale: impl Into<String>) -> Self {
         Self { locale: locale.into() }
     }
 
+    /// The language code.
     pub fn locale(&self) -> &str {
         &self.locale
     }

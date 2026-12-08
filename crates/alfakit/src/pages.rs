@@ -27,7 +27,7 @@ use crate::source::{BoxFuture, DataSource, ListQuery, Paginated};
 
 /// A custom page of a panel, at `/{panel}/{slug}`.
 pub trait Page: Send + Sync + 'static {
-    /// The URL segment: `reports`, or `settings/general`.
+    /// The URL segment: `reports` (one segment; it must not be a resource slug).
     fn slug(&self) -> &str;
 
     /// The title (browser tab, breadcrumb, navigation label by default).
@@ -120,6 +120,7 @@ pub struct Dashboard {
 }
 
 impl Dashboard {
+    /// A dashboard titled "Dashboard" with no content.
     pub fn new() -> Self {
         Self::default()
     }
@@ -131,12 +132,14 @@ impl Dashboard {
         self
     }
 
+    /// The navigation icon (`layout-dashboard`).
     #[must_use]
     pub fn navigation_icon(mut self, icon: impl Into<String>) -> Self {
         self.icon = Some(icon.into());
         self
     }
 
+    /// The navigation order (-2, first).
     #[must_use]
     pub fn navigation_sort(mut self, sort: i32) -> Self {
         self.sort = Some(sort);
