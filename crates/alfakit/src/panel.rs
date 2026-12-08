@@ -111,7 +111,8 @@ impl<U: HasPanelUser> Panel<U> {
     pub(crate) fn shared(&self, current_url: &str, user: &PanelUser) -> Value {
         let current_path = current_url.split('?').next().unwrap_or(current_url);
         let mut groups: Vec<(Option<String>, Vec<Value>)> = Vec::new();
-        let mut resources: Vec<&Arc<dyn Resource>> = self.resources.iter().collect();
+        // Nested resources are reached from their parent's records.
+        let mut resources: Vec<&Arc<dyn Resource>> = self.resources.iter().filter(|resource| resource.parent().is_none()).collect();
 
         if let Some(dashboard) = &self.dashboard {
             let url = self.url("");

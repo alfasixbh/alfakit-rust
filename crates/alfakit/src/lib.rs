@@ -33,7 +33,7 @@ pub mod widgets;
 pub use component::{Component, Field};
 pub use panel::{HasPanelUser, Panel};
 pub use record::Record;
-pub use resource::{Ability, Resource};
+pub use resource::{Ability, ParentResource, Resource};
 pub use scope::{Operation, PanelUser, Scope};
 pub use source::{DataSource, TableSource};
 
@@ -45,5 +45,5 @@ pub mod prelude {
     pub use crate::relations::RelationManager;
     pub use crate::tables::{Table, TextColumn};
     pub use crate::widgets::{ChartWidget, CustomWidget, Dashboard, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetContext};
-    pub use crate::{Ability, Component, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, columns, schema};
+    pub use crate::{Ability, Component, ParentResource, DataSource, HasPanelUser, Operation, Panel, PanelUser, Record, Resource, Scope, TableSource, columns, schema};
 }

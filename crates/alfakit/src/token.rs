@@ -17,6 +17,9 @@ pub struct Context {
     pub record: Option<Value>,
     pub user: Value,
     pub issued_at: i64,
+    /// A nested resource's parent record (`/posts/{post}/comments`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<Value>,
 }
 
 pub enum Rejection {
@@ -40,7 +43,14 @@ impl Rejection {
 
 impl Context {
     pub fn new(panel: &str, resource: Option<&str>, page: &str, record: Option<Value>, user: Value) -> Self {
-        Self { panel: panel.to_owned(), resource: resource.map(str::to_owned), page: page.to_owned(), record, user, issued_at: unix_now() }
+        Self { panel: panel.to_owned(), resource: resource.map(str::to_owned), page: page.to_owned(), record, user, issued_at: unix_now(), parent: None }
+    }
+
+    /// For a nested resource's page: the parent record's key.
+    #[must_use]
+    pub fn with_parent(mut self, parent: Value) -> Self {
+        self.parent = Some(parent);
+        self
     }
 
     pub fn seal(&self) -> laravel::Result<String> {

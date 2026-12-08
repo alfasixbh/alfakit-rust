@@ -3,6 +3,7 @@
 
 mod dashboard;
 mod inertia;
+mod nested;
 mod relation_managers;
 
 use std::collections::HashMap;
@@ -77,6 +78,25 @@ impl<U: HasPanelUser> Panel<U> {
                 async move { create(&p, session, user.panel_user(), &slug).await }
             });
 
+            // Nested resources: `/posts/{post}/comments`, `…/create`, `…/{child_record}/edit`.
+            let p = panel.clone();
+            route.get("/{resource}/{record}/{child}", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+                let p = p.clone();
+                async move { nested::list(&p, session, user.panel_user(), path, query).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}/{child}/create", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String)>| {
+                let p = p.clone();
+                async move { nested::create(&p, session, user.panel_user(), path).await }
+            });
+
+            let p = panel.clone();
+            route.get("/{resource}/{record}/{child}/{child_record}/edit", move |Authenticated(user): Authenticated<U>, session: Session, Params(path): Params<(String, String, String, String)>| {
+                let p = p.clone();
+                async move { nested::edit(&p, session, user.panel_user(), path).await }
+            });
+
             let p = panel.clone();
             route.get("/{resource}/{record}/edit", move |Authenticated(user): Authenticated<U>, session: Session, headers: HeaderMap, Params((slug, record)): Params<(String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
                 let p = p.clone();
@@ -92,6 +112,11 @@ fn dashboard<U: HasPanelUser>(panel: &Panel<U>) -> Response {
     let first = panel.resources.first().map(|resource| resource.slug().to_owned()).unwrap_or_default();
 
     Redirect::to(panel.url(&first)).into_response()
+}
+
+/// A resource with pages of its own (nested resources are reached through their parent).
+fn top_level<U: HasPanelUser>(panel: &Panel<U>, slug: &str) -> laravel::Result<Arc<dyn Resource>> {
+    panel.find(slug).filter(|resource| resource.parent().is_none()).cloned().or_abort(404)
 }
 
 fn scope_for<U: HasPanelUser>(panel: &Panel<U>, user: PanelUser) -> Scope {
@@ -125,7 +150,7 @@ fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resour
 }
 
 async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+    let resource = top_level(panel, slug)?;
     let scope = scope_for(panel, user.clone());
 
     authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
@@ -167,7 +192,7 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
 }
 
 async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+    let resource = top_level(panel, slug)?;
     let scope = scope_for(panel, user.clone()).with_operation(Operation::Create);
 
     authorize(resource.as_ref(), Ability::Create, &scope).await?;
@@ -192,7 +217,7 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: 
 }
 
 async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, key: String, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let resource = panel.find(slug).or_abort(404)?.clone();
+    let resource = top_level(panel, slug)?;
     let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
     let scope = scope_for(panel, user.clone()).with_operation(Operation::Edit).with_record(record.clone());
 
@@ -293,8 +318,12 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
         return relation_managers::action(panel, &context, user, session, inertia, body).await;
     }
 
+    if context.parent.is_some() {
+        return nested::action(panel, &context, user, session, inertia, body).await;
+    }
+
     let slug = context.resource.clone().or_abort(404)?;
-    let resource = panel.find(&slug).or_abort(404)?.clone();
+    let resource = top_level(panel, &slug)?;
     let name = body["action"].as_str().unwrap_or_default().to_owned();
     let data = body["data"].as_object().cloned().unwrap_or_default();
 
@@ -401,7 +430,11 @@ async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session:
         return relation_managers::modal(panel, &context, user, &query).await;
     }
 
-    let resource = panel.find(context.resource.as_deref().unwrap_or_default()).or_abort(404)?.clone();
+    if context.parent.is_some() {
+        return nested::modal(panel, &context, user, &query).await;
+    }
+
+    let resource = top_level(panel, context.resource.as_deref().unwrap_or_default())?;
     let key = query.get("record").cloned().or_abort(400)?;
     let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
     let scope = scope_for(panel, user).with_record(record.clone());
