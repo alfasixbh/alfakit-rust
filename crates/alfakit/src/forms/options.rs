@@ -77,22 +77,22 @@ impl Options {
         option.insert("value".into(), json!(value));
         option.insert("label".into(), json!(label));
 
-        if details.descriptions {
-            if let Some(description) = self.descriptions.get(value).filter(|v| !v.is_null()) {
-                option.insert("description".into(), description.clone());
-            }
+        if details.descriptions
+            && let Some(description) = self.descriptions.get(value).filter(|v| !v.is_null())
+        {
+            option.insert("description".into(), description.clone());
         }
 
-        if details.icons {
-            if let Some(icon) = self.icons.get(value).and_then(Value::as_str) {
-                option.insert("icon".into(), json!(crate::icons::resolve(icon)));
-            }
+        if details.icons
+            && let Some(icon) = self.icons.get(value).and_then(Value::as_str)
+        {
+            option.insert("icon".into(), json!(crate::icons::resolve(icon)));
         }
 
-        if details.colors {
-            if let Some(color) = self.colors.get(value).filter(|v| !v.is_null()) {
-                option.insert("color".into(), color.clone());
-            }
+        if details.colors
+            && let Some(color) = self.colors.get(value).filter(|v| !v.is_null())
+        {
+            option.insert("color".into(), color.clone());
         }
 
         if self.is_disabled(value) {

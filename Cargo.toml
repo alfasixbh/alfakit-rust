@@ -8,6 +8,12 @@ rust-version = "1.99"
 license = "MIT"
 repository = "https://github.com/alfasixbh/alfakit-rust"
 
+# Builder fields hold boxed callbacks (`Option<Arc<dyn Fn(…) + Send + Sync>>`) and public enums
+# hold whole actions; naming each type or boxing each variant would not make them clearer.
+[workspace.lints.clippy]
+type_complexity = "allow"
+large_enum_variant = "allow"
+
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
 debug = "line-tables-only"

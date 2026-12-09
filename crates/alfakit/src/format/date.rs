@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn formats_like_carbon() {
-        let now: Timestamp = "2026-12-08T12:00:00Z".parse().unwrap_or_else(|_| Timestamp::UNIX_EPOCH);
+        let now: Timestamp = "2026-12-08T12:00:00Z".parse().unwrap_or(Timestamp::UNIX_EPOCH);
         let dubai = TimeZone::get("Asia/Dubai").unwrap_or(TimeZone::UTC);
         let date = parse("2026-03-02 22:30:00", &TimeZone::UTC, now).map(|date| date.with_time_zone(dubai));
         let Some(date) = date else { panic!("parse") };

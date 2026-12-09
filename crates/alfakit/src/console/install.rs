@@ -116,7 +116,7 @@ fn npm_install(console: &mut Console) {
         Ok(output) if output.status.success() => console.success("Installed the npm packages"),
         Ok(output) => {
             console.warn("npm install failed: run it yourself.");
-            console.verbose(String::from_utf8_lossy(&output.stderr).into_owned());
+            console.verbose(String::from_utf8_lossy(&output.stderr));
         }
         Err(error) => console.warn(format!("Could not run npm ({error}): run npm install yourself.")),
     }

@@ -684,7 +684,7 @@ impl Field for Repeater {
             return;
         }
 
-        item_state_updated(&self.components, update, &self.base.path().to_owned(), None);
+        item_state_updated(&self.components, update, self.base.path(), None);
     }
 
     fn nested_fields(&self) -> Vec<&dyn Field> {
@@ -1037,10 +1037,10 @@ impl Builder {
                 object.insert("columns".into(), block.block_columns());
                 object.insert("schema".into(), render(&block.components, &empty, &format!("{path}.{TEMPLATE_INDEX}.data")));
                 object.insert("state".into(), json!({ "type": block.name, "data": map_or_list(template_state(&block.components, scope)) }));
-                if self.block_previews {
-                    if let Some(component) = &block.preview_component {
-                        object.insert("previewComponent".into(), json!(component));
-                    }
+                if self.block_previews
+                    && let Some(component) = &block.preview_component
+                {
+                    object.insert("previewComponent".into(), json!(component));
                 }
                 if block.summary.is_some() {
                     object.insert("summary".into(), json!(true));

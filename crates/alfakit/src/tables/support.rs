@@ -37,7 +37,7 @@ impl RowLoop {
     }
 
     pub fn even(&self) -> bool {
-        self.iteration() % 2 == 0
+        self.iteration().is_multiple_of(2)
     }
 }
 

@@ -471,8 +471,8 @@ fn parse(html: &str) -> Vec<Node> {
             push(&mut stack, &mut root, Node::Text(decode_entities(&html[text_start..position])));
         }
 
-        if rest.starts_with("<!--") {
-            position += rest[4..].find("-->").map_or(rest.len(), |end| end + 7);
+        if let Some(comment) = rest.strip_prefix("<!--") {
+            position += comment.find("-->").map_or(rest.len(), |end| end + 7);
             text_start = position;
             continue;
         }

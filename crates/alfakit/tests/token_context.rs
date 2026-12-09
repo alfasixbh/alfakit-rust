@@ -34,7 +34,7 @@ async fn token_checks_answer_with_the_php_statuses() {
     assert_eq!(status(Context::open(None, "admin", &user)), php_status("missing token: 400"));
     assert_eq!(status(Context::open(Some("not-a-token"), "admin", &user)), php_status("garbage token: 400"));
 
-    let other_value = laravel::crypt::encrypt(&json!({ "something": "else" })).unwrap();
+    let other_value = laravel::crypt::encrypt(json!({ "something": "else" })).unwrap();
     assert_eq!(status(Context::open(Some(&other_value), "admin", &user)), php_status("another encrypted value of the app (no panel/page): 400"));
 
     let other_panel = Context::new("staff", Some("posts"), "list", None, user.clone()).seal().unwrap();

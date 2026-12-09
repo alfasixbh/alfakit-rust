@@ -265,10 +265,10 @@ impl EditorOptions {
                 "uploadPolicy": policy,
             }),
         );
-        if policy.is_none() {
-            if let Some(attachments) = props.get_mut("fileAttachments").and_then(Value::as_object_mut) {
-                attachments.remove("uploadPolicy");
-            }
+        if policy.is_none()
+            && let Some(attachments) = props.get_mut("fileAttachments").and_then(Value::as_object_mut)
+        {
+            attachments.remove("uploadPolicy");
         }
         props.insert("textColors".into(), if has_text_color { json!(colors) } else { Value::Null });
         props.insert("customTextColors".into(), truthy(has_text_color && self.custom_text_colors));

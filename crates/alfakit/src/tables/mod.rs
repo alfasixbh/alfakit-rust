@@ -976,7 +976,7 @@ impl Table {
                 }
 
                 match &state.toggled_columns {
-                    Some(toggled) => toggled.iter().any(|name| *name == base.name),
+                    Some(toggled) => toggled.contains(&base.name),
                     None => !base.toggled_hidden_by_default,
                 }
             })
@@ -1092,7 +1092,7 @@ impl Table {
         if let Some(requested) = &state.per_page {
             let requested = requested.parse::<u64>().map_or_else(|_| Value::String(requested.clone()), Value::from);
 
-            if self.page_options.iter().any(|option| *option == requested) {
+            if self.page_options.contains(&requested) {
                 return requested;
             }
         }
@@ -1609,7 +1609,9 @@ async fn summarize(scope: &Scope, source: &dyn DataSource, query: &ListQuery, co
             }
 
             for (group, values) in per_group {
-                groups.entry(group).or_default().entry(base_column.name.clone()).or_insert_with(|| json!([])).as_array_mut().map(|entries| entries.push(summarizer.entry(&values, scope)));
+                if let Some(entries) = groups.entry(group).or_default().entry(base_column.name.clone()).or_insert_with(|| json!([])).as_array_mut() {
+                    entries.push(summarizer.entry(&values, scope))
+                }
             }
         }
     }

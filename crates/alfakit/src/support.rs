@@ -64,7 +64,7 @@ fn snake(text: &str) -> String {
         return text.to_owned();
     }
 
-    let compact: String = text.split_whitespace().map(|word| headline(word)).collect();
+    let compact: String = text.split_whitespace().map(headline).collect();
     let characters: Vec<char> = compact.chars().collect();
     let mut snake = String::new();
 
@@ -77,6 +77,28 @@ fn snake(text: &str) -> String {
     }
 
     snake.to_lowercase()
+}
+
+/// Laravel's `Str::slug()` for the common cases: `Search engine` → `search-engine`.
+pub fn slug(text: &str) -> String {
+    let folded: String = text
+        .chars()
+        .map(|character| match character {
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
+            'ç' => 'c',
+            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'ì' | 'í' | 'î' | 'ï' => 'i',
+            'ñ' => 'n',
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
+            'ù' | 'ú' | 'û' | 'ü' => 'u',
+            'ý' | 'ÿ' => 'y',
+            other => other,
+        })
+        .collect::<String>()
+        .replace('@', "-at-")
+        .to_lowercase();
+
+    folded.split(|character: char| !character.is_alphanumeric()).filter(|part| !part.is_empty()).collect::<Vec<_>>().join("-")
 }
 
 #[cfg(test)]
@@ -108,26 +130,4 @@ mod tests {
 
         assert_eq!(label_from_name("meta.seo_title", false), "SEO title");
     }
-}
-
-/// Laravel's `Str::slug()` for the common cases: `Search engine` → `search-engine`.
-pub fn slug(text: &str) -> String {
-    let folded: String = text
-        .chars()
-        .map(|character| match character {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'ç' => 'c',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ñ' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ý' | 'ÿ' => 'y',
-            other => other,
-        })
-        .collect::<String>()
-        .replace('@', "-at-")
-        .to_lowercase();
-
-    folded.split(|character: char| !character.is_alphanumeric()).filter(|part| !part.is_empty()).collect::<Vec<_>>().join("-")
 }

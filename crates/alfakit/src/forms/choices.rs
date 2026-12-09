@@ -408,22 +408,22 @@ impl ToggleButtons {
     fn to_schema(&self, scope: &Scope) -> Value {
         let mut options = self.options.schema(Details { descriptions: false, icons: true, colors: true });
 
-        if self.boolean {
-            if let Value::Array(items) = &mut options {
-                for item in items.iter_mut() {
-                    let (color, icon) = match item["value"].as_str() {
-                        Some("1") => ("success", "check"),
-                        Some("0") => ("danger", "x"),
-                        _ => continue,
-                    };
-                    let mut with_defaults = Map::new();
-                    with_defaults.insert("color".into(), json!(color));
-                    with_defaults.insert("icon".into(), json!(icon));
-                    if let Value::Object(own) = item.take() {
-                        with_defaults.extend(own);
-                    }
-                    *item = Value::Object(with_defaults);
+        if self.boolean
+            && let Value::Array(items) = &mut options
+        {
+            for item in items.iter_mut() {
+                let (color, icon) = match item["value"].as_str() {
+                    Some("1") => ("success", "check"),
+                    Some("0") => ("danger", "x"),
+                    _ => continue,
+                };
+                let mut with_defaults = Map::new();
+                with_defaults.insert("color".into(), json!(color));
+                with_defaults.insert("icon".into(), json!(icon));
+                if let Value::Object(own) = item.take() {
+                    with_defaults.extend(own);
                 }
+                *item = Value::Object(with_defaults);
             }
         }
 

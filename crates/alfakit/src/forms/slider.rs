@@ -314,7 +314,7 @@ impl Slider {
         }
 
         match scope.record.as_ref().and_then(|record| record.get(self.base.path())) {
-            Some(value) if !value.is_null() => matches!(stored_list(value), Some(_)),
+            Some(value) if !value.is_null() => stored_list(value).is_some(),
             _ => matches!(scope.get(self.base.path()), Some(Value::Array(_))),
         }
     }

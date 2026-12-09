@@ -200,10 +200,10 @@ impl ValidationRule for EachTag {
             let input = json!({ "tag": tag }).as_object().cloned().unwrap_or_default();
             let rules = laravel::validation::Rules::new().field("tag", self.0.clone()).label("tag", field.label());
 
-            if let Err(laravel::validation::ValidationError::Invalid(invalid)) = rules.validate(&input).await {
-                if let Some(message) = invalid.errors().values().flatten().next() {
-                    return Err(RuleError::invalid(message.clone()));
-                }
+            if let Err(laravel::validation::ValidationError::Invalid(invalid)) = rules.validate(&input).await
+                && let Some(message) = invalid.errors().values().flatten().next()
+            {
+                return Err(RuleError::invalid(message.clone()));
             }
         }
 
@@ -387,10 +387,10 @@ impl Field for KeyValue {
         self.base.rules_with(scope, |rules| {
             rules.add("array", Rule::custom(IsArray));
 
-            if self.locked() {
-                if let Some(server) = server {
-                    rules.push(Rule::custom(Locks { server, addable: self.addable, deletable: self.deletable, editable_keys: self.editable_keys, editable_values: self.editable_values }));
-                }
+            if self.locked()
+                && let Some(server) = server
+            {
+                rules.push(Rule::custom(Locks { server, addable: self.addable, deletable: self.deletable, editable_keys: self.editable_keys, editable_values: self.editable_values }));
             }
         })
     }

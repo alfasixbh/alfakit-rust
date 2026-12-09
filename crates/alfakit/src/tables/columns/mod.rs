@@ -230,7 +230,13 @@ fn pluck(current: Value, part: &str) -> Value {
     match current {
         Value::Object(mut map) => map.remove(part).unwrap_or(Value::Null),
         Value::Array(mut items) => match part.parse::<usize>() {
-            Ok(index) => (index < items.len()).then(|| items.swap_remove(index)).unwrap_or(Value::Null),
+            Ok(index) => {
+                if index < items.len() {
+                    items.swap_remove(index)
+                } else {
+                    Value::Null
+                }
+            }
             Err(_) => Value::Array(items.into_iter().map(|item| pluck(item, part)).filter(|value| !value.is_null()).collect()),
         },
         _ => Value::Null,

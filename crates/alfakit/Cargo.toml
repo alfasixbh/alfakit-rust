@@ -38,3 +38,6 @@ mysql = ["laravel-rust/database-mysql"]
 
 [package.metadata.docs.rs]
 features = ["sqlite"]
+
+[lints]
+workspace = true
