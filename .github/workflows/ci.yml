@@ -46,8 +46,9 @@ jobs:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --no-deps -p alfakit --features sqlite
 
+      # The verify build needs a database driver: the application normally picks it.
       - name: Package
-        run: cargo package -p alfakit --locked
+        run: cargo package -p alfakit --locked --features sqlite
 
   msrv:
     name: Minimum Rust version (1.99)
