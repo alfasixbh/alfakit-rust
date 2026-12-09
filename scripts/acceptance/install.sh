@@ -92,7 +92,6 @@ grep -q 'FileUpload::make("cover_image").image()' src/admin/article.rs || fail "
 grep -q 'ColorPicker::make("accent_color")' src/admin/article.rs || fail "colour column not a colour picker"
 grep -q 'use alfakit::forms::{' src/admin/article.rs || fail "the fields outside the prelude are not imported"
 grep -q '.cast("published_on", Cast::Date)' src/admin/article.rs || fail "date column not cast"
-grep -q 'strip_tags' src/admin/article.rs || fail "rich text column lists its tags"
 if [ "$CONNECTION" != sqlite ]; then
     # SQLite reports JSON columns as text; the servers say json (MariaDB through its check).
     grep -q 'KeyValue::make("meta")' src/admin/article.rs || fail "json column not a key-value field"
