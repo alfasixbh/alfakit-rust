@@ -8,6 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Added
+
+- Vue and Svelte: `alfakit:install --renderer=react|vue|svelte` sets up `@alfakit/vue` or
+  `@alfakit/svelte` (entry `resources/js/alfakit/app.ts`, stylesheet, root view, the framework,
+  its Inertia adapter pinned to the installed `@inertiajs/core`, its Vite plugin and, for Svelte,
+  `svelte.config.js`). Without the option the renderer is read from `package.json`, else React.
+  `alfakit:doctor` checks the renderer in use, including a second `@inertiajs/core`.
+- The installer adds `@alfakit/*` `^0.2.14`, and the root view it writes sets `lang` and `dir` from
+  the panel's locale.
+- `scripts/renderer-playground.sh` (the playground drawn by Vue or Svelte), `scripts/browser-tests.sh`
+  (every browser script on a fresh database) and a renderer argument for
+  `scripts/acceptance/install.sh`; CI runs the browser scripts for React, Vue and Svelte.
+
 ## [0.1.1] - 2026-12-09
 
 The fixes of AlfaKit 0.2.15 that apply to the crate.

@@ -1,7 +1,7 @@
 # The AlfaKit playground
 
 A Laravel Rust 0.3 application that uses the `alfakit` crate from this repository (a path
-dependency) and the published `@alfakit/react` renderer. It is where the crate is tried in a
+dependency) and the published `@alfakit/react` renderer (Vue and Svelte through `scripts/renderer-playground.sh`). It is where the crate is tried in a
 browser and where the browser tests run. It is not published (`publish = false`).
 
 ## Run it
@@ -40,4 +40,12 @@ laravel migrate:fresh --seed && sqlite3 database/database.sqlite "delete from ca
 node tests/browser/actions.mjs http://127.0.0.1:8000
 ```
 
-CI runs them the same way (see `.github/workflows/ci.yml`).
+`scripts/browser-tests.sh [dir] [port]` (from the repository root) does that for every script and
+stops the server it starts. The same scripts run against the Vue and Svelte renderers on a copy of
+the playground that `alfakit:install --renderer=<name>` set up:
+
+```bash
+scripts/renderer-playground.sh vue target/playground-vue && scripts/browser-tests.sh target/playground-vue 8092
+```
+
+CI runs them the same way for each renderer (see `.github/workflows/ci.yml`).

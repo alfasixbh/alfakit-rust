@@ -2,7 +2,11 @@
 # Install acceptance test: a fresh Laravel Rust app, AlfaKit installed the documented way, the
 # generators run against a real table, then the panel walked in Chrome.
 #
-#   scripts/acceptance/install.sh [work-dir] [port]
+#   scripts/acceptance/install.sh [work-dir] [port] [react|vue|svelte]
+#
+# The renderer defaults to react, which the installer reads from the starter's package.json;
+# vue and svelte are installed with `alfakit:install --renderer=<name>` (the Laravel Rust
+# starter is React only), and the second run, without the option, must keep them.
 #
 # Needs the Laravel CLI (`laravel new --rust`), Rust, Node and npm (network for npm and crates),
 # and Playwright from the AlfaKit monorepo (see browser.mjs). The app is SQLite, like the
@@ -12,6 +16,9 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORK="${1:-$(mktemp -d "${TMPDIR:-/tmp}/alfakit-acceptance.XXXXXX")}"
 PORT="${2:-8207}"
+RENDERER="${3:-react}"
+case "$RENDERER" in react | vue | svelte) ;; *) echo "renderer must be react, vue or svelte" >&2; exit 1 ;; esac
+ENTRY="resources/js/alfakit/app.$([ "$RENDERER" = react ] && echo tsx || echo ts)"
 APP="$WORK/app"
 SERVER_PID=""
 
@@ -38,12 +45,24 @@ grep -q 'alfakit::AlfakitServiceProvider' src/app.rs || fail "could not register
 git init -q 2>/dev/null || true
 git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "Fresh app with alfakit"
 
-step "alfakit:install"
-laravel alfakit:install
-for file in resources/js/alfakit/app.tsx resources/css/alfakit.css resources/views/alfakit.html \
-    src/admin/mod.rs node_modules/@alfakit/react/package.json; do
+step "alfakit:install ($RENDERER)"
+if [ "$RENDERER" = react ]; then laravel alfakit:install; else laravel alfakit:install --renderer="$RENDERER"; fi
+for file in "$ENTRY" resources/css/alfakit.css resources/views/alfakit.html \
+    src/admin/mod.rs "node_modules/@alfakit/$RENDERER/package.json"; do
     [ -e "$file" ] || fail "alfakit:install did not create $file"
 done
+grep -q "from '@alfakit/$RENDERER'" "$ENTRY" || fail "$ENTRY does not use @alfakit/$RENDERER"
+grep -q "@alfakit/$RENDERER/styles.css" resources/css/alfakit.css || fail "the stylesheet does not import @alfakit/$RENDERER"
+grep -q "vite(\"$ENTRY\")" resources/views/alfakit.html || fail "the root view does not load $ENTRY"
+grep -q "'$ENTRY'" vite.config.ts || fail "vite.config.ts does not build $ENTRY"
+if [ "$RENDERER" != react ]; then
+    plugin="$([ "$RENDERER" = vue ] && echo @vitejs/plugin-vue || echo @sveltejs/vite-plugin-svelte)"
+    grep -q "$plugin" vite.config.ts || fail "vite.config.ts does not load $plugin"
+    grep -q vite_react_refresh resources/views/alfakit.html && fail "the $RENDERER root view loads React's refresh preamble"
+    # One @inertiajs/core for the starter's React adapter, the new one and AlfaKit.
+    [ ! -e "node_modules/@inertiajs/$([ "$RENDERER" = vue ] && echo vue3 || echo svelte)/node_modules/@inertiajs/core" ] || fail "the $RENDERER Inertia adapter has its own @inertiajs/core"
+fi
+[ "$RENDERER" != svelte ] || [ -e svelte.config.js ] || fail "alfakit:install did not write svelte.config.js"
 grep -q '.login()' src/admin/mod.rs || fail "the panel should use AlfaKit's own sign-in page"
 [ ! -e src/admin/auth.rs ] && [ ! -e resources/js/pages/Alfakit/Login.tsx ] || fail "alfakit:install wrote a sign-in page of the application's own"
 git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "alfakit:install"
