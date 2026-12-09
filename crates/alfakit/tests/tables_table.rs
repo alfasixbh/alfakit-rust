@@ -20,7 +20,7 @@ async fn check(file: &str, name: &str, table: Table) {
 async fn check_on(file: &str, name: &str, table: Table, source: TableSource) {
     let case = case(file, name);
     let schema = render_on(table, &state_of(&case), &source).await;
-    let expected = &case["json"];
+    let expected = &nulls_on_postgres(&format!("{file} / {name}"), &case["json"]);
 
     if expected.get("type") == Some(&json!("Table")) {
         assert_json(&schema, expected, &format!("{file} / {name}"));

@@ -322,8 +322,8 @@ impl TableSource {
         }
 
         match constraint {
-            Constraint::Equals(column, value) => col(self.column(column)).eq(to_db(value)),
-            Constraint::In(column, values) => col(self.column(column)).is_in(values.iter().map(to_db).collect::<Vec<_>>()),
+            Constraint::Equals(column, value) => col(self.column(column)).eq(to_db_compared(value)),
+            Constraint::In(column, values) => col(self.column(column)).is_in(values.iter().map(to_db_compared).collect::<Vec<_>>()),
             Constraint::Null(column) => col(self.column(column)).is_null(),
             Constraint::NotNull(column) => col(self.column(column)).is_not_null(),
             Constraint::Compare(column, operator, value) => compare(col(self.column(column)), *operator, value),
@@ -598,8 +598,8 @@ fn related_condition(table: &str, constraint: &Constraint) -> db::Condition {
     let column = |name: &str| if name.contains('.') { name.to_owned() } else { format!("{table}.{name}") };
 
     match constraint {
-        Constraint::Equals(name, value) => col(column(name)).eq(to_db(value)),
-        Constraint::In(name, values) => col(column(name)).is_in(values.iter().map(to_db).collect::<Vec<_>>()),
+        Constraint::Equals(name, value) => col(column(name)).eq(to_db_compared(value)),
+        Constraint::In(name, values) => col(column(name)).is_in(values.iter().map(to_db_compared).collect::<Vec<_>>()),
         Constraint::Null(name) => col(column(name)).is_null(),
         Constraint::NotNull(name) => col(column(name)).is_not_null(),
         Constraint::Compare(name, operator, value) => compare(col(column(name)), *operator, value),
@@ -613,7 +613,7 @@ fn related_condition(table: &str, constraint: &Constraint) -> db::Condition {
 }
 
 fn compare(column: db::Expr, operator: Operator, value: &Value) -> db::Condition {
-    let value = to_db(value);
+    let value = to_db_compared(value);
 
     match operator {
         Operator::NotEquals => column.ne(value),
@@ -621,6 +621,17 @@ fn compare(column: db::Expr, operator: Operator, value: &Value) -> db::Condition
         Operator::LessThanOrEquals => column.le(value),
         Operator::GreaterThan => column.gt(value),
         Operator::GreaterThanOrEquals => column.ge(value),
+    }
+}
+
+/// A value compared with a column. A boolean (a toggle or ternary filter) may meet an integer
+/// column, and PostgreSQL has no `integer = boolean`: it is bound as the text `'1'` or `'0'`,
+/// which PostgreSQL reads as the column's type (boolean or integer) and SQLite and MySQL
+/// compare with a number.
+fn to_db_compared(value: &Value) -> db::Value {
+    match value {
+        Value::Bool(flag) => db::Value::Text(Some(if *flag { "1" } else { "0" }.into())),
+        other => to_db(other),
     }
 }
 

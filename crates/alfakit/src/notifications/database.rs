@@ -143,8 +143,18 @@ pub async fn unread_count(notifiable: &Notifiable) -> laravel::Result<u64> {
     notifiable.query().filter(col("read_at").is_null()).count().await
 }
 
+/// Whether the text is a UUID in its usual spelling (8-4-4-4-12 hexadecimal digits).
+fn is_uuid(text: &str) -> bool {
+    text.len() == 36 && text.char_indices().all(|(index, c)| if matches!(index, 8 | 13 | 18 | 23) { c == '-' } else { c.is_ascii_hexdigit() })
+}
+
 /// Marks one notification read (or unread); `None` when it isn't the notifiable's.
 pub async fn mark(notifiable: &Notifiable, id: &str, unread: bool) -> laravel::Result<Option<u64>> {
+    // Notification ids are UUIDs: anything else is not found. PostgreSQL's uuid column would
+    // refuse to compare it (a 500), where SQLite and MySQL find nothing.
+    if !is_uuid(id) {
+        return Ok(None);
+    }
     let found = notifiable.query().filter(col("id").eq(id.to_owned())).count().await?;
 
     if found == 0 {
@@ -170,4 +180,18 @@ pub async fn destroy_all(notifiable: &Notifiable) -> laravel::Result<()> {
     notifiable.query().delete().await?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_uuid;
+
+    #[test]
+    fn only_uuids_are_notification_ids() {
+        assert!(is_uuid("0f8fad5b-d9cb-469f-a165-70867728950e"));
+        assert!(is_uuid("0F8FAD5B-D9CB-469F-A165-70867728950E"));
+        for id in ["nope", "0f8fad5b-d9cb-469f-a165-70867728950", "0f8fad5bxd9cb-469f-a165-70867728950e", "0f8fad5b-d9cb-469f-a165-70867728950g"] {
+            assert!(!is_uuid(id), "{id}");
+        }
+    }
 }

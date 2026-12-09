@@ -172,6 +172,46 @@ pub async fn render_on(table: Table, query: &str, source: &TableSource) -> Value
     Box::pin(async move { table.render(&scope(), &state, source).await.unwrap() }).await
 }
 
+/// The cases that order by a column some seeded posts leave empty, and those posts' keys.
+/// PostgreSQL sorts NULL last going up and first going down; SQLite and MySQL, where the PHP
+/// fixtures come from, do the opposite, and the PHP package (like Laravel) leaves each
+/// database's order alone.
+const POSTGRES_NULL_KEYS: &[(&str, &[i64])] = &[
+    ("Table / sort: requested column", &[4]),                             // rating
+    ("Table / sort: relationship column (correlated sub-select)", &[4]),  // author.name
+    ("Table / sort: defaultSort on a column that is not shown", &[2, 4]), // published_at
+    ("Table / groups: defaultGroup(Group) adds it to the groups", &[4]),  // rating
+    ("Table / groups: by relationship", &[4]),                            // author.name
+];
+
+/// The case's expected JSON, with its NULL rows and "No value" group moved to the other end
+/// of their lists when the tests run on PostgreSQL. SQLite keeps the strict PHP order.
+pub fn nulls_on_postgres(context: &str, expected: &Value) -> Value {
+    let on_postgres = super::database::server_url().is_some_and(|url| url.starts_with("postgres"));
+    let Some((_, keys)) = POSTGRES_NULL_KEYS.iter().find(|(name, _)| *name == context).filter(|_| on_postgres) else {
+        return expected.clone();
+    };
+    let mut moved = expected.clone();
+    let flip = |list: &mut Vec<Value>, empty: &dyn Fn(&Value) -> bool| {
+        let starts_empty = list.first().is_some_and(empty);
+        let (nulls, rows): (Vec<Value>, Vec<Value>) = list.drain(..).partition(|item| empty(item));
+        *list = if nulls.is_empty() || rows.is_empty() {
+            nulls.into_iter().chain(rows).collect()
+        } else if starts_empty {
+            rows.into_iter().chain(nulls).collect()
+        } else {
+            nulls.into_iter().chain(rows).collect()
+        };
+    };
+    if let Some(records) = moved.get_mut("records").and_then(Value::as_array_mut) {
+        flip(records, &|record| record["key"].as_i64().or_else(|| record["key"].as_str().and_then(|key| key.parse().ok())).is_some_and(|key| keys.contains(&key)));
+    }
+    if let Some(groups) = moved.get_mut("recordGroups").and_then(Value::as_array_mut) {
+        flip(groups, &|group| matches!(&group["key"], Value::Null) || group["key"] == json!(""));
+    }
+    moved
+}
+
 /// A fixture case by file and name.
 pub fn case(file: &str, name: &str) -> Value {
     let path = format!("{}/tests/fixtures/tables/{file}.json", env!("CARGO_MANIFEST_DIR"));
