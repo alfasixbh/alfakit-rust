@@ -15,9 +15,9 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 - `make:alfakit-resource --generate` (and `make:alfakit-relation-manager`) write the PHP
   generator's fields: `DatePicker`, `DateTimePicker` and `TimePicker` for dates and times,
   `KeyValue` for JSON, `RichEditor` for `body`/`content`/`…_html` text, `FileUpload::image()`
-  for image columns, `ColorPicker` for colours, `TextInput::integer()` for integers, a
-  revealable password input, and `preload()` on relationship selects. They used to be text
-  inputs and text areas. The generated file imports the fields the prelude leaves out, and
+  for image columns, `ColorPicker` for colours, `TextInput::integer()` for integers, and
+  `preload()` on relationship selects. They used to be text inputs and text areas. Password
+  columns are left out of generated forms and tables, as in PHP. The generated file imports the fields the prelude leaves out, and
   rich text is listed without its tags (`html::strip_tags`).
 - `Cast::Date`: reads a `date` column as `YYYY-MM-DD` on MySQL and MariaDB, which return dates
   like date-times. Generated sources cast `date` columns with it and JSON columns with
