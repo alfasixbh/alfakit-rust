@@ -569,6 +569,14 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases
 }
 
+/// Fixture values that encode behaviour PHP 0.2.15 (and this crate's 0.1.1) fixed: the
+/// expected value is replaced until the fixtures are regenerated from PHP. `(case, JSON pointer
+/// in the case, fixed value)`.
+const FIXED_SINCE_0_1_1: &[(&str, &str, &str)] = &[
+    // `extraEntryWrapperAttributes(…, merge: true)` joins `class` (`Attributes::merge()`).
+    ("entry/extra_entry_wrapper_attributes", "/json/extraEntryWrapperAttributes/class", "a b"),
+];
+
 const FIXTURES: &[&str] = &["entry", "text-entry", "icon-entry", "color-entry", "key-value-entry", "code-entry", "view-entry", "image-entry", "repeatable-entry"];
 
 #[test]
@@ -591,6 +599,12 @@ fn infolist_entries_match_php() {
                 failures.push(format!("{id}: no Rust case (add one or list it in SKIPPED)"));
                 continue;
             };
+
+            let mut case = case.clone();
+
+            for (_, pointer, fixed) in FIXED_SINCE_0_1_1.iter().filter(|(fixed, ..)| *fixed == id) {
+                *case.pointer_mut(pointer).expect("fixed value's pointer") = Value::String((*fixed).to_owned());
+            }
 
             let (scope, components) = build();
             let rendered = component::schemas(&components, &scope);

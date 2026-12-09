@@ -18,6 +18,18 @@ use crate::resource::Ability;
 use crate::scope::Scope;
 use crate::source::BoxFuture;
 
+/// Which success URLs an action follows (`Url::safeRedirect()`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum RedirectRule {
+    /// Paths and URLs on the request's host.
+    #[default]
+    SameHost,
+    /// `external: true`: http(s) URLs on any host too.
+    External,
+    /// Built by the crate (a resource's own pages): not checked.
+    Framework,
+}
+
 /// What an action's handler returns: what happened, or why it stopped.
 pub type ActionResult = Result<ActionOutcome, Interrupt>;
 
@@ -171,6 +183,8 @@ pub struct Action {
     pub(crate) after_form_validated: Vec<Hook>,
     pub(crate) arguments: Map<String, Value>,
     pub(crate) success_redirect_url: Option<Prop<Option<String>>>,
+    /// Which URLs [`success_redirect_url`](Self::success_redirect_url) may send the browser to.
+    pub(crate) success_redirect_rule: RedirectRule,
     pub(crate) close_modal: bool,
     pub(crate) success_notification: Option<Notification>,
     pub(crate) success_notification_title: Option<String>,
@@ -272,6 +286,7 @@ impl Action {
             after_form_validated: Vec::new(),
             arguments: Map::new(),
             success_redirect_url: None,
+            success_redirect_rule: RedirectRule::SameHost,
             close_modal: true,
             success_notification: None,
             success_notification_title: None,
@@ -444,7 +459,7 @@ impl Action {
     #[must_use]
     pub fn extra_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
-            self.extra_attributes.extend(attributes);
+            crate::html::merge_attributes(&mut self.extra_attributes, attributes);
         }
         self
     }
@@ -715,7 +730,7 @@ impl Action {
     /// HTML attributes of the modal window (`class` is merged).
     pub fn extra_modal_window_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
-            self.window_attributes.extend(attributes);
+            crate::html::merge_attributes(&mut self.window_attributes, attributes);
         }
         self
     }
@@ -724,7 +739,7 @@ impl Action {
     /// HTML attributes of the backdrop.
     pub fn extra_modal_overlay_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
-            self.overlay_attributes.extend(attributes);
+            crate::html::merge_attributes(&mut self.overlay_attributes, attributes);
         }
         self
     }
@@ -1007,10 +1022,34 @@ impl Action {
         self
     }
 
-    /// Where the browser goes after the action ran.
+    /// Where the browser goes after the action ran: a path on this site (`/admin/posts`) or a
+    /// URL on the request's host. Any other URL (another host, `//host`, `javascript:`, a
+    /// path without a leading `/`) is ignored, as if none had been set: the browser goes
+    /// back. For another site use [`Action::success_redirect_url_external`].
     #[must_use]
     pub fn success_redirect_url(mut self, url: impl Into<Prop<Option<String>>>) -> Self {
         self.success_redirect_url = Some(url.into());
+        self.success_redirect_rule = RedirectRule::SameHost;
+        self
+    }
+
+    /// PHP's `successRedirectUrl($url, external: true)`: like
+    /// [`success_redirect_url`](Action::success_redirect_url), but the URL may be an `http(s)`
+    /// URL on any host (a payment page). The browser loads it in full. Other schemes, user
+    /// info and `//host` URLs are still ignored.
+    #[must_use]
+    pub fn success_redirect_url_external(mut self, url: impl Into<Prop<Option<String>>>) -> Self {
+        self.success_redirect_url = Some(url.into());
+        self.success_redirect_rule = RedirectRule::External;
+        self
+    }
+
+    /// A success URL the crate builds itself (a prebuilt action's resource page), which PHP
+    /// doesn't check either.
+    #[must_use]
+    pub(crate) fn framework_redirect_url(mut self, url: impl Into<Prop<Option<String>>>) -> Self {
+        self.success_redirect_url = Some(url.into());
+        self.success_redirect_rule = RedirectRule::Framework;
         self
     }
 

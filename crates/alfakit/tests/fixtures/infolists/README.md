@@ -81,3 +81,11 @@ not affect these outputs).
 - Tenancy-scoped aggregates and `Icons::registerSet` sets: covered by other fixture areas (panel/tenancy).
 - `ImageEntry` on S3-style disks (only local public/private disks here).
 - Entry field actions beyond one hint/slot action: action schemas belong to the actions fixtures.
+
+## Cases that encode behaviour fixed in 0.1.1 (PHP 0.2.15)
+
+`FIXED_SINCE_0_1_1` in `tests/infolists_entries.rs` replaces these expected values until the
+fixtures are regenerated from PHP 0.2.15 or later:
+
+- `entry/extra_entry_wrapper_attributes`: with `merge: true` the classes are joined, `a b`
+  (PHP's `Attributes::merge()`); the fixture has `b`.

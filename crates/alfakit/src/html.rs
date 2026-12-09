@@ -253,6 +253,154 @@ pub fn sanitize_url_with(url: &str, schemes: &[&str]) -> Option<String> {
     is_safe_url(url, schemes).then(|| url.to_owned())
 }
 
+/// `Url::safeRedirect()`: the URL when the browser may be sent there after an action, else
+/// `None` (as if no URL had been set). `host` is the current request's host.
+///
+/// Allowed: a path on this site (`/`, then anything but a second `/`: `/admin/posts?page=2#x`),
+/// and an absolute `http(s)` URL without user info whose host is the request's (compared
+/// without case, port or scheme). With `external`, an absolute `http(s)` URL on any host
+/// (a payment page). Never allowed: control characters or a backslash anywhere,
+/// protocol-relative (`//host`) or slash-less relative URLs (`posts/1`, `?page=2`), other
+/// schemes (`javascript:`, `mailto:`), user info.
+pub fn safe_redirect(url: &str, external: bool, host: Option<&str>) -> Option<String> {
+    // PHP's `trim()`: space, tab, newline, carriage return, NUL and vertical tab.
+    let url = url.trim_matches([' ', '\t', '\n', '\r', '\0', '\u{0b}']);
+
+    if url.is_empty() || url.chars().any(|character| character.is_ascii_control() || character == '\\') {
+        return None;
+    }
+
+    if let Some(path) = url.strip_prefix('/') {
+        return (!path.starts_with('/')).then(|| url.to_owned());
+    }
+
+    let parts = UrlParts::parse(url)?;
+
+    if parts.scheme != "http" && parts.scheme != "https" {
+        return None;
+    }
+
+    let same_host = host.is_some_and(|host| parts.host.eq_ignore_ascii_case(UrlParts::host_of(host)));
+
+    (external || same_host).then(|| url.to_owned())
+}
+
+/// `Url::isExternalRedirect()`: whether an allowed redirect leaves the request's origin
+/// (`http://host:port`): an absolute URL with another scheme, host or port (the scheme's
+/// default port when none is given). Paths never leave it.
+pub fn is_external_redirect(url: &str, origin: &str) -> bool {
+    let Some(target) = UrlParts::parse(url) else { return false };
+    let Some(here) = UrlParts::parse(origin) else { return true };
+
+    target.scheme != here.scheme || !target.host.eq_ignore_ascii_case(&here.host) || target.port() != here.port()
+}
+
+/// The parts of an absolute URL with an authority (`scheme://host[:port]/…`), as PHP's
+/// `parse_url()` reads them; `None` for anything else or for user info.
+struct UrlParts {
+    scheme: String,
+    host: String,
+    port: Option<String>,
+}
+
+impl UrlParts {
+    fn parse(url: &str) -> Option<Self> {
+        let (scheme, rest) = url.split_once(':')?;
+        let mut characters = scheme.chars();
+
+        if !characters.next().is_some_and(|first| first.is_ascii_alphabetic()) || !characters.all(|character| character.is_ascii_alphanumeric() || "+-.".contains(character)) {
+            return None;
+        }
+
+        let authority = rest.strip_prefix("//")?.split(['/', '?', '#']).next().unwrap_or_default();
+
+        if authority.is_empty() || authority.contains('@') {
+            return None;
+        }
+
+        let (host, port) = match authority.rsplit_once(':') {
+            Some((host, port)) if !authority.ends_with(']') => {
+                if !port.chars().all(|character| character.is_ascii_digit()) {
+                    return None;
+                }
+
+                (host, (!port.is_empty()).then(|| port.to_owned()))
+            }
+            _ => (authority, None),
+        };
+
+        if host.is_empty() {
+            return None;
+        }
+
+        Some(Self { scheme: scheme.to_ascii_lowercase(), host: host.to_owned(), port })
+    }
+
+    /// The host of a `Host` header value (`app.test:8080` → `app.test`, `[::1]:80` → `[::1]`).
+    fn host_of(host: &str) -> &str {
+        match host.rsplit_once(':') {
+            Some((name, port)) if !host.ends_with(']') && port.chars().all(|character| character.is_ascii_digit()) => name,
+            _ => host,
+        }
+    }
+
+    fn port(&self) -> &str {
+        match &self.port {
+            Some(port) => port,
+            None if self.scheme == "https" => "443",
+            None => "80",
+        }
+    }
+}
+
+/// Adds `more` to HTML attributes as PHP's `Attributes::merge()` does (the
+/// `extra…Attributes()` calls that add to earlier ones): `class` lists are joined without
+/// repeats (an array or a `{class: bool}` object is read like Blade's `@class`), `style` is
+/// joined with `; `, any other attribute is replaced.
+pub fn merge_attributes(attributes: &mut serde_json::Map<String, serde_json::Value>, more: serde_json::Map<String, serde_json::Value>) {
+    use serde_json::Value;
+
+    fn classes(value: &Value) -> Vec<String> {
+        match value {
+            Value::String(text) => text.split_whitespace().map(str::to_owned).collect(),
+            Value::Array(items) => items.iter().flat_map(classes).collect(),
+            Value::Object(map) => map.iter().filter(|(_, on)| on.as_bool().unwrap_or(!on.is_null())).flat_map(|(name, _)| classes(&Value::String(name.clone()))).collect(),
+            Value::Number(number) => vec![number.to_string()],
+            _ => Vec::new(),
+        }
+    }
+
+    for (name, value) in more {
+        let merged = match (name.as_str(), attributes.get(&name)) {
+            ("class", Some(earlier)) if !earlier.is_null() => {
+                let mut joined: Vec<String> = Vec::new();
+
+                for class in classes(earlier).into_iter().chain(classes(&value)) {
+                    if !joined.contains(&class) {
+                        joined.push(class);
+                    }
+                }
+
+                Value::String(joined.join(" "))
+            }
+            ("class", _) if value.is_array() || value.is_object() => Value::String(classes(&value).join(" ")),
+            ("style", Some(Value::String(earlier))) if value.is_string() => {
+                let earlier = earlier.trim().trim_end_matches(';');
+                let later = value.as_str().unwrap_or_default().trim();
+
+                Value::String(match (earlier.is_empty(), later.is_empty()) {
+                    (true, _) => later.to_owned(),
+                    (false, true) => earlier.to_owned(),
+                    (false, false) => format!("{earlier}; {later}"),
+                })
+            }
+            _ => value,
+        };
+
+        attributes.insert(name, merged);
+    }
+}
+
 fn is_ignored_in_scheme(character: char) -> bool {
     matches!(character, '\u{0}'..='\u{20}' | '\u{7f}' | '\u{80}'..='\u{a0}' | '\u{2000}'..='\u{200f}' | '\u{2028}'..='\u{202f}' | '\u{205f}'..='\u{206f}' | '\u{feff}')
 }

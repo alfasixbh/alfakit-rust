@@ -301,7 +301,7 @@ impl ImageEntry {
         }
 
         if let Value::Object(attributes) = attributes {
-            self.extra_img_attributes.extend(attributes);
+            crate::html::merge_attributes(&mut self.extra_img_attributes, attributes);
         }
         self
     }

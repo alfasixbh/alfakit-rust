@@ -11,7 +11,6 @@ use serde_json::{Map, Value, json};
 use super::affixes::Affixes;
 use super::base::FieldBase;
 use super::dates;
-use super::rules::{Date, DateBound};
 use crate::component::Field;
 use crate::record::Record;
 use crate::scope::Scope;
@@ -263,9 +262,28 @@ impl DatePicker {
         }
     }
 
+    /// A date in the field's own format (`05/12/2026` for `d/m/Y` is 5 December), else in a
+    /// format databases store (`2026-12-05`, `2026-12-05 10:00:00`, `10:00`). Never guessed
+    /// first: day and month are not swapped.
+    pub(crate) fn parse(&self, text: &str) -> Option<dates::Moment> {
+        dates::parse_in(text, &self.resolved_format()).or_else(|| dates::parse(text))
+    }
+
     /// A date in the stored format, or `None` when it doesn't parse.
     fn normalize(&self, text: &str) -> Option<String> {
-        dates::parse(text).map(|moment| dates::format(moment, &self.resolved_format()))
+        self.parse(text).map(|moment| dates::format(moment, &self.resolved_format()))
+    }
+
+    /// What a value is compared with `min_date()` / `max_date()` by: the day of a date, the
+    /// time of a time of day, the whole moment of a date-time.
+    fn comparable(&self, text: &str) -> Option<dates::Moment> {
+        let (year, month, day, hour, minute, second) = self.parse(text)?;
+
+        Some(match (self.has_date(), self.has_time()) {
+            (true, false) => (year, month, day, 0, 0, 0),
+            (false, _) => (0, 0, 0, hour, minute, second),
+            (true, true) => (year, month, day, hour, minute, second),
+        })
     }
 
     fn step(step: Option<u32>) -> Option<u32> {
@@ -283,8 +301,10 @@ impl DatePicker {
         props.insert("hasDate".into(), json!(self.has_date()));
         props.insert("hasTime".into(), json!(self.has_time()));
         props.insert("hasSeconds".into(), if self.seconds { json!(true) } else { Value::Null });
-        props.insert("minDate".into(), json!(self.min_date));
-        props.insert("maxDate".into(), json!(self.max_date));
+        // Sent in the field's format, the one the renderers read them with (PHP: a string bound
+        // in another format, `2026-12-01` for a `d/m/Y` field, is reformatted).
+        props.insert("minDate".into(), json!(self.min_date.as_deref().map(|date| self.normalize(date).unwrap_or_else(|| date.to_owned()))));
+        props.insert("maxDate".into(), json!(self.max_date.as_deref().map(|date| self.normalize(date).unwrap_or_else(|| date.to_owned()))));
         props.insert("disabledDates".into(), if disabled.is_empty() { Value::Null } else { json!(disabled) });
         props.insert("native".into(), json!(self.native));
         props.insert("timezone".into(), json!(self.timezone.clone().unwrap_or_else(|| "UTC".into())));
@@ -308,17 +328,60 @@ impl DatePicker {
     }
 }
 
-/// Refuses the days of `disabledDates()`.
-struct NotOnDays(Vec<String>);
+/// Refuses the days of `disabledDates()`, reading the value in the picker's format.
+struct NotOnDays {
+    picker: DatePicker,
+    days: Vec<String>,
+}
 
 impl ValidationRule for NotOnDays {
     async fn validate(&self, field: &RuleField<'_>) -> Result<(), RuleError> {
-        let day = field.value.and_then(InputValue::as_str).and_then(dates::parse).map(|moment| dates::format(moment, "Y-m-d"));
+        let day = field.value.and_then(InputValue::as_str).and_then(|text| self.picker.parse(text)).map(|moment| dates::format(moment, "Y-m-d"));
 
         match day {
-            Some(day) if self.0.contains(&day) => Err(field.reject("The selected :attribute is invalid.")),
+            Some(day) if self.days.contains(&day) => Err(field.reject("The selected :attribute is invalid.")),
             _ => Ok(()),
         }
+    }
+}
+
+/// Laravel's `date`, for a value in the picker's own format (or a stored one).
+struct IsDate(DatePicker);
+
+impl ValidationRule for IsDate {
+    async fn validate(&self, field: &RuleField<'_>) -> Result<(), RuleError> {
+        match field.value.and_then(InputValue::as_str) {
+            Some(text) if self.0.parse(text).is_some() => Ok(()),
+            _ => Err(field.reject("The :attribute field must be a valid date.")),
+        }
+    }
+}
+
+/// `after_or_equal:` / `before_or_equal:` a bound, both read in the picker's format (Laravel's
+/// own rules read `05/12/2026` as 12 May). The message shows the bound in the field's format.
+struct Bound {
+    picker: DatePicker,
+    bound: dates::Moment,
+    display: String,
+    after: bool,
+}
+
+impl ValidationRule for Bound {
+    async fn validate(&self, field: &RuleField<'_>) -> Result<(), RuleError> {
+        let Some(value) = field.value.and_then(InputValue::as_str).and_then(|text| self.picker.comparable(text)) else {
+            return Ok(());
+        };
+        let date = &self.display;
+
+        if self.after && value < self.bound {
+            return Err(field.reject(format!("The :attribute field must be a date after or equal to {date}.")));
+        }
+
+        if !self.after && value > self.bound {
+            return Err(field.reject(format!("The :attribute field must be a date before or equal to {date}.")));
+        }
+
+        Ok(())
     }
 }
 
@@ -355,23 +418,24 @@ impl Field for DatePicker {
 
     fn rules(&self, scope: &Scope) -> FieldRules {
         self.base.rules_with(scope, |rules| {
-            if let Some(min) = &self.min_date {
-                rules.add(format!("after_or_equal:{min}"), Rule::custom(DateBound { date: min.clone(), after: true }));
+            for (bound, after, name) in [(&self.min_date, true, "after_or_equal"), (&self.max_date, false, "before_or_equal")] {
+                let Some(bound) = bound else { continue };
+
+                if let Some(moment) = self.comparable(bound) {
+                    let display = self.normalize(bound).unwrap_or_else(|| bound.clone());
+                    rules.add(format!("{name}:{bound}"), Rule::custom(Bound { picker: self.clone(), bound: moment, display, after }));
+                }
             }
 
-            if let Some(max) = &self.max_date {
-                rules.add(format!("before_or_equal:{max}"), Rule::custom(DateBound { date: max.clone(), after: false }));
-            }
-
-            let days: Vec<String> = self.disabled_dates.iter().filter_map(|date| dates::parse(date)).map(|moment| dates::format(moment, "Y-m-d")).collect();
+            let days: Vec<String> = self.disabled_dates.iter().filter_map(|date| self.parse(date)).map(|moment| dates::format(moment, "Y-m-d")).collect();
 
             if !days.is_empty() {
-                rules.push(Rule::custom(NotOnDays(days)));
+                rules.push(Rule::custom(NotOnDays { picker: self.clone(), days }));
             }
 
             // A time of day has no year, month or day, which Laravel's `date` rule requires.
             if self.has_date() {
-                rules.add("date", Rule::custom(Date));
+                rules.add("date", Rule::custom(IsDate(self.clone())));
             }
         })
     }

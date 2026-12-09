@@ -388,6 +388,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, vis
         password_hash: user.auth_password().map(|hash| hash.as_str().to_owned()),
         rate_limit_key: format!("{}|{}|{}|user:{}", panel.id, context.resource.clone().unwrap_or_default(), context.page, panel_user.key),
         notifications: notifications.clone(),
+        host: Some(host_of(&request_origin(&headers))),
     };
     let request =
         RunRequest { data: params.data.clone(), arguments: params.arguments.clone(), password: params.password.clone(), mounted_data: params.mounted_data.clone(), records: located.records.clone() };
@@ -421,9 +422,40 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, vis
     }
 
     Ok(match outcome.redirect.as_deref().and_then(sanitize_url) {
-        Some(url) => Redirect::to(url).into_response(),
+        Some(url) => follow(&inertia, &headers, &url),
         None => inertia.back().into_response(),
     })
+}
+
+/// The request's origin (`http://host:port`), from its `Host` header or a trusted proxy's
+/// `X-Forwarded-Proto` / `X-Forwarded-Host` (the kernel drops untrusted proxies' ones).
+fn request_origin(headers: &HeaderMap) -> String {
+    let first = |name: &str| headers.get(name).and_then(|value| value.to_str().ok()).and_then(|value| value.split(',').next()).map(str::trim).filter(|value| !value.is_empty());
+    let scheme = first("x-forwarded-proto").filter(|scheme| scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https")).unwrap_or("http").to_ascii_lowercase();
+    let host = first("x-forwarded-host").or_else(|| first("host")).unwrap_or("localhost");
+
+    format!("{scheme}://{host}")
+}
+
+/// `example.com` of `https://example.com:8080`.
+fn host_of(origin: &str) -> String {
+    let authority = origin.split_once("://").map_or(origin, |(_, authority)| authority);
+
+    match authority.rsplit_once(':') {
+        Some((host, port)) if !authority.ends_with(']') && port.chars().all(|character| character.is_ascii_digit()) => host.to_owned(),
+        _ => authority.to_owned(),
+    }
+}
+
+/// Sends the browser to an action's redirect: an Inertia visit that leaves the request's origin
+/// gets `409` with `X-Inertia-Location` (a full page load; an XHR visit there would be blocked by
+/// CORS), anything else a `302`.
+fn follow(inertia: &Inertia, headers: &HeaderMap, url: &str) -> Response {
+    if headers.contains_key("x-inertia") && crate::html::is_external_redirect(url, &request_origin(headers)) {
+        return inertia.location(url).into_response();
+    }
+
+    Redirect::to(url).into_response()
 }
 
 /// `replaceMountedAction()`: the sibling that opens next, if the user may use it.
@@ -585,4 +617,32 @@ pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit,
     let response = actions::modal_schema(&located.chain, &action_context, Some(&session), &notifications).await?;
 
     Ok(Json(response.into_json()).into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+        let mut headers = HeaderMap::new();
+
+        for (name, value) in pairs {
+            headers.insert(*name, value.parse().unwrap());
+        }
+
+        headers
+    }
+
+    #[test]
+    fn the_request_origin_and_host_come_from_the_host_header_or_a_trusted_proxy() {
+        assert_eq!(request_origin(&headers(&[("host", "app.test:8091")])), "http://app.test:8091");
+        assert_eq!(request_origin(&headers(&[("host", "app.test"), ("x-forwarded-proto", "https, http"), ("x-forwarded-host", "shop.test")])), "https://shop.test");
+        assert_eq!(request_origin(&headers(&[("host", "app.test"), ("x-forwarded-proto", "javascript")])), "http://app.test");
+        assert_eq!(request_origin(&HeaderMap::new()), "http://localhost");
+
+        assert_eq!(host_of("http://app.test:8091"), "app.test");
+        assert_eq!(host_of("https://[::1]:443"), "[::1]");
+        assert_eq!(host_of("http://[::1]"), "[::1]");
+        assert_eq!(host_of("http://app.test"), "app.test");
+    }
 }

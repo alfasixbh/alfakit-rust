@@ -637,7 +637,7 @@ macro_rules! entry_methods {
                 }
 
                 if let serde_json::Value::Object(attributes) = attributes {
-                    self.entry.extra_entry_wrapper_attributes.extend(attributes);
+                    $crate::html::merge_attributes(&mut self.entry.extra_entry_wrapper_attributes, attributes);
                 }
                 self
             }
@@ -749,6 +749,10 @@ macro_rules! entry_methods {
 
             fn is_visible(&self, scope: &$crate::Scope) -> bool {
                 self.entry.base.is_visible(scope)
+            }
+
+            fn entry_name(&self) -> Option<&str> {
+                Some(&self.entry.name)
             }
         }
     };

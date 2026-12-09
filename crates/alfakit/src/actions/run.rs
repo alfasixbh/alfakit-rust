@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::{Map, Value, json};
 
-use super::action::{Action, Prebuilt};
+use super::action::{Action, Prebuilt, RedirectRule};
 use super::context::{ActionContext, ActionOwner};
 use super::lang;
 use crate::notifications::{Notification, Notifications};
@@ -260,6 +260,9 @@ pub struct RunEnv {
     pub rate_limit_key: String,
     /// The toasts the run sends.
     pub notifications: Notifications,
+    /// The request's host (`Host` header): a success URL on it is followed, one on another host
+    /// only with [`Action::success_redirect_url_external`].
+    pub host: Option<String>,
 }
 
 /// How a run ended.
@@ -642,7 +645,17 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         && form.is_some()
         && action.create_another.as_ref().is_some_and(|create_another| create_another.enabled);
 
-    let redirect = if creating_another { None } else { own_redirect.or_else(|| action.success_redirect_url.as_ref().and_then(|url| url.get(&context))).or(outcome.redirect) };
+    // The success URL only when the redirect rule allows it (else as if none was set); the
+    // handler's own redirects are the application's code and only sanitised when followed.
+    let success_url = || {
+        let url = action.success_redirect_url.as_ref().and_then(|url| url.get(&context))?;
+
+        match action.success_redirect_rule {
+            RedirectRule::Framework => Some(url),
+            rule => crate::html::safe_redirect(&url, rule == RedirectRule::External, env.host.as_deref()),
+        }
+    };
+    let redirect = if creating_another { None } else { own_redirect.or_else(success_url).or(outcome.redirect) };
 
     Ok(RunOutcome {
         name,

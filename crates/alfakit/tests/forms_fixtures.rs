@@ -43,6 +43,15 @@ const FIXTURES: &[&str] = &[
     "MarkdownEditor",
 ];
 
+/// Fixture values that encode behaviour PHP 0.2.15 (and this crate's 0.1.1) fixed: the
+/// expected value is replaced until the fixtures are regenerated from PHP. `(case, JSON pointer
+/// in the case, fixed value)`.
+const FIXED_SINCE_0_1_1: &[(&str, &str, &str)] = &[
+    // A string bound is sent in the field's own format (`DatePicker::formatBoundForDisplay()`).
+    ("TimePicker/bounds_and_steps", "/json/minDate", "09:00:00"),
+    ("TimePicker/bounds_and_steps", "/json/maxDate", "17:30:00"),
+];
+
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
     ("_Field/closures_against_record_and_state", "covered by forms_fields.rs (label/helper text computed from the record per request)"),
@@ -619,8 +628,14 @@ fn form_fields_match_the_php_fixtures() {
                 continue;
             };
 
+            let mut case = case.clone();
+
+            for (_, pointer, fixed) in FIXED_SINCE_0_1_1.iter().filter(|(fixed, ..)| *fixed == id) {
+                *case.pointer_mut(pointer).expect("fixed value's pointer") = Value::String((*fixed).to_owned());
+            }
+
             checked += 1;
-            failures.extend(support::compare(&id, case, built));
+            failures.extend(support::compare(&id, &case, built));
         }
     }
 

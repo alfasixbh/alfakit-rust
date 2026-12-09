@@ -619,7 +619,7 @@ macro_rules! field_methods {
             #[must_use]
             pub fn extra_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
-                    self.base.extra_attributes.extend(attributes);
+                    $crate::html::merge_attributes(&mut self.base.extra_attributes, attributes);
                 }
                 self
             }
@@ -637,7 +637,7 @@ macro_rules! field_methods {
             #[must_use]
             pub fn extra_input_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
-                    self.base.extra_input_attributes.extend(attributes);
+                    $crate::html::merge_attributes(&mut self.base.extra_input_attributes, attributes);
                 }
                 self
             }
@@ -646,7 +646,7 @@ macro_rules! field_methods {
             #[must_use]
             pub fn extra_field_wrapper_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
-                    self.base.extra_field_wrapper_attributes.extend(attributes);
+                    $crate::html::merge_attributes(&mut self.base.extra_field_wrapper_attributes, attributes);
                 }
                 self
             }

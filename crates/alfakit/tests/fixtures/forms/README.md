@@ -177,3 +177,13 @@ Paths are relative to `packages/alfakit/src`. Endpoints are under the panel pref
   KeyValue), `RichEditor\ToolbarButtonGroup`, `MentionProvider`, custom blocks and plugins
   (RichEditor `toolbar_button_groups`, `custom_blocks_mentions_plugins`, using the package's
   test fixtures `HeroBlock` and `HighlightPlugin`).
+
+## Cases that encode behaviour fixed in 0.1.1 (PHP 0.2.15)
+
+`FIXED_SINCE_0_1_1` in `tests/forms_fixtures.rs` replaces these expected values until the
+fixtures are regenerated from PHP 0.2.15 or later:
+
+- `TimePicker/bounds_and_steps`: `minDate` / `maxDate` `09:00` / `17:30` are sent in the field's
+  format, `09:00:00` / `17:30:00` (PHP's `formatBoundForDisplay()` now reformats string bounds,
+  for day-first dates). The `after_or_equal:` / `before_or_equal:` names in `validationRules`
+  became closures in PHP; the crate keeps the names.

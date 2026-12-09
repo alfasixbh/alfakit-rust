@@ -29,6 +29,13 @@ pub trait Component: Send + Sync + 'static {
         None
     }
 
+    /// An infolist entry's name (`TextEntry::make("name")`), read without rendering it (a
+    /// RepeatableEntry's table names its columns so; rendering would run the entry's callbacks
+    /// with the page's record rather than an item's).
+    fn entry_name(&self) -> Option<&str> {
+        None
+    }
+
     /// Whether the component is shown for this scope (`hidden()` / `visible()`).
     fn is_visible(&self, scope: &Scope) -> bool {
         let _ = scope;

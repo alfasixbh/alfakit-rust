@@ -317,7 +317,7 @@ impl ImageColumn {
     #[must_use]
     pub fn extra_img_attributes(mut self, attributes: Value) -> Self {
         if let Value::Object(attributes) = attributes {
-            self.extra_img_attributes.extend(attributes);
+            crate::html::merge_attributes(&mut self.extra_img_attributes, attributes);
         }
         self
     }

@@ -160,7 +160,7 @@ impl DeleteAction {
             .modal_submit_action_label(DELETE_SUBMIT)
             .success_notification_title(DELETED)
             .authorize_ability(Ability::Delete)
-            .success_redirect_url(leave_deleted_page)
+            .framework_redirect_url(leave_deleted_page)
             .action(|call| {
                 Box::pin(async move {
                     let record = require_record(&call)?;
@@ -192,7 +192,7 @@ impl ForceDeleteAction {
             .modal_submit_action_label(FORCE_DELETE_SUBMIT)
             .success_notification_title(FORCE_DELETED)
             .authorize_ability(Ability::ForceDelete)
-            .success_redirect_url(leave_deleted_page)
+            .framework_redirect_url(leave_deleted_page)
             .action(|call| {
                 Box::pin(async move {
                     let record = require_record(&call)?;

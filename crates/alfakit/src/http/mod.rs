@@ -60,7 +60,17 @@ fn signed_in(visit: &Visit) -> PanelUser {
 impl<U: HasPanelUser> Panel<U> {
     /// Registers the panel's pages and internal endpoints, with the panel's own Inertia
     /// middleware (root view and shared props).
+    ///
+    /// # Panics
+    ///
+    /// When resources or pages collide ([`Panel::validate`]): two resources with one slug, a
+    /// custom page on a resource's URL, a nested resource on its parent's edit page. One of
+    /// them would otherwise never be reached.
     pub fn routes(self, route: &mut Router) {
+        if let Err(error) = self.validate() {
+            panic!("alfakit: {error}");
+        }
+
         let panel = Arc::new(self);
         let prefix = format!("/{}", panel.path);
         let inertia = inertia::PanelInertia { root_view: panel.root_view.clone() };

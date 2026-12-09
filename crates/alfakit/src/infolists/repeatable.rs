@@ -129,7 +129,9 @@ impl RepeatableEntry {
             .iter()
             .enumerate()
             .map(|(index, column)| {
-                let name = self.entry.base.components.get(index).map(|component| component.schema(scope)).and_then(|schema| schema.get("name").cloned());
+                // The entry's name, not its schema: rendering it here would run its callbacks
+                // with the page's record (PHP's typed `$record` closures crashed on it).
+                let name = self.entry.base.components.get(index).and_then(|component| component.entry_name()).map(|name| json!(name));
                 let mut object = Map::new();
                 object.insert("label".into(), json!(column.label));
 

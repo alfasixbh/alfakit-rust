@@ -716,6 +716,68 @@ impl<U: HasPanelUser> Panel<U> {
         self.pages.iter().find(|page| page.slug() == slug)
     }
 
+    /// Checks that every resource and page can be reached; [`Panel::routes`] panics with the
+    /// error. Resources and pages are found by their slug, so one that shares a slug with
+    /// another would silently never be reached: two resources (a nested one included) with one
+    /// slug, a custom page on a resource's URL, two pages with one slug, a nested resource on
+    /// its parent's edit page (`edit`), and a nested resource whose parent the panel doesn't
+    /// have (or is nested itself).
+    ///
+    /// # Errors
+    ///
+    /// Says which resources or pages collide and on which path.
+    pub fn validate(&self) -> Result<(), String> {
+        let path = |rest: &str| format!("/{}", format!("{}/{rest}", self.path).trim_matches('/'));
+        let advice = "Give one of them another slug().";
+        let place = |resource: &Arc<dyn Resource>| match resource.parent() {
+            Some(parent) => format!("the resource [{}] nested under [{}]", resource.slug(), parent.resource),
+            None => format!("the resource [{}]", resource.slug()),
+        };
+
+        for (index, resource) in self.resources.iter().enumerate() {
+            let slug = resource.slug();
+
+            if let Some(other) = self.resources[..index].iter().find(|other| other.slug() == slug) {
+                return Err(format!(
+                    "{} and {} both use the slug [{slug}] on the [{}] panel: its pages, endpoints and nested routes find a resource by its slug, so one of them could not be reached. {advice}",
+                    place(other),
+                    place(resource),
+                    self.id
+                ));
+            }
+
+            match resource.parent() {
+                None => {
+                    if self.pages.iter().any(|page| page.slug() == slug) {
+                        return Err(format!("the page [{slug}] and the resource [{slug}] both use the path {} on the [{}] panel. {advice}", path(slug), self.id));
+                    }
+                }
+                Some(parent) => {
+                    if !self.resources.iter().any(|owner| owner.slug() == parent.resource && owner.parent().is_none()) {
+                        return Err(format!("the resource [{slug}] is nested under [{}], which the [{}] panel does not have as a top-level resource", parent.resource, self.id));
+                    }
+
+                    if slug == "edit" {
+                        return Err(format!(
+                            "the resource [{slug}] nested under [{0}] and the edit page of [{0}] both use the path {1} on the [{2}] panel. {advice}",
+                            parent.resource,
+                            path(&format!("{}/{{record}}/edit", parent.resource)),
+                            self.id
+                        ));
+                    }
+                }
+            }
+        }
+
+        for (index, page) in self.pages.iter().enumerate() {
+            if self.pages[..index].iter().any(|other| other.slug() == page.slug()) {
+                return Err(format!("the page [{0}] and the page [{0}] both use the path {1} on the [{2}] panel. {advice}", page.slug(), path(page.slug()), self.id));
+            }
+        }
+
+        Ok(())
+    }
+
     /// `/admin/…`
     pub fn url(&self, path: &str) -> String {
         let path = path.trim_start_matches('/');

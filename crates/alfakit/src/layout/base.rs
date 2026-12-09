@@ -181,7 +181,11 @@ impl LayoutBase {
         object.insert("meta".into(), if self.meta.is_empty() { Value::Null } else { Value::Object(self.meta.clone()) });
 
         if has_children {
-            object.insert("schema".into(), Value::Array(self.children(key, scope, container)));
+            // A class that sends its own `schema` (RepeatableEntry renders its children per
+            // item) replaces the children: they aren't rendered here, where their callbacks
+            // would run with the owner's record (PHP's `serializesChildSchema()`).
+            let own_schema = props.iter().any(|(name, _)| *name == "schema");
+            object.insert("schema".into(), if own_schema { Value::Null } else { Value::Array(self.children(key, scope, container)) });
             object.insert("dense".into(), if self.dense { json!(true) } else { Value::Null });
             object.insert("gap".into(), if self.no_gap { json!(false) } else { Value::Null });
         }

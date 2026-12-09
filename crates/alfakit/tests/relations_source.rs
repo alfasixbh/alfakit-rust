@@ -278,3 +278,56 @@ async fn many_relationship_columns_load_search_and_filter() {
     let found = source.list(ListQuery { constraints: vec![Constraint::Equals("comments.body".into(), json!("Elsewhere"))], ..list() }).await.unwrap();
     assert_eq!(texts(&found, "title"), ["Other"]);
 }
+
+/// `%`, `_` and `\` typed into a search are text, not wildcards, in every search the panel
+/// runs: the table search (columns and relationship paths), a related list's search, the
+/// relationship options of a select and the attach select.
+#[laravel::test(app = create)]
+async fn like_wildcards_in_searches_match_only_themselves() {
+    seed().await;
+
+    for title in ["100% done", "100 done", "a_b", "axb", "back\\slash", "backslash"] {
+        db::table("posts").insert(Values::new().set("title", title)).await.unwrap();
+    }
+
+    for name in ["c_d", "cxd", "50%", "50"] {
+        db::table("tags").insert(Values::new().set("name", name)).await.unwrap();
+    }
+
+    for (post, body) in [(1_i64, "x_y"), (1, "xzy")] {
+        db::table("comments").insert(Values::new().set("post_id", post).set("body", body)).await.unwrap();
+    }
+
+    let source = posts();
+    let search = |columns: &[&str], term: &str| ListQuery { constraints: vec![Constraint::Search(columns.iter().map(|column| (*column).to_owned()).collect(), term.to_owned())], ..list() };
+
+    for (term, expected) in [("%", vec!["100% done"]), ("0% d", vec!["100% done"]), ("_", vec!["a_b"]), ("a_b", vec!["a_b"]), ("\\", vec!["back\\slash"]), ("k\\s", vec!["back\\slash"])] {
+        let found = source.list(search(&["title"], term)).await.unwrap();
+        assert_eq!(texts(&found, "title"), expected, "title search {term:?}");
+    }
+
+    // Through a relationship path (`whereHas`).
+    let found = source.list(search(&["tags.name"], "_")).await.unwrap();
+    assert_eq!(texts(&found, "title"), Vec::<String>::new());
+    let found = source.list(search(&["comments.body"], "x_")).await.unwrap();
+    assert_eq!(texts(&found, "title"), ["Hello"]);
+
+    // A related list.
+    let page = related("comments", 1).list(search(&["body"], "_")).await.unwrap();
+    assert_eq!(texts(&page, "body"), ["x_y"]);
+
+    // The attach select of a belongs-to-many relationship.
+    let offered: Vec<String> = related("tags", 1).attachable(Some("_".into()), 10).await.unwrap().into_iter().map(|(_, label)| label).collect();
+    assert_eq!(offered, ["c_d"]);
+    let offered: Vec<String> = related("tags", 1).attachable(Some("%".into()), 10).await.unwrap().into_iter().map(|(_, label)| label).collect();
+    assert_eq!(offered, ["50%"]);
+
+    // A belongs-to select's searchable options.
+    let comments = TableSource::new("comments").belongs_to("post", "posts", "post_id", "title");
+    let options: Vec<String> = comments.options("post", Some("_".into()), 10).await.unwrap().into_iter().map(|(_, label)| label).collect();
+    assert_eq!(options, ["a_b"]);
+    let options: Vec<String> = comments.options("post", Some("\\".into()), 10).await.unwrap().into_iter().map(|(_, label)| label).collect();
+    assert_eq!(options, ["back\\slash"]);
+    let found = comments.list(search(&["post.title"], "%")).await.unwrap();
+    assert_eq!(found.total, 0);
+}

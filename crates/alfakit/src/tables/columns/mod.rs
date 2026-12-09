@@ -174,7 +174,7 @@ pub trait Column: Send + Sync + 'static {
 
         let mut attributes = Map::new();
         for stack in &base.extra_cell_attributes {
-            attributes.extend(stack.get(&cell));
+            crate::html::merge_attributes(&mut attributes, stack.get(&cell));
         }
         put(&mut object, "extraAttributes", (!attributes.is_empty()).then_some(Value::Object(attributes)));
 
@@ -470,7 +470,7 @@ macro_rules! column_methods {
             #[must_use]
             pub fn extra_header_attributes(mut self, attributes: serde_json::Value) -> Self {
                 if let serde_json::Value::Object(attributes) = attributes {
-                    self.base.extra_header_attributes.extend(attributes);
+                    $crate::html::merge_attributes(&mut self.base.extra_header_attributes, attributes);
                 }
                 self
             }

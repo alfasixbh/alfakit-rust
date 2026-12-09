@@ -140,3 +140,14 @@ Used in src/Actions and src/Notifications but not reached by a case (static grep
 `actions.bulk.all_failed`, `actions.bulk.unauthorized_records`, `actions.history.events.created`, `actions.history.events.deleted`, `actions.history.events.restored`, `actions.history.events.reverted`, `actions.history.restore.notification`, `actions.password_confirmation.throttled`, `actions.undo.done`, `export.notifications.completed.download_`, `export.notifications.completed.failed`, `export.notifications.max_rows.body`, `export.notifications.max_rows.title`, `export.notifications.started.body`, `export.notifications.started.title`, `forms.file_upload.unavailable`, `import.column_number`, `import.failures.record_not_found`, `import.failures.relationship_not_found`, `import.failures.unauthorized`, `import.failures.unexpected`, `import.notifications.completed.body`, `import.notifications.completed.download_failed_rows`, `import.notifications.completed.failed`, `import.notifications.completed.title`, `import.notifications.started.body`, `import.notifications.started.title`, `import.validation.max_rows`.
 
 `ui.php` keys belong to the client bundle (`alfakit.translations`), except `developed_by` (credit footer HTML); "(whole file)" is the bundle load itself.
+
+## Cases that encode behaviour fixed in 0.1.1 (PHP 0.2.15)
+
+These fixtures were generated from PHP 0.2.13, before the fixes; regenerate them from PHP
+0.2.15 or later.
+
+- `Action.json` "run: successRedirectUrl external is sanitised?": PHP answered `302` to
+  `https://evil.example/x` (an open redirect). Since 0.1.1 (PHP 0.2.15) an external success URL
+  without `external: true` is ignored and the browser goes back. The fixture harness doesn't
+  compare the `Location` (an external one isn't followed either way), so the case still passes;
+  `tests/fixes_0_1_1.rs` holds the fixed expectation.
