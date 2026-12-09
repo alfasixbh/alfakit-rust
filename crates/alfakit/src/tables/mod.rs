@@ -6,7 +6,6 @@
 //! Column names only reach SQL when a column, filter, group or the table declares them; the
 //! request only picks among them.
 
-mod bulk;
 mod columns;
 pub mod filters;
 pub mod format;
@@ -14,7 +13,7 @@ mod state;
 pub mod summarizers;
 pub mod support;
 
-pub use bulk::{BulkAction, BulkActionGroup, BulkCall, BulkEntry, BulkHandler, delete_bulk_action, force_delete_bulk_action, restore_bulk_action};
+pub use crate::actions::{BulkAction, BulkActionGroup};
 pub use columns::{CheckboxColumn, ColorColumn, Column, ColumnBase, ColumnContext, ColumnOption, Editable, StateCast, IconColumn, ImageColumn, SelectColumn, TextColumn, TextInputColumn, ToggleColumn, record_state};
 pub use filters::{Filter, FilterState, Indicator, SelectFilter, TableFilter, TernaryFilter, TrashedFilter};
 pub use state::TableState;
@@ -28,7 +27,7 @@ use serde_json::{Map, Value, json};
 
 use self::columns::put;
 use self::support::{label_from_name, md5_hex, php_json, php_lists, pluralize, safe_url, value_text};
-use crate::actions::Action;
+use crate::actions::{ActionContext, ActionItem, ActionOwner, schemas};
 use crate::record::Record;
 use crate::scope::Scope;
 use crate::source::{Aggregate, Constraint, DataSource, ListQuery, Paginated};
@@ -110,11 +109,14 @@ pub struct Persistence {
 pub struct Table {
     pub(crate) columns: Vec<Box<dyn Column>>,
     pub(crate) filters: Vec<Box<dyn TableFilter>>,
-    pub(crate) record_actions: Vec<Action>,
+    pub(crate) record_actions: Vec<ActionItem>,
     pub(crate) record_actions_position: String,
-    pub(crate) header_actions: Vec<Action>,
-    pub(crate) bulk_actions: Vec<BulkEntry>,
-    pub(crate) empty_state_actions: Vec<Action>,
+    pub(crate) header_actions: Vec<ActionItem>,
+    pub(crate) bulk_actions: Vec<ActionItem>,
+    pub(crate) empty_state_actions: Vec<ActionItem>,
+    /// What the table's actions belong to: labels, form, URLs and authorisation of the page's
+    /// resource (set by the page that shows the table).
+    pub(crate) action_owner: Option<Arc<ActionOwner>>,
     pub(crate) constraints: Vec<Constraint>,
     heading: Option<String>,
     description: Option<String>,
@@ -186,6 +188,7 @@ impl Default for Table {
             header_actions: Vec::new(),
             bulk_actions: Vec::new(),
             empty_state_actions: Vec::new(),
+            action_owner: None,
             constraints: Vec::new(),
             heading: None,
             description: None,
@@ -338,9 +341,10 @@ impl Table {
 
     // ------------------------------------------------------------ actions
 
+    /// Actions on each row: `Action`s and `ActionGroup`s (`EditAction::make()`, …).
     #[must_use]
-    pub fn record_actions(mut self, actions: Vec<Action>) -> Self {
-        self.record_actions = actions;
+    pub fn record_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.record_actions = actions.into_iter().map(Into::into).collect();
         self
     }
 
@@ -351,30 +355,44 @@ impl Table {
         self
     }
 
+    /// Actions above the table (a toolbar).
     #[must_use]
-    pub fn header_actions(mut self, actions: Vec<Action>) -> Self {
-        self.header_actions = actions;
+    pub fn header_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.header_actions = actions.into_iter().map(Into::into).collect();
         self
     }
 
-    /// Actions over the selected records: `bulk_actions(vec![delete_bulk_action().into()])`.
+    /// Actions over the selected records (`BulkAction`s, `BulkActionGroup`s):
+    /// `bulk_actions([DeleteBulkAction::make()])`.
     #[must_use]
-    pub fn bulk_actions(mut self, actions: Vec<BulkEntry>) -> Self {
-        self.bulk_actions = actions;
+    pub fn bulk_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.bulk_actions = actions.into_iter().map(Into::into).collect();
         self
     }
 
     /// Bulk actions under one "Bulk actions" menu.
     #[must_use]
-    pub fn grouped_bulk_actions(mut self, actions: Vec<BulkAction>) -> Self {
-        self.bulk_actions = vec![BulkActionGroup::make(actions)];
+    pub fn grouped_bulk_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.bulk_actions = vec![BulkActionGroup::make(actions).into()];
         self
     }
 
     #[must_use]
-    pub fn empty_state_actions(mut self, actions: Vec<Action>) -> Self {
-        self.empty_state_actions = actions;
+    pub fn empty_state_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
+        self.empty_state_actions = actions.into_iter().map(Into::into).collect();
         self
+    }
+
+    /// What the table's actions belong to (the page's resource or relationship).
+    #[must_use]
+    pub fn with_action_owner(mut self, owner: Option<Arc<ActionOwner>>) -> Self {
+        self.action_owner = owner;
+        self
+    }
+
+    /// The context the table's actions are built in, for a row's record or none.
+    pub fn action_context(&self, scope: &Scope, record: Option<&Record>) -> ActionContext {
+        ActionContext::new(scope.clone()).with_owner(self.action_owner.clone()).with_record(record.cloned())
     }
 
     /// Constraints every list of the table has (`modifyQueryUsing`).
@@ -932,10 +950,6 @@ impl Table {
         self.columns.iter().find(|column| column.name() == name).map(AsRef::as_ref)
     }
 
-    /// The bulk actions (groups included).
-    pub fn bulk_action(&self, name: &str) -> Option<&BulkAction> {
-        self.bulk_actions.iter().flat_map(BulkEntry::actions).find(|action| action.name() == name && action.is_visible())
-    }
 
     /// The filters shown for this scope.
     pub fn visible_filters(&self, scope: &Scope) -> Vec<&dyn TableFilter> {
@@ -976,8 +990,11 @@ impl Table {
     }
 
     /// Whether the selection checkboxes show: by default when a bulk action is visible.
-    pub fn is_selection_enabled(&self) -> bool {
-        self.selectable.unwrap_or_else(|| self.bulk_actions.iter().any(|entry| entry.actions().iter().any(|action| action.is_visible())))
+    pub fn is_selection_enabled(&self, scope: &Scope) -> bool {
+        self.selectable.unwrap_or_else(|| {
+            let context = self.action_context(scope, None);
+            self.bulk_actions.iter().any(|item| item.is_visible(&context))
+        })
     }
 
     /// The most records a bulk action may receive.
@@ -1279,10 +1296,11 @@ impl Table {
             explicit_keys.push("filters");
         }
 
-        let header_actions: Vec<Value> = self.header_actions.iter().filter(|action| action.is_visible_for(None, scope)).map(|action| action.schema_for(None, scope)).collect();
-        let bulk_actions: Vec<Value> = self.bulk_actions.iter().filter_map(|entry| entry.schema(scope)).collect();
-        let empty_actions: Vec<Value> = self.empty_state_actions.iter().filter(|action| action.is_visible_for(None, scope)).map(|action| action.schema_for(None, scope)).collect();
-        let selection = self.is_selection_enabled();
+        let table_context = self.action_context(scope, None);
+        let header_actions: Vec<Value> = schemas(&self.header_actions, &table_context);
+        let bulk_actions: Vec<Value> = schemas(&self.bulk_actions, &table_context);
+        let empty_actions: Vec<Value> = schemas(&self.empty_state_actions, &table_context);
+        let selection = self.is_selection_enabled(scope);
         let select_groups_only = false;
         let column_manager = self.has_toggleable_columns() || self.reorderable_columns;
 
@@ -1391,7 +1409,7 @@ impl Table {
             cells.insert(column.name().to_owned(), column.cell(record, scope, row, context));
         }
 
-        let actions: Vec<Value> = self.record_actions.iter().filter(|action| action.is_visible_for(Some(record), scope)).map(|action| action.schema_for(Some(record), scope)).collect();
+        let actions: Vec<Value> = schemas(&self.record_actions, &self.action_context(scope, Some(record)));
         let url = self.record_url.as_ref().and_then(|url| url(record)).and_then(|url| safe_url(&url));
         let mut object = Map::new();
 

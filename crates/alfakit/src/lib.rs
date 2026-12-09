@@ -23,6 +23,7 @@ mod http;
 pub mod icons;
 pub mod infolists;
 pub mod layout;
+pub mod notifications;
 pub mod panel;
 pub mod record;
 pub mod relations;
@@ -45,7 +46,12 @@ pub use source::{Cast, Constraint, DataSource, TableSource};
 
 /// Everything a panel definition usually needs.
 pub mod prelude {
-    pub use crate::actions::{Action, ActionCall, ActionOutcome, Modal, create_action, delete_action, edit_action};
+    pub use crate::actions::{
+        Action, ActionCall, ActionContext, ActionGroup, ActionItem, ActionOutcome, ActionOwner, AssociateAction, AttachAction, BulkAction, BulkActionGroup,
+        CreateAction, DeleteAction, DeleteBulkAction, DetachAction, DetachBulkAction, DissociateAction, DissociateBulkAction, EditAction, ForceDeleteAction,
+        ForceDeleteBulkAction, Interrupt, Modal, ReplicateAction, RestoreAction, RestoreBulkAction, ViewAction, create_action, delete_action, edit_action,
+    };
+    pub use crate::notifications::{Notification, NotificationAction};
     pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
     pub use crate::html::HtmlString;
     pub use crate::infolists::{CodeEntry, ColorEntry, EnumCase, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry};
@@ -53,8 +59,8 @@ pub mod prelude {
     pub use crate::relations::RelationManager;
     // The tables' row grouping is `alfakit::tables::Group` (the prelude's `Group` is the schema component).
     pub use crate::tables::{
-        Average, BulkAction, BulkActionGroup, CheckboxColumn, ColorColumn, Count, Filter, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
-        TextInputColumn, ToggleColumn, TrashedFilter, delete_bulk_action, force_delete_bulk_action, restore_bulk_action,
+        Average, CheckboxColumn, ColorColumn, Count, Filter, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
+        TextInputColumn, ToggleColumn, TrashedFilter,
     };
     pub use crate::widgets::{ChartWidget, CustomWidget, Dashboard, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetContext};
     pub use crate::filters;

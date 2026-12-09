@@ -148,7 +148,7 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
     let lists = board.lists().iter().map(|list| list.to_vec()).collect();
     let extra = widget_props(lists, &ctx, headers);
 
-    super::render_with(panel, &session, &user, &super::request_url(&panel.url(""), &query), page, extra)
+    super::render_with(panel, &session, &user, &super::request_url(&panel.url(""), &query), page, extra).await
 }
 
 /// The list page's content with its header and footer widgets, and their props.
@@ -193,7 +193,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUs
 
             match form.validated(&data, &scope).await? {
                 Ok(values) => Some(values),
-                Err(errors) => return Ok(super::back_with_errors(&session, &inertia, errors)),
+                Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             }
         }
         (FiltersLayout::Form, "resetFilters") | (FiltersLayout::Action, "resetFilters" | "filter>resetFilters") => None,

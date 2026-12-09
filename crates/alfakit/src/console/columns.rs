@@ -528,9 +528,9 @@ pub fn filters(info: &TableInfo, soft_deletes: bool) -> Vec<String> {
 /// The bulk actions of a generated table: delete, and restore and force delete with soft deletes.
 pub fn bulk_actions(soft_deletes: bool) -> String {
     if soft_deletes {
-        "vec![delete_bulk_action().into(), restore_bulk_action().into(), force_delete_bulk_action().into()]".into()
+        "vec![DeleteBulkAction::make(), RestoreBulkAction::make(), ForceDeleteBulkAction::make()]".into()
     } else {
-        "vec![delete_bulk_action().into()]".into()
+        "vec![DeleteBulkAction::make()]".into()
     }
 }
 
@@ -670,7 +670,7 @@ mod tests {
         assert_eq!(table_column(&column("created_at", "datetime", true)), r#"TextColumn::make("created_at").date_time().sortable().toggled_hidden_by_default()"#);
         assert_eq!(filter(&column("is_featured", "boolean", false)).as_deref(), Some(r#"TernaryFilter::make("is_featured")"#));
         assert_eq!(filter(&column("title", "varchar", false)), None);
-        assert_eq!(bulk_actions(false), "vec![delete_bulk_action().into()]");
+        assert_eq!(bulk_actions(false), "vec![DeleteBulkAction::make()]");
         assert_eq!(entry(&column("is_featured", "boolean", false)).as_deref(), Some(r#"IconEntry::make("is_featured").boolean()"#));
         assert_eq!(entry(&column("password", "varchar", false)), None);
     }

@@ -2,6 +2,7 @@
 //! records the fixtures were made with.
 #![allow(dead_code)]
 
+pub mod actions;
 pub mod tables;
 
 use std::path::PathBuf;

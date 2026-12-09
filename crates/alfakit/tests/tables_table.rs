@@ -5,8 +5,9 @@ mod common;
 
 use alfakit::prelude::*;
 use alfakit::source::{ListQuery, Operator};
-use alfakit::tables::{BulkEntry, Cell, FilterState, TableFilter, TableState};
+use alfakit::tables::{Cell, FilterState, TableFilter, TableState};
 use alfakit::tables::Group;
+use alfakit::actions::{ActionContext, ActionItem};
 use common::tables::*;
 use laravel::Application;
 use serde_json::{Map, Value, json};
@@ -54,7 +55,7 @@ fn statuses() -> [(&'static str, &'static str); 2] {
     [("draft", "Draft"), ("published", "Published")]
 }
 
-fn noop_bulk(name: &str) -> BulkAction {
+fn noop_bulk(name: &str) -> Action {
     BulkAction::make(name).action(|_| Box::pin(async { Ok(ActionOutcome::default()) }))
 }
 
@@ -170,7 +171,7 @@ async fn tables_match_the_php_fixtures(_app: Application) {
     )
     .await;
     check("Table", "actions: groupedBulkActions", posts_table().columns(title()).grouped_bulk_actions(vec![noop_bulk("delete"), noop_bulk("export")]).paginated([2]).default_sort("id", "asc")).await;
-    check("Table", "actions: hidden bulk actions → not selectable", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete").hidden().into()]).paginated([2]).default_sort("id", "asc")).await;
+    check("Table", "actions: hidden bulk actions → not selectable", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete").hidden(true)]).paginated([2]).default_sort("id", "asc")).await;
     check(
         "Table",
         "records: recordUrl, new tab, recordAction, recordClasses",
@@ -192,7 +193,7 @@ async fn tables_match_the_php_fixtures(_app: Application) {
     )
     .await;
     check("Table", "selection: selectable() without bulk actions", posts_table().columns(title()).selectable(true).paginated([2]).default_sort("id", "asc")).await;
-    check("Table", "selection: selectable(false) with bulk actions", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete").into()]).selectable(false).paginated([2]).default_sort("id", "asc")).await;
+    check("Table", "selection: selectable(false) with bulk actions", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete")]).selectable(false).paginated([2]).default_sort("id", "asc")).await;
     check(
         "Table",
         "selection: max, current page only, per-record check",
@@ -200,14 +201,14 @@ async fn tables_match_the_php_fixtures(_app: Application) {
             .columns(title())
             .default_sort("id", "asc")
             .paginated([5])
-            .bulk_actions(vec![noop_bulk("delete").into()])
+            .bulk_actions(vec![noop_bulk("delete")])
             .max_selectable_records(2)
             .select_current_page_only()
             .check_if_record_is_selectable_using(|record| record.text("status").as_deref() != Some("archived")),
     )
     .await;
-    check("Table", "selection: deselectAllRecordsWhenFiltered(false) → no scope", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete").into()]).deselect_all_records_when_filtered(false).paginated([2]).default_sort("id", "asc")).await;
-    check("Table", "selection: scope fingerprint includes activeTab", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete").into()]).paginated([2]).default_sort("id", "asc")).await;
+    check("Table", "selection: deselectAllRecordsWhenFiltered(false) → no scope", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete")]).deselect_all_records_when_filtered(false).paginated([2]).default_sort("id", "asc")).await;
+    check("Table", "selection: scope fingerprint includes activeTab", posts_table().columns(title()).bulk_actions(vec![noop_bulk("delete")]).paginated([2]).default_sort("id", "asc")).await;
 
     // ------------------------------------------------------------ appearance, empty state, deferred
     check("Table", "appearance: striped, stackedOnMobile, poll, loadingSkeleton", posts_table().columns(title()).striped().stacked_on_mobile().poll("5s").loading_skeleton().paginated([2]).default_sort("id", "asc")).await;
@@ -358,7 +359,7 @@ async fn tables_match_the_php_fixtures(_app: Application) {
     .await;
 
     // A bulk entry's schema stays an action.
-    let entry: BulkEntry = noop_bulk("archive").into();
-    assert_eq!(entry.schema(&scope()).unwrap()["name"], "archive");
+    let entry: ActionItem = noop_bulk("archive").into();
+    assert_eq!(alfakit::actions::schemas(&[entry], &ActionContext::new(scope()))[0]["name"], "archive");
     let _ = |cell: &Cell| cell.text();
 }

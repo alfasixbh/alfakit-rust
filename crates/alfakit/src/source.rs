@@ -130,6 +130,12 @@ pub trait DataSource: Send + Sync + 'static {
         let _ = (relation, parent);
         None
     }
+    /// The kind of a declared relationship (has-many or belongs-to-many), `None` when it is not
+    /// declared.
+    fn relationship_kind(&self, relation: &str) -> Option<crate::actions::RelationshipKind> {
+        let _ = relation;
+        None
+    }
     /// Belongs-to-many: links an existing record to the parent, with pivot values.
     fn attach(&self, key: Value, pivot: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
         let _ = (key, pivot);
@@ -156,6 +162,34 @@ pub trait DataSource: Send + Sync + 'static {
     fn aggregate(&self, query: ListQuery, function: Aggregate, column: String, group_by: Option<String>) -> BoxFuture<'_, laravel::Result<Vec<(Value, Value)>>> {
         let _ = (query, function, column, group_by);
         Box::pin(async { Ok(Vec::new()) })
+    }
+    /// Copies a record without its key, timestamps and the excluded attributes; `overrides`
+    /// replace attributes of the copy. Returns the copy's key.
+    fn replicate(&self, key: Value, excluded: Vec<String>, overrides: Map<String, Value>) -> BoxFuture<'_, laravel::Result<Value>> {
+        Box::pin(async move {
+            let record = self.find(key, Vec::new()).await?.ok_or_else(|| laravel::abort(404))?;
+            let mut attributes = record.attributes;
+
+            for column in ["id", "created_at", "updated_at", "deleted_at"].into_iter().map(str::to_owned).chain(excluded) {
+                attributes.remove(&column);
+            }
+
+            attributes.retain(|_, value| !value.is_object());
+            attributes.extend(overrides);
+
+            self.create(attributes).await
+        })
+    }
+    /// Has-many: links an existing record to the parent (sets its foreign key):
+    /// AssociateAction.
+    fn associate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = key;
+        Box::pin(async { Err(laravel::abort(405)) })
+    }
+    /// Has-many: unlinks a record from the parent (clears its foreign key): DissociateAction.
+    fn dissociate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        let _ = key;
+        Box::pin(async { Err(laravel::abort(405)) })
     }
 }
 
@@ -625,6 +659,13 @@ impl DataSource for TableSource {
         let relation = self.relations.iter().find(|candidate| candidate.name() == relation)?.clone();
 
         Some(Arc::new(crate::relations::RelatedSource::new(relation, parent.clone())))
+    }
+
+    fn relationship_kind(&self, relation: &str) -> Option<crate::actions::RelationshipKind> {
+        self.relations.iter().find(|candidate| candidate.name() == relation).map(|relation| match relation {
+            crate::relations::Relation::HasMany { .. } => crate::actions::RelationshipKind::HasMany,
+            crate::relations::Relation::BelongsToMany { .. } => crate::actions::RelationshipKind::BelongsToMany,
+        })
     }
 
     fn list(&self, query: ListQuery) -> BoxFuture<'_, laravel::Result<Paginated>> {

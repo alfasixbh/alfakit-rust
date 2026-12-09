@@ -2,9 +2,12 @@
 //! internal endpoints the renderers call (`_alfakit/actions`, `_alfakit/actions/modal`,
 //! `_alfakit/schema/validate`).
 
+mod actions;
 mod dashboard;
 mod inertia;
 mod nested;
+mod notifications;
+mod query;
 mod relation_managers;
 mod tables;
 
@@ -20,7 +23,7 @@ use laravel::inertia::Inertia;
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
-use crate::actions::{Action, ActionCall, ActionOutcome, create_action, delete_action, edit_action};
+use crate::actions::{ActionContext, ActionItem, ActionOutcome, DeleteAction, EditAction, ViewAction, schemas};
 use crate::panel::{HasPanelUser, Panel};
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
@@ -59,13 +62,40 @@ impl<U: HasPanelUser> Panel<U> {
             let p = panel.clone();
             route.post("/_alfakit/actions", move |Authenticated(user): Authenticated<U>, session: Session, inertia: Inertia, headers: HeaderMap, Json(body): Json<Value>| {
                 let p = p.clone();
-                async move { action(&p, user.panel_user(), session, inertia, headers, body).await }
+                async move { action(&p, &user, session, inertia, headers, body).await }
             });
 
             let p = panel.clone();
-            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>| {
+            route.get("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, session: Session, QueryString(raw): QueryString| {
                 let p = p.clone();
-                async move { modal(&p, user.panel_user(), &session, query).await }
+                async move { modal(&p, user.panel_user(), session, query::parse(raw.as_deref().unwrap_or_default())).await }
+            });
+
+            let p = panel.clone();
+            route.post("/_alfakit/actions/modal", move |Authenticated(user): Authenticated<U>, session: Session, Json(body): Json<Value>| {
+                let p = p.clone();
+                async move { modal(&p, user.panel_user(), session, body).await }
+            });
+
+            route.get("/_alfakit/actions/download/{id}", move |Authenticated(user): Authenticated<U>, Params(id): Params<String>| async move {
+                actions::download(user.panel_user(), id).await
+            });
+
+            route.get("/_alfakit/notifications", move |Authenticated(user): Authenticated<U>, QueryString(raw): QueryString| async move {
+                let page = raw.as_deref().map(query::parse).and_then(|query| query.get("page").and_then(Value::as_str).map(str::to_owned));
+                notifications::index::<U>(user.panel_user(), page).await
+            });
+
+            route.post("/_alfakit/notifications/read-all", move |Authenticated(user): Authenticated<U>| async move {
+                notifications::read_all::<U>(user.panel_user()).await
+            });
+
+            route.post("/_alfakit/notifications/{notification}/read", move |Authenticated(user): Authenticated<U>, Params(id): Params<String>, body: laravel::axum::body::Bytes| async move {
+                notifications::mark::<U>(user.panel_user(), id, serde_json::from_slice(&body).unwrap_or(Value::Null)).await
+            });
+
+            route.delete("/_alfakit/notifications", move |Authenticated(user): Authenticated<U>| async move {
+                notifications::destroy_all::<U>(user.panel_user()).await
             });
 
             tables::routes(route, &panel);
@@ -154,28 +184,21 @@ fn edit_url<U: HasPanelUser>(panel: &Panel<U>, resource: &dyn Resource, key: &st
     panel.url(&format!("{}/{key}/edit", resource.slug()))
 }
 
-/// The table's row actions: the resource's own, or View (with an infolist), Edit and Delete.
-fn row_actions<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, table: &crate::tables::Table, scope: &Scope) -> Vec<Action> {
+/// The table's row actions: the resource's own, or View (with a view page), Edit and Delete.
+fn row_actions(resource: &Arc<dyn Resource>, table: &crate::tables::Table, scope: &Scope) -> Vec<ActionItem> {
     if !table.record_actions.is_empty() {
         return table.record_actions.clone();
     }
 
-    let base = panel.url(resource.slug());
     let mut actions = Vec::new();
 
     if resource.infolist(scope).is_some() {
-        let base = base.clone();
-        actions.push(view_action(move |record| format!("{base}/{}", record.key_string())));
+        actions.push(ViewAction::make().into());
     }
 
-    actions.push(edit_action(move |record| format!("{base}/{}/edit", record.key_string())));
-    actions.push(delete_action());
+    actions.push(EditAction::make().into());
+    actions.push(DeleteAction::make().into());
     actions
-}
-
-/// Opens a record's view page (PHP's `ViewAction`).
-fn view_action(url: impl Fn(&Record) -> String + Send + Sync + 'static) -> Action {
-    Action::make("view").label("View").icon("eye").color("gray").record_url(move |record| record.map(&url))
 }
 
 async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, query: HashMap<String, String>, raw: String) -> laravel::Result<Response> {
@@ -184,7 +207,8 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
 
     authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
 
-    let table = tables::table_for(panel, &resource, &scope, &session, &user);
+    let owner = actions::resource_owner(panel, &resource, &scope, None).await;
+    let table = tables::table_for(panel, &resource, &scope, &session, &user).with_action_owner(Some(owner.clone()));
     let partial = headers.contains_key("x-inertia-partial-component");
     let state = tables::table_state(panel, slug, &user, &session, &table, &raw, partial);
     let mut block = table.render(&scope, &state, resource.source().as_ref()).await?;
@@ -197,11 +221,7 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let plural = resource.plural_model_label().to_owned();
     let list_url = panel.url(slug);
 
-    let header_actions = if table.header_actions.is_empty() && resource.can(Ability::Create, &scope).await {
-        vec![create_action(resource.model_label(), panel.url(&format!("{slug}/create")))]
-    } else {
-        table.header_actions.clone()
-    };
+    let header_actions = schemas(&resource.header_actions("list", &scope), &ActionContext::new(scope.clone()).with_owner(Some(owner)));
 
     let title = headline(&plural);
     let token = Context::new(&panel.id, Some(slug), "list", None, user.key.clone()).seal()?;
@@ -212,13 +232,13 @@ async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
         "title": title,
         "heading": title,
         "breadcrumbs": [{ "label": title, "url": list_url }, { "label": "List" }],
-        "headerActions": header_actions.iter().map(|action| action.schema_for(None, &scope)).collect::<Vec<_>>(),
+        "headerActions": header_actions,
         "content": content,
         "token": token,
     });
     let url = if raw.is_empty() { list_url } else { format!("{list_url}?{raw}") };
 
-    render_with(panel, &session, &user, &url, page, extra)
+    render_with(panel, &session, &user, &url, page, extra).await
 }
 
 async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str) -> laravel::Result<Response> {
@@ -243,7 +263,7 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: 
         "token": Context::new(&panel.id, Some(slug), "create", None, user.key.clone()).seal()?,
     });
 
-    render(panel, &session, &user, &panel.url(&format!("{slug}/create")), page)
+    render(panel, &session, &user, &panel.url(&format!("{slug}/create")), page).await
 }
 
 async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, headers: &HeaderMap, slug: &str, key: String, query: HashMap<String, String>) -> laravel::Result<Response> {
@@ -259,13 +279,16 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let title = format!("Edit {name}");
     let list_url = panel.url(slug);
     let actions = form_actions("save", "Save changes", &list_url);
-    let view_scope = scope.clone().with_operation(Operation::View);
-    let header_actions: Vec<Value> = if resource.infolist(&view_scope).is_some() && resource.can(Ability::View, &view_scope).await {
-        let url = panel.url(&format!("{slug}/{key}"));
-        vec![view_action(move |_| url.clone()).schema_for(Some(&record), &scope)]
-    } else {
-        Vec::new()
-    };
+    let owner = actions::resource_owner(panel, &resource, &scope, Some(record.key.clone())).await;
+    let mut items: Vec<ActionItem> = Vec::new();
+
+    // The view page's link, as the PHP edit page has it.
+    if resource.infolist(&scope.clone().with_operation(Operation::View)).is_some() {
+        items.push(ViewAction::make().into());
+    }
+
+    items.extend(resource.header_actions("edit", &scope));
+    let header_actions = schemas(&items, &ActionContext::new(scope.clone()).with_record(Some(record.clone())).with_owner(Some(owner)));
 
     let mut content = vec![form.block(&scope, "edit", state, actions)];
     let extra = relation_managers::blocks(&resource, &scope, &record, headers, query, &mut content).await?;
@@ -281,7 +304,7 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
         "record": record.key,
     });
 
-    render_with(panel, &session, &user, &edit_url(panel, resource.as_ref(), &key), page, extra)
+    render_with(panel, &session, &user, &edit_url(panel, resource.as_ref(), &key), page, extra).await
 }
 
 async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, slug: &str, key: String) -> laravel::Result<Response> {
@@ -297,12 +320,10 @@ async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let infolist = resource.infolist(&scope).or_abort(404)?;
     let name = record_title(resource.as_ref(), &record);
     let list_url = panel.url(slug);
-    let mut header_actions = Vec::new();
-
-    if resource.can(Ability::Update, &scope).await {
-        let url = edit_url(panel, resource.as_ref(), &key);
-        header_actions.push(edit_action(move |_| url.clone()).schema_for(Some(&record), &scope));
-    }
+    let owner = actions::resource_owner(panel, &resource, &scope, Some(record.key.clone())).await;
+    let mut items: Vec<ActionItem> = vec![EditAction::make().into()];
+    items.extend(resource.header_actions("view", &scope));
+    let header_actions = schemas(&items, &ActionContext::new(scope.clone()).with_record(Some(record.clone())).with_owner(Some(owner)));
 
     let page = json!({
         "class": format!("{slug}/view"),
@@ -316,7 +337,7 @@ async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
         "record": record.key,
     });
 
-    render(panel, &session, &user, &panel.url(&format!("{slug}/{key}")), page)
+    render(panel, &session, &user, &panel.url(&format!("{slug}/{key}")), page).await
 }
 
 fn form_actions(action: &str, label: &str, cancel_url: &str) -> Vec<Value> {
@@ -326,18 +347,23 @@ fn form_actions(action: &str, label: &str, cancel_url: &str) -> Vec<Value> {
     ]
 }
 
-fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value) -> laravel::Result<Response> {
-    render_with(panel, session, user, url, page, Vec::new())
+async fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value) -> laravel::Result<Response> {
+    render_with(panel, session, user, url, page, Vec::new()).await
 }
 
 /// Renders a page with more props: deferred (`alfakitLazy`) or optional (`alfakitPoll`) ones.
-fn render_with<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value, extra: Vec<(&'static str, laravel::inertia::Prop)>) -> laravel::Result<Response> {
-    let errors = session.get::<Value>(ERRORS_KEY).filter(Value::is_object).unwrap_or_else(|| json!({}));
+async fn render_with<U: HasPanelUser>(panel: &Panel<U>, session: &Session, user: &PanelUser, url: &str, page: Value, extra: Vec<(&'static str, laravel::inertia::Prop)>) -> laravel::Result<Response> {
+    let unread = if panel.database_notifications.is_some() {
+        Some(crate::notifications::database::unread_count(&notifications::notifiable::<U>(user)).await?)
+    } else {
+        None
+    };
+    let errors = session.get::<Value>(actions::ERRORS_KEY).filter(Value::is_object).unwrap_or_else(|| json!({}));
     let mut rendered = laravel::inertia::render(
         COMPONENT,
         json!({
             "errors": errors,
-            "alfakit": panel.shared(url, user),
+            "alfakit": panel.shared(url, user, unread),
             "page": page,
             "alfakitAppearance": "system",
             "alfakitSidebarOpen": null,
@@ -379,20 +405,19 @@ fn rejected(rejection: crate::token::Rejection) -> laravel::Error {
     laravel::abort(rejection.status())
 }
 
-/// `POST _alfakit/actions`: runs a form or row action, as an Inertia visit.
-async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
-    let context = Context::open(body["token"].as_str(), &panel.id, &user.key).map_err(rejected)?;
+/// `POST _alfakit/actions`: the dashboard's filters, widgets (not served), the create and edit
+/// pages' form buttons, then every other action through [`actions::action`] (resource pages
+/// and tables, relation managers, nested resources).
+async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
+    let panel_user = user.panel_user();
+    let context = Context::open(body["token"].as_str(), &panel.id, &panel_user.key).map_err(rejected)?;
 
     if context.page == dashboard::PAGE {
-        return dashboard::action(panel, user, session, inertia, headers, body).await;
+        return dashboard::action(panel, panel_user, session, inertia, headers, body).await;
     }
 
-    if body["component"].as_str().is_some_and(|component| component.starts_with(relation_managers::PREFIX)) {
-        return relation_managers::action(panel, &context, user, session, inertia, body).await;
-    }
-
-    if context.parent.is_some() {
-        return nested::action(panel, &context, user, session, inertia, body).await;
+    if context.parent.is_some() && nested::is_page_form(&context, &body) {
+        return nested::action(panel, &context, panel_user, session, inertia, body).await;
     }
 
     // Actions inside widgets (table widget rows, a chart's empty state) are not served yet:
@@ -401,92 +426,28 @@ async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session
         return Err(laravel::abort(404));
     }
 
-    let slug = context.resource.clone().or_abort(404)?;
-    let resource = top_level(panel, &slug)?;
-    let name = body["action"].as_str().unwrap_or_default().to_owned();
-    let data = body["data"].as_object().cloned().unwrap_or_default();
-
-    let outcome = match (context.page.as_str(), name.as_str()) {
-        ("create", "create") => {
-            let scope = scope_for(panel, user.clone()).with_operation(Operation::Create).with_state(data.clone());
-
-            authorize(resource.as_ref(), Ability::Create, &scope).await?;
-
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
-                Ok(values) => values,
-                Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
-            };
-            let key = resource.source().create(values).await?;
-            let key = match key {
-                Value::String(text) => text,
-                other => other.to_string(),
-            };
-
-            ActionOutcome::notify("Created").redirect(edit_url(panel, resource.as_ref(), &key))
-        }
-        ("edit", "save") => {
-            let key = context.record.clone().or_abort(400)?;
-            let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
-            let scope = scope_for(panel, user.clone()).with_operation(Operation::Edit).with_record(record).with_state(data.clone());
-
-            authorize(resource.as_ref(), Ability::Update, &scope).await?;
-
-            let values = match resource.form(&scope).validated(&data, &scope).await? {
-                Ok(values) => values,
-                Err(errors) => return Ok(back_with_errors(&session, &inertia, errors)),
-            };
-
-            resource.source().update(key, values).await?;
-
-            ActionOutcome::notify("Saved")
-        }
-        ("list", _) if tables::is_bulk(&body) => {
-            return tables::bulk_action(panel, user, &session, &inertia, &resource, &name, &body).await;
-        }
-        ("list", _) => {
-            // A row action names its record; the token only says which list it came from.
-            let key = body.get("record").cloned().filter(|key| !key.is_null()).or_abort(400)?;
-            let record = resource.source().find(key, Vec::new()).await?.or_abort(404)?;
-            let scope = scope_for(panel, user.clone()).with_record(record.clone());
-            let mut table = resource.table(&scope);
-            table.record_actions = row_actions(panel, &resource, &table, &scope);
-            let action = table.record_actions.into_iter().find(|action| action.name() == name).or_abort(404)?;
-
-            if !action.is_visible_for(Some(&record), &scope) {
-                return Err(laravel::abort(403));
-            }
-
-            if action.name() == "delete" {
-                authorize(resource.as_ref(), Ability::Delete, &scope).await?;
-            }
-
-            let handler = action.handler().or_abort(404)?.clone();
-
-            handler(ActionCall { scope, record: Some(record), data, source: resource.source() }).await?
-        }
-        _ => return Err(laravel::abort(404)),
-    };
-
-    notify(&inertia, &name, &outcome);
-
-    Ok(match outcome.redirect {
-        Some(url) => Redirect::to(url).into_response(),
-        None => inertia.back().into_response(),
-    })
+    actions::action(panel, user, session, inertia, headers, body).await
 }
 
-/// The session key the panel keeps a form's errors under for the next page. The panel's routes
-/// run inside the application's own Inertia middleware too, which would take Inertia's error
-/// bags first, so the panel hands its errors over itself and sends them in the page's props.
-const ERRORS_KEY: &str = "alfakit.errors";
+/// `GET|POST _alfakit/actions/modal`: the modal of an action.
+async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, body: Value) -> laravel::Result<Response> {
+    let context = Context::open(body["token"].as_str(), &panel.id, &user.key).map_err(rejected)?;
 
-fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map<String, Value>) -> Response {
-    session.flash(ERRORS_KEY, Value::Object(errors));
+    let query: HashMap<String, String> = body.as_object().map(|body| body.iter().filter_map(|(key, value)| value.as_str().map(|value| (key.clone(), value.to_owned()))).collect()).unwrap_or_default();
 
-    inertia.back().into_response()
+    if context.page == dashboard::PAGE {
+        return dashboard::modal(panel, user, &session, &query);
+    }
+
+    if body["component"].as_str().is_some_and(|component| component.starts_with("widget:")) {
+        return Err(laravel::abort(404));
+    }
+
+    actions::modal(panel, user, session, actions::Params::from_json(&body)).await
 }
 
-/// The toast and the action result the next page carries in its `flash`.
+/// The toast and the action result the next page carries in its `flash` (the dashboard's
+/// filter actions).
 fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
     if let Some(title) = &outcome.notification {
         let id = format!("{:x}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos()).unwrap_or_default());
@@ -498,46 +459,6 @@ fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
     }
 
     inertia.flash("alfakitAction", json!({ "name": action, "status": "success", "closeModal": true }));
-}
-
-/// `GET _alfakit/actions/modal`: the modal of a row action.
-async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let context = Context::open(query.get("token").map(String::as_str), &panel.id, &user.key).map_err(rejected)?;
-
-    if context.page == dashboard::PAGE {
-        return dashboard::modal(panel, user, session, &query);
-    }
-
-    if query.get("component").is_some_and(|component| component.starts_with(relation_managers::PREFIX)) {
-        return relation_managers::modal(panel, &context, user, &query).await;
-    }
-
-    if context.parent.is_some() {
-        return nested::modal(panel, &context, user, &query).await;
-    }
-
-    if query.get("component").is_some_and(|component| component.starts_with("widget:")) {
-        return Err(laravel::abort(404));
-    }
-
-    if tables::is_bulk_query(&query) {
-        return tables::bulk_modal(panel, user, session, &query).await;
-    }
-
-    let resource = top_level(panel, context.resource.as_deref().unwrap_or_default())?;
-    let key = query.get("record").cloned().or_abort(400)?;
-    let record = resource.source().find(json!(key), Vec::new()).await?.or_abort(404)?;
-    let scope = scope_for(panel, user).with_record(record.clone());
-    let mut table = resource.table(&scope);
-    table.record_actions = row_actions(panel, &resource, &table, &scope);
-    let name = query.get("action").cloned().unwrap_or_default();
-    let action = table.record_actions.iter().find(|action| action.name() == name && action.modal_options().is_some()).or_abort(404)?;
-
-    if context.page != "list" || !action.is_visible_for(Some(&record), &scope) {
-        return Err(laravel::abort(404));
-    }
-
-    Ok(Json(action.modal_schema(Some(&record), Some(record_title(resource.as_ref(), &record)))).into_response())
 }
 
 /// `POST _alfakit/schema/validate`: validates the fields of one wizard step (`step` is the

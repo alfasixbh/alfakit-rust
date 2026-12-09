@@ -21,8 +21,8 @@ const check = async (name, run) => {
     results.push(`FAIL ${name}: ${error.message.split('\n')[0]}`)
   }
 }
-// The first cell with text: a table with bulk actions starts with the selection checkbox.
-const rows = () => page.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.cells].map((cell) => cell.innerText.trim()).find((text) => text !== '')))
+// The first cell with text: rows start with a selection checkbox when the table has bulk actions.
+const rows = () => page.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.cells].map((cell) => cell.innerText.trim()).find(Boolean)))
 const toast = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first().waitFor({ timeout: 5000 })
 const title = `Smoke ${Date.now()}`
 

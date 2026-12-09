@@ -312,6 +312,41 @@ impl DataSource for RelatedSource {
         })
     }
 
+    fn associate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            let Relation::HasMany { related, foreign_key, .. } = &self.relation else {
+                return Err(laravel::abort(405));
+            };
+
+            // Only an existing record of the related table.
+            related.find(key.clone(), Vec::new()).await?.ok_or_else(|| laravel::abort(404))?;
+
+            db::table(related.table.as_str())
+                .filter(col(format!("{}.{}", related.table, related.key)).eq(to_db(&key)))
+                .update(Values::new().set(foreign_key.as_str(), to_db(&self.parent)))
+                .await?;
+
+            Ok(())
+        })
+    }
+
+    fn dissociate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            let Relation::HasMany { related, foreign_key, .. } = &self.relation else {
+                return Err(laravel::abort(405));
+            };
+
+            // Only the parent's own records.
+            db::table(related.table.as_str())
+                .filter(col(format!("{}.{}", related.table, related.key)).eq(to_db(&key)))
+                .filter(col(foreign_key.as_str()).eq(to_db(&self.parent)))
+                .update(Values::new().set(foreign_key.as_str(), db::Value::Text(None)))
+                .await?;
+
+            Ok(())
+        })
+    }
+
     fn options(&self, relation: &str, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
         self.relation.related().options(relation, search, limit)
     }

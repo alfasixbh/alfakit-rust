@@ -206,7 +206,8 @@ fn fixture_manager(component: &str) -> Value {
 }
 
 fn comments_manager() -> RelationManager {
-    RelationManager::make("comments").model_labels("comment", "comments").table(|_| {
+    // The PHP fixture's manager has this form, so Create opens a modal.
+    RelationManager::make("comments").model_labels("comment", "comments").form(|_| Form::new().schema(schema![TextInput::make("author_name").required(), Textarea::make("body").required()])).table(|_| {
         Table::new()
             .columns(columns![TextColumn::make("body").searchable()])
             .header_actions(vec![alfakit::relations::create_action("comment")])

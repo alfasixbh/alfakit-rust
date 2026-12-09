@@ -71,7 +71,7 @@ grep -q 'TextColumn::make("user.name").searchable().sortable()' src/admin/articl
 grep -q 'SelectFilter::make("user").relationship("user")' src/admin/article.rs || fail "no relationship filter"
 grep -q 'TernaryFilter::make("is_featured")' src/admin/article.rs || fail "no boolean filter"
 grep -q 'TrashedFilter::make()' src/admin/article.rs || fail "no trashed filter"
-grep -q 'restore_bulk_action()' src/admin/article.rs || fail "no restore bulk action"
+grep -q 'RestoreBulkAction::make()' src/admin/article.rs || fail "no restore bulk action"
 grep -q 'IconEntry::make("is_featured").boolean()' src/admin/article.rs || fail "--view did not add an infolist"
 git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "Article resource"
 laravel make:alfakit-resource Article --generate --view

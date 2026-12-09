@@ -6,12 +6,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use laravel::http::{IntoResponse, Json, Redirect, Response};
+use laravel::http::{IntoResponse, Redirect, Response};
 use laravel::inertia::Inertia;
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::actions::{Action, ActionCall, ActionOutcome, create_action, delete_action, edit_action};
+use crate::actions::{ActionContext, ActionItem, ActionOutcome, ActionOwner, CreateAction, DeleteAction, EditAction, schemas};
 use crate::panel::{HasPanelUser, Panel};
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
@@ -50,14 +50,40 @@ impl Nested {
     }
 
     /// The table's row actions: the resource's own, or Edit (its nested page) and Delete.
-    fn row_actions(&self, table: &crate::tables::Table) -> Vec<Action> {
+    fn row_actions(&self, table: &crate::tables::Table) -> Vec<ActionItem> {
         if !table.record_actions.is_empty() {
             return table.record_actions.clone();
         }
 
-        let base = self.base.clone();
+        vec![EditAction::make().into(), DeleteAction::make().into()]
+    }
 
-        vec![edit_action(move |record| format!("{base}/{}/edit", record.key_string())), delete_action()]
+    /// The owner of the nested resource's actions: its labels, form, nested page URLs and
+    /// authorisation, over the parent's related records.
+    async fn owner(&self, scope: &Scope) -> Arc<ActionOwner> {
+        let resource = self.resource.clone();
+        let mut owner = ActionOwner::new(resource.model_label(), resource.plural_model_label(), self.source.clone());
+        let base = self.base.clone();
+        let (form_resource, can_resource) = (resource.clone(), resource.clone());
+
+        owner.record_title_attribute = resource.record_title_attribute().map(str::to_owned);
+        owner.form = Some(Arc::new(move |scope: &Scope| form_resource.form(scope)));
+        owner.url = Some(Arc::new(move |page: &str, record: Option<&Record>| match (page, record) {
+            ("index", _) => Some(base.clone()),
+            ("create", _) => Some(format!("{base}/create")),
+            ("edit", Some(record)) => Some(format!("{base}/{}/edit", record.key_string())),
+            _ => None,
+        }));
+        owner.can = Some(Arc::new(move |ability: Ability, scope: Scope| {
+            let resource = can_resource.clone();
+            Box::pin(async move { resource.can(ability, &scope).await })
+        }));
+
+        for ability in [Ability::ViewAny, Ability::Create, Ability::Delete, Ability::Restore, Ability::ForceDelete] {
+            owner.abilities.push((ability, resource.can(ability, scope).await));
+        }
+
+        Arc::new(owner)
     }
 }
 
@@ -90,7 +116,8 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
 
     super::authorize(nested.resource.as_ref(), Ability::ViewAny, &scope).await?;
 
-    let mut table = nested.resource.table(&scope);
+    let owner = nested.owner(&scope).await;
+    let mut table = nested.resource.table(&scope).with_action_owner(Some(owner.clone()));
     table.record_actions = nested.row_actions(&table);
 
     let plural = nested.resource.plural_model_label().to_owned();
@@ -109,11 +136,8 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         object.insert("key".into(), json!("table"));
         object.insert("component".into(), json!("table"));
     }
-    let header_actions = if table.header_actions.is_empty() && nested.resource.can(Ability::Create, &scope).await {
-        vec![create_action(nested.resource.model_label(), format!("{}/create", nested.base))]
-    } else {
-        table.header_actions.clone()
-    };
+    let header_actions = if table.header_actions.is_empty() { vec![CreateAction::make().into()] } else { table.header_actions.clone() };
+    let header_actions = schemas(&header_actions, &ActionContext::new(scope.clone()).with_owner(Some(owner)));
     let mut breadcrumbs = nested.breadcrumbs(panel);
     breadcrumbs.push(json!({ "label": "List" }));
 
@@ -124,12 +148,12 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         "title": title,
         "heading": title,
         "breadcrumbs": breadcrumbs,
-        "headerActions": header_actions.iter().map(|action| action.schema_for(None, &scope)).collect::<Vec<_>>(),
+        "headerActions": header_actions,
         "content": [block],
         "token": token(panel, &nested, "list", None, &user)?,
     });
 
-    super::render(panel, &session, &user, &super::request_url(&nested.base, &query), page)
+    super::render(panel, &session, &user, &super::request_url(&nested.base, &query), page).await
 }
 
 /// `GET /{parent}/{key}/{child}/create`
@@ -155,7 +179,7 @@ pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sess
         "token": token(panel, &nested, "create", None, &user)?,
     });
 
-    super::render(panel, &session, &user, &format!("{}/create", nested.base), page)
+    super::render(panel, &session, &user, &format!("{}/create", nested.base), page).await
 }
 
 /// `GET /{parent}/{key}/{child}/{record}/edit`: 404 for a record of another parent.
@@ -185,7 +209,7 @@ pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         "record": record.key,
     });
 
-    super::render(panel, &session, &user, &nested.edit_url(&record), page)
+    super::render(panel, &session, &user, &nested.edit_url(&record), page).await
 }
 
 /// The nesting a token names: `[parent slug, parent key]`.
@@ -212,7 +236,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             let values = match nested.resource.form(&scope).validated(&data, &scope).await? {
                 Ok(values) => values,
-                Err(errors) => return Ok(super::back_with_errors(&session, &inertia, errors)),
+                Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };
             let key = nested.source.create(values).await?;
             let record = Record::new(key, serde_json::Map::new());
@@ -228,31 +252,12 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             let values = match nested.resource.form(&scope).validated(&data, &scope).await? {
                 Ok(values) => values,
-                Err(errors) => return Ok(super::back_with_errors(&session, &inertia, errors)),
+                Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };
 
             nested.source.update(key, values).await?;
 
             ActionOutcome::notify("Saved")
-        }
-        ("list", _) => {
-            let key = body.get("record").cloned().filter(|key| !key.is_null()).or_abort(400)?;
-            let record = nested.source.find(key, Vec::new()).await?.or_abort(404)?;
-            let scope = scope.with_record(record.clone());
-            let table = nested.resource.table(&scope);
-            let action = nested.row_actions(&table).into_iter().find(|action| action.name() == name).or_abort(404)?;
-
-            if !action.is_visible_for(Some(&record), &scope) {
-                return Err(laravel::abort(403));
-            }
-
-            if action.name() == "delete" {
-                super::authorize(nested.resource.as_ref(), Ability::Delete, &scope).await?;
-            }
-
-            let handler = action.handler().or_abort(404)?.clone();
-
-            handler(ActionCall { scope, record: Some(record), data, source: nested.source.clone() }).await?
         }
         _ => return Err(laravel::abort(404)),
     };
@@ -265,24 +270,28 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
     })
 }
 
-/// `GET _alfakit/actions/modal` on a nested resource's list: a row action's confirmation.
-pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: PanelUser, query: &HashMap<String, String>) -> laravel::Result<Response> {
+/// Whether an action request is a nested create or edit page's own form button.
+pub(super) fn is_page_form(context: &Context, body: &Value) -> bool {
+    body["component"].as_str().is_none_or(|component| component.is_empty() || component == "page")
+        && matches!((context.page.as_str(), body["action"].as_str().unwrap_or_default()), ("create", "create") | ("edit", "save"))
+}
+
+/// The nested list's table of an action request: its row (Edit, Delete) and header actions,
+/// owned by the nested resource, over the parent's related records.
+pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: &PanelUser) -> laravel::Result<super::relation_managers::Located> {
     if context.page != "list" {
         return Err(laravel::abort(404));
     }
 
-    let nested = from_context(panel, context, &user).await?;
-    let key = query.get("record").cloned().or_abort(400)?;
-    let record = nested.source.find(json!(key), Vec::new()).await?.or_abort(404)?;
-    let scope = Scope::new(panel.id.as_str(), user).with_record(record.clone());
-    let table = nested.resource.table(&scope);
-    let name = query.get("action").cloned().unwrap_or_default();
-    let actions = nested.row_actions(&table);
-    let action = actions.iter().find(|action| action.name() == name && action.modal_options().is_some()).or_abort(404)?;
+    let nested = from_context(panel, context, user).await?;
+    let scope = super::scope_for(panel, user.clone());
+    let owner = nested.owner(&scope).await;
+    let mut table = nested.resource.table(&scope).with_action_owner(Some(owner.clone()));
+    table.record_actions = nested.row_actions(&table);
 
-    if !action.is_visible_for(Some(&record), &scope) {
-        return Err(laravel::abort(404));
+    if table.header_actions.is_empty() {
+        table.header_actions = vec![CreateAction::make().into()];
     }
 
-    Ok(Json(action.modal_schema(Some(&record), Some(super::record_title(nested.resource.as_ref(), &record)))).into_response())
+    Ok(super::relation_managers::Located { table, related: nested.source, scope, owner })
 }

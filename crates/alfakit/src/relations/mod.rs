@@ -23,7 +23,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
 
-use crate::actions::{Action, ActionOutcome};
+use crate::actions::{Action, ActionOwner, AttachAction, CreateAction, DeleteAction, DetachAction, EditAction, Relationship, RelationshipKind, schemas};
 use crate::forms::Form;
 use crate::record::Record;
 use crate::scope::Scope;
@@ -31,23 +31,6 @@ use crate::source::DataSource;
 use crate::support::headline;
 use crate::tables::{Table, TableState};
 use crate::widgets::table::{embedded_table, prefixed_query};
-
-/// English UI strings of relation managers (translatable later).
-pub(crate) mod text {
-    pub const NEW: &str = "New";
-    pub const CREATE: &str = "Create";
-    pub const EDIT: &str = "Edit";
-    pub const SAVE: &str = "Save";
-    pub const DELETE: &str = "Delete";
-    pub const ATTACH: &str = "Attach";
-    pub const DETACH: &str = "Detach";
-    pub const CANCEL: &str = "Cancel";
-    pub const CREATED: &str = "Created";
-    pub const SAVED: &str = "Saved";
-    pub const DELETED: &str = "Deleted";
-    pub const ATTACHED: &str = "Attached";
-    pub const DETACHED: &str = "Detached";
-}
 
 type FormBuilder = Arc<dyn Fn(&Scope) -> Form + Send + Sync>;
 type TableBuilder = Arc<dyn Fn(&Scope) -> Table + Send + Sync>;
@@ -171,9 +154,41 @@ impl RelationManager {
         json!({ "type": "RelationManager", "key": key, "component": key, "title": self.title_text(), "lazy": true })
     }
 
+    /// The owner of the manager's actions: its labels, form and related records, and the
+    /// relationship (to the parent record, through the parent's data source) that Create,
+    /// Attach, Detach, Associate and Dissociate link and unlink.
+    pub async fn owner(&self, parent_source: &Arc<dyn DataSource>, parent: &Record, related: Arc<dyn DataSource>) -> laravel::Result<Arc<ActionOwner>> {
+        let mut owner = self.base_owner(related.clone());
+
+        if let Some(kind) = parent_source.relationship_kind(&self.relationship) {
+            let options = if kind == RelationshipKind::BelongsToMany { related.attachable(None, 50).await? } else { Vec::new() };
+
+            owner.relationship = Some(Relationship { name: self.relationship.clone(), parent: parent.key.clone(), parent_source: parent_source.clone(), kind, options });
+        }
+
+        Ok(Arc::new(owner))
+    }
+
+    /// The owner without a relationship: labels, form and related records.
+    fn base_owner(&self, related: Arc<dyn DataSource>) -> ActionOwner {
+        let mut owner = ActionOwner::new(self.model_label(), self.plural_model_label(), related);
+        let manager = self.clone();
+
+        owner.record_title_attribute = self.record_title_attribute.clone();
+        owner.form = Some(Arc::new(move |scope: &Scope| manager.build_form(scope)));
+        owner
+    }
+
     /// The manager with its table of the parent's related records (`RelationManagerSchema`).
     pub async fn schema(&self, scope: &Scope, related: Arc<dyn DataSource>, query: &HashMap<String, String>) -> laravel::Result<Value> {
-        let mut table = self.build_table(scope);
+        let owner = Arc::new(self.base_owner(related.clone()));
+
+        self.schema_with_owner(scope, related, owner, query).await
+    }
+
+    /// [`Self::schema`] with the owner of its actions ([`Self::owner`]).
+    pub async fn schema_with_owner(&self, scope: &Scope, related: Arc<dyn DataSource>, owner: Arc<ActionOwner>, query: &HashMap<String, String>) -> laravel::Result<Value> {
+        let mut table = self.build_table(scope).with_action_owner(Some(owner));
         let identifier = self.identifier();
         let state = TableState::from_query(&prefixed_query(query, &identifier));
         table.model_label.get_or_insert_with(|| self.model_label());
@@ -181,7 +196,7 @@ impl RelationManager {
         table.record_url.get_or_insert_with(|| Arc::new(|_: &Record| None));
         let block = table.render(scope, &state, related.as_ref()).await?;
         let mut table_schema = embedded_table(block, &identifier, Some(&self.title_text()));
-        let header_actions: Vec<Value> = table.header_actions.iter().filter(|action| action.is_visible_for(None, scope)).map(|action| action.schema_for(None, scope)).collect();
+        let header_actions: Vec<Value> = schemas(&table.header_actions, &table.action_context(scope, None));
 
         if !header_actions.is_empty()
             && let Value::Object(object) = &mut table_schema
@@ -213,66 +228,30 @@ pub fn block(managers: &[Value]) -> Value {
     json!({ "type": "RelationManagers", "key": "relationManagers", "managers": managers })
 }
 
-/// Opens a modal with the manager's form and creates a related record (the parent's key set).
+/// Opens a modal with the manager's form and creates a related record, linked to the parent
+/// ([`CreateAction`]).
 pub fn create_action(model_label: &str) -> Action {
-    Action::make("create").label(format!("{} {model_label}", text::NEW)).color("primary").button().requires_confirmation().action(|call| {
-        Box::pin(async move {
-            call.source.create(call.data).await?;
+    let _ = model_label;
 
-            Ok(ActionOutcome::notify(text::CREATED))
-        })
-    })
+    CreateAction::make()
 }
 
-/// Opens a modal with the manager's form filled from the record, and saves it.
+/// Opens a modal with the manager's form filled from the record, and saves it ([`EditAction`]).
 pub fn edit_action() -> Action {
-    Action::make("edit").label(text::EDIT).icon("pencil").color("primary").requires_confirmation().action(|call| {
-        Box::pin(async move {
-            let record = call.record.ok_or_else(|| laravel::abort(404))?;
-
-            call.source.update(record.key, call.data).await?;
-
-            Ok(ActionOutcome::notify(text::SAVED))
-        })
-    })
+    EditAction::make()
 }
 
-/// Deletes the related record after a confirmation.
+/// Deletes the related record after a confirmation ([`DeleteAction`]).
 pub fn delete_action() -> Action {
-    Action::make("delete").label(text::DELETE).icon("trash-2").color("danger").requires_confirmation().action(|call| {
-        Box::pin(async move {
-            let record = call.record.ok_or_else(|| laravel::abort(404))?;
-
-            call.source.delete(record.key).await?;
-
-            Ok(ActionOutcome::notify(text::DELETED))
-        })
-    })
+    DeleteAction::make()
 }
 
-/// Belongs-to-many: a modal to pick a record (not attached yet) and link it.
+/// Belongs-to-many: a modal to pick a record (not attached yet) and link it ([`AttachAction`]).
 pub fn attach_action() -> Action {
-    Action::make("attach").label(text::ATTACH).icon("link").color("gray").button().requires_confirmation().action(|call| {
-        Box::pin(async move {
-            let mut data = call.data;
-            let key = data.remove("recordId").filter(|key| !key.is_null()).ok_or_else(|| laravel::abort(422))?;
-
-            call.source.attach(key, data).await?;
-
-            Ok(ActionOutcome::notify(text::ATTACHED))
-        })
-    })
+    AttachAction::make()
 }
 
-/// Belongs-to-many: unlinks the record after a confirmation (the record stays).
+/// Belongs-to-many: unlinks the record after a confirmation, the record stays ([`DetachAction`]).
 pub fn detach_action() -> Action {
-    Action::make("detach").label(text::DETACH).icon("unlink").color("danger").requires_confirmation().action(|call| {
-        Box::pin(async move {
-            let record = call.record.ok_or_else(|| laravel::abort(404))?;
-
-            call.source.detach(record.key).await?;
-
-            Ok(ActionOutcome::notify(text::DETACHED))
-        })
-    })
+    DetachAction::make()
 }

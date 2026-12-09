@@ -21,6 +21,7 @@ pub fn routes(route: &mut Router) {
         .brand("AlfaKit Rust")
         .login_url("/admin/login")
         .dashboard(dashboard::dashboard())
+        .database_notifications()
         .resource(posts::PostResource)
         .resource(comments::CommentResource)
         .resource(drafts::DraftResource)

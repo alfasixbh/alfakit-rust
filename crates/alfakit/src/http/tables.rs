@@ -10,18 +10,16 @@ use std::sync::Arc;
 
 use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Json, Response, StatusCode};
-use laravel::inertia::Inertia;
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
 use super::{authorize, rejected, scope_for};
-use crate::actions::ActionOutcome;
 use crate::panel::{HasPanelUser, Panel};
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
 use crate::scope::{PanelUser, Scope};
-use crate::tables::support::{list_items, parse_query, sha1_hex, validate_bool, value_text};
-use crate::tables::{BulkCall, Table, TableState};
+use crate::tables::support::{list_items, sha1_hex, value_text};
+use crate::tables::{Table, TableState};
 use crate::token::Context;
 
 /// Registers the table endpoints.
@@ -49,7 +47,7 @@ pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>)
 /// Delete), labels and the record URL (the edit page).
 pub(super) fn table_for<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, scope: &Scope, session: &Session, user: &PanelUser) -> Table {
     let mut table = resource.table(scope);
-    table.record_actions = super::row_actions(panel, resource, &table, scope);
+    table.record_actions = super::row_actions(resource, &table, scope);
 
     if table.model_label.is_none() {
         table.model_label = Some(resource.model_label().to_owned());
@@ -98,25 +96,6 @@ pub(super) fn table_state<U: HasPanelUser>(panel: &Panel<U>, slug: &str, user: &
     }
 
     state
-}
-
-/// Only the table-state keys of the page's query string (`tableQuery`), as the PHP
-/// package's `TableQueryString::apply()` takes them.
-fn table_query(body: &Value) -> String {
-    let query = body.get("tableQuery").and_then(Value::as_str).unwrap_or_default().trim_start_matches('?');
-    let state = ["sort", "direction", "search", "filters", "columnSearch", "columns", "perPage", "group", "groupDirection", "activeTab", "reordering", "view"];
-
-    query
-        .split('&')
-        .filter(|pair| {
-            let key = crate::tables::support::url_decode(pair.split('=').next().unwrap_or_default());
-            let base = key.split('[').next().unwrap_or_default();
-            let name = base.rsplit_once('_').filter(|(prefix, _)| !prefix.is_empty()).map_or(base, |(_, name)| name);
-
-            state.contains(&base) || state.contains(&name)
-        })
-        .collect::<Vec<_>>()
-        .join("&")
 }
 
 struct Resolved {
@@ -253,95 +232,4 @@ async fn reorder_columns<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser
     }
 
     Ok(Json(json!({ "columns": order })).into_response())
-}
-
-// ---------------------------------------------------------------- bulk actions
-
-/// Whether an action request is a bulk action's (`bulk`, `records` or `allRecords`).
-pub(super) fn is_bulk(body: &Value) -> bool {
-    body.get("bulk").is_some_and(|bulk| validate_bool(bulk) || bulk.as_u64() == Some(1)) || body.get("records").is_some_and(|records| !records.is_null()) || body.get("allRecords").is_some_and(validate_bool)
-}
-
-/// The selected records of a bulk request: the posted keys, or every record matching the
-/// page's filters and search; selectable ones only.
-async fn selected_records(table: &Table, scope: &Scope, source: &dyn crate::DataSource, body: &Value) -> laravel::Result<Vec<Record>> {
-    let records = if body.get("allRecords").is_some_and(|all| validate_bool(all) || all.as_u64() == Some(1)) {
-        let state = TableState::from_query_string(&table_query(body), table.identifier());
-        table.all_filtered_records(scope, &state, source).await?
-    } else {
-        let keys: Vec<Value> = body.get("records").map(list_items).unwrap_or_default().into_iter().filter(|key| matches!(key, Value::String(_) | Value::Number(_))).collect();
-        table.records_by_keys(scope, source, keys).await?
-    };
-
-    Ok(records.into_iter().filter(|record| table.is_record_selectable(record)).collect())
-}
-
-/// Runs a bulk action of the list page's table (the action endpoint, `records` /
-/// `allRecords`).
-pub(super) async fn bulk_action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, inertia: &Inertia, resource: &Arc<dyn Resource>, name: &str, body: &Value) -> laravel::Result<Response> {
-    let scope = scope_for(panel, user.clone());
-    let table = table_for(panel, resource, &scope, session, &user);
-    let action = table.bulk_action(name).or_abort(404)?.clone();
-
-    if !table.is_selection_enabled() {
-        return Err(laravel::abort(403));
-    }
-
-    let source = resource.source();
-    let records = selected_records(&table, &scope, source.as_ref(), body).await?;
-
-    if let Some(max) = table_max(&table)
-        && records.len() as u64 > max
-    {
-        return Err(laravel::abort(422));
-    }
-
-    if matches!(name, "delete" | "forceDelete" | "restore") {
-        for record in &records {
-            authorize(resource.as_ref(), Ability::Delete, &scope.clone().with_record(record.clone())).await?;
-        }
-    }
-
-    let handler = action.handler().or_abort(404)?.clone();
-    let data = body.get("data").and_then(Value::as_object).cloned().unwrap_or_default();
-    let outcome: ActionOutcome = handler(BulkCall { scope, records, data, source }).await?;
-
-    super::notify(inertia, name, &outcome);
-
-    if action.deselects_records() {
-        inertia.flash("alfakitAction", json!({ "name": name, "status": "success", "closeModal": true, "deselectRecords": true }));
-    }
-
-    Ok(match outcome.redirect {
-        Some(url) => laravel::http::Redirect::to(url).into_response(),
-        None => inertia.back().into_response(),
-    })
-}
-
-fn table_max(table: &Table) -> Option<u64> {
-    table.max_selectable()
-}
-
-/// Whether a modal request is a bulk action's.
-pub(super) fn is_bulk_query(query: &std::collections::HashMap<String, String>) -> bool {
-    query.get("bulk").is_some_and(|bulk| bulk == "1" || bulk == "true") || query.keys().any(|key| key == "records" || key.starts_with("records["))
-}
-
-/// `GET _alfakit/actions/modal` of a bulk action.
-pub(super) async fn bulk_modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, query: &std::collections::HashMap<String, String>) -> laravel::Result<Response> {
-    let raw: String = query.iter().map(|(key, value)| format!("{}={}", crate::tables::support::url_encode(key), crate::tables::support::url_encode(value))).collect::<Vec<_>>().join("&");
-    let body = Value::Object(parse_query(&raw));
-    let context = Context::open(body.get("token").and_then(Value::as_str), panel.id(), &user.key).map_err(rejected)?;
-    let resource = super::top_level(panel, context.resource.as_deref().unwrap_or_default())?;
-
-    if context.page != "list" {
-        return Err(laravel::abort(404));
-    }
-
-    let scope = scope_for(panel, user.clone());
-    let table = table_for(panel, &resource, &scope, session, &user);
-    let name = body.get("action").and_then(Value::as_str).unwrap_or_default();
-    let action = table.bulk_action(name).filter(|action| action.has_modal()).or_abort(404)?;
-
-    Ok(Json(action.modal_schema()).into_response())
 }

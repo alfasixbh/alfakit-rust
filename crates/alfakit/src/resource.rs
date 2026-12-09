@@ -73,6 +73,14 @@ pub trait Resource: Send + Sync + 'static {
         None
     }
 
+    /// The header actions of a page (`list`, `create`, `edit`): a "New …" button on the list by
+    /// default. Return [`ActionItem`](crate::actions::ActionItem)s built for the scope.
+    fn header_actions(&self, page: &str, scope: &Scope) -> Vec<crate::actions::ActionItem> {
+        let _ = scope;
+
+        if page == "list" { vec![crate::actions::CreateAction::make().into()] } else { Vec::new() }
+    }
+
     /// Authorisation, per ability: `view_any`, `create`, `update`, `delete`. Allowed by default;
     /// check the scope's user (and record) to refuse.
     fn can(&self, ability: Ability, scope: &Scope) -> BoxFuture<'_, bool> {
@@ -104,4 +112,7 @@ pub enum Ability {
     Create,
     Update,
     Delete,
+    Restore,
+    ForceDelete,
+    Replicate,
 }
