@@ -7,33 +7,20 @@ use alfakit::tables::{
     support::{is_list, parse_query},
 };
 use laravel::Application;
-use laravel::config::database::{ConnectionConfig, Database};
 use laravel::db::{self, Values};
 use serde_json::{Map, Value, json};
 
-/// A fresh SQLite file per application.
+/// A fresh database per application (SQLite, or a scratch database on
+/// `ALFAKIT_TEST_DATABASE_URL`).
 pub fn create() -> Application {
-    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!("alfakit-tables-{}-{number}.sqlite", std::process::id()));
-    let _ = std::fs::remove_file(&path);
-
-    Application::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([("DB_CONNECTION", "sqlite")])
-        .with_config(move |config, _| {
-            let mut database = config.get_mut::<Database>().cloned().unwrap_or_default();
-
-            database.add_connection("sqlite", ConnectionConfig::new(format!("sqlite://{}?mode=rwc", path.display())));
-            config.set(database);
-        })
-        .create()
+    super::database::create("tables")
 }
 
 const NOW: &str = "2026-01-15 12:00:00";
 
 /// The seed every PHP fixture case sees (README of `fixtures/tables`).
 pub async fn seed() {
+    super::database::prepare().await;
     let mut tx = db::begin().await.unwrap();
     tx.schema()
         .create("users", |table| {

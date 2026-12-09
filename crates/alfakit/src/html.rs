@@ -89,6 +89,30 @@ impl From<HtmlString> for Content {
     }
 }
 
+/// `trim(strip_tags($html))`: the text of HTML without its tags and comments (entities stay as
+/// they are), for listing rich text as plain text.
+pub fn strip_tags(html: &str) -> String {
+    let mut text = String::with_capacity(html.len());
+    let mut rest = html;
+
+    while let Some(start) = rest.find('<') {
+        text.push_str(&rest[..start]);
+        let tag = &rest[start..];
+        let end = if tag.starts_with("<!--") { tag.find("-->").map(|end| end + 3) } else { tag.find('>').map(|end| end + 1) };
+
+        match end {
+            Some(end) => rest = &tag[end..],
+            None => {
+                rest = "";
+                break;
+            }
+        }
+    }
+
+    text.push_str(rest);
+    text.trim().to_owned()
+}
+
 /// `e()`: `htmlspecialchars($text, ENT_QUOTES)`.
 pub fn escape(text: &str) -> String {
     let mut escaped = String::with_capacity(text.len());
@@ -932,6 +956,13 @@ pub fn is_safe_color(color: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strips_tags_like_php() {
+        assert_eq!(strip_tags("  <p>Hello <strong>world</strong></p><!-- note -->\n"), "Hello world");
+        assert_eq!(strip_tags("a &lt; b <br/>c"), "a &lt; b c");
+        assert_eq!(strip_tags("cut <p"), "cut");
+    }
 
     #[test]
     fn sanitises_like_symfony() {

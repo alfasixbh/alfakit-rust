@@ -2,12 +2,12 @@
 //! `make:alfakit-relation-manager`.
 //!
 //! Register it: declare the relationship on the resource's `TableSource`
-//! (`.has_many("{{ relationship }}", TableSource::new("{{ table }}"), "{{ foreign_key }}")`), add
+//! (`.has_many("{{ relationship }}", TableSource::new("{{ table }}"){{ related_source }}, "{{ foreign_key }}")`), add
 //! `mod {{ module }};` to the panel module and return `vec![super::{{ module }}::manager()]` from
 //! the resource's `fn relations`.
 
 use alfakit::prelude::*;
-use alfakit::relations::{self, RelationManager};
+{{ imports }}use alfakit::relations::{self, RelationManager};
 
 pub fn manager() -> RelationManager {
     RelationManager::make("{{ relationship }}")

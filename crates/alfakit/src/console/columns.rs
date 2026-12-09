@@ -4,12 +4,8 @@
 //! Each column gets a [`Kind`] from its database type and name; the kind decides the code.
 //! Laravel Rust has no model casts or enums to read, so `enum` columns are plain strings here.
 //!
-//! The generated form keeps to text fields where the PHP generator picks a richer component
-//! (the PHP component in brackets): dates and times (`DatePicker`, `DateTimePicker`,
-//! `TimePicker`) → `TextInput` with a format placeholder; JSON (`KeyValue`) and rich text
-//! (`RichEditor`) → `Textarea`; images (`FileUpload`) and colours (`ColorPicker`) →
-//! `TextInput`. Those fields exist in [`crate::forms`] now; [`form_field`] can move to them.
-//! Table columns and filters follow the PHP generator, except the date range filter.
+//! The fields, columns, filters and entries follow the PHP generator's, except the date range
+//! filter and `unique()` rules (the port's text input has none).
 
 use laravel::db;
 use laravel::str::Str;
@@ -184,11 +180,17 @@ pub async fn inspect(table: &str) -> laravel::Result<Option<TableInfo>> {
     let key = indexes.iter().find(|index| index.primary && index.columns.len() == 1).map(|index| index.columns[0].clone()).unwrap_or_else(|| "id".to_owned());
     let unique: Vec<&str> = indexes.iter().filter(|index| index.unique && !index.primary && index.columns.len() == 1).map(|index| index.columns[0].as_str()).collect();
 
+    let json_checked = mariadb_json_columns(&connection, table).await;
     let mut infos = Vec::new();
 
     for column in columns {
         let name = column.name.clone();
-        let type_name = column.type_name.to_lowercase();
+        let mut type_name = column.type_name.to_lowercase();
+
+        // MariaDB's `json` is `longtext` with a `json_valid()` check.
+        if type_name == "longtext" && json_checked.contains(&name) {
+            type_name = "json".to_owned();
+        }
         let foreign = foreign_keys.iter().find(|foreign| foreign.columns.len() == 1 && foreign.columns[0] == name);
         let relation = if name == key {
             None
@@ -220,6 +222,31 @@ pub async fn inspect(table: &str) -> laravel::Result<Option<TableInfo>> {
     }
 
     Ok(Some(TableInfo { table: table.to_owned(), key, columns: infos }))
+}
+
+/// The columns of a MariaDB table that a `json_valid(…)` check constraint guards: MariaDB
+/// creates `json` columns as `longtext` with that check. Empty on other databases.
+async fn mariadb_json_columns(connection: &db::Connection, table: &str) -> Vec<String> {
+    if !matches!(connection.driver(), db::Driver::MySql | db::Driver::MariaDb) {
+        return Vec::new();
+    }
+
+    let checks: Vec<(String,)> = connection
+        .query("select check_clause from information_schema.check_constraints where constraint_schema = database() and table_name = ?")
+        .bind(table.to_owned())
+        .select_as()
+        .await
+        .unwrap_or_default();
+
+    checks
+        .into_iter()
+        .filter_map(|(clause,)| {
+            let clause = clause.to_lowercase();
+            let inner = clause.trim().strip_prefix("json_valid(")?.strip_suffix(')')?;
+
+            Some(inner.trim().trim_matches('`').to_owned())
+        })
+        .collect()
 }
 
 async fn relation_for(column: &str, table: &str, owner_key: String) -> laravel::Result<Relation> {
@@ -406,28 +433,49 @@ fn literal(value: &Literal) -> String {
     }
 }
 
-/// The form field of a column: `TextInput::make("title").required().max_length(120)`.
+/// The form field of a column, as the PHP generator writes it:
+/// `TextInput::make("title").max_length(120).required()`.
 pub fn form_field(column: &ColumnInfo) -> String {
     let name = format!("{:?}", column.name);
     let required = if column.nullable { "" } else { ".required()" };
     let max = format!(".max_length({})", column.length.unwrap_or(255));
     let default = column.default.as_ref().filter(|value| **value != Literal::Bool(false)).map(|value| format!(".default({})", literal(value))).unwrap_or_default();
 
-    match column.kind {
+    let field = match column.kind {
         Kind::Relation => {
             let relation = column.relation.as_ref().map_or_else(|| column.name.trim_end_matches("_id").to_owned(), |relation| relation.name.clone());
-            format!("Select::make({name}).relationship({relation:?}).searchable(){required}")
+            format!("Select::make({name}).relationship({relation:?}).searchable().preload(){required}")
         }
-        Kind::Boolean => format!("Toggle::make({name}){default}"),
-        Kind::RichText | Kind::Text | Kind::Json => format!("Textarea::make({name}).column_span(\"full\"){required}"),
-        Kind::Date => format!("TextInput::make({name}).placeholder(\"YYYY-MM-DD\"){required}"),
-        Kind::DateTime => format!("TextInput::make({name}).placeholder(\"YYYY-MM-DD HH:MM:SS\"){required}"),
-        Kind::Time => format!("TextInput::make({name}).placeholder(\"HH:MM\"){required}"),
-        Kind::Integer | Kind::Decimal => format!("TextInput::make({name}).numeric(){required}{default}"),
-        Kind::Email => format!("TextInput::make({name}).email(){max}{required}{default}"),
-        Kind::Password => format!("TextInput::make({name}).password(){required}"),
-        Kind::Url => format!("TextInput::make({name}).url(){max}{required}{default}"),
-        Kind::Key | Kind::Image | Kind::Color | Kind::String => format!("TextInput::make({name}){max}{required}{default}"),
+        Kind::Boolean => format!("Toggle::make({name})"),
+        Kind::RichText => format!("RichEditor::make({name}).column_span_full(){required}"),
+        Kind::Text => format!("Textarea::make({name}).column_span_full(){required}"),
+        Kind::Json => format!("KeyValue::make({name}).column_span_full()"),
+        Kind::Date => format!("DatePicker::make({name}){required}"),
+        Kind::DateTime => format!("DateTimePicker::make({name}){required}"),
+        Kind::Time => format!("TimePicker::make({name}){required}"),
+        Kind::Integer => format!("TextInput::make({name}).integer(){required}"),
+        Kind::Decimal => format!("TextInput::make({name}).numeric(){required}"),
+        Kind::Email => format!("TextInput::make({name}).email(){max}{required}"),
+        Kind::Password => format!("TextInput::make({name}).password().revealable(){required}"),
+        Kind::Image => format!("FileUpload::make({name}).image(){required}"),
+        Kind::Color => format!("ColorPicker::make({name}){required}"),
+        Kind::Url => format!("TextInput::make({name}).url(){max}{required}"),
+        Kind::Key | Kind::String => format!("TextInput::make({name}){max}{required}"),
+    };
+
+    format!("{field}{default}")
+}
+
+/// The fields of [`crate::forms`] that the prelude leaves out, as the `use` line generated
+/// code needs for them (empty when it uses none).
+pub fn imports(code: &str) -> String {
+    let used: Vec<&str> =
+        ["ColorPicker", "DatePicker", "DateTimePicker", "FileUpload", "KeyValue", "RichEditor", "TimePicker"].into_iter().filter(|field| code.contains(&format!("{field}::make("))).collect();
+
+    match used.as_slice() {
+        [] => String::new(),
+        [field] => format!("use alfakit::forms::{field};\n"),
+        fields => format!("use alfakit::forms::{{{}}};\n", fields.join(", ")),
     }
 }
 
@@ -442,8 +490,8 @@ pub fn table_column(column: &ColumnInfo) -> String {
         },
         Kind::Boolean => format!("IconColumn::make({name}).boolean()"),
         Kind::Text => format!("TextColumn::make({name}).limit(50)"),
-        // The PHP generator strips the stored HTML's tags first (no tag stripping here yet).
-        Kind::RichText => format!("TextColumn::make({name}).limit(50)"),
+        // Listed as plain text: the stored HTML's tags would show otherwise.
+        Kind::RichText => format!("TextColumn::make({name}).format_state_using(|cell| alfakit::html::strip_tags(&cell.text()).into()).limit(50)"),
         Kind::Json | Kind::Password => format!("TextColumn::make({name}).toggled_hidden_by_default()"),
         Kind::Date => format!("TextColumn::make({name}).date().sortable()"),
         Kind::DateTime if ["created_at", "updated_at"].contains(&column.name.as_str()) => format!("TextColumn::make({name}).date_time().sortable().toggled_hidden_by_default()"),
@@ -451,8 +499,8 @@ pub fn table_column(column: &ColumnInfo) -> String {
         Kind::Integer | Kind::Decimal => format!("TextColumn::make({name}).numeric().sortable()"),
         Kind::Image => format!("ImageColumn::make({name})"),
         Kind::Color => format!("ColorColumn::make({name})"),
-        Kind::Time | Kind::Key => format!("TextColumn::make({name}).sortable()"),
-        Kind::Email | Kind::Url | Kind::String => {
+        Kind::Key => format!("TextColumn::make({name}).sortable()"),
+        Kind::Time | Kind::Email | Kind::Url | Kind::String => {
             let sortable = if ["name", "title", "email", "slug"].contains(&column.name.as_str()) { ".sortable()" } else { "" };
             format!("TextColumn::make({name}).searchable(){sortable}")
         }
@@ -530,9 +578,18 @@ pub fn source_chain(info: &TableInfo, soft_deletes: bool) -> String {
         chain.push_str(&format!(".belongs_to({:?}, {:?}, {:?}, {:?})", relation.name, relation.table, column.name, relation.title));
     }
 
-    // SQLite and MySQL store booleans as 0 / 1: read them as true / false.
-    for column in info.columns.iter().filter(|column| column.kind == Kind::Boolean) {
-        chain.push_str(&format!(".cast({:?}, Cast::Boolean)", column.name));
+    // SQLite and MySQL store booleans as 0 / 1: read them as true / false. JSON is text on
+    // SQLite and MySQL: read it as the object the key-value field edits. MySQL returns dates
+    // like date-times: read them as dates.
+    for column in &info.columns {
+        let cast = match column.kind {
+            Kind::Boolean => "Boolean",
+            Kind::Json => "Json",
+            Kind::Date => "Date",
+            _ => continue,
+        };
+
+        chain.push_str(&format!(".cast({:?}, Cast::{cast})", column.name));
     }
 
     if soft_deletes {
@@ -629,15 +686,23 @@ mod tests {
         featured.default = Some(Literal::Bool(true));
         assert_eq!(form_field(&featured), r#"Toggle::make("is_featured").default(true)"#);
 
-        assert_eq!(form_field(&column("body", "text", true)), r#"Textarea::make("body").column_span("full")"#);
+        assert_eq!(form_field(&column("body", "text", true)), r#"RichEditor::make("body").column_span_full()"#);
+        assert_eq!(form_field(&column("summary", "text", false)), r#"Textarea::make("summary").column_span_full().required()"#);
+        assert_eq!(form_field(&column("meta", "json", true)), r#"KeyValue::make("meta").column_span_full()"#);
+        assert_eq!(form_field(&column("published_at", "datetime", false)), r#"DateTimePicker::make("published_at").required()"#);
+        assert_eq!(form_field(&column("opens_at", "time", true)), r#"TimePicker::make("opens_at")"#);
+        assert_eq!(form_field(&column("price", "decimal(8,2)", true)), r#"TextInput::make("price").numeric()"#);
+        assert_eq!(form_field(&column("cover_image", "varchar(255)", true)), r#"FileUpload::make("cover_image").image()"#);
+        assert_eq!(form_field(&column("accent_color", "varchar(255)", false)), r#"ColorPicker::make("accent_color").required()"#);
+        assert_eq!(form_field(&column("password", "varchar(255)", false)), r#"TextInput::make("password").password().revealable().required()"#);
         assert_eq!(form_field(&column("contact_email", "varchar", true)), r#"TextInput::make("contact_email").email().max_length(255)"#);
-        assert_eq!(form_field(&column("views", "integer", false)), r#"TextInput::make("views").numeric().required()"#);
-        assert_eq!(form_field(&column("published_on", "date", true)), r#"TextInput::make("published_on").placeholder("YYYY-MM-DD")"#);
+        assert_eq!(form_field(&column("views", "integer", false)), r#"TextInput::make("views").integer().required()"#);
+        assert_eq!(form_field(&column("published_on", "date", true)), r#"DatePicker::make("published_on")"#);
 
         let mut author = column("user_id", "integer", false);
         author.kind = Kind::Relation;
         author.relation = Some(Relation { name: "user".into(), table: "users".into(), owner_key: "id".into(), title: "name".into() });
-        assert_eq!(form_field(&author), r#"Select::make("user_id").relationship("user").searchable().required()"#);
+        assert_eq!(form_field(&author), r#"Select::make("user_id").relationship("user").searchable().preload().required()"#);
         assert_eq!(table_column(&author), r#"TextColumn::make("user.name").searchable().sortable()"#);
         assert_eq!(filter(&author).as_deref(), Some(r#"SelectFilter::make("user").relationship("user").searchable().preload()"#));
     }
@@ -648,7 +713,10 @@ mod tests {
         assert_eq!(table_column(&column("status", "varchar", false)), r#"TextColumn::make("status").searchable()"#);
         assert_eq!(table_column(&column("views", "integer", false)), r#"TextColumn::make("views").numeric().sortable()"#);
         assert_eq!(table_column(&column("is_featured", "boolean", false)), r#"IconColumn::make("is_featured").boolean()"#);
-        assert_eq!(table_column(&column("body", "text", true)), r#"TextColumn::make("body").limit(50)"#);
+        assert_eq!(table_column(&column("summary", "text", true)), r#"TextColumn::make("summary").limit(50)"#);
+        assert_eq!(table_column(&column("body", "text", true)), r#"TextColumn::make("body").format_state_using(|cell| alfakit::html::strip_tags(&cell.text()).into()).limit(50)"#);
+        assert_eq!(table_column(&column("meta", "json", true)), r#"TextColumn::make("meta").toggled_hidden_by_default()"#);
+        assert_eq!(table_column(&column("opens_at", "time", true)), r#"TextColumn::make("opens_at").searchable()"#);
         assert_eq!(table_column(&column("created_at", "datetime", true)), r#"TextColumn::make("created_at").date_time().sortable().toggled_hidden_by_default()"#);
         assert_eq!(filter(&column("is_featured", "boolean", false)).as_deref(), Some(r#"TernaryFilter::make("is_featured")"#));
         assert_eq!(filter(&column("title", "varchar", false)), None);
@@ -679,6 +747,22 @@ mod tests {
         assert_eq!(filters(&info, true), ["TrashedFilter::make()"]);
         assert_eq!(info.title_attribute(), Some("title"));
         assert_eq!(source_chain(&info, true), ".soft_deletes()");
+
+        let typed = TableInfo {
+            table: "events".into(),
+            key: "id".into(),
+            columns: vec![
+                column("is_public", "boolean", false),
+                column("meta", "jsonb", true),
+                column("held_on", "date", true),
+                column("created_at", "timestamp", true),
+                column("updated_at", "timestamp", true),
+            ],
+        };
+        assert_eq!(source_chain(&typed, false), r#".cast("is_public", Cast::Boolean).cast("meta", Cast::Json).cast("held_on", Cast::Date)"#);
+        assert_eq!(imports("KeyValue::make(\"meta\"), DatePicker::make(\"held_on\"), TextInput::make(\"a\")"), "use alfakit::forms::{DatePicker, KeyValue};\n");
+        assert_eq!(imports("TimePicker::make(\"at\")"), "use alfakit::forms::TimePicker;\n");
+        assert_eq!(imports("TextInput::make(\"a\")"), "");
 
         let comments = TableInfo {
             table: "comments".into(),

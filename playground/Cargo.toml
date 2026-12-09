@@ -10,7 +10,8 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.3", features = ["database-sqlite", "redis", "sqs"] }
+# SQLite by default; `DB_CONNECTION` and `DATABASE_URL` pick PostgreSQL or MySQL/MariaDB instead.
+laravel-rust = { version = "0.3", features = ["database-sqlite", "database-postgres", "database-mysql", "redis", "sqs"] }
 mimalloc = "0.1"
 alfakit = { path = "../crates/alfakit" }
 serde = { version = "1", features = ["derive"] }

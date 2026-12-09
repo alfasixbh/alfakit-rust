@@ -211,6 +211,9 @@ pub enum Cast {
     Boolean,
     /// JSON text as an object or array (`meta`, `tags`).
     Json,
+    /// A `date` column as `YYYY-MM-DD`: MySQL and MariaDB return dates like date-times
+    /// (`2026-01-05 00:00:00`), which this cuts to the date.
+    Date,
 }
 
 /// A database table as a [`DataSource`].
@@ -627,6 +630,10 @@ fn apply_cast(value: Value, cast: Cast) -> Value {
         (Cast::Boolean, Value::Number(number)) => Value::Bool(number.as_f64().is_some_and(|number| number != 0.0)),
         (Cast::Boolean, Value::String(text)) => Value::Bool(!matches!(text.as_str(), "" | "0" | "false")),
         (Cast::Json, Value::String(text)) => serde_json::from_str(&text).unwrap_or(Value::String(text)),
+        (Cast::Date, Value::String(text)) => Value::String(match text.get(..10) {
+            Some(date) if matches!(text.as_bytes().get(10), Some(b' ' | b'T')) => date.to_owned(),
+            _ => text,
+        }),
         (_, other) => other,
     }
 }
@@ -806,8 +813,17 @@ impl DataSource for TableSource {
             rows.iter()
                 .map(|row| {
                     let map = row_to_map(row)?;
+                    let mut aggregate = map.get("aggregate").cloned().unwrap_or(Value::Null);
 
-                    Ok((map.get("alfakit_group").cloned().unwrap_or(Value::Null), map.get("aggregate").cloned().unwrap_or(Value::Null)))
+                    // PostgreSQL and MySQL sum and average into `numeric`/`decimal` (text here):
+                    // a count, sum or average is a number on every database.
+                    if !matches!(function, Aggregate::Min | Aggregate::Max)
+                        && let Value::String(text) = &aggregate
+                    {
+                        aggregate = text.parse::<i64>().map(Value::from).ok().or_else(|| text.parse::<f64>().ok().and_then(Number::from_f64).map(Value::Number)).unwrap_or(aggregate);
+                    }
+
+                    Ok((map.get("alfakit_group").cloned().unwrap_or(Value::Null), aggregate))
                 })
                 .collect()
         })
@@ -839,8 +855,14 @@ pub fn row_to_map(row: &Row) -> laravel::Result<Map<String, Value>> {
             Value::String(text)
         } else if let Ok(Some(flag)) = row.try_get::<Option<bool>>(name.as_str()) {
             Value::Bool(flag)
+        } else if let Some(text) = temporal_or_decimal(row, name.as_str()) {
+            // PostgreSQL and MySQL return typed dates, times and decimals, where SQLite returns
+            // text: write them as the text SQLite (and Eloquent) gives.
+            Value::String(text)
         } else if let Ok(Some(json)) = row.try_get::<Option<Value>>(name.as_str()) {
             json
+        } else if let Ok(Some(bytes)) = row.try_get::<Option<Vec<u8>>>(name.as_str()) {
+            String::from_utf8(bytes).map_or(Value::Null, Value::String)
         } else {
             Value::Null
         };
@@ -849,6 +871,28 @@ pub fn row_to_map(row: &Row) -> laravel::Result<Map<String, Value>> {
     }
 
     Ok(map)
+}
+
+/// A date, time, date-time, timestamp or decimal column as text: `2026-01-05`, `09:15:00`,
+/// `2026-01-05 10:30:00` (timestamps in UTC), `12.50`.
+fn temporal_or_decimal(row: &Row, name: &str) -> Option<String> {
+    if let Ok(Some(datetime)) = row.try_get::<Option<jiff::civil::DateTime>>(name) {
+        return Some(datetime.strftime("%Y-%m-%d %H:%M:%S").to_string());
+    }
+
+    if let Ok(Some(timestamp)) = row.try_get::<Option<jiff::Timestamp>>(name) {
+        return Some(timestamp.strftime("%Y-%m-%d %H:%M:%S").to_string());
+    }
+
+    if let Ok(Some(date)) = row.try_get::<Option<jiff::civil::Date>>(name) {
+        return Some(date.strftime("%Y-%m-%d").to_string());
+    }
+
+    if let Ok(Some(time)) = row.try_get::<Option<jiff::civil::Time>>(name) {
+        return Some(time.strftime("%H:%M:%S").to_string());
+    }
+
+    row.try_get::<Option<laravel::numeric::Decimal>>(name).ok().flatten().map(|decimal| decimal.to_string())
 }
 
 /// A JSON value as a query-builder value.

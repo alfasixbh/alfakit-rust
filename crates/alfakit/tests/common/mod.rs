@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 pub mod actions;
+pub mod database;
 pub mod tables;
 
 use std::path::PathBuf;

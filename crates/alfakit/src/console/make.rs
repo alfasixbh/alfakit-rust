@@ -170,6 +170,7 @@ pub async fn make_resource(
             ("infolist", &infolist),
             ("filters", &filters),
             ("bulk_actions", &bulk_actions),
+            ("imports", &columns::imports(&fields)),
         ],
     );
 
@@ -327,19 +328,20 @@ pub async fn make_relation_manager(
     let plural = relationship.replace('_', " ");
 
     // Fields and columns from the related table when it exists, without the key to the owner.
-    let (fields, table_columns, title_attribute) = match columns::inspect(&table).await? {
+    let (fields, table_columns, title_attribute, related_source) = match columns::inspect(&table).await? {
         Some(mut info) => {
             info.columns.retain(|column| column.name != foreign_key);
+            let related_source = columns::source_chain(&info, info.soft_deletes());
             let fields = columns::lines(columns::default_form_columns(&info).into_iter().map(columns::form_field), 16);
             let table_columns = columns::lines(columns::default_table_columns(&info).into_iter().map(columns::table_column), 20);
             let title = info.title_attribute().map(|attribute| format!("\n        .record_title_attribute({attribute:?})")).unwrap_or_default();
 
-            (fields, table_columns, title)
+            (fields, table_columns, title, related_source)
         }
         None => {
             console.warn(format!("The table `{table}` doesn't exist yet: the manager gets an example field. Pass --table if it has another name."));
 
-            ("                TextInput::make(\"name\").required(),".to_owned(), "                    TextColumn::make(\"name\"),".to_owned(), String::new())
+            ("                TextInput::make(\"name\").required(),".to_owned(), "                    TextColumn::make(\"name\"),".to_owned(), String::new(), String::new())
         }
     };
 
@@ -357,12 +359,14 @@ pub async fn make_relation_manager(
             ("title_attribute", &title_attribute),
             ("fields", &fields),
             ("columns", &table_columns),
+            ("related_source", &related_source),
+            ("imports", &columns::imports(&fields)),
         ],
     );
 
     write(console, &format!("src/{panel}/{module}.rs"), &contents, force)?;
     console.line(format!(
-        "  Add `mod {module};` to the panel module, declare `.has_many({relationship:?}, TableSource::new({table:?}), {foreign_key:?})` on {}Resource's source and return `vec![super::{module}::manager()]` from its `fn relations`.",
+        "  Add `mod {module};` to the panel module, declare `.has_many({relationship:?}, TableSource::new({table:?}){related_source}, {foreign_key:?})` on {}Resource's source and return `vec![super::{module}::manager()]` from its `fn relations`.",
         owner.studly
     ));
 
