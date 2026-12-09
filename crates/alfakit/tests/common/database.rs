@@ -3,6 +3,7 @@
 //!
 //! ```text
 //! ALFAKIT_TEST_DATABASE_URL=mysql://root@127.0.0.1:3306/alfakit_rust_scratch cargo test --features alfakit/mysql
+//! ALFAKIT_TEST_DATABASE_URL=mariadb://root@127.0.0.1:3306/alfakit_rust_scratch cargo test --features alfakit/mysql
 //! ALFAKIT_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/alfakit_rust_scratch cargo test --features alfakit/postgres
 //! ```
 //!

@@ -16,7 +16,10 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.string("website_url").nullable();
             table.date("published_on").nullable();
             table.timestamp("published_at").nullable();
+            table.time("reminder").nullable();
             table.json("meta").nullable();
+            table.string("cover_image").nullable();
+            table.string("accent_color").nullable();
             table.foreign_id("user_id").nullable().constrained();
             table.timestamps();
             table.soft_deletes();

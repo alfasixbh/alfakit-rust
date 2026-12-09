@@ -23,6 +23,11 @@ const check = async (name, run) => {
     results.push(`FAIL ${name}: ${error.message.split('\n')[0]}`)
   }
 }
+const field = (name) => page.locator(`#alfakit-${name}`)
+const expectValue = async (name, expected) => {
+  const value = await field(name).inputValue()
+  if (![expected].flat().includes(value)) throw new Error(`${name} is ${JSON.stringify(value)}, not ${JSON.stringify(expected)}`)
+}
 const rows = () => page.locator('tbody tr').evaluateAll((trs) => trs.map((tr) => tr.innerText))
 const toast = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first().waitFor({ timeout: 5000 })
 const title = `Acceptance ${Date.now()}`
@@ -79,9 +84,36 @@ await check('create', async () => {
     await page.keyboard.press('Escape')
   }
   await page.getByRole('switch').click()
+  // One value of each column type: integer, decimal, date, date-time, time, colour, JSON.
+  await field('views').fill('42')
+  await field('price').fill('12.5')
+  await field('published_on').fill('2026-03-04')
+  await field('published_at').fill('2026-02-03T10:30')
+  await field('reminder').fill('09:15')
+  await field('accent_color').fill('#ff0000')
+  await field('accent_color').blur()
+  if (await page.getByRole('button', { name: 'Add row' }).count()) {
+    // The key-value field of a json column (PostgreSQL, MySQL and MariaDB report json).
+    await page.getByRole('button', { name: 'Add row' }).click()
+    await page.getByRole('textbox', { name: /^key/i }).last().fill('lang')
+    await page.getByRole('textbox', { name: /^value/i }).last().fill('en')
+  } else {
+    await field('meta').fill('{"lang":"en"}')
+  }
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   await page.waitForURL(/\/edit$/)
   await toast('Created')
+})
+await check('edit shows each saved value again', async () => {
+  await page.reload()
+  await expectValue('views', '42')
+  await expectValue('price', ['12.5', '12.50'])
+  await expectValue('published_on', '2026-03-04')
+  await expectValue('published_at', '2026-02-03T10:30')
+  await expectValue('reminder', ['09:15', '09:15:00'])
+  await expectValue('accent_color', '#ff0000')
+  if ((await page.getByRole('switch').getAttribute('aria-checked')) !== 'true') throw new Error('is_featured is off')
+  if ((await page.locator('input[value="lang"]').count()) === 0 && !(await field('meta').inputValue()).includes('lang')) throw new Error('meta lost its value')
 })
 await check('edit', async () => {
   await page.getByRole('textbox', { name: 'Title' }).fill(`${title} edited`)
@@ -95,6 +127,14 @@ await check('list, search and the relationship column', async () => {
   await page.goto(`${base}/admin/articles?search=${encodeURIComponent(title)}`)
   const found = await rows()
   if (found.length !== 1 || !found[0].includes(`${title} edited`) || (withUser && !found[0].includes('Test User'))) throw new Error(JSON.stringify(found))
+})
+await check('search ignores case, the boolean filter and the view page', async () => {
+  await page.goto(`${base}/admin/articles?search=${encodeURIComponent(title.toUpperCase())}`)
+  const found = await rows()
+  if (found.length !== 1 || !found[0].includes(`${title} edited`)) throw new Error(JSON.stringify(found))
+  await page.goto(`${base}/admin/articles?filters[is_featured][value]=1`)
+  const featured = await rows()
+  if (!featured.some((text) => text.includes(`${title} edited`)) || featured.some((text) => text.includes('Seeded article'))) throw new Error(JSON.stringify(featured))
 })
 await check('a belongs-to column shows the related record', async () => {
   await page.goto(`${base}/admin/articles?search=Seeded+article`)

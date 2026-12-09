@@ -56,6 +56,81 @@ jobs:
       - name: Package
         run: cargo package -p alfakit --locked --features sqlite
 
+  # The database tests (tables, relationships, typed columns, searches) and the playground's
+  # tests on each server. SQLite runs in the job above.
+  databases:
+    name: Tests on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PostgreSQL 17
+            image: postgres:17
+            url: postgres://postgres:postgres@127.0.0.1:5432/alfakit_rust_scratch
+            connection: pgsql
+            port: 5432
+          - name: MySQL 8
+            image: mysql:8
+            url: mysql://root:root@127.0.0.1:3306/alfakit_rust_scratch
+            connection: mysql
+            port: 3306
+          # `%`, `_` and `\` typed into a search must still match only themselves.
+          - name: MySQL 8 (NO_BACKSLASH_ESCAPES)
+            image: mysql:8
+            url: mysql://root:root@127.0.0.1:3306/alfakit_rust_scratch
+            connection: mysql
+            port: 3306
+            init_sql: "set session sql_mode = concat(@@sql_mode, ',NO_BACKSLASH_ESCAPES')"
+          - name: MariaDB 11
+            image: mariadb:11
+            url: mariadb://root:root@127.0.0.1:3306/alfakit_rust_scratch
+            connection: mysql
+            port: 3306
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - ${{ matrix.port }}:${{ matrix.port }}
+    env:
+      ALFAKIT_TEST_DATABASE_URL: ${{ matrix.url }}
+      ALFAKIT_TEST_INIT_SQL: ${{ matrix.init_sql }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/${{ matrix.port }}) 2>/dev/null && break; sleep 2; done
+          sleep 10
+
+      - name: Crate tests
+        run: cargo test -p alfakit --tests --features sqlite,postgres,mysql
+
+      # The playground's own tests migrate the database in DATABASE_URL.
+      - name: Playground tests
+        working-directory: playground
+        run: |
+          cp .env.example .env
+          cargo run -q -p alfakit-playground -- key:generate
+          url="${ALFAKIT_TEST_DATABASE_URL%/*}/alfakit_rust_scratch_playground"
+          if [ "${{ matrix.connection }}" = pgsql ]; then
+            PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c 'create database alfakit_rust_scratch_playground'
+          else
+            mysql -h 127.0.0.1 -u root -proot -e 'create database alfakit_rust_scratch_playground'
+          fi
+          DB_CONNECTION=${{ matrix.connection }} DATABASE_URL="$url" cargo test -p alfakit-playground --all-targets
+
   msrv:
     name: Minimum Rust version (1.99)
     runs-on: ubuntu-latest
@@ -73,12 +148,41 @@ jobs:
         run: cargo check -p alfakit --features sqlite --locked
 
   browser:
-    name: Browser tests (playground)
+    name: Browser tests (playground, ${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: SQLite
+            connection: sqlite
+            url: sqlite://database/database.sqlite?mode=rwc
+            image: ''
+          - name: PostgreSQL 17
+            connection: pgsql
+            url: postgres://postgres:postgres@127.0.0.1:5432/postgres
+            image: postgres:17
+          - name: MySQL 8
+            connection: mysql
+            url: mysql://root:root@127.0.0.1:3306/alfakit
+            image: mysql:8
+    services:
+      database:
+        # An empty image runs no service container (the SQLite run).
+        image: ${{ matrix.image }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: alfakit
+        ports:
+          - 5432:5432
+          - 3306:3306
     env:
       PORT: 8091
       PLAYWRIGHT_FROM: ${{ github.workspace }}/.playwright
+      DB_CONNECTION: ${{ matrix.connection }}
+      DATABASE_URL: ${{ matrix.url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -117,13 +221,16 @@ jobs:
       - name: Run each script on a fresh database
         working-directory: playground
         run: |
+          if [ "$DB_CONNECTION" != sqlite ]; then
+            for i in $(seq 1 60); do ../target/debug/alfakit-playground migrate:status > /dev/null 2>&1 && break; sleep 2; done
+          fi
           ../target/debug/alfakit-playground migrate:fresh --seed
           APP_URL=http://127.0.0.1:${PORT} ../target/debug/alfakit-playground serve --host 127.0.0.1 --port ${PORT} > ../serve.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:${PORT}/admin/login && break; sleep 1; done
           status=0
           for script in tests/browser/*.mjs; do
             ../target/debug/alfakit-playground migrate:fresh --seed > /dev/null
-            sqlite3 database/database.sqlite "delete from cache; delete from cache_locks"
+            ../target/debug/alfakit-playground cache:clear > /dev/null
             echo "::group::${script}"
             node "$script" http://127.0.0.1:${PORT} || status=1
             echo "::endgroup::"

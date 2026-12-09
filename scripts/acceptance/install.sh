@@ -5,8 +5,15 @@
 #   scripts/acceptance/install.sh [work-dir] [port]
 #
 # Needs the Laravel CLI (`laravel new --rust`), Rust, Node and npm (network for npm and crates),
-# and Playwright from the AlfaKit monorepo (see browser.mjs). The app is SQLite, like the
-# playground. Exits non-zero on the first failure.
+# and Playwright from the AlfaKit monorepo (see browser.mjs). Exits non-zero on the first failure.
+#
+# The app is SQLite, like the playground. To run it on a server, give an empty database and a
+# command that runs SQL from stdin on it:
+#
+#   ACCEPTANCE_DATABASE_URL=mariadb://root@127.0.0.1:3306/alfakit_acceptance \
+#   ACCEPTANCE_SQL="mariadb -h 127.0.0.1 -u root alfakit_acceptance" scripts/acceptance/install.sh
+#
+# (`postgres://…` with `psql …`, `mysql://…` with `mysql …` work the same way.)
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -27,9 +34,17 @@ step "Create a fresh Laravel Rust app in $APP"
 (cd "$WORK" && laravel new app --rust </dev/null)
 cd "$APP"
 
-step "Use SQLite"
-sed -i.bak 's/"database-postgres"/"database-sqlite"/' Cargo.toml && rm Cargo.toml.bak
-sed -i.bak 's|^DB_CONNECTION=.*|DB_CONNECTION=sqlite|; s|^DATABASE_URL=.*|DATABASE_URL=sqlite://database/database.sqlite?mode=rwc|' .env && rm .env.bak
+DATABASE_URL="${ACCEPTANCE_DATABASE_URL:-sqlite://database/database.sqlite?mode=rwc}"
+case "$DATABASE_URL" in
+    postgres*) FEATURE=database-postgres CONNECTION=pgsql ;;
+    mysql*|mariadb*) FEATURE=database-mysql CONNECTION=mysql ;;
+    *) FEATURE=database-sqlite CONNECTION=sqlite ;;
+esac
+SQL="${ACCEPTANCE_SQL:-sqlite3 database/database.sqlite}"
+
+step "Use $CONNECTION ($DATABASE_URL)"
+sed -i.bak "s/\"database-postgres\"/\"$FEATURE\"/" Cargo.toml && rm Cargo.toml.bak
+sed -i.bak "s|^DB_CONNECTION=.*|DB_CONNECTION=$CONNECTION|; s|^DATABASE_URL=.*|DATABASE_URL=$DATABASE_URL|" .env && rm .env.bak
 
 step "Add the crate and its service provider (the two manual steps)"
 cargo add alfakit --path "$REPO/crates/alfakit"
@@ -65,7 +80,24 @@ step "make:alfakit-resource Article --generate --view"
 laravel make:alfakit-resource Article --generate --view
 grep -q 'mod article;' src/admin/mod.rs || fail "resource not declared in the panel"
 grep -q '.resource(article::ArticleResource)' src/admin/mod.rs || fail "resource not registered on the panel"
-grep -q 'Select::make("user_id").relationship("user")' src/admin/article.rs || fail "foreign key did not become a relationship select"
+grep -q 'Select::make("user_id").relationship("user").searchable().preload()' src/admin/article.rs || fail "foreign key did not become a relationship select"
+grep -q 'RichEditor::make("body")' src/admin/article.rs || fail "body did not become a rich editor"
+grep -q 'Textarea::make("summary")' src/admin/article.rs || fail "summary did not become a textarea"
+grep -q 'TextInput::make("views").integer()' src/admin/article.rs || fail "integer column not an integer input"
+grep -q 'TextInput::make("price").numeric()' src/admin/article.rs || fail "decimal column not a numeric input"
+grep -q 'DatePicker::make("published_on")' src/admin/article.rs || fail "date column not a date picker"
+grep -q 'DateTimePicker::make("published_at")' src/admin/article.rs || fail "timestamp column not a date-time picker"
+grep -q 'TimePicker::make("reminder")' src/admin/article.rs || fail "time column not a time picker"
+grep -q 'FileUpload::make("cover_image").image()' src/admin/article.rs || fail "image column not an image upload"
+grep -q 'ColorPicker::make("accent_color")' src/admin/article.rs || fail "colour column not a colour picker"
+grep -q 'use alfakit::forms::{' src/admin/article.rs || fail "the fields outside the prelude are not imported"
+grep -q '.cast("published_on", Cast::Date)' src/admin/article.rs || fail "date column not cast"
+grep -q 'strip_tags' src/admin/article.rs || fail "rich text column lists its tags"
+if [ "$CONNECTION" != sqlite ]; then
+    # SQLite reports JSON columns as text; the servers say json (MariaDB through its check).
+    grep -q 'KeyValue::make("meta")' src/admin/article.rs || fail "json column not a key-value field"
+    grep -q '.cast("meta", Cast::Json)' src/admin/article.rs || fail "json column not cast"
+fi
 grep -q '.soft_deletes()' src/admin/article.rs || fail "deleted_at did not turn on soft deletes"
 grep -q '.cast("is_featured", Cast::Boolean)' src/admin/article.rs || fail "boolean column not cast"
 grep -q 'IconColumn::make("is_featured").boolean()' src/admin/article.rs || fail "boolean column not an icon column"
@@ -115,7 +147,7 @@ if laravel alfakit:doctor; then fail "doctor should fail without resources/css/a
 mv resources/css/alfakit.css.off resources/css/alfakit.css
 
 step "An article that belongs to the seeded user (relationship column)"
-sqlite3 database/database.sqlite "insert into articles (title, slug, status, is_featured, views, user_id, created_at, updated_at) values ('Seeded article', 'seeded-article', 'draft', 0, 0, (select id from users where email = 'test@example.com'), datetime('now'), datetime('now'))"
+echo "insert into articles (title, slug, status, is_featured, views, user_id, created_at, updated_at) values ('Seeded article', 'seeded-article', 'draft', false, 0, (select id from users where email = 'test@example.com'), '2026-12-08 10:00:00', '2026-12-08 10:00:00')" | $SQL
 
 step "Serve on port $PORT and walk the panel in Chrome"
 BIN="$(pwd)/target/debug/app"
