@@ -18,8 +18,10 @@ mod middleware;
 mod nested;
 mod notifications;
 mod query;
+mod refresh;
 mod relation_managers;
 mod tables;
+mod uploads;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -83,6 +85,9 @@ impl<U: HasPanelUser> Panel<U> {
             route.middleware(authenticate).group(|route| {
                 endpoints::routes(route, &panel);
                 tables::routes(route, &panel);
+
+                refresh::routes(route, &panel);
+                uploads::routes(route, &panel);
 
                 let p = panel.clone();
                 route.get("/", move |Extension(visit): Extension<Visit>, session: Session, headers: HeaderMap, RawQuery(query): RawQuery<HashMap<String, String>>| {
@@ -326,6 +331,11 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit:
 
     let form = resource.form(&scope);
     let state = form.default_state(&scope);
+    // Conditions on the state (`scope.get(…)`) see the form's own values.
+    let scope = scope.with_state(state);
+    let form = resource.form(&scope);
+    form.load_options(resource.source().as_ref(), &scope).await?;
+    let state = form.default_state(&scope);
     let title = scope.t_with("panel.resources.create.title", &[("label", resource.model_label())]);
     let list_url = panel.url(slug);
     let actions = form_actions(&scope, "create", &scope.t("forms.actions.create"), &list_url);
@@ -352,6 +362,10 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &
     authorize(resource.as_ref(), Ability::Update, &scope).await?;
 
     let form = resource.form(&scope);
+    let state = form.state_of(&record, &scope);
+    let scope = scope.with_state(state);
+    let form = resource.form(&scope);
+    form.load_options(resource.source().as_ref(), &scope).await?;
     let state = form.state_of(&record, &scope);
     let name = record_title(resource.as_ref(), &record);
     let title = scope.t_with("panel.resources.edit.title", &[("label", &name)]);
@@ -597,10 +611,11 @@ async fn validate_step<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, bo
     let form = resource.form(&scope);
     let schemas = crate::component::schemas(&form.components, &scope);
     let paths = step_state_paths(&schemas, &step).or_abort(404)?;
-    let rules = crate::component::fields(&form.components, &scope)
+    let rules = form
+        .fields_at(&scope)
         .into_iter()
-        .filter(|field| paths.iter().any(|path| path == field.state_path()))
-        .map(|field| (field.state_path().to_owned(), field.rules(&scope)))
+        .filter(|(at, _)| paths.iter().any(|path| path == at))
+        .map(|(at, field)| (at, field.rules(&scope)))
         .collect();
 
     match crate::validation::validate(&state, rules).await? {

@@ -7,6 +7,7 @@ mod dashboard;
 mod drafts;
 mod posts;
 mod reports;
+mod showcase;
 
 use alfakit::prelude::*;
 use laravel::db::{self, Values, col};
@@ -65,6 +66,7 @@ pub fn routes(route: &mut Router) {
         .resource(posts::PostResource)
         .resource(comments::CommentResource)
         .resource(drafts::DraftResource)
+        .resource(showcase::ShowcaseResource)
         .routes(route);
 
     Panel::<User>::new("team")

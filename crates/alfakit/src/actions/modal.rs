@@ -104,6 +104,10 @@ pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Op
     let form = action.resolve_form(context);
     let has_form = form.is_some();
 
+    if let Some(form) = &form {
+        Action::load_form_options(form, context).await?;
+    }
+
     let form_payload = match &form {
         Some(form) => {
             let state = match mounted_state(&action, form, context, notifications).await {

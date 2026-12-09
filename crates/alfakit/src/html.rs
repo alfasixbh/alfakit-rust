@@ -218,6 +218,21 @@ pub fn decode_entities(text: &str) -> String {
 
 // ---------------------------------------------------------------- URLs
 
+/// `Html::markdown()`: CommonMark (tables, strikethrough) with raw HTML escaped, sanitised
+/// with [`sanitize`].
+pub fn markdown(markdown: &str) -> String {
+    use pulldown_cmark::{Event, Options, Parser};
+
+    let parser = Parser::new_ext(markdown, Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH).map(|event| match event {
+        Event::Html(html) | Event::InlineHtml(html) => Event::Text(html),
+        other => other,
+    });
+    let mut html = String::new();
+    pulldown_cmark::html::push_html(&mut html, parser);
+
+    sanitize(&html)
+}
+
 /// The schemes `Url::sanitize()` allows by default.
 pub const ALLOWED_URL_SCHEMES: &[&str] = &["http", "https", "mailto", "tel"];
 
@@ -383,10 +398,23 @@ pub fn sanitize(html: &str) -> String {
         return html.to_owned();
     }
 
+    sanitize_with_link_schemes(html, ALLOWED_URL_SCHEMES)
+}
+
+/// [`sanitize`] with other schemes allowed in links (a rich editor's `linkProtocols`).
+pub fn sanitize_with_link_schemes(html: &str, schemes: &[&str]) -> String {
+    if html.trim().is_empty() {
+        return String::new();
+    }
+
+    if !html.contains(['<', '&']) {
+        return html.to_owned();
+    }
+
     let mut out = String::new();
 
     for node in parse(html) {
-        render(&node, &mut out);
+        render(&node, schemes, &mut out);
     }
 
     out
@@ -602,7 +630,7 @@ fn parse_tag(input: &str) -> Option<(Tag, usize)> {
     }
 }
 
-fn render(node: &Node, out: &mut String) {
+fn render(node: &Node, schemes: &[&str], out: &mut String) {
     match node {
         Node::Text(text) => out.push_str(&encode(text)),
         Node::Element { name, attributes, children } => {
@@ -621,7 +649,7 @@ fn render(node: &Node, out: &mut String) {
                     continue;
                 }
 
-                if let Some(value) = sanitize_attribute(name, attribute, value) {
+                if let Some(value) = sanitize_attribute(name, attribute, value, schemes) {
                     kept.push((attribute.clone(), value));
                 }
             }
@@ -647,7 +675,7 @@ fn render(node: &Node, out: &mut String) {
             out.push('>');
 
             for child in children {
-                render(child, out);
+                render(child, schemes, out);
             }
 
             out.push_str("</");
@@ -657,9 +685,10 @@ fn render(node: &Node, out: &mut String) {
     }
 }
 
-fn sanitize_attribute(element: &str, attribute: &str, value: &str) -> Option<String> {
+fn sanitize_attribute(element: &str, attribute: &str, value: &str, schemes: &[&str]) -> Option<String> {
     match attribute {
-        "href" | "cite" if element == "a" || attribute == "cite" => sanitize_attribute_url(value, ALLOWED_URL_SCHEMES),
+        "href" if element == "a" => sanitize_attribute_url(value, schemes),
+        "cite" => sanitize_attribute_url(value, ALLOWED_URL_SCHEMES),
         "src" => {
             let value = sanitize_attribute_url(value, &["http", "https", "data"])?;
             let lower = value.trim_start().to_ascii_lowercase();

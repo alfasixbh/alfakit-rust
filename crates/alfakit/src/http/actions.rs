@@ -490,7 +490,9 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
 
         authorize(resource.as_ref(), Ability::Create, &scope).await?;
 
-        let values = match resource.form(&scope).validated(&data, &scope).await? {
+        let form = resource.form(&scope);
+        form.load_options(resource.source().as_ref(), &scope).await?;
+        let values = match form.validated(&data, &scope).await? {
             Ok(values) => values,
             Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
         };
@@ -508,7 +510,9 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
 
         authorize(resource.as_ref(), Ability::Update, &scope).await?;
 
-        let values = match resource.form(&scope).validated(&data, &scope).await? {
+        let form = resource.form(&scope);
+        form.load_options(resource.source().as_ref(), &scope).await?;
+        let values = match form.validated(&data, &scope).await? {
             Ok(values) => values,
             Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
         };

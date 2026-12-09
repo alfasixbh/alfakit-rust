@@ -23,6 +23,12 @@ pub trait Component: Send + Sync + 'static {
         None
     }
 
+    /// The state path its children nest under, relative to its own container
+    /// (`statePath('meta')` / `relationship('author')` on a layout component).
+    fn child_state_path(&self) -> Option<&str> {
+        None
+    }
+
     /// Whether the component is shown for this scope (`hidden()` / `visible()`).
     fn is_visible(&self, scope: &Scope) -> bool {
         let _ = scope;
@@ -175,6 +181,67 @@ pub trait Field: Component {
     fn is_live(&self) -> bool {
         false
     }
+
+    /// Disabled fields are neither validated nor saved.
+    fn is_disabled(&self, scope: &Scope) -> bool {
+        let _ = scope;
+        false
+    }
+
+    /// Read-only fields save the server's value (record or default), not the browser's.
+    fn is_read_only(&self, scope: &Scope) -> bool {
+        let _ = scope;
+        false
+    }
+
+    /// Runs the field's `afterStateUpdated` callbacks after its value changed in the browser
+    /// (`POST _alfakit/schema/refresh`). Fields holding other fields (repeaters) pass the update
+    /// on when `update.path` is under their own path.
+    fn after_state_updated(&self, update: &mut crate::forms::StateUpdate<'_>) {
+        let _ = update;
+    }
+
+    /// The relationship whose options the field shows (`Select::relationship`), loaded through
+    /// the resource's data source before the form is built (see `Form::load_options`).
+    fn options_relationship(&self) -> Option<&str> {
+        None
+    }
+
+    /// Loads what the field shows before the form is built (file sizes and URLs).
+    fn load(&self, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<()>> {
+        let _ = scope;
+        Box::pin(async { Ok(()) })
+    }
+
+    /// Finishes a validated, dehydrated value before it is saved (moves uploaded files into
+    /// place). `None` leaves the column out.
+    fn save(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Option<Value>>> {
+        let _ = scope;
+        Box::pin(async move { Ok(Some(value)) })
+    }
+
+    /// Fields inside this one (repeater items, builder blocks), as defined (relative paths), so
+    /// the form can load their relationship options.
+    fn nested_fields(&self) -> Vec<&dyn Field> {
+        Vec::new()
+    }
+
+    /// Receives the options loaded for [`Field::options_relationship`].
+    fn options_loaded(&self, options: Vec<(Value, String)>) {
+        let _ = options;
+    }
+
+    /// Search results for `GET _alfakit/schema/options` (searchable selects).
+    fn search_options(&self, query: &crate::forms::OptionsQuery) -> crate::forms::OptionsSearch {
+        let _ = query;
+        crate::forms::OptionsSearch::Unsupported
+    }
+
+    /// The labels of chosen values (`GET _alfakit/schema/options?values[]=…`).
+    fn option_labels(&self, values: &[Value]) -> Map<String, Value> {
+        let _ = values;
+        Map::new()
+    }
 }
 
 /// Every field of a list of components, in order, including those inside layout.
@@ -200,6 +267,41 @@ pub fn fields<'a>(components: &'a [Box<dyn Component>], scope: &Scope) -> Vec<&'
     }
 
     found
+}
+
+/// [`fields`] with each field's absolute state path: a field inside a layout component with
+/// `statePath('meta')` is at `meta.seo`, as [`Container::adopt`] tells the renderer.
+pub fn fields_at<'a>(components: &'a [Box<dyn Component>], scope: &Scope) -> Vec<(String, &'a dyn Field)> {
+    fn walk<'a>(component: &'a dyn Component, scope: &Scope, prefix: &str, found: &mut Vec<(String, &'a dyn Field)>) {
+        if !component.is_visible(scope) {
+            return;
+        }
+
+        if let Some(field) = component.as_field() {
+            found.push((join_path(prefix, field.state_path()), field));
+        }
+
+        let prefix = match component.child_state_path().filter(|path| !path.is_empty()) {
+            Some(path) => join_path(prefix, path),
+            None => prefix.to_owned(),
+        };
+
+        for child in component.children() {
+            walk(child, scope, &prefix, found);
+        }
+    }
+
+    let mut found = Vec::new();
+
+    for component in components {
+        walk(component.as_ref(), scope, "", &mut found);
+    }
+
+    found
+}
+
+fn join_path(prefix: &str, path: &str) -> String {
+    if prefix.is_empty() { path.to_owned() } else { format!("{prefix}.{path}") }
 }
 
 /// The schemas of a list of components that are visible for the scope, at the root of a schema.

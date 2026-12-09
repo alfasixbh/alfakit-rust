@@ -157,6 +157,10 @@ impl Component for Tabs {
         self.tabs.iter().map(|tab| tab as &dyn Component).collect()
     }
 
+    fn child_state_path(&self) -> Option<&str> {
+        self.base.state_path.as_deref()
+    }
+
     fn is_visible(&self, scope: &Scope) -> bool {
         self.base.is_visible(scope)
     }
@@ -267,6 +271,10 @@ impl Component for Tab {
 
     fn children(&self) -> Vec<&dyn Component> {
         self.base.components.iter().map(AsRef::as_ref).collect()
+    }
+
+    fn child_state_path(&self) -> Option<&str> {
+        self.base.state_path.as_deref()
     }
 
     fn is_visible(&self, scope: &Scope) -> bool {

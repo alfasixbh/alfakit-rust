@@ -1175,6 +1175,14 @@ impl Action {
         form.filter(|form| !form.components.is_empty())
     }
 
+    /// Loads the options of the modal form's relationship fields from the owner's data source.
+    pub(crate) async fn load_form_options(form: &Form, context: &ActionContext) -> laravel::Result<()> {
+        match &context.owner {
+            Some(owner) => form.load_options(owner.source.as_ref(), &context.scope).await,
+            None => Ok(()),
+        }
+    }
+
     /// Prebuilt Create/Edit/View actions use the owner's form when the owner has no page.
     fn owner_form(&self, context: &ActionContext) -> Option<Arc<Form>> {
         let page = match self.prebuilt? {

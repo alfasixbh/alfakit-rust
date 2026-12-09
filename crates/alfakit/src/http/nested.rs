@@ -165,9 +165,13 @@ pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sess
 
     let form = nested.resource.form(&scope);
     let state = form.default_state(&scope);
-    let title = format!("Create {}", nested.resource.model_label());
+    let scope = scope.with_state(state);
+    let form = nested.resource.form(&scope);
+    form.load_options(nested.source.as_ref(), &scope).await?;
+    let state = form.default_state(&scope);
+    let title = scope.t_with("panel.resources.create.title", &[("label", nested.resource.model_label())]);
     let mut breadcrumbs = nested.breadcrumbs(panel);
-    breadcrumbs.push(json!({ "label": "Create" }));
+    breadcrumbs.push(json!({ "label": scope.t("panel.resources.create.breadcrumb") }));
 
     let page = json!({
         "class": format!("{}/{}/create", parent, child),
@@ -192,11 +196,15 @@ pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
 
     let form = nested.resource.form(&scope);
     let state = form.state_of(&record, &scope);
+    let scope = scope.with_state(state);
+    let form = nested.resource.form(&scope);
+    form.load_options(nested.source.as_ref(), &scope).await?;
+    let state = form.state_of(&record, &scope);
     let name = super::record_title(nested.resource.as_ref(), &record);
-    let title = format!("Edit {name}");
+    let title = scope.t_with("panel.resources.edit.title", &[("label", &name)]);
     let mut breadcrumbs = nested.breadcrumbs(panel);
     breadcrumbs.push(json!({ "label": name }));
-    breadcrumbs.push(json!({ "label": "Edit" }));
+    breadcrumbs.push(json!({ "label": scope.t("panel.resources.edit.breadcrumb") }));
 
     let page = json!({
         "class": format!("{}/{}/edit", parent, child),
@@ -234,7 +242,9 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             super::authorize(nested.resource.as_ref(), Ability::Create, &scope).await?;
 
-            let values = match nested.resource.form(&scope).validated(&data, &scope).await? {
+            let form = nested.resource.form(&scope);
+            form.load_options(nested.source.as_ref(), &scope).await?;
+            let values = match form.validated(&data, &scope).await? {
                 Ok(values) => values,
                 Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };
@@ -250,7 +260,9 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             super::authorize(nested.resource.as_ref(), Ability::Update, &scope).await?;
 
-            let values = match nested.resource.form(&scope).validated(&data, &scope).await? {
+            let form = nested.resource.form(&scope);
+            form.load_options(nested.source.as_ref(), &scope).await?;
+            let values = match form.validated(&data, &scope).await? {
                 Ok(values) => values,
                 Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };

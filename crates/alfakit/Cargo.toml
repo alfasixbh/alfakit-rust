@@ -18,6 +18,8 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # Fingerprints that match the PHP package (table selection scope, session keys).
 md5 = { package = "md-5", version = "0.11" }
 sha1 = "0.11"
+# Markdown (`Html::markdown()`): CommonMark like league/commonmark.
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

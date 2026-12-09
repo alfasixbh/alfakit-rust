@@ -167,7 +167,7 @@ async fn update_cell<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, sess
     let state = editable.cast(raw);
 
     if !editable.rules.is_empty() {
-        let rules = crate::validation::FieldRules { rules: editable.rules.iter().map(|rule| rule()).collect(), label: Some(column.base().label()), nullable: true };
+        let rules = crate::validation::FieldRules { rules: editable.rules.iter().map(|rule| rule()).collect(), label: Some(column.base().label()), nullable: true, ..Default::default() };
 
         if let Err(errors) = crate::validation::validate(&Map::from_iter([("state".to_owned(), state.clone())]), vec![("state".into(), rules)]).await? {
             let message = errors.get("state").map(value_text).unwrap_or_default();

@@ -375,7 +375,7 @@ fn chosen_keys(data: &Map<String, Value>) -> Vec<Value> {
 fn record_select(context: &ActionContext, multiple: bool) -> Select {
     let options = context.owner.as_ref().and_then(|owner| owner.relationship.as_ref()).map(|relationship| relationship.options.clone()).unwrap_or_default();
     let label = crate::actions::text::label_from_name(&owner_label(context));
-    let select = Select::make("recordId").label(label).with_options(options).required();
+    let select = Select::make("recordId").label(label).options(options).required();
 
     if multiple { select.multiple() } else { select }
 }

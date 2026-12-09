@@ -45,6 +45,10 @@ macro_rules! layout_component {
                 self.base.components.iter().map(AsRef::as_ref).collect()
             }
 
+            fn child_state_path(&self) -> Option<&str> {
+                self.base.state_path.as_deref()
+            }
+
             fn is_visible(&self, scope: &$crate::Scope) -> bool {
                 self.base.is_visible(scope)
             }

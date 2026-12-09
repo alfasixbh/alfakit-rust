@@ -560,6 +560,7 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     let form = action.resolve_form(&context);
 
     if let Some(form) = &form {
+        Action::load_form_options(form, &context).await?;
         let state = if has_modal {
             request.data.clone()
         } else {

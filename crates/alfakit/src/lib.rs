@@ -62,7 +62,7 @@ pub mod prelude {
         ForceDeleteBulkAction, Interrupt, Modal, ReplicateAction, RestoreAction, RestoreBulkAction, ViewAction, create_action, delete_action, edit_action,
     };
     pub use crate::notifications::{Notification, NotificationAction};
-    pub use crate::forms::{Form, Select, TextInput, Textarea, Toggle};
+    pub use crate::forms::{Checkbox, CheckboxList, Form, Hidden, Radio, Select, StateUpdate, TextInput, Textarea, Toggle, ToggleButtons};
     pub use crate::html::HtmlString;
     pub use crate::infolists::{CodeEntry, ColorEntry, EnumCase, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry};
     pub use crate::layout::{Actions as SchemaActions, Callout, EmptyState, Fieldset, Flex, Grid, Group, Html, Icon, Image, Placeholder, Section, Split, Step, Tab, Tabs, Text, UnorderedList, View, Wizard};
