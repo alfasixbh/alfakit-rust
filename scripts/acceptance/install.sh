@@ -41,9 +41,11 @@ git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com c
 step "alfakit:install"
 laravel alfakit:install
 for file in resources/js/alfakit/app.tsx resources/css/alfakit.css resources/views/alfakit.html \
-    resources/js/pages/Alfakit/Login.tsx src/admin/mod.rs src/admin/auth.rs node_modules/@alfakit/react/package.json; do
+    src/admin/mod.rs node_modules/@alfakit/react/package.json; do
     [ -e "$file" ] || fail "alfakit:install did not create $file"
 done
+grep -q '.login()' src/admin/mod.rs || fail "the panel should use AlfaKit's own sign-in page"
+[ ! -e src/admin/auth.rs ] && [ ! -e resources/js/pages/Alfakit/Login.tsx ] || fail "alfakit:install wrote a sign-in page of the application's own"
 git add -A && git -c user.name=acceptance -c user.email=acceptance@example.com commit -qm "alfakit:install"
 
 step "alfakit:install again changes nothing"
@@ -90,8 +92,9 @@ laravel make:alfakit-widget StatsOverview
 laravel make:alfakit-relation-manager Article comments
 laravel make:alfakit-panel team
 [ -e src/admin/reports.rs ] && [ -e src/admin/stats_overview.rs ] && [ -e src/admin/article_comments.rs ] || fail "a stub was not written"
-[ ! -e src/team/auth.rs ] || fail "the second panel should reuse the first panel's sign-in"
-grep -q '.login_url("/admin/login")' src/team/mod.rs || fail "the second panel should sign in at /admin/login"
+grep -q '.page(reports::ReportsPage)' src/admin/mod.rs || fail "the custom page was not registered on the panel"
+grep -q '.login()' src/team/mod.rs || fail "the second panel should have its own sign-in page"
+grep -q 'impl HasPanelUser for' src/team/mod.rs && fail "the second panel should not implement HasPanelUser again"
 # A resource without --generate, on a panel without `mod` lines yet, nested, with a view page.
 laravel make:alfakit-resource Post --panel=team --table=articles --soft-deletes --view --nested=Article
 grep -q '.resource(post::PostResource)' src/team/mod.rs || fail "the plain resource was not registered on the team panel"

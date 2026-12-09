@@ -130,6 +130,13 @@ fn panels(report: &mut Report) -> Vec<String> {
             "its home page redirects to the first resource: add one with `laravel make:alfakit-resource <Name> --generate`",
         );
 
+        report.check(
+            contents.contains(".login()") || contents.contains(".login_url("),
+            Status::Error,
+            format!("The `{id}` panel has a sign-in page"),
+            "add `.login()` to the panel (AlfaKit's own sign-in page), or `.login_url(\"/login\")` for the application's own",
+        );
+
         if contents.contains(".root_view(\"alfakit\")") {
             report.check(read("resources/views/alfakit.html").is_some(), Status::Error, format!("The `{id}` panel's root view exists"), "run `laravel alfakit:install`");
         }
@@ -163,7 +170,6 @@ fn panels(report: &mut Report) -> Vec<String> {
 
     report.check(found, Status::Error, "A panel exists", "run `laravel alfakit:install`");
     report.check(sources.iter().any(|(_, contents)| contents.contains("impl HasPanelUser for")), Status::Error, "The user model implements HasPanelUser", "run `laravel alfakit:install`");
-    report.check(sources.iter().any(|(_, contents)| contents.contains("auth::page(login)")), Status::Error, "A sign-in page exists", "run `laravel alfakit:install`, or mark your own with #[laravel::auth::page(login)]");
 
     tables.sort();
     tables.dedup();

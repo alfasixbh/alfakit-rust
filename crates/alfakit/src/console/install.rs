@@ -1,6 +1,6 @@
 //! `alfakit:install` and `make:alfakit-panel`: the frontend entry, stylesheet and root view,
-//! the npm packages, a panel module with its sign-in page, and the wiring in `src/lib.rs` and
-//! `src/routes/web.rs`.
+//! the npm packages, a panel module with AlfaKit's own sign-in, password reset and profile
+//! pages, and the wiring in `src/lib.rs` and `src/routes/web.rs`.
 
 use std::process::Command;
 
@@ -16,7 +16,7 @@ pub const ENTRY: &str = "resources/js/alfakit/app.tsx";
 /// Module names a panel can't take: the application's own modules.
 const RESERVED: [&str; 12] = ["app", "config", "console", "events", "http", "listeners", "models", "routes", "seeders", "testing", "crate", "self"];
 
-/// Set up AlfaKit in this application: the frontend, a panel and its sign-in page.
+/// Set up AlfaKit in this application: the frontend and a panel with its sign-in page.
 #[command("alfakit:install")]
 pub async fn install(
     /// The panel id, also its module (`src/<id>/mod.rs`).
@@ -75,7 +75,7 @@ pub async fn install(
     Ok(0)
 }
 
-/// Create a panel: `src/<id>/mod.rs` with its sign-in page, wired into the routes.
+/// Create a panel: `src/<id>/mod.rs` with its own sign-in page, wired into the routes.
 #[command("make:alfakit-panel")]
 pub async fn make_panel_command(
     /// The panel id, also its module (`src/<id>/mod.rs`).
@@ -96,7 +96,7 @@ pub async fn make_panel_command(
     make_panel(console, &id, path.as_deref(), &brand, force)
 }
 
-/// Writes the entry, stylesheet, root view and sign-in page, adds the npm packages and the
+/// Writes the entry, stylesheet and root view, adds the npm packages and the
 /// Vite input. Returns whether `package.json` changed.
 fn frontend(console: &mut Console, force: bool) -> laravel::Result<bool> {
     let packages = edit(console, "package.json", add_packages)? == Outcome::Updated;
@@ -104,7 +104,6 @@ fn frontend(console: &mut Console, force: bool) -> laravel::Result<bool> {
     write(console, ENTRY, stubs::APP_TSX, force)?;
     write(console, "resources/css/alfakit.css", stubs::ALFAKIT_CSS, force)?;
     write(console, "resources/views/alfakit.html", stubs::ROOT_VIEW, force)?;
-    write(console, "resources/js/pages/Alfakit/Login.tsx", stubs::LOGIN_TSX, force)?;
     edit(console, "vite.config.ts", add_vite_input)?;
 
     Ok(packages)
@@ -141,31 +140,15 @@ pub fn make_panel(console: &mut Console, id: &str, path: Option<&str>, brand: &s
 
     let path = path.unwrap_or(id).trim_matches('/').to_owned();
     let module = format!("src/{id}/mod.rs");
-    let auth_file = format!("src/{id}/auth.rs");
     let sources = rust_sources();
-    let own = |file: &std::path::Path, name: &str| file.ends_with(format!("src/{id}/{name}"));
-
-    // One sign-in page per application: the first panel's, or the application's own.
-    let other_login = sources.iter().find(|(file, contents)| !own(file, "auth.rs") && contents.contains("auth::page(login)"));
-    let with_auth = read(&auth_file).is_some() || other_login.is_none();
-    let login_url = match other_login {
-        Some((_, contents)) if !with_auth => login_path(contents).unwrap_or_else(|| "/login".to_owned()),
-        _ => format!("/{path}/login"),
-    };
-    let with_user_impl = !sources.iter().any(|(file, contents)| !own(file, "mod.rs") && contents.contains("impl HasPanelUser for"));
+    let own = |file: &std::path::Path| file.ends_with(format!("src/{id}/mod.rs"));
+    // One `HasPanelUser` implementation per application: the first panel carries it.
+    let with_user_impl = !sources.iter().any(|(file, contents)| !own(file) && contents.contains("impl HasPanelUser for"));
 
     // The brand goes into Rust string literals.
     let brand = format!("{brand:?}");
     let brand = &brand[1..brand.len() - 1];
-    let values = [
-        ("id", id),
-        ("path", path.as_str()),
-        ("brand", brand),
-        ("login_url", login_url.as_str()),
-        ("auth_mod", if with_auth { "\nmod auth;\n" } else { "" }),
-        ("auth_routes", if with_auth { "    auth::routes(route);\n\n" } else { "" }),
-        ("user_impl", if with_user_impl { stubs::USER_IMPL } else { "" }),
-    ];
+    let values = [("id", id), ("path", path.as_str()), ("brand", brand), ("user_impl", if with_user_impl { stubs::USER_IMPL } else { "" })];
 
     // The panel module collects the resources the generators register: never rewrite it, even
     // with --force, once it holds a panel.
@@ -175,25 +158,12 @@ pub fn make_panel(console: &mut Console, id: &str, path: Option<&str>, brand: &s
         write(console, &module, &render(stubs::PANEL, &values), force)?;
     }
 
-    if with_auth {
-        write(console, &auth_file, &render(stubs::AUTH, &values), force)?;
-    } else {
-        console.line(format!("  Sign-in: the application's own page ({login_url})."));
-    }
+    console.line(format!("  Sign-in: the panel's own page (/{path}/login)."));
 
     edit(console, "src/lib.rs", |source| Ok(add_line_after_last(source, "pub mod ", &format!("pub mod {id};"))))?;
     edit(console, "src/routes/web.rs", |source| add_route(source, &format!("crate::{id}::routes(route);")))?;
 
     Ok(0)
-}
-
-/// The path of the first `route.get("…login…"` in a file.
-fn login_path(source: &str) -> Option<String> {
-    let start = source.find("route.get(\"")? + "route.get(\"".len();
-    let end = source[start..].find('"')? + start;
-    let path = &source[start..end];
-
-    path.contains("login").then(|| path.to_owned())
 }
 
 /// Adds the dependencies AlfaKit needs to `package.json`.
@@ -335,8 +305,11 @@ mod tests {
     }
 
     #[test]
-    fn it_finds_an_existing_login_path() {
-        assert_eq!(login_path("route.get(\"/admin/login\", show);").as_deref(), Some("/admin/login"));
-        assert_eq!(login_path("route.get(\"/\", show);"), None);
+    fn it_registers_the_routes_before_a_one_line_fallback() {
+        // The Laravel Rust 0.3 starter's `src/routes/web.rs`.
+        let source = "pub fn routes(route: &mut Router) {\n    route.get(\"/\", welcome::show);\n\n    route.fallback(async || laravel::abort(404));\n}\n";
+        let updated = add_route(source, "crate::admin::routes(route);").unwrap().unwrap();
+
+        assert_eq!(updated, "pub fn routes(route: &mut Router) {\n    route.get(\"/\", welcome::show);\n\n    crate::admin::routes(route);\n\n    route.fallback(async || laravel::abort(404));\n}\n");
     }
 }

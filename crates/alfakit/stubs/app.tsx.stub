@@ -1,6 +1,5 @@
 import '../../css/alfakit.css';
 import { createAlfakit } from '@alfakit/react';
-import Login from '../pages/Alfakit/Login';
 
 /**
  * AlfaKit panel entry point, loaded by `resources/views/alfakit.html`.
@@ -16,7 +15,6 @@ void createAlfakit({
         // 'map-picker': MapPicker,
     },
     pages: {
-        // Signing out of the panel lands on the sign-in page: it renders in this entry too.
-        'Alfakit/Login': Login,
+        // 'Reports/Chart': ReportsChart,
     },
 });

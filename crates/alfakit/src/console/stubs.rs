@@ -9,14 +9,10 @@ pub const APP_TSX: &str = include_str!("../../stubs/app.tsx.stub");
 pub const ALFAKIT_CSS: &str = include_str!("../../stubs/alfakit.css.stub");
 /// The panel's root view: `resources/views/alfakit.html`.
 pub const ROOT_VIEW: &str = include_str!("../../stubs/alfakit.html.stub");
-/// The sign-in page: `resources/js/pages/Alfakit/Login.tsx`.
-pub const LOGIN_TSX: &str = include_str!("../../stubs/Login.tsx.stub");
 /// A panel module: `src/<panel>/mod.rs`.
 pub const PANEL: &str = include_str!("../../stubs/panel.rs.stub");
-/// The `HasPanelUser` implementation the first panel carries.
+/// The `HasPanelUser` and mail `Address` implementations the first panel carries.
 pub const USER_IMPL: &str = include_str!("../../stubs/user-impl.rs.stub");
-/// The sign-in routes: `src/<panel>/auth.rs`.
-pub const AUTH: &str = include_str!("../../stubs/auth.rs.stub");
 /// A resource: `src/<panel>/<name>.rs`.
 pub const RESOURCE: &str = include_str!("../../stubs/resource.rs.stub");
 /// A custom page (needs the pages API).

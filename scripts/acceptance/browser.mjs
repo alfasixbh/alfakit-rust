@@ -11,9 +11,8 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage()
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
-// A failed sign-in answers 422 on purpose; signing in answers 409 (Inertia's full page load
-// into the panel's own frontend entry).
-const expected = ['status of 422', 'status of 409']
+// A failed sign-in answers 422 on purpose.
+const expected = ['status of 422']
 page.on('console', (message) => message.type() === 'error' && !expected.some((text) => message.text().includes(text)) && errors.push(message.text()))
 const results = []
 const check = async (name, run) => {
@@ -33,17 +32,29 @@ await check('guests go to the sign-in page', async () => {
   await page.goto(`${base}/admin/articles`)
   await page.waitForURL(/\/admin\/login$/)
 })
-await check('wrong password', async () => {
-  await page.getByLabel(/email/i).fill('test@example.com')
-  await page.getByLabel(/^password/i).fill('wrong-password')
-  await page.getByRole('button', { name: /sign in/i }).click()
-  await page.locator('.text-red-600').first().waitFor({ timeout: 5000 })
+await check('the panel\'s own sign-in page', async () => {
+  await page.getByRole('heading', { name: 'Sign in to your account' }).waitFor()
+  await page.getByRole('link', { name: 'Forgot your password?' }).waitFor()
 })
-await check('sign in opens the panel', async () => {
-  await page.getByLabel(/^password/i).fill('password')
-  await page.getByRole('button', { name: /sign in/i }).click()
+await check('wrong password', async () => {
+  await page.getByLabel('Email address').fill('test@example.com')
+  await page.getByLabel(/^Password/).fill('wrong-password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByText('These credentials do not match our records.').waitFor({ timeout: 5000 })
+})
+await check('sign in returns to the intended page', async () => {
+  await page.getByLabel(/^Password/).fill('password')
+  await page.getByRole('button', { name: 'Sign in' }).click()
   await page.waitForURL(/\/admin\/articles$/)
   await page.getByRole('link', { name: 'Articles' }).first().waitFor()
+})
+await check('the generated custom page', async () => {
+  await page.goto(`${base}/admin/reports`)
+  await page.getByText('Reports goes here.').waitFor()
+})
+await check('the profile page', async () => {
+  await page.goto(`${base}/admin/profile`)
+  await page.getByRole('textbox', { name: 'Name' }).waitFor()
 })
 await check('create: required fields', async () => {
   await page.goto(`${base}/admin/articles/create`)
@@ -102,7 +113,7 @@ await check('sign out lands on the sign-in page', async () => {
   await page.getByRole('button', { name: /Test User/ }).click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await page.waitForURL(/\/admin\/login$/)
-  await page.getByRole('button', { name: /sign in/i }).waitFor()
+  await page.getByRole('button', { name: 'Sign in' }).waitFor()
 })
 await browser.close()
 if (!withUser) results.push('SKIP relationship select: no options offered (the forms port loads them)')

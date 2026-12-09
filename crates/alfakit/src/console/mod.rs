@@ -1,19 +1,22 @@
 //! AlfaKit's console commands, which an application gets by registering
 //! [`AlfakitServiceProvider`] in `src/app.rs`:
 //!
-//! ```ignore
-//! Application::configure()
+//! ```no_run
+//! # fn configure() -> laravel::foundation::ApplicationBuilder {
+//! laravel::Application::configure()
 //!     .with_providers(|providers| {
 //!         providers.add(alfakit::AlfakitServiceProvider);
 //!     })
+//! # }
 //! ```
 //!
 //! | Command | What it does |
 //! | --- | --- |
-//! | `alfakit:install` | The frontend (npm packages, entry, stylesheet, root view), a panel and its sign-in page |
+//! | `alfakit:install` | The frontend (npm packages, entry, stylesheet, root view) and a panel with AlfaKit's own sign-in page |
 //! | `make:alfakit-panel <id>` | Another panel |
 //! | `make:alfakit-resource <Name> [--generate]` | A resource, its form and table read from the database with `--generate` |
-//! | `make:alfakit-page`, `make:alfakit-widget`, `make:alfakit-relation-manager` | Starting points for APIs still being ported (written, not registered) |
+//! | `make:alfakit-page <Name>` | A custom page, registered on the panel |
+//! | `make:alfakit-widget <Name>`, `make:alfakit-relation-manager <Resource> <relationship>` | A stats widget or a relation manager, written next to the panel; the command says where to register it |
 //! | `alfakit:doctor` | Checks the setup |
 //!
 //! The files they write come from the crate's `stubs/` folder ([`stubs`]); the column to field

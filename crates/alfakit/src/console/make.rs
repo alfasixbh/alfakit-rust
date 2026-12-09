@@ -240,7 +240,7 @@ fn show_columns(console: &mut Console, info: &TableInfo) {
     console.table(["Column", "Type", "Becomes", "Nullable"], rows);
 }
 
-/// Create a custom page (needs the pages API, being ported: the file is not registered).
+/// Create a custom page: `src/<panel>/<name>.rs`, registered on the panel.
 #[command("make:alfakit-page")]
 pub async fn make_page(
     /// The page's name, such as `Reports`.
@@ -266,7 +266,7 @@ pub async fn make_page(
     );
 
     write(console, &format!("src/{panel}/{}.rs", names.module), &contents, force)?;
-    not_registered(console, "Custom pages");
+    register(console, &module_file, &names.module, &format!(".page({}::{struct_name})", names.module))?;
 
     Ok(0)
 }
@@ -374,12 +374,6 @@ pub async fn make_relation_manager(
     ));
 
     Ok(0)
-}
-
-fn not_registered(console: &mut Console, what: &str) {
-    console.warn(format!(
-        "{what} are still being ported to Laravel Rust: the file is written but not added to the panel (no `mod` line), so the app keeps compiling. Its header says how to register it once the API is available."
-    ));
 }
 
 #[cfg(test)]
