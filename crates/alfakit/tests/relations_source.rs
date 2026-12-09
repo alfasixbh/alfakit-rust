@@ -268,14 +268,14 @@ async fn many_relationship_columns_load_search_and_filter() {
     assert_eq!(texts(&found, "title"), ["Other"]);
 }
 
-/// `%`, `_` and `\` typed into a search are text, not wildcards, in every search the panel
+/// `%`, `_`, `\` and `!` (the escape character) typed into a search are text, not wildcards, in every search the panel
 /// runs: the table search (columns and relationship paths), a related list's search, the
 /// relationship options of a select and the attach select.
 #[laravel::test(app = create)]
 async fn like_wildcards_in_searches_match_only_themselves() {
     seed().await;
 
-    for title in ["100% done", "100 done", "a_b", "axb", "back\\slash", "backslash"] {
+    for title in ["100% done", "100 done", "a_b", "axb", "back\\slash", "backslash", "wow!", "wow"] {
         db::table("posts").insert(Values::new().set("title", title)).await.unwrap();
     }
 
@@ -290,7 +290,17 @@ async fn like_wildcards_in_searches_match_only_themselves() {
     let source = posts();
     let search = |columns: &[&str], term: &str| ListQuery { constraints: vec![Constraint::Search(columns.iter().map(|column| (*column).to_owned()).collect(), term.to_owned())], ..list() };
 
-    for (term, expected) in [("%", vec!["100% done"]), ("0% d", vec!["100% done"]), ("_", vec!["a_b"]), ("a_b", vec!["a_b"]), ("\\", vec!["back\\slash"]), ("k\\s", vec!["back\\slash"])] {
+    for (term, expected) in [
+        ("%", vec!["100% done"]),
+        ("0% d", vec!["100% done"]),
+        ("_", vec!["a_b"]),
+        ("a_b", vec!["a_b"]),
+        ("\\", vec!["back\\slash"]),
+        ("k\\s", vec!["back\\slash"]),
+        ("!", vec!["wow!"]),
+        ("w!", vec!["wow!"]),
+        ("!%", vec![]),
+    ] {
         let found = source.list(search(&["title"], term)).await.unwrap();
         assert_eq!(texts(&found, "title"), expected, "title search {term:?}");
     }

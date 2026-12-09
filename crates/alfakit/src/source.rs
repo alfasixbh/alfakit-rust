@@ -432,12 +432,12 @@ impl TableSource {
         {
             let related = db::table(relation.table.as_str())
                 .filter(col(format!("{}.{}", relation.table, relation.owner_key)).eq(col(format!("{}.{}", self.table, relation.foreign_key))))
-                .filter(col(format!("{}.{related_column}", relation.table)).contains(term));
+                .filter(contains(col(format!("{}.{related_column}", relation.table)), term));
 
             return db::exists(related);
         }
 
-        col(self.column(column)).contains(term)
+        contains(col(self.column(column)), term)
     }
 
     /// An order by a column, or by a `belongs_to` relationship's column through a correlated
@@ -603,7 +603,7 @@ fn related_condition(table: &str, constraint: &Constraint) -> db::Condition {
         Constraint::Null(name) => col(column(name)).is_null(),
         Constraint::NotNull(name) => col(column(name)).is_not_null(),
         Constraint::Compare(name, operator, value) => compare(col(column(name)), *operator, value),
-        Constraint::Search(names, term) => db::any(names.iter().map(|name| col(column(name)).contains(term))),
+        Constraint::Search(names, term) => db::any(names.iter().map(|name| contains(col(column(name)), term))),
         Constraint::All(constraints) => db::all(constraints.iter().map(|constraint| related_condition(table, constraint))),
         Constraint::Any(constraints) => db::any(constraints.iter().map(|constraint| related_condition(table, constraint))),
         Constraint::Not(constraint) => !related_condition(table, constraint),
@@ -622,6 +622,29 @@ fn compare(column: db::Expr, operator: Operator, value: &Value) -> db::Condition
         Operator::GreaterThan => column.gt(value),
         Operator::GreaterThanOrEquals => column.ge(value),
     }
+}
+
+/// `expression like '%text%'`, ignoring case, where every character of the text matches only
+/// itself. Like the PHP package, `%`, `_` and the escape character are escaped with `!` and the
+/// query says `escape '!'`: MySQL's default backslash escape is gone under the
+/// `NO_BACKSLASH_ESCAPES` SQL mode. The builder's `like` gives `ilike` on PostgreSQL and `like`
+/// on SQLite, MySQL and MariaDB.
+pub(crate) fn contains(expression: db::Expr, text: &str) -> db::Condition {
+    let pattern = format!("%{}%", escape_like(text));
+
+    expression.like(db::raw!("{pattern} escape '!'"))
+}
+
+/// Escapes `!`, `%` and `_` with `!`.
+pub(crate) fn escape_like(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for character in text.chars() {
+        if matches!(character, '!' | '%' | '_') {
+            escaped.push('!');
+        }
+        escaped.push(character);
+    }
+    escaped
 }
 
 /// A value compared with a column. A boolean (a toggle or ternary filter) may meet an integer
@@ -779,7 +802,7 @@ impl DataSource for TableSource {
             let mut builder = db::table(relation.table.as_str());
 
             if let Some(term) = search.filter(|term| !term.trim().is_empty()) {
-                builder = builder.filter(col(relation.title_column.as_str()).contains(term.trim()));
+                builder = builder.filter(contains(col(relation.title_column.as_str()), term.trim()));
             }
 
             let mut builder = builder.order_by(col(relation.title_column.as_str()).asc());

@@ -40,6 +40,9 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ### Fixed
 
+- MySQL 8 with `NO_BACKSLASH_ESCAPES`: `%`, `_` and `\` typed into a table, column, option or
+  attach search were wildcards again (MySQL drops the default backslash escape in that mode).
+  Searches now escape with `!` and say `escape '!'` on every database, as the PHP package does.
 - On PostgreSQL and MySQL, `date`, `time`, `datetime`/`timestamp` and `decimal` columns read as
   `null` in tables, forms and infolists (only SQLite returns them as text). They now read as
   text in the format SQLite gives (`2026-01-05`, `09:15:00`, `2026-01-05 10:30:00`, `12.50`),

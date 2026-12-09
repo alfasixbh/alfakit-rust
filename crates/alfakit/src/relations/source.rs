@@ -349,7 +349,7 @@ impl DataSource for RelatedSource {
             }
 
             if let Some(term) = search.filter(|term| !term.trim().is_empty()) {
-                builder = builder.filter(col(title_column.as_str()).contains(term.trim()));
+                builder = builder.filter(crate::source::contains(col(title_column.as_str()), term.trim()));
             }
 
             let rows = builder.order_by(col(title_column.as_str()).asc()).limit(limit).into_query().select().await?;

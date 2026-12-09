@@ -128,9 +128,10 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   times, timestamps and decimals come back as text (as from PDO): `row_to_map` in
   `source.rs`. MySQL and MariaDB return a `date` like a date-time; `Cast::Date` cuts it (PHP
   gets the date from PDO). Booleans and JSON need `Cast::Boolean` / `Cast::Json` (PHP: model
-  casts). Search uses Laravel Rust's `contains()`: `ilike` on PostgreSQL, `like` with a
-  backslash escape on MySQL/MariaDB (checked with `NO_BACKSLASH_ESCAPES` on MariaDB 11.4 and in
-  CI on MySQL 8), `like … escape '\'` on SQLite. PostgreSQL sorts `null` last (as in PHP).
+  casts). Search escapes `%`, `_` and `!` with `!` and says `escape '!'`, as the PHP package
+  does (`source::contains`): `ilike` on PostgreSQL, `like` elsewhere. Laravel Rust's
+  `contains()` relies on MySQL's default backslash escape, which MySQL 8 drops under
+  `NO_BACKSLASH_ESCAPES`. PostgreSQL sorts `null` last (as in PHP).
   MariaDB needs a `mariadb://` URL: with `mysql://` Laravel Rust sends MySQL 8's upsert syntax.
 - **Generator.** `--generate` follows `ResourceCodeBuilder` (the table is in the README); it
   has no `unique()`, enum or date range filter output, and reads MariaDB's JSON columns from
