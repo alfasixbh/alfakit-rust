@@ -44,6 +44,25 @@ cargo add alfakit
 The database driver is chosen on `laravel-rust`, as your application already does
 (`database-sqlite`, `database-postgres` or `database-mysql`); the crate picks it up from there.
 
+### Databases
+
+SQLite, PostgreSQL and MySQL are tested in CI (PostgreSQL 17, MySQL 8, MariaDB 11). Search is
+case-insensitive everywhere (`ilike` on PostgreSQL), and `%`, `_` and `\` typed into a search
+match only themselves. Points to know:
+
+- **MariaDB:** use a `mariadb://` URL (`DATABASE_URL=mariadb://root@127.0.0.1:3306/app`). With
+  `mysql://`, Laravel Rust writes MySQL 8's upsert syntax, which MariaDB rejects (the database
+  session and cache stores use it).
+- **Casts:** SQLite and MySQL store booleans as `0`/`1` and JSON as text, and MySQL returns
+  `date` columns like date-times. Declare them on the source:
+  `TableSource::new("posts").cast("is_featured", Cast::Boolean).cast("meta", Cast::Json).cast("published_on", Cast::Date)`.
+  `make:alfakit-resource --generate` writes these for you.
+- **Types:** dates, times, timestamps and decimals read as text (`2026-01-05`,
+  `2026-01-05 10:30:00`, `09:15:00`, `12.50`) on every database, as SQLite and Eloquent give
+  them; timestamps are read in UTC.
+- **Sorting:** PostgreSQL puts `null` last when sorting up, SQLite and MySQL first (as in the
+  PHP package, which doesn't change it either).
+
 Register AlfaKit's commands in `src/app.rs`:
 
 ```rust
@@ -96,11 +115,37 @@ Open `/admin/login` and sign in with a row of `users` (the starter's seeder crea
 | --- | --- |
 | `alfakit:install [--panel=admin] [--path=] [--brand=] [--force] [--no-npm]` | The frontend setup and a panel with its sign-in page |
 | `make:alfakit-panel <id> [--path=] [--brand=] [--force]` | Another panel, with its own sign-in page |
-| `make:alfakit-resource <Name> [--panel=admin] [--table=] [--generate] [--soft-deletes] [--view] [--nested=<Parent>] [--force]` | A resource, registered on the panel; `--generate` reads the table's columns |
+| `make:alfakit-resource <Name> [--panel=admin] [--table=] [--generate] [--soft-deletes] [--view] [--nested=<Parent>] [--force]` | A resource, registered on the panel; `--generate` reads the table's columns (below) |
 | `make:alfakit-relation-manager <Resource> <relationship> [--table=] [--foreign-key=] [--panel=admin] [--force]` | A relation manager |
 | `make:alfakit-page <Name> [--panel=admin] [--force]` | A custom page, registered on the panel |
 | `make:alfakit-widget <Name> [--panel=admin] [--force]` | A stats widget |
 | `alfakit:doctor [--strict]` | Checks the setup and says how to fix each failure |
+
+`--generate` picks each column's field, table column and entry the way the PHP generator does:
+
+| Column | Form field | Table column | Filter | View entry |
+| --- | --- | --- | --- | --- |
+| foreign key (`user_id`, or a constraint) | `Select::make("user_id").relationship("user").searchable().preload()` | `TextColumn::make("user.name").searchable().sortable()` | `SelectFilter` on the relationship | `TextEntry` of `user.name` |
+| `boolean`, `tinyint(1)`, `is_…`/`has_…` | `Toggle` (`Cast::Boolean`) | `IconColumn::boolean()` | `TernaryFilter` | `IconEntry::boolean()` |
+| `json`, `jsonb` | `KeyValue` (`Cast::Json`) | hidden until toggled | | `KeyValueEntry` |
+| text named `body`, `content`, `…_html` | `RichEditor` | text without tags, 50 characters | | `TextEntry::html(true)` |
+| other text | `Textarea` | 50 characters | | `TextEntry` |
+| `date` | `DatePicker` (`Cast::Date`) | `date()`, sortable | | `date()` |
+| `datetime`, `timestamp` | `DateTimePicker` | `date_time()`, sortable (`created_at`/`updated_at` hidden) | | `date_time()` |
+| `time` | `TimePicker` | searchable | | `TextEntry` |
+| integer | `TextInput::integer()` | `numeric()`, sortable | | `numeric()` |
+| decimal, float | `TextInput::numeric()` | `numeric()`, sortable | | `numeric()` |
+| string named `…email…` / `…_url` | `TextInput::email()` / `url()` | searchable | | `TextEntry` |
+| string named like an image (`avatar`, `photo`, `logo`…) | `FileUpload::image()` | `ImageColumn` | | `ImageEntry` |
+| string named `…color…`/`…colour…` | `ColorPicker` | `ColorColumn` | | `ColorEntry` |
+| other string | `TextInput::max_length(n)` | searchable (sortable for `name`, `title`, `email`, `slug`) | | `TextEntry` |
+| `password` | left out | left out | | left out |
+
+Non-null columns get `required()`, literal defaults `default(…)`, and `deleted_at` soft deletes
+with the trashed filter and the restore and force-delete bulk actions. Not generated (unlike
+PHP): `unique()` rules, enum selects (Laravel Rust has no model casts or enums to read), and
+the optional date range filter. SQLite reports JSON columns as `text`, so they get a
+`Textarea` there.
 
 A resource in full:
 
@@ -190,6 +235,9 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --features alfakit/sqlite -- -D warnings
 cargo test --workspace --all-targets --features alfakit/sqlite
 cargo test --doc -p alfakit --features sqlite
+# The database tests on a server (a scratch database per test; see PORTING.md):
+ALFAKIT_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/alfakit_rust_scratch \
+    cargo test -p alfakit --tests --features sqlite,postgres,mysql
 ```
 
 A change to the JSON the crate sends must match the PHP package's: the golden fixtures in

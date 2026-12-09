@@ -8,6 +8,36 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Added
+
+- `make:alfakit-resource --generate` (and `make:alfakit-relation-manager`) write the PHP
+  generator's fields: `DatePicker`, `DateTimePicker` and `TimePicker` for dates and times,
+  `KeyValue` for JSON, `RichEditor` for `body`/`content`/`…_html` text, `FileUpload::image()`
+  for image columns, `ColorPicker` for colours, `TextInput::integer()` for integers, a
+  revealable password input, and `preload()` on relationship selects. They used to be text
+  inputs and text areas. The generated file imports the fields the prelude leaves out, and
+  rich text is listed without its tags (`html::strip_tags`).
+- `Cast::Date`: reads a `date` column as `YYYY-MM-DD` on MySQL and MariaDB, which return dates
+  like date-times. Generated sources cast `date` columns with it and JSON columns with
+  `Cast::Json`.
+- `html::strip_tags()`, PHP's `trim(strip_tags($html))`.
+- `--generate` sees MariaDB's `json` columns (`longtext` with a `json_valid()` check) as JSON.
+- The crate's database tests run on PostgreSQL, MySQL or MariaDB with
+  `ALFAKIT_TEST_DATABASE_URL` (a scratch database per test), and CI runs them on PostgreSQL 17,
+  MySQL 8 (also with `NO_BACKSLASH_ESCAPES`) and MariaDB 11, and the playground's browser
+  scripts on SQLite, PostgreSQL 17 and MySQL 8.
+- The playground runs on PostgreSQL, MySQL or MariaDB: set `DB_CONNECTION` and `DATABASE_URL`.
+
+### Fixed
+
+- On PostgreSQL and MySQL, `date`, `time`, `datetime`/`timestamp` and `decimal` columns read as
+  `null` in tables, forms and infolists (only SQLite returns them as text). They now read as
+  text in the format SQLite gives (`2026-01-05`, `09:15:00`, `2026-01-05 10:30:00`, `12.50`),
+  so they also show and save again. This also fixes a notification's `read_at` on those
+  databases.
+- Table summaries (sum, average, count) are numbers on PostgreSQL and MySQL, which return
+  `numeric`/`decimal` sums; they were `null`.
+
 ## [0.1.1] - 2026-12-09
 
 The fixes of AlfaKit 0.2.15 that apply to the crate.

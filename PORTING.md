@@ -15,7 +15,8 @@ same endpoints, same behaviour. The schema contract's TypeScript types are in
     `http/` (routes and endpoints), `token.rs`.
 - `crates/alfakit/tests`: integration tests; `tests/fixtures/<area>/*.json` are golden JSON
   generated from the PHP package (see each folder's README). Some areas may still be generating.
-- `playground/`: a Laravel Rust app using the crate (SQLite, seeded `admin@example.com` /
+- `playground/`: a Laravel Rust app using the crate (SQLite by default, or PostgreSQL / MySQL /
+  MariaDB through `DB_CONNECTION` and `DATABASE_URL`; seeded `admin@example.com` /
   `password`). `playground/tests/browser/smoke.mjs` walks the Posts resource in Chrome.
 
 ## Toolchain (this Mac)
@@ -122,6 +123,17 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
 - **The PHP fixtures** were generated without AlfaKit's translation packs (their French and
   Arabic strings are English).
 - **Tests.** No PHP-style testing helpers (`livewire()`-like assertions).
+- **Databases.** `TableSource` reads rows by trying the types each driver returns, so dates,
+  times, timestamps and decimals come back as text (as from PDO): `row_to_map` in
+  `source.rs`. MySQL and MariaDB return a `date` like a date-time; `Cast::Date` cuts it (PHP
+  gets the date from PDO). Booleans and JSON need `Cast::Boolean` / `Cast::Json` (PHP: model
+  casts). Search uses Laravel Rust's `contains()`: `ilike` on PostgreSQL, `like` with a
+  backslash escape on MySQL/MariaDB (checked with `NO_BACKSLASH_ESCAPES` on MariaDB 11.4 and in
+  CI on MySQL 8), `like … escape '\'` on SQLite. PostgreSQL sorts `null` last (as in PHP).
+  MariaDB needs a `mariadb://` URL: with `mysql://` Laravel Rust sends MySQL 8's upsert syntax.
+- **Generator.** `--generate` follows `ResourceCodeBuilder` (the table is in the README); it
+  has no `unique()`, enum or date range filter output, and reads MariaDB's JSON columns from
+  their `json_valid()` check.
 
 ## Not ported yet
 
@@ -139,6 +151,21 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
 - Multi-tenancy, clusters, plugins, real-time broadcasting (the bell polls), PWA, AI features,
   and the PHP package's other commands (user creation, themes, upgrade, eject).
 - The Vue and Svelte renderers are untested with the crate; the installer sets up React.
+
+## Running on PostgreSQL, MySQL and MariaDB
+
+- Crate tests: `ALFAKIT_TEST_DATABASE_URL=<scheme>://user:pass@host:port/alfakit_rust_scratch
+  cargo test -p alfakit --tests --features sqlite,postgres,mysql`. The URL's database name is a
+  prefix: each test application gets `<prefix>_t_<pid>_<n>`, and the first test of a binary
+  drops the `<prefix>_t_…` databases earlier runs left. `ALFAKIT_TEST_INIT_SQL` runs on each
+  connection (`set session sql_mode = concat(@@sql_mode, ',NO_BACKSLASH_ESCAPES')`). The tests
+  that use it: `tables_table`, `tables_columns`, `relations_source`, `database_types`.
+- Playground: `DB_CONNECTION=mysql DATABASE_URL=mariadb://root@127.0.0.1:3306/<db>` (or
+  `pgsql` with `postgres://…`) before `migrate:fresh --seed`, `serve` and the browser
+  scripts; it is built with all three drivers.
+- Acceptance: `ACCEPTANCE_DATABASE_URL` and `ACCEPTANCE_SQL` (see `scripts/acceptance/install.sh`).
+- On this Mac only use databases named `alfakit_rust_scratch_*` on the DBngin servers, and drop
+  them afterwards; the servers hold the owner's other databases.
 
 ## Working in parallel
 
