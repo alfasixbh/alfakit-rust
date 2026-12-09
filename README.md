@@ -8,7 +8,7 @@ Admin panels for [Laravel Rust](https://laravel.com/rust), drawn by AlfaKit's Re
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 ![Status: beta](https://img.shields.io/badge/status-beta-F47A22.svg)
 
-> **Beta.** This is the first release, 0.1.0. The API can change between 0.x releases, and part of
+> **Beta.** This is 0.1.1, a bug-fix release of the first release (0.1.0). The API can change between 0.x releases, and part of
 > the PHP package is not ported yet (see [Feature status](#feature-status)). Try it, and please
 > report what breaks.
 

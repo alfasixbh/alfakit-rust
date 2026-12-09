@@ -45,6 +45,11 @@ The fixes of AlfaKit 0.2.15 that apply to the crate.
   one included), a custom page on a resource's URL, two pages with one slug, a nested resource
   on its parent's edit page (`edit`), or a nested resource whose parent the panel lacks.
 
+### Changed
+
+- `RunEnv` has a new public field, `host` (the request's host, for the redirect rule). Code that
+  builds a `RunEnv` without `..RunEnv::default()` must add it.
+
 ### Checked
 
 - Relationship layouts (`relationship()`), repeaters and builders send the browser only their

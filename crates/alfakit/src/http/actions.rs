@@ -451,11 +451,16 @@ fn host_of(origin: &str) -> String {
 /// gets `409` with `X-Inertia-Location` (a full page load; an XHR visit there would be blocked by
 /// CORS), anything else a `302`.
 fn follow(inertia: &Inertia, headers: &HeaderMap, url: &str) -> Response {
-    if headers.contains_key("x-inertia") && crate::html::is_external_redirect(url, &request_origin(headers)) {
+    if needs_full_page_load(headers, url) {
         return inertia.location(url).into_response();
     }
 
     Redirect::to(url).into_response()
+}
+
+/// Whether an Inertia visit is sent to a URL off the request's origin (scheme, host or port).
+fn needs_full_page_load(headers: &HeaderMap, url: &str) -> bool {
+    headers.contains_key("x-inertia") && crate::html::is_external_redirect(url, &request_origin(headers))
 }
 
 /// `replaceMountedAction()`: the sibling that opens next, if the user may use it.
@@ -644,5 +649,17 @@ mod tests {
         assert_eq!(host_of("https://[::1]:443"), "[::1]");
         assert_eq!(host_of("http://[::1]"), "[::1]");
         assert_eq!(host_of("http://app.test"), "app.test");
+    }
+
+    #[test]
+    fn an_inertia_visit_off_the_origin_is_a_full_page_load() {
+        let inertia = headers(&[("host", "app.test:8091"), ("x-inertia", "true")]);
+        let plain = headers(&[("host", "app.test:8091")]);
+
+        assert!(needs_full_page_load(&inertia, "https://checkout.example/pay"));
+        assert!(needs_full_page_load(&inertia, "http://app.test/admin"));
+        assert!(!needs_full_page_load(&inertia, "http://app.test:8091/admin"));
+        assert!(!needs_full_page_load(&inertia, "/admin/posts"));
+        assert!(!needs_full_page_load(&plain, "https://checkout.example/pay"));
     }
 }
