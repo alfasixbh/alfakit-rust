@@ -8,6 +8,51 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+The fixes of AlfaKit 0.2.15 that apply to the crate.
+
+### Security
+
+- An action's `success_redirect_url()` no longer sends the browser to another site (an open
+  redirect). It follows the PHP package's rule (`html::safe_redirect`): a path on this site
+  (`/admin/posts`) or a URL on the request's host; anything else (`https://evil.example/x`,
+  `//evil.example`, `javascript:`, URLs with user info, backslashes or control characters) is
+  ignored and the browser goes back. To send it to another site (a payment page), use
+  `success_redirect_url_external()` (PHP's `successRedirectUrl($url, external: true)`). An
+  Inertia visit to a URL that leaves the origin is answered with `409` and
+  `X-Inertia-Location`, so the browser loads it in full.
+
+### Fixed
+
+- A `DatePicker` with a day-first `format()` (`d/m/Y`) reads its values in that format: they
+  pass the `date` rule, keep day and month, and `min_date()`, `max_date()` and
+  `disabled_dates()` compare in it. `minDate` and `maxDate` are sent in the field's format, as
+  `disabledDates` and `defaultFocusedDate` already were; validation messages show the bound
+  in it too.
+- A `RepeatableEntry` with `table()` columns no longer runs its entries' callbacks with the
+  page's record (to name the columns, and for the unused child schema): they only run once
+  per item, with the item's record.
+- Merged extra attributes join `class` (without repeats) and `style` (with `; `) instead of
+  replacing them: `extra_entry_wrapper_attributes(…, true)`, `ImageEntry::extra_img_attributes(…,
+  true)`, fields' `extra_attributes`, `extra_input_attributes` and
+  `extra_field_wrapper_attributes`, columns' `extra_header_attributes` and
+  `extra_cell_attributes`, `ImageColumn::extra_img_attributes`, and actions'
+  `extra_attributes`, `extra_modal_window_attributes` and `extra_modal_overlay_attributes`
+  (`html::merge_attributes`).
+- `Panel::routes` refuses a panel whose resources or pages collide instead of letting one
+  silently shadow the other (new `Panel::validate`): two resources with one slug (a nested
+  one included), a custom page on a resource's URL, two pages with one slug, a nested resource
+  on its parent's edit page (`edit`), or a nested resource whose parent the panel lacks.
+
+### Checked
+
+- Relationship layouts (`relationship()`), repeaters and builders send the browser only their
+  fields' values, never the related record's other columns (no relationship repeaters in the
+  crate yet); now tested.
+- Searches (table and column search, relationship paths, related lists, select options and the
+  attach select) treat `%`, `_` and `\` as text; now tested on SQLite.
+
 ## [0.1.0] - 2026-12-09
 
 The first release, a beta: AlfaKit's server side for Laravel Rust 0.3, drawn by the unchanged
@@ -44,5 +89,6 @@ The first release, a beta: AlfaKit's server side for Laravel Rust 0.3, drawn by 
   (multi-factor authentication, email verification, tenancy, import and export, plugins, and
   more).
 
-[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/alfasixbh/alfakit-rust/releases/tag/v0.1.0

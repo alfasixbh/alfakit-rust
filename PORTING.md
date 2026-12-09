@@ -97,6 +97,25 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   `alfakit:install --panel=<id>` gets its own.
 - **Formatting.** Dates are English in every locale; `TextEntry::markdown()` is not rendered.
 - **Header actions.** `Resource::header_actions()` runs for the list, edit and view pages.
+- **Redirects** (PHP 0.2.15's `Url::safeRedirect()`, `html::safe_redirect`). PHP's
+  `successRedirectUrl($url, external: true)` is `success_redirect_url_external(url)`. A
+  handler's own redirect (`call.redirect()`, `ActionOutcome::redirect`) is the application's
+  code, as returning a response is in PHP: it is only sanitised, and like an external success
+  URL it gets `409` + `X-Inertia-Location` on an Inertia visit that leaves the origin. The
+  Delete and ForceDelete actions' own "back to the list" URL is not checked (PHP: framework
+  defaults). PHP's `failureRedirectUrl()` doesn't exist; impersonation and `Page::redirect()`
+  are not ported.
+- **Colliding routes.** `Panel::routes` panics with `Panel::validate()`'s message (PHP throws
+  a `LogicException` at registration). There are no related-records pages, so the check is
+  about slugs: resources and pages are found by slug.
+- **Extra attributes.** A field's `extra_attributes` / `extra_input_attributes` /
+  `extra_field_wrapper_attributes`, a column's header and cell attributes and an action's
+  attributes always add to earlier calls (PHP replaces them unless `merge: true`); the merge
+  joins `class` and `style` as PHP's `Attributes::merge()` does.
+- **DatePicker** reads a value in its `format()` first, then in a stored format
+  (`2026-12-05`, `2026-12-05 10:00:00`, `10:00`), where PHP falls back to anything Carbon
+  parses; the PHP letters it reads are `Y y m n d j H G h g i s A a`. Values are not shifted
+  between time zones.
 - **Names that collide with Rust**: the layout `Actions` component is `SchemaActions` in the
   prelude; the table's row `Group` is `alfakit::tables::Group`; `Split` is the older name of
   `Flex`.
