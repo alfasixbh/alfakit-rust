@@ -70,6 +70,7 @@ impl<U: HasPanelUser> Panel<U> {
             .prefix(&prefix)
             .without_middleware::<laravel::http::middleware::PreventRequestForgery>()
             .middleware(middleware::PanelForgery)
+            .middleware(middleware::PreserveFlashData)
             .middleware(laravel::inertia::middleware(inertia))
             .middleware(visit)
             .group(|route| {
