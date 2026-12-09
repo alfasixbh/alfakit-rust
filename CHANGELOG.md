@@ -27,6 +27,16 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   MySQL 8 (also with `NO_BACKSLASH_ESCAPES`) and MariaDB 11, and the playground's browser
   scripts on SQLite, PostgreSQL 17 and MySQL 8.
 - The playground runs on PostgreSQL, MySQL or MariaDB: set `DB_CONNECTION` and `DATABASE_URL`.
+- Vue and Svelte: `alfakit:install --renderer=react|vue|svelte` sets up `@alfakit/vue` or
+  `@alfakit/svelte` (entry `resources/js/alfakit/app.ts`, stylesheet, root view, the framework,
+  its Inertia adapter pinned to the installed `@inertiajs/core`, its Vite plugin and, for Svelte,
+  `svelte.config.js`). Without the option the renderer is read from `package.json`, else React.
+  `alfakit:doctor` checks the renderer in use, including a second `@inertiajs/core`.
+- The installer adds `@alfakit/*` `^0.2.14`, and the root view it writes sets `lang` and `dir` from
+  the panel's locale.
+- `scripts/renderer-playground.sh` (the playground drawn by Vue or Svelte), `scripts/browser-tests.sh`
+  (every browser script on a fresh database) and a renderer argument for
+  `scripts/acceptance/install.sh`; CI runs the browser scripts for React, Vue and Svelte.
 
 ### Fixed
 
@@ -37,6 +47,11 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   databases.
 - Table summaries (sum, average, count) are numbers on PostgreSQL and MySQL, which return
   `numeric`/`decimal` sums; they were `null`.
+- PostgreSQL: a boolean or ternary filter on an integer column no longer fails with
+  "operator does not exist: integer = boolean"; a boolean compared with a column is bound as
+  the text `'1'` or `'0'`, which PostgreSQL reads as the column's type.
+- PostgreSQL: marking a notification whose id is not a UUID read gives 404, as on SQLite and
+  MySQL, instead of a 500 from the uuid column.
 
 ## [0.1.1] - 2026-12-09
 

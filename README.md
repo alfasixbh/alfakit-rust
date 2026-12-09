@@ -1,6 +1,7 @@
 # AlfaKit for Laravel Rust
 
-Admin panels for [Laravel Rust](https://laravel.com/rust), drawn by AlfaKit's React renderer.
+Admin panels for [Laravel Rust](https://laravel.com/rust), drawn by AlfaKit's React, Vue or Svelte
+renderer.
 
 [![CI](https://github.com/alfasixbh/alfakit-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/alfasixbh/alfakit-rust/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/alfakit.svg)](https://crates.io/crates/alfakit)
@@ -22,9 +23,10 @@ shadcn components through Inertia.
 
 This crate is the same server side for Laravel Rust. You describe the panel in Rust; the crate
 sends the same JSON as the PHP package, checked against golden fixtures exported from it, so the
-unchanged `@alfakit/react` draws it. Validation, authorisation and queries stay in Rust on the
-server. The PHP package is the reference: method names are its names in snake_case
-(`max_length`, `searchable`, `record_actions`), so the PHP docs map one to one.
+unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` draws it. Validation,
+authorisation and queries stay in Rust on the server. The PHP package is the reference: method
+names are its names in snake_case (`max_length`, `searchable`, `record_actions`), so the PHP docs
+map one to one.
 
 ## Requirements
 
@@ -76,12 +78,13 @@ Application::configure()
 Then run the installer:
 
 ```bash
-laravel alfakit:install      # --panel=<id> --path=<path> --brand=<name> --force --no-npm
+laravel alfakit:install      # --renderer=react|vue|svelte --panel=<id> --path=<path> --brand=<name> --force --no-npm
 ```
 
-It adds `@alfakit/react` and the stylesheet to the Vite build, writes the panel's entry
-(`resources/js/alfakit/app.tsx`) and root view (`resources/views/alfakit.html`), and writes the
-panel module `src/admin/mod.rs`, routed from `src/routes/web.rs`:
+It adds the renderer and the stylesheet to the Vite build, writes the panel's entry
+(`resources/js/alfakit/app.tsx` for React, `app.ts` for Vue and Svelte) and root view
+(`resources/views/alfakit.html`), and writes the panel module `src/admin/mod.rs`, routed from
+`src/routes/web.rs`:
 
 ```rust
 Panel::<User>::new("admin")
@@ -96,6 +99,25 @@ Panel::<User>::new("admin")
 
 The panel has its own sign-in, password reset and profile pages. Running the installer again
 changes nothing.
+
+### Renderers
+
+`--renderer` picks the package that draws the panel: `react` (`@alfakit/react`), `vue`
+(`@alfakit/vue`) or `svelte` (`@alfakit/svelte`). Without it, the installer reads `package.json`:
+an AlfaKit renderer it already requires, else its Inertia adapter (`@inertiajs/vue3`,
+`@inertiajs/svelte`, `@inertiajs/react`), else React. The Laravel Rust starter is React only, so
+for Vue or Svelte pass the option once:
+
+```bash
+laravel alfakit:install --renderer=vue
+```
+
+It adds the framework, its Inertia adapter and its Vite plugin (`vue()` or `svelte()`, next to the
+starter's `react()`) and, for Svelte, a `svelte.config.js`. The panel loads its own entry through
+its own root view, so the application's React pages keep working. The new Inertia adapter is pinned
+to the `@inertiajs/core` version the starter installed: two copies of it would give AlfaKit a
+router the page never started. `alfakit:doctor` checks the setup of the renderer in use, that one
+included. All three renderers run the same browser tests in CI.
 
 ## Quick start
 
@@ -113,7 +135,7 @@ Open `/admin/login` and sign in with a row of `users` (the starter's seeder crea
 
 | Command | What it writes |
 | --- | --- |
-| `alfakit:install [--panel=admin] [--path=] [--brand=] [--force] [--no-npm]` | The frontend setup and a panel with its sign-in page |
+| `alfakit:install [--renderer=react\|vue\|svelte] [--panel=admin] [--path=] [--brand=] [--force] [--no-npm]` | The frontend setup for the renderer and a panel with its sign-in page |
 | `make:alfakit-panel <id> [--path=] [--brand=] [--force]` | Another panel, with its own sign-in page |
 | `make:alfakit-resource <Name> [--panel=admin] [--table=] [--generate] [--soft-deletes] [--view] [--nested=<Parent>] [--force]` | A resource, registered on the panel; `--generate` reads the table's columns (below) |
 | `make:alfakit-relation-manager <Resource> <relationship> [--table=] [--foreign-key=] [--panel=admin] [--force]` | A relation manager |
@@ -197,7 +219,7 @@ impl Resource for PostResource {
 | Authentication: sign-in, registration, password reset, profile | Ported |
 | Languages and RTL: 13 language packs, switcher, currency and timezone | Partial: tables, forms and actions send English text |
 | Generators | Partial: install, panel, resource, relation manager, page, widget, doctor |
-| Renderers | React; Vue and Svelte are untested with the crate |
+| Renderers: React, Vue and Svelte (`alfakit:install --renderer`) | Tested: every browser script runs against each in CI |
 | MFA, email verification, tenancy, import and export, plugins, clusters, real-time broadcasting | Not yet |
 
 The full list is on the [feature parity page](https://alfakit.dev/docs/rust/parity).
@@ -241,8 +263,11 @@ ALFAKIT_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/alfakit_ru
 ```
 
 A change to the JSON the crate sends must match the PHP package's: the golden fixtures in
-`crates/alfakit/tests/fixtures` are exported from it. `scripts/acceptance/install.sh` installs the
-crate into a fresh `laravel new --rust` application and walks the panel in Chrome.
+`crates/alfakit/tests/fixtures` are exported from it. `scripts/acceptance/install.sh [dir] [port]
+[react|vue|svelte]` installs the crate into a fresh `laravel new --rust` application and walks the
+panel in Chrome. `scripts/renderer-playground.sh vue|svelte` sets up a copy of the playground drawn
+by another renderer, and `scripts/browser-tests.sh <dir> <port>` runs the browser scripts against
+it, as CI does for each renderer.
 
 ## Security
 

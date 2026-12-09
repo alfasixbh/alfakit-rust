@@ -1,11 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@alfakit/react/styles.css';
+@import '@alfakit/{{ renderer }}/styles.css';
 
 /*
  * Scan AlfaKit's compiled components, your custom frontend components and the sign-in page.
  */
-@source '../../node_modules/@alfakit/react/dist';
+@source '../../node_modules/@alfakit/{{ renderer }}/dist';
 @source '../js/alfakit';
 @source '../js/pages/Alfakit';
 

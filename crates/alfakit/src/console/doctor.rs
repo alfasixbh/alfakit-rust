@@ -4,7 +4,7 @@ use laravel::console::{Console, command};
 use laravel::db;
 
 use super::files::{app_path, read, rust_sources};
-use super::install::ENTRY;
+use super::renderer::{Renderer, installed_inertia_core, quotes};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Status {
@@ -61,39 +61,67 @@ pub async fn doctor(
 
 fn frontend(report: &mut Report) {
     let package = read("package.json").unwrap_or_default();
+    let renderer = Renderer::detect(&package);
+    let (name, entry) = (renderer.package(), renderer.entry());
 
-    for name in ["@alfakit/react", "tw-animate-css"] {
-        report.check(package.contains(&format!("\"{name}\"")), Status::Error, format!("package.json requires {name}"), "run `laravel alfakit:install`");
+    report.check(true, Status::Ok, format!("The panel is drawn by {name} (read from package.json)"), "");
+
+    for (dependency, _) in renderer.packages() {
+        report.check(
+            package.contains(&format!("\"{dependency}\"")),
+            Status::Error,
+            format!("package.json requires {dependency}"),
+            format!("run `laravel alfakit:install --renderer={}`", renderer.name()),
+        );
     }
 
-    report.check(app_path("node_modules/@alfakit/react/package.json").exists(), Status::Error, "@alfakit/react is installed", "run `npm install`");
+    report.check(app_path(&format!("node_modules/{name}/package.json")).exists(), Status::Error, format!("{name} is installed"), "run `npm install`");
+
+    // An adapter with its own nested @inertiajs/core is a second router AlfaKit doesn't use.
+    let adapter = renderer.inertia_package();
+    let nested = read(&format!("node_modules/{adapter}/node_modules/@inertiajs/core/package.json"));
+    let core = installed_inertia_core(read("node_modules/@inertiajs/core/package.json").as_deref(), None);
+    report.check(
+        nested.is_none(),
+        Status::Error,
+        format!("{adapter} and AlfaKit share one @inertiajs/core"),
+        format!("{adapter} brought its own @inertiajs/core: install the version of the one installed (`npm install {adapter}@{}`)", core.as_deref().unwrap_or("<version>")),
+    );
 
     let css = read("resources/css/alfakit.css").unwrap_or_default();
     report.check(
-        css.contains("@alfakit/react/styles.css") && css.contains("tw-animate-css") && css.contains("node_modules/@alfakit/react/dist"),
+        css.contains(&format!("{name}/styles.css")) && css.contains("tw-animate-css") && css.contains(&format!("node_modules/{name}/dist")),
         Status::Error,
         "resources/css/alfakit.css imports AlfaKit's styles",
-        "it needs `@import 'tw-animate-css';`, `@import '@alfakit/react/styles.css';` and `@source '../../node_modules/@alfakit/react/dist';` (`laravel alfakit:install` writes it)",
+        format!("it needs `@import 'tw-animate-css';`, `@import '{name}/styles.css';` and `@source '../../node_modules/{name}/dist';` (`laravel alfakit:install` writes it)"),
     );
 
-    let entry = read(ENTRY).unwrap_or_default();
-    report.check(entry.contains("createAlfakit("), Status::Error, format!("{ENTRY} calls createAlfakit()"), "run `laravel alfakit:install`");
-    report.check(entry.contains("alfakit.css"), Status::Error, format!("{ENTRY} imports resources/css/alfakit.css"), "add `import '../../css/alfakit.css';`");
+    let source = read(entry).unwrap_or_default();
+    report.check(
+        source.contains("createAlfakit(") && quotes(&source, name),
+        Status::Error,
+        format!("{entry} calls createAlfakit() from {name}"),
+        format!("run `laravel alfakit:install --renderer={}`", renderer.name()),
+    );
+    report.check(source.contains("alfakit.css"), Status::Error, format!("{entry} imports resources/css/alfakit.css"), "add `import '../../css/alfakit.css';`");
 
     let view = read("resources/views/alfakit.html").unwrap_or_default();
     report.check(
-        view.contains(ENTRY) && view.contains("{{ inertia }}"),
+        quotes(&view, entry) && view.contains("{{ inertia }}"),
         Status::Error,
         "resources/views/alfakit.html loads the panel entry",
-        format!("the root view must call `vite(\"{ENTRY}\")` and render `{{{{ inertia }}}}`"),
+        format!("the root view must call `vite(\"{entry}\")` and render `{{{{ inertia }}}}`"),
     );
 
     let vite = read("vite.config.ts").or_else(|| read("vite.config.js")).unwrap_or_default();
-    report.check(vite.contains(ENTRY), Status::Error, "Vite builds the panel entry", format!("add '{ENTRY}' to the laravel() plugin's `input`"));
+    report.check(quotes(&vite, entry), Status::Error, "Vite builds the panel entry", format!("add '{entry}' to the laravel() plugin's `input`"));
+
+    let (plugin, import, call) = renderer.vite_plugin();
+    report.check(vite.contains(plugin), Status::Error, format!("Vite compiles {} components", renderer.name()), format!("add `{import}` and `{call}` to the `plugins` of vite.config.ts"));
 
     let manifest = read("public/build/manifest.json");
     report.check(
-        manifest.as_deref().is_some_and(|manifest| manifest.contains(ENTRY)) || app_path("public/hot").exists(),
+        manifest.as_deref().is_some_and(|manifest| quotes(manifest, entry)) || app_path("public/hot").exists(),
         Status::Warning,
         "The frontend is built",
         "run `npm run build` (or `npm run dev` while you work)",

@@ -1,9 +1,10 @@
 # Porting AlfaKit to Laravel Rust: working notes for contributors and agents
 
 AlfaKit's server side (PHP, `~/Herd/alfakit/packages/alfakit`, read its `CLAUDE.md`) is
-ported to this crate, area by area; what is left is listed under "Not ported yet" below. The browser side is shared: `@alfakit/react` (and Vue, Svelte) from npm
-render whatever JSON the server sends. **The PHP package is the reference**: same JSON keys,
-same endpoints, same behaviour. The schema contract's TypeScript types are in
+ported to this crate, area by area; what is left is listed under "Not ported yet" below. The
+browser side is shared: `@alfakit/react`, `@alfakit/vue` and `@alfakit/svelte` from npm render
+whatever JSON the server sends; all three are tested with the crate (see "Renderers"). **The
+PHP package is the reference**: same JSON keys, same endpoints, same behaviour. The schema contract's TypeScript types are in
 `~/Herd/alfakit/packages/core/src/schema`.
 
 ## Layout
@@ -135,6 +136,33 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   has no `unique()`, enum or date range filter output, and reads MariaDB's JSON columns from
   their `json_valid()` check.
 
+## Renderers
+
+`alfakit:install --renderer=react|vue|svelte` (`crates/alfakit/src/console/renderer.rs`) writes
+the entry, stylesheet and root view for `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte`, as
+the PHP installer's `--adapter` does; without the option it reads `package.json` (an AlfaKit
+renderer, else the Inertia adapter, Vue and Svelte before React, else React). The Laravel Rust
+starter has no Vue or Svelte kit (`laravel new --rust --vue` is refused: the starter kit options
+are PHP only), so for those the installer also adds the framework, its Inertia adapter, its Vite
+plugin and (Svelte) `svelte.config.js` beside the starter's React. Each Inertia adapter pins one
+exact `@inertiajs/core`, and `@alfakit/core` calls the hoisted one: the installer pins the new
+adapter to the installed core version, and `alfakit:doctor` fails when the adapter has a nested
+copy (the symptom is `Cannot read properties of undefined (reading 'url')` on the first action).
+
+Proof, run by CI for each renderer:
+
+```bash
+cargo build -p alfakit-playground
+scripts/renderer-playground.sh vue target/playground-vue     # a copy, set up by alfakit:install
+scripts/browser-tests.sh target/playground-vue 8092          # every tests/browser/*.mjs
+scripts/acceptance/install.sh "$(mktemp -d)" 8092 vue         # a fresh app, the documented way
+```
+
+Browser scripts must stay renderer-neutral: select by role and label, read an input's `value`
+property (Vue and Svelte don't mirror it into the attribute), allow spaces around a button's text
+(Svelte), wait for focus before typing into a search box that opens (Vue, Svelte), and move the
+pointer into a submenu in steps (a jump closes a right-to-left reka-ui submenu).
+
 ## Not ported yet
 
 - Form fields `ModalTableSelect` and `MorphToSelect`; saving a multiple `Select`, a
@@ -150,7 +178,6 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
 - Translation of the text tables, forms, actions and infolists send; non-English dates.
 - Multi-tenancy, clusters, plugins, real-time broadcasting (the bell polls), PWA, AI features,
   and the PHP package's other commands (user creation, themes, upgrade, eject).
-- The Vue and Svelte renderers are untested with the crate; the installer sets up React.
 
 ## Running on PostgreSQL, MySQL and MariaDB
 

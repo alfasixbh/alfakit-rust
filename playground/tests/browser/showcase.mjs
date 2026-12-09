@@ -120,7 +120,9 @@ await check('values are saved and shown again', async () => {
   if ((await page.getByRole('switch', { name: 'Is active' }).getAttribute('aria-checked')) !== 'true') throw new Error('toggle')
   await expectValue('published_on', '2026-03-04')
   await page.getByText('gamma', { exact: true }).waitFor({ timeout: 3000 })
-  if ((await page.locator('input[value="lang"]').count()) === 0) throw new Error('key-value row')
+  // The value property: Vue and Svelte don't mirror it into the `value` attribute as React does.
+  const values = await page.locator('input').evaluateAll((all) => all.map((input) => input.value))
+  if (!values.includes('lang') || !values.includes('en')) throw new Error('key-value row')
 })
 
 await check('repeater and builder', async () => {

@@ -197,8 +197,12 @@ await check('attach tag', async () => {
   await page.getByRole('button', { name: 'Attach' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('combobox').click()
+  // Vue and Svelte focus the search box a moment after the list opens.
+  await page.waitForFunction(() => document.activeElement?.tagName === 'INPUT')
   // The record select is searchable, as in PHP: typing asks `schema/options` about the modal form.
   const searched = page.waitForResponse((response) => response.url().includes('/_alfakit/schema/options') && response.url().includes('search=ph'))
+  // Awaited below; a click that fails first must not leave it rejecting unhandled.
+  searched.catch(() => {})
   await page.keyboard.type('ph')
   const response = await searched
   if (response.status() !== 200) throw new Error(`options ${response.status()}`)

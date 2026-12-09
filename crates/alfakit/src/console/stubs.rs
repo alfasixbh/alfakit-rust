@@ -3,11 +3,17 @@
 //! field type, the widgets or pages API landing), this module, `stubs/` and the column mapping
 //! in [`super::columns`] are the only places to update.
 
-/// The panel entry: `resources/js/alfakit/app.tsx`.
+/// The React panel entry: `resources/js/alfakit/app.tsx`.
 pub const APP_TSX: &str = include_str!("../../stubs/app.tsx.stub");
-/// The panel stylesheet: `resources/css/alfakit.css`.
+/// The Vue panel entry: `resources/js/alfakit/app.ts`.
+pub const APP_VUE: &str = include_str!("../../stubs/app-vue.ts.stub");
+/// The Svelte panel entry: `resources/js/alfakit/app.ts`.
+pub const APP_SVELTE: &str = include_str!("../../stubs/app-svelte.ts.stub");
+/// `svelte.config.js`, written for the Svelte renderer when the application has none.
+pub const SVELTE_CONFIG: &str = include_str!("../../stubs/svelte.config.js.stub");
+/// The panel stylesheet: `resources/css/alfakit.css` (`{{ renderer }}`: react, vue or svelte).
 pub const ALFAKIT_CSS: &str = include_str!("../../stubs/alfakit.css.stub");
-/// The panel's root view: `resources/views/alfakit.html`.
+/// The panel's root view: `resources/views/alfakit.html` (`{{ entry }}` and React's `{{ refresh }}`).
 pub const ROOT_VIEW: &str = include_str!("../../stubs/alfakit.html.stub");
 /// A panel module: `src/<panel>/mod.rs`.
 pub const PANEL: &str = include_str!("../../stubs/panel.rs.stub");
@@ -22,8 +28,19 @@ pub const WIDGET: &str = include_str!("../../stubs/widget.rs.stub");
 /// A relation manager (needs the relation managers API).
 pub const RELATION_MANAGER: &str = include_str!("../../stubs/relation-manager.rs.stub");
 
-/// The `@alfakit/react` version the installer adds to `package.json`.
-pub const ALFAKIT_REACT_VERSION: &str = "^0.2.13";
+/// The `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` version the installer adds to
+/// `package.json`.
+pub const ALFAKIT_VERSION: &str = "^0.2.14";
+/// The `@inertiajs/vue3` or `@inertiajs/svelte` version (the starter's `@inertiajs/react` is 3.8).
+pub const INERTIA_VERSION: &str = "^3.8.0";
+/// The `vue` version the Vue renderer needs.
+pub const VUE_VERSION: &str = "^3.5.0";
+/// The `@vitejs/plugin-vue` version.
+pub const VUE_PLUGIN_VERSION: &str = "^6.1.1";
+/// The `svelte` version (`@sveltejs/vite-plugin-svelte` 7 needs 5.46).
+pub const SVELTE_VERSION: &str = "^5.46.4";
+/// The `@sveltejs/vite-plugin-svelte` version (Vite 8, which the starter's Vite+ is).
+pub const SVELTE_PLUGIN_VERSION: &str = "^7.3.3";
 /// The `tw-animate-css` version the installer adds (AlfaKit's styles import it).
 pub const TW_ANIMATE_VERSION: &str = "^1.4.0";
 
@@ -49,7 +66,7 @@ mod tests {
 
     #[test]
     fn the_root_view_keeps_its_template_tags() {
-        assert!(ROOT_VIEW.contains("{{ vite(\"resources/js/alfakit/app.tsx\") }}"));
+        assert!(ROOT_VIEW.contains("{{ vite(\"{{ entry }}\") }}"));
         assert!(ROOT_VIEW.contains("{{ inertia }}"));
     }
 }

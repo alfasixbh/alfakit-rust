@@ -12,7 +12,7 @@
 //!
 //! | Command | What it does |
 //! | --- | --- |
-//! | `alfakit:install` | The frontend (npm packages, entry, stylesheet, root view) and a panel with AlfaKit's own sign-in page |
+//! | `alfakit:install [--renderer=react\|vue\|svelte]` | The frontend (npm packages, entry, stylesheet, root view, Vite plugin) for the chosen [`renderer`] and a panel with AlfaKit's own sign-in page |
 //! | `make:alfakit-panel <id>` | Another panel |
 //! | `make:alfakit-resource <Name> [--generate]` | A resource, its form and table read from the database with `--generate` |
 //! | `make:alfakit-page <Name>` | A custom page, registered on the panel |
@@ -27,6 +27,7 @@ mod doctor;
 mod files;
 mod install;
 mod make;
+pub mod renderer;
 pub mod stubs;
 
 use laravel::container::Registrar;

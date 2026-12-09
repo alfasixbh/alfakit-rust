@@ -8,10 +8,8 @@ use laravel::console::{Console, command};
 use serde_json::Value;
 
 use super::files::{self, Outcome, add_line_after_last, app_path, edit, read, rust_sources, write};
+use super::renderer::{Renderer, installed_inertia_core, quotes};
 use super::stubs::{self, render};
-
-/// The panel entry, as the root view and Vite load it.
-pub const ENTRY: &str = "resources/js/alfakit/app.tsx";
 
 /// Module names a panel can't take: the application's own modules.
 const RESERVED: [&str; 12] = ["app", "config", "console", "events", "http", "listeners", "models", "routes", "seeders", "testing", "crate", "self"];
@@ -28,6 +26,9 @@ pub async fn install(
     /// The name in the panel's sidebar (default: APP_NAME).
     #[arg(long)]
     brand: Option<String>,
+    /// The renderer: react, vue or svelte (default: read from package.json, else react).
+    #[arg(long)]
+    renderer: Option<String>,
     /// Overwrite files that already exist.
     #[arg(long)]
     force: bool,
@@ -36,19 +37,30 @@ pub async fn install(
     no_npm: bool,
     console: &mut Console,
 ) -> laravel::Result<u8> {
-    console.info("Installing AlfaKit…");
-
-    if read("package.json").is_none() || read("src/lib.rs").is_none() {
+    let Some(package) = read("package.json").filter(|_| read("src/lib.rs").is_some()) else {
         console.error("Run alfakit:install from a Laravel Rust application (no package.json or src/lib.rs here).");
         return Ok(1);
-    }
+    };
+
+    let renderer = match renderer.as_deref() {
+        None => Renderer::detect(&package),
+        Some(name) => match Renderer::parse(name) {
+            Some(renderer) => renderer,
+            None => {
+                console.error(format!("`{name}` is not a renderer: use react, vue or svelte."));
+                return Ok(1);
+            }
+        },
+    };
+
+    console.info(format!("Installing AlfaKit for {}…", renderer.name()));
 
     console.step("Frontend");
-    let packages_changed = frontend(console, force)?;
+    let packages_changed = frontend(console, renderer, force)?;
 
     if no_npm {
         console.line("  Skipped npm install (--no-npm).");
-    } else if packages_changed || !app_path("node_modules/@alfakit/react").exists() {
+    } else if packages_changed || !app_path(&format!("node_modules/{}/package.json", renderer.package())).exists() {
         npm_install(console);
     }
 
@@ -96,15 +108,35 @@ pub async fn make_panel_command(
     make_panel(console, &id, path.as_deref(), &brand, force)
 }
 
-/// Writes the entry, stylesheet and root view, adds the npm packages and the
+/// Writes the entry, stylesheet and root view, adds the npm packages, the Vite plugin and the
 /// Vite input. Returns whether `package.json` changed.
-fn frontend(console: &mut Console, force: bool) -> laravel::Result<bool> {
-    let packages = edit(console, "package.json", add_packages)? == Outcome::Updated;
+fn frontend(console: &mut Console, renderer: Renderer, force: bool) -> laravel::Result<bool> {
+    let core = installed_inertia_core(read("node_modules/@inertiajs/core/package.json").as_deref(), read("package-lock.json").as_deref());
+    let packages = edit(console, "package.json", |source| add_packages(source, renderer, core.as_deref()))? == Outcome::Updated;
 
-    write(console, ENTRY, stubs::APP_TSX, force)?;
-    write(console, "resources/css/alfakit.css", stubs::ALFAKIT_CSS, force)?;
-    write(console, "resources/views/alfakit.html", stubs::ROOT_VIEW, force)?;
-    edit(console, "vite.config.ts", add_vite_input)?;
+    // Set up for another renderer before: say what keeps loading it.
+    let stale: Vec<&str> = [("resources/css/alfakit.css", format!("{}/", renderer.package())), ("resources/views/alfakit.html", format!("\"{}\"", renderer.entry()))]
+        .into_iter()
+        .filter(|(file, wanted)| read(file).is_some_and(|contents| !contents.contains(wanted.as_str())))
+        .map(|(file, _)| file)
+        .collect();
+
+    if !stale.is_empty() && !force {
+        console.warn(format!("{} set up another renderer: run again with --force to rewrite them for {}.", stale.join(" and "), renderer.package()));
+    }
+
+    write(console, renderer.entry(), renderer.entry_stub(), force)?;
+    write(console, "resources/css/alfakit.css", &renderer.stylesheet(), force)?;
+    write(console, "resources/views/alfakit.html", &renderer.root_view(), force)?;
+
+    let vite = if read("vite.config.js").is_some() && read("vite.config.ts").is_none() { "vite.config.js" } else { "vite.config.ts" };
+    edit(console, vite, |source| add_vite_plugin(source, renderer))?;
+    edit(console, vite, |source| add_vite_input(source, renderer.entry()))?;
+
+    // Svelte reads TypeScript in components through `vitePreprocess`, as its starter kits do.
+    if renderer == Renderer::Svelte && !["svelte.config.js", "svelte.config.mjs", "svelte.config.ts"].iter().any(|file| read(file).is_some()) {
+        write(console, "svelte.config.js", stubs::SVELTE_CONFIG, false)?;
+    }
 
     Ok(packages)
 }
@@ -166,13 +198,16 @@ pub fn make_panel(console: &mut Console, id: &str, path: Option<&str>, brand: &s
     Ok(0)
 }
 
-/// Adds the dependencies AlfaKit needs to `package.json`.
-fn add_packages(source: &str) -> Result<Option<String>, String> {
-    let hint = format!("Add \"@alfakit/react\": \"{}\" and \"tw-animate-css\": \"{}\" to its dependencies.", stubs::ALFAKIT_REACT_VERSION, stubs::TW_ANIMATE_VERSION);
+/// Adds the dependencies the renderer needs to `package.json`. With `core`, the installed
+/// `@inertiajs/core` version, the Vue or Svelte Inertia adapter is pinned to it (see
+/// [`installed_inertia_core`]).
+fn add_packages(source: &str, renderer: Renderer, core: Option<&str>) -> Result<Option<String>, String> {
+    let wanted: Vec<(&str, &str)> = renderer.packages().into_iter().map(|(name, version)| if name.starts_with("@inertiajs/") { (name, core.unwrap_or(version)) } else { (name, version) }).collect();
+    let hint = format!("Add {} to its dependencies.", wanted.iter().map(|(name, version)| format!("\"{name}\": \"{version}\"")).collect::<Vec<_>>().join(", "));
     let mut json: Value = serde_json::from_str(source).map_err(|_| hint.clone())?;
     let object = json.as_object_mut().ok_or_else(|| hint.clone())?;
     let has = |object: &serde_json::Map<String, Value>, name: &str| ["dependencies", "devDependencies"].iter().any(|group| object.get(*group).and_then(|deps| deps.get(name)).is_some());
-    let missing: Vec<(&str, &str)> = [("@alfakit/react", stubs::ALFAKIT_REACT_VERSION), ("tw-animate-css", stubs::TW_ANIMATE_VERSION)].into_iter().filter(|(name, _)| !has(object, name)).collect();
+    let missing: Vec<(&str, &str)> = wanted.into_iter().filter(|(name, _)| !has(object, name)).collect();
 
     if missing.is_empty() {
         return Ok(None);
@@ -202,10 +237,10 @@ fn add_packages(source: &str) -> Result<Option<String>, String> {
 }
 
 /// Adds the panel entry to the inputs of `laravel-vite-plugin`.
-fn add_vite_input(source: &str) -> Result<Option<String>, String> {
-    let hint = format!("Add '{ENTRY}' to the `input` of the laravel() plugin.");
+fn add_vite_input(source: &str, entry: &str) -> Result<Option<String>, String> {
+    let hint = format!("Add '{entry}' to the `input` of the laravel() plugin.");
 
-    if source.contains(ENTRY) {
+    if quotes(source, entry) {
         return Ok(None);
     }
 
@@ -213,17 +248,53 @@ fn add_vite_input(source: &str) -> Result<Option<String>, String> {
         let single = format!("input: {quote}resources/js/app.tsx{quote}");
 
         if source.contains(&single) {
-            return Ok(Some(source.replacen(&single, &format!("input: [{quote}resources/js/app.tsx{quote}, {quote}{ENTRY}{quote}]"), 1)));
+            return Ok(Some(source.replacen(&single, &format!("input: [{quote}resources/js/app.tsx{quote}, {quote}{entry}{quote}]"), 1)));
         }
     }
 
     match source.find("input: [") {
         Some(index) => {
             let at = index + "input: [".len();
-            Ok(Some(format!("{}'{ENTRY}', {}", &source[..at], &source[at..])))
+            Ok(Some(format!("{}'{entry}', {}", &source[..at], &source[at..])))
         }
         None => Err(hint),
     }
+}
+
+/// Adds the framework's Vite plugin (Vue's or Svelte's; a Laravel Rust starter has React's):
+/// its import after the last import, its call after `react()` or first in `plugins`.
+fn add_vite_plugin(source: &str, renderer: Renderer) -> Result<Option<String>, String> {
+    let (package, import, call) = renderer.vite_plugin();
+    let hint = format!("Add `{import}` and `{call}` to its `plugins`.");
+
+    if source.contains(package) {
+        return Ok(None);
+    }
+
+    let mut lines: Vec<String> = source.lines().map(str::to_owned).collect();
+    let (index, indent) = if let Some(index) = lines.iter().position(|line| line.trim() == "react(),") {
+        (index + 1, lines[index].chars().take_while(|c| c.is_whitespace()).collect::<String>())
+    } else if let Some(index) = lines.iter().position(|line| line.trim_start().starts_with("plugins:") && line.trim_end().ends_with('[')) {
+        // The indentation of the first plugin.
+        let indent = |line: &str| line.chars().take_while(|c| c.is_whitespace()).collect::<String>();
+        let first = lines.get(index + 1).map(|line| indent(line)).filter(|first| first.len() > indent(&lines[index]).len());
+        (index + 1, first.unwrap_or_else(|| format!("{}    ", indent(&lines[index]))))
+    } else {
+        return Err(hint);
+    };
+    lines.insert(index, format!("{indent}{call},"));
+
+    // Without semicolons when the file's imports have none.
+    let last_import = lines.iter().rposition(|line| line.starts_with("import ")).ok_or(hint)?;
+    let import = if lines[last_import].trim_end().ends_with(';') { import.to_owned() } else { import.trim_end_matches(';').to_owned() };
+    lines.insert(last_import + 1, import);
+
+    let mut text = lines.join("\n");
+    if source.ends_with('\n') {
+        text.push('\n');
+    }
+
+    Ok(Some(text))
 }
 
 /// Calls the panel's routes from `src/routes/web.rs`, before the fallback route.
@@ -273,23 +344,103 @@ mod tests {
     #[test]
     fn it_adds_the_npm_packages_once() {
         let source = "{\n    \"private\": true,\n    \"dependencies\": {\n        \"react\": \"^19.3.0\",\n        \"@inertiajs/react\": \"^3.8.0\"\n    }\n}\n";
-        let updated = add_packages(source).unwrap().unwrap();
+        let updated = add_packages(source, Renderer::React, None).unwrap().unwrap();
 
-        assert!(updated.contains("        \"@alfakit/react\": \"^0.2.13\",\n        \"@inertiajs/react\""));
+        assert!(updated.contains("        \"@alfakit/react\": \"^0.2.14\",\n        \"@inertiajs/react\""));
         assert!(updated.contains("\"tw-animate-css\": \"^1.4.0\""));
+        assert!(!updated.contains("vue") && !updated.contains("svelte"));
         assert!(updated.ends_with("}\n"));
-        assert_eq!(add_packages(&updated).unwrap(), None);
+        assert_eq!(add_packages(&updated, Renderer::React, None).unwrap(), None);
+    }
+
+    #[test]
+    fn it_adds_the_vue_packages_once() {
+        let source = "{\n    \"dependencies\": {\n        \"@inertiajs/react\": \"^3.8.0\"\n    },\n    \"devDependencies\": {\n        \"vue\": \"^3.4.0\"\n    }\n}\n";
+        let updated = add_packages(source, Renderer::Vue, None).unwrap().unwrap();
+        let json: Value = serde_json::from_str(&updated).unwrap();
+
+        for (name, version) in [("@alfakit/vue", "^0.2.14"), ("@inertiajs/vue3", "^3.8.0"), ("@vitejs/plugin-vue", "^6.1.1"), ("tw-animate-css", "^1.4.0")] {
+            assert_eq!(json["dependencies"][name], version, "{name}");
+        }
+        // Kept where it was, at its version.
+        assert_eq!(json["devDependencies"]["vue"], "^3.4.0");
+        assert!(json["dependencies"].get("vue").is_none());
+        assert!(updated.contains("        \"@alfakit/vue\": \"^0.2.14\",\n        \"@inertiajs/react\""));
+        assert_eq!(add_packages(&updated, Renderer::Vue, None).unwrap(), None);
+    }
+
+    #[test]
+    fn it_adds_the_svelte_packages_once() {
+        let source = "{\n    \"dependencies\": {\n        \"@inertiajs/react\": \"^3.8.0\"\n    }\n}\n";
+        let updated = add_packages(source, Renderer::Svelte, Some("3.8.0")).unwrap().unwrap();
+        let json: Value = serde_json::from_str(&updated).unwrap();
+
+        for name in ["@alfakit/svelte", "@inertiajs/svelte", "@sveltejs/vite-plugin-svelte", "svelte", "tw-animate-css"] {
+            assert!(json["dependencies"].get(name).is_some(), "{name}");
+        }
+        assert!(json["dependencies"].get("@alfakit/react").is_none());
+        // The adapter shares the starter's installed @inertiajs/core.
+        assert_eq!(json["dependencies"]["@inertiajs/svelte"], "3.8.0");
+        assert_eq!(add_packages(&updated, Renderer::Svelte, Some("3.8.0")).unwrap(), None);
     }
 
     #[test]
     fn it_adds_the_vite_input_once() {
         let source = "laravel({\n    input: 'resources/js/app.tsx',\n})";
-        let updated = add_vite_input(source).unwrap().unwrap();
+        let entry = Renderer::React.entry();
+        let updated = add_vite_input(source, entry).unwrap().unwrap();
 
         assert!(updated.contains("input: ['resources/js/app.tsx', 'resources/js/alfakit/app.tsx'],"));
-        assert_eq!(add_vite_input(&updated).unwrap(), None);
-        assert!(add_vite_input("input: ['a.ts']").unwrap().unwrap().contains("input: ['resources/js/alfakit/app.tsx', 'a.ts']"));
-        assert!(add_vite_input("export default {}").is_err());
+        assert_eq!(add_vite_input(&updated, entry).unwrap(), None);
+        assert!(add_vite_input("input: ['a.ts']", entry).unwrap().unwrap().contains("input: ['resources/js/alfakit/app.tsx', 'a.ts']"));
+        assert!(add_vite_input("export default {}", entry).is_err());
+    }
+
+    #[test]
+    fn it_adds_the_vue_and_svelte_entry_once() {
+        let source = "laravel({\n    input: 'resources/js/app.tsx',\n})";
+        let entry = Renderer::Vue.entry();
+        let updated = add_vite_input(source, entry).unwrap().unwrap();
+
+        assert!(updated.contains("input: ['resources/js/app.tsx', 'resources/js/alfakit/app.ts'],"));
+        assert_eq!(add_vite_input(&updated, Renderer::Svelte.entry()).unwrap(), None);
+        // The React entry `app.tsx` is not the Vue entry `app.ts`.
+        let react = add_vite_input(source, Renderer::React.entry()).unwrap().unwrap();
+        assert!(add_vite_input(&react, entry).unwrap().unwrap().contains("'resources/js/alfakit/app.ts', 'resources/js/app.tsx', 'resources/js/alfakit/app.tsx'"));
+    }
+
+    /// The Laravel Rust 0.3 starter's `vite.config.ts`, cut down.
+    const STARTER_VITE: &str = "import inertia from '@inertiajs/vite';\nimport tailwindcss from '@tailwindcss/vite';\nimport react from '@vitejs/plugin-react';\nimport laravel from 'laravel-vite-plugin';\nimport { defineConfig, lazyPlugins } from 'vite-plus';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [\n        laravel({\n            input: 'resources/js/app.tsx',\n        }),\n        inertia(),\n        react(),\n        tailwindcss(),\n    ]),\n});\n";
+
+    #[test]
+    fn it_adds_the_vue_plugin_once() {
+        let updated = add_vite_plugin(STARTER_VITE, Renderer::Vue).unwrap().unwrap();
+
+        assert!(updated.contains("import { defineConfig, lazyPlugins } from 'vite-plus';\nimport vue from '@vitejs/plugin-vue';\n\nexport default"));
+        assert!(updated.contains("        react(),\n        vue(),\n        tailwindcss(),"));
+        assert_eq!(add_vite_plugin(&updated, Renderer::Vue).unwrap(), None);
+        assert_eq!(add_vite_plugin(STARTER_VITE, Renderer::React).unwrap(), None);
+    }
+
+    #[test]
+    fn it_adds_the_svelte_plugin_once() {
+        let updated = add_vite_plugin(STARTER_VITE, Renderer::Svelte).unwrap().unwrap();
+
+        assert!(updated.contains("\nimport { svelte } from '@sveltejs/vite-plugin-svelte';\n\nexport default"));
+        assert!(updated.contains("        react(),\n        svelte(),\n"));
+        assert_eq!(add_vite_plugin(&updated, Renderer::Svelte).unwrap(), None);
+    }
+
+    #[test]
+    fn it_adds_a_plugin_to_a_config_without_react() {
+        let source = "import laravel from 'laravel-vite-plugin'\n\nexport default {\n  plugins: [\n    laravel({ input: ['a.ts'] }),\n  ],\n}\n";
+        let updated = add_vite_plugin(source, Renderer::Svelte).unwrap().unwrap();
+
+        assert_eq!(
+            updated,
+            "import laravel from 'laravel-vite-plugin'\nimport { svelte } from '@sveltejs/vite-plugin-svelte'\n\nexport default {\n  plugins: [\n    svelte(),\n    laravel({ input: ['a.ts'] }),\n  ],\n}\n"
+        );
+        assert!(add_vite_plugin("export default {}", Renderer::Vue).is_err());
     }
 
     #[test]
