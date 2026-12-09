@@ -12,11 +12,11 @@ use laravel::prelude::*;
 use serde_json::{Map, Value};
 
 use crate::actions::ActionOwner;
-use crate::panel::{HasPanelUser, Panel};
+use crate::panel::{HasPanelUser, Panel, Visit};
 use crate::record::Record;
 use crate::relations::{self, RelationManager};
 use crate::resource::{Ability, Resource};
-use crate::scope::{PanelUser, Scope};
+use crate::scope::Scope;
 use crate::source::DataSource;
 use crate::token::Context;
 use crate::widgets::{LAZY_PROP, POLL_PROP, Render, poll_targets};
@@ -120,7 +120,7 @@ pub(super) struct Located {
 }
 
 /// Finds the manager of an action request (`relationManager:comments`) on the token's edit page.
-pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: &PanelUser, component: &str) -> laravel::Result<Located> {
+pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit, component: &str) -> laravel::Result<Located> {
     if context.page != "edit" {
         return Err(laravel::abort(404));
     }
@@ -128,7 +128,7 @@ pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
     let resource = super::top_level(panel, context.resource.as_deref().unwrap_or_default())?;
     let parent_key = context.record.clone().or_abort(404)?;
     let parent = resource.source().find(parent_key, Vec::new()).await?.or_abort(404)?;
-    let scope = super::scope_for(panel, user.clone()).with_record(parent.clone());
+    let scope = super::scope_for(panel, visit).with_record(parent.clone());
 
     super::authorize(resource.as_ref(), Ability::Update, &scope).await?;
 

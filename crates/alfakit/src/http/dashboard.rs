@@ -12,8 +12,8 @@ use serde_json::{Map, Value, json};
 
 use crate::actions::ActionOutcome;
 use crate::forms::Form;
-use crate::panel::{HasPanelUser, Panel};
-use crate::scope::{Operation, PanelUser, Scope};
+use crate::panel::{HasPanelUser, Panel, Visit};
+use crate::scope::{Operation, Scope};
 use crate::token::Context;
 use crate::widgets::dashboard::{applied, text};
 use crate::widgets::{self, Dashboard, FiltersLayout, LAZY_PROP, POLL_PROP, Render, Widget, WidgetContext};
@@ -85,8 +85,8 @@ fn current_filters(panel_id: &str, board: &Dashboard, form: &Form, scope: &Scope
 }
 
 /// `GET /admin`: the dashboard.
-pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Dashboard>, session: Session, user: PanelUser, headers: &HeaderMap, query: HashMap<String, String>) -> laravel::Result<Response> {
-    let scope = Scope::new(panel.id.as_str(), user.clone());
+pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Dashboard>, session: Session, visit: &Visit, headers: &HeaderMap, query: HashMap<String, String>) -> laravel::Result<Response> {
+    let scope = super::scope_for(panel, visit);
     let form_scope = scope.clone().with_operation(Operation::Create);
     let filters = board.filters_form_for(&form_scope);
     let stored = filters.as_ref().map(|(_, form)| current_filters(&panel.id, board, form, &form_scope, &session, &query)).unwrap_or_default();
@@ -136,19 +136,29 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
         }
     }
 
-    let mut page = json!({ "class": PAGE, "layout": "app", "title": board.title, "heading": board.title });
+    // The dashboard's own content blocks come first, then the widgets.
+    if wants(headers, "page")
+        && let Some(blocks) = &board.content
+    {
+        let mut blocks = blocks(scope.clone()).await?;
+        blocks.append(&mut content);
+        content = blocks;
+    }
+
+    let title = board.title_for(&scope);
+    let mut page = json!({ "class": PAGE, "layout": "app", "title": title, "heading": title });
 
     if !header_actions.is_empty() {
         page["headerActions"] = Value::Array(header_actions);
     }
 
     page["content"] = Value::Array(content);
-    page["token"] = json!(Context::new(&panel.id, None, PAGE, None, user.key.clone()).seal()?);
+    page["token"] = json!(Context::new(&panel.id, None, PAGE, None, super::user_key(visit)).seal()?);
 
     let lists = board.lists().iter().map(|list| list.to_vec()).collect();
     let extra = widget_props(lists, &ctx, headers);
 
-    super::render_with(panel, &session, &user, &super::request_url(&panel.url(""), &query), page, extra).await
+    super::render_with(panel, &session, visit, page, extra).await
 }
 
 /// The list page's content with its header and footer widgets, and their props.
@@ -178,9 +188,9 @@ pub(super) async fn list_widgets(scope: &Scope, headers: &HeaderMap, query: Hash
 }
 
 /// `POST _alfakit/actions` on the dashboard: apply or reset its filters.
-pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
+pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
     let board = panel.dashboard.clone().or_abort(404)?;
-    let scope = Scope::new(panel.id.as_str(), user).with_operation(Operation::Create);
+    let scope = super::scope_for(panel, visit).with_operation(Operation::Create);
     let (layout, form) = board.filters_form_for(&scope).or_abort(404)?;
     let name = body["action"].as_str().unwrap_or_default().to_owned();
     let key = Dashboard::session_key(&panel.id);
@@ -283,9 +293,9 @@ fn decode(text: &str) -> String {
 }
 
 /// `GET _alfakit/actions/modal` on the dashboard: the filters slide-over.
-pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: &Session, query: &HashMap<String, String>) -> laravel::Result<Response> {
+pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, query: &HashMap<String, String>) -> laravel::Result<Response> {
     let board = panel.dashboard.clone().or_abort(404)?;
-    let scope = Scope::new(panel.id.as_str(), user).with_operation(Operation::Create);
+    let scope = super::scope_for(panel, visit).with_operation(Operation::Create);
     let (layout, form) = board.filters_form_for(&scope).or_abort(404)?;
 
     if layout != FiltersLayout::Action || query.get("action").map(String::as_str) != Some("filter") {

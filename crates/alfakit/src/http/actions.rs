@@ -20,7 +20,7 @@ use serde_json::{Map, Value, json};
 use super::{authorize, edit_url, row_actions, scope_for};
 use crate::actions::{self, Action, ActionContext, ActionItem, ActionOwner, Download, RunEnv, RunOutcome, RunRequest, RunStatus, EditAction, ViewAction, text::sanitize_url};
 use crate::notifications::Notifications;
-use crate::panel::{HasPanelUser, Panel};
+use crate::panel::{HasPanelUser, Panel, Visit};
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
 use crate::scope::{Operation, PanelUser, Scope};
@@ -108,6 +108,11 @@ struct Located {
     siblings: Vec<ActionItem>,
 }
 
+/// The owner of a custom page's actions: no records of its own.
+pub(super) fn page_owner() -> Arc<ActionOwner> {
+    Arc::new(ActionOwner::new("", "", Arc::new(crate::pages::NoRecords)))
+}
+
 /// The owner of a resource's actions: its labels, form, page URLs and authorisation.
 pub(super) async fn resource_owner<U: HasPanelUser>(panel: &Arc<Panel<U>>, resource: &Arc<dyn Resource>, scope: &Scope, page_record: Option<Value>) -> Arc<ActionOwner> {
     let mut owner = ActionOwner::new(resource.model_label(), resource.plural_model_label(), resource.source());
@@ -144,9 +149,27 @@ fn unresolved(action: &str, component: &str) -> laravel::Error {
 }
 
 /// Finds the action of a request on the token's page.
-async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, session: &Session, context: &Context, params: &Params) -> laravel::Result<Located> {
+async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, context: &Context, params: &Params) -> laravel::Result<Located> {
+    let user = &super::signed_in(visit);
     if params.action.is_empty() {
         return Err(laravel::abort_with(400, "Missing action name."));
+    }
+
+    // A custom page's header actions.
+    if let Some(slug) = context.page.strip_prefix("page:") {
+        let page = panel.find_page(slug).or_abort(404)?.clone();
+        let scope = scope_for(panel, visit);
+
+        if !page.can_access(&scope).await {
+            return Err(laravel::abort(403));
+        }
+
+        let items: Vec<ActionItem> = page.header_actions(&scope).into_iter().map(Into::into).collect();
+        let chain = actions::find(&items, &params.action)
+            .filter(|chain| chain.first().is_some_and(|action| !action.is_bulk()))
+            .ok_or_else(|| unresolved(&params.action, params.component.as_deref().unwrap_or("page")))?;
+
+        return Ok(Located { chain, context: ActionContext::new(scope).with_owner(Some(page_owner())), records: Vec::new(), siblings: items });
     }
 
     if context.parent.is_some() {
@@ -156,14 +179,14 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, sessio
             return Err(unresolved(&params.action, component));
         }
 
-        let located = super::nested::locate(panel, context, user).await?;
+        let located = super::nested::locate(panel, context, visit).await?;
 
         return located_in(located, params).await;
     }
 
     let slug = context.resource.clone().or_abort(404)?;
     let resource = super::top_level(panel, &slug)?;
-    let mut scope = scope_for(panel, user.clone());
+    let mut scope = scope_for(panel, visit);
     let mut page_record = None;
 
     if let Some(key) = &context.record {
@@ -227,7 +250,7 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, sessio
             }
         }
         manager if manager.starts_with(super::relation_managers::PREFIX) => {
-            let located = super::relation_managers::locate(panel, context, user, manager).await?;
+            let located = super::relation_managers::locate(panel, context, visit, manager).await?;
 
             return located_in(located, params).await;
         }
@@ -329,17 +352,17 @@ fn json_errors(errors: &Map<String, Value>) -> Response {
 }
 
 /// `POST _alfakit/actions`: runs an action, as an Inertia visit (or JSON).
-pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
+pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, visit: &Visit, session: Session, inertia: Inertia, headers: HeaderMap, body: Value) -> laravel::Result<Response> {
     let panel_user = user.panel_user();
     let params = Params::from_json(&body);
     let context = Context::open(params.token.as_deref(), &panel.id, &panel_user.key).map_err(rejected)?;
 
     // The create and edit pages' own form buttons.
     if params.component.as_deref().is_none_or(|component| component == "page") && matches!((context.page.as_str(), params.action.as_str()), ("create", "create") | ("edit", "save")) {
-        return page_form(panel, panel_user, &context, &params, &session, &inertia).await;
+        return page_form(panel, visit, &context, &params, &session, &inertia).await;
     }
 
-    let located = locate(panel, &panel_user, &session, &context, &params).await?;
+    let located = locate(panel, visit, &session, &context, &params).await?;
     let action = located.chain.last().or_abort(404)?.clone();
 
     if action.is_link(&located.context) {
@@ -456,14 +479,14 @@ pub(super) async fn download(user: PanelUser, id: String) -> laravel::Result<Res
 }
 
 /// The create and edit pages' form submit (`create`, `save`).
-async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, context: &Context, params: &Params, session: &Session, inertia: &Inertia) -> laravel::Result<Response> {
+async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, context: &Context, params: &Params, session: &Session, inertia: &Inertia) -> laravel::Result<Response> {
     let slug = context.resource.clone().or_abort(404)?;
     let resource = super::top_level(panel, &slug)?;
     let data = params.data.clone();
     let notifications = Notifications::new();
 
     let redirect = if context.page == "create" {
-        let scope = scope_for(panel, user).with_operation(Operation::Create).with_state(data.clone());
+        let scope = scope_for(panel, visit).with_operation(Operation::Create).with_state(data.clone());
 
         authorize(resource.as_ref(), Ability::Create, &scope).await?;
 
@@ -481,7 +504,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, cont
     } else {
         let key = context.record.clone().or_abort(400)?;
         let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
-        let scope = scope_for(panel, user).with_operation(Operation::Edit).with_record(record).with_state(data.clone());
+        let scope = scope_for(panel, visit).with_operation(Operation::Edit).with_record(record).with_state(data.clone());
 
         authorize(resource.as_ref(), Ability::Update, &scope).await?;
 
@@ -511,9 +534,9 @@ pub(super) fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map
 }
 
 /// `GET|POST _alfakit/actions/modal`: the modal of an action.
-pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, params: Params) -> laravel::Result<Response> {
-    let context = Context::open(params.token.as_deref(), &panel.id, &user.key).map_err(rejected)?;
-    let located = locate(panel, &user, &session, &context, &params).await?;
+pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, params: Params) -> laravel::Result<Response> {
+    let context = Context::open(params.token.as_deref(), &panel.id, &super::user_key(visit)).map_err(rejected)?;
+    let located = locate(panel, visit, &session, &context, &params).await?;
     let action = located.chain.last().or_abort(404)?;
     let mut arguments = action.arguments.clone();
     arguments.extend(params.arguments.clone());

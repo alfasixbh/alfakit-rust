@@ -9,10 +9,10 @@ use serde_json::{Map, Value, json};
 use super::Widget;
 use crate::forms::Form;
 use crate::scope::Scope;
+use crate::source::BoxFuture;
 
 /// English UI strings of the dashboard (translatable later).
 pub(crate) mod text {
-    pub const TITLE: &str = "Dashboard";
     pub const APPLY: &str = "Apply filters";
     pub const RESET: &str = "Reset";
     pub const FILTER: &str = "Filter";
@@ -30,7 +30,11 @@ pub enum FiltersLayout {
 
 type FormBuilder = Arc<dyn Fn(&Scope) -> Form + Send + Sync>;
 
-/// A dashboard.
+/// What the dashboard shows above its widgets: content blocks built per request.
+pub type DashboardContent = Arc<dyn Fn(Scope) -> BoxFuture<'static, laravel::Result<Vec<Value>>> + Send + Sync>;
+
+/// The dashboard page at the panel's root (`Panel::dashboard`): its navigation item, content
+/// blocks built per request ([`Dashboard::content`]), and its widgets and filters.
 ///
 /// ```ignore
 /// Panel::new("admin").dashboard(
@@ -40,8 +44,10 @@ type FormBuilder = Arc<dyn Fn(&Scope) -> Form + Send + Sync>;
 /// ```
 #[derive(Clone)]
 pub struct Dashboard {
-    pub(crate) title: String,
-    pub(crate) navigation_icon: String,
+    pub(crate) title: Option<String>,
+    pub(crate) icon: Option<String>,
+    pub(crate) sort: Option<i32>,
+    pub(crate) content: Option<DashboardContent>,
     pub(crate) columns: Value,
     pub(crate) widgets: Vec<Arc<dyn Widget>>,
     pub(crate) header_widgets: Vec<Arc<dyn Widget>>,
@@ -55,8 +61,10 @@ pub struct Dashboard {
 impl Default for Dashboard {
     fn default() -> Self {
         Self {
-            title: text::TITLE.into(),
-            navigation_icon: "layout-dashboard".into(),
+            title: None,
+            icon: None,
+            sort: None,
+            content: None,
             columns: json!(2),
             widgets: Vec::new(),
             header_widgets: Vec::new(),
@@ -70,22 +78,41 @@ impl Default for Dashboard {
 }
 
 impl Dashboard {
-    /// A dashboard titled "Dashboard", two columns, no widgets.
+    /// A dashboard titled "Dashboard" (translated), two columns, no widgets.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// The page title and navigation label.
+    /// The page title and navigation label (default: "Dashboard", translated).
     #[must_use]
     pub fn title(mut self, title: impl Into<String>) -> Self {
-        self.title = title.into();
+        self.title = Some(title.into());
         self
     }
 
-    /// The navigation item's Lucide icon.
+    /// The title for a request: the set one, or "Dashboard" in the request's language.
+    pub fn title_for(&self, scope: &Scope) -> String {
+        self.title.clone().unwrap_or_else(|| scope.t("panel.dashboard.title"))
+    }
+
+    /// The navigation item's Lucide icon (`layout-dashboard`).
     #[must_use]
     pub fn navigation_icon(mut self, icon: impl Into<String>) -> Self {
-        self.navigation_icon = icon.into();
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// The navigation order (-2, first).
+    #[must_use]
+    pub fn navigation_sort(mut self, sort: i32) -> Self {
+        self.sort = Some(sort);
+        self
+    }
+
+    /// Content blocks shown above the widgets, built per request.
+    #[must_use]
+    pub fn content(mut self, content: impl Fn(Scope) -> BoxFuture<'static, laravel::Result<Vec<Value>>> + Send + Sync + 'static) -> Self {
+        self.content = Some(Arc::new(content));
         self
     }
 

@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "Weet je zeker dat je dit wilt doen?",
+            "confirm": "Bevestigen",
+            "submit": "Verzenden",
+            "cancel": "Annuleren",
+            "close": "Sluiten"
+        },
+        "create": {
+            "label": "Nieuw: :label",
+            "modal": {
+                "heading": ":label aanmaken",
+                "submit": "Aanmaken"
+            },
+            "notification": "Aangemaakt",
+            "create_another": "Aanmaken & nog een aanmaken"
+        },
+        "edit": {
+            "label": "Bewerken",
+            "modal": {
+                "heading": ":label bewerken",
+                "submit": "Opslaan"
+            },
+            "notification": "Opgeslagen"
+        },
+        "view": {
+            "label": "Bekijken",
+            "modal": {
+                "heading": ":label bekijken"
+            }
+        },
+        "delete": {
+            "label": "Verwijderen",
+            "modal": {
+                "heading": ":label verwijderen",
+                "submit": "Verwijderen"
+            },
+            "notification": "Verwijderd",
+            "bulk": {
+                "heading": "Geselecteerde records verwijderen",
+                "notification": "Verwijderd"
+            }
+        },
+        "restore": {
+            "label": "Herstellen",
+            "modal": {
+                "heading": ":label herstellen",
+                "submit": "Herstellen"
+            },
+            "notification": "Hersteld",
+            "bulk": {
+                "heading": "Geselecteerde records herstellen",
+                "notification": "Hersteld"
+            }
+        },
+        "force_delete": {
+            "label": "Definitief verwijderen",
+            "modal": {
+                "heading": ":label definitief verwijderen",
+                "description": "Dit kan niet ongedaan worden gemaakt.",
+                "submit": "Verwijderen"
+            },
+            "notification": "Definitief verwijderd",
+            "bulk": {
+                "heading": "Geselecteerde records definitief verwijderen",
+                "notification": "Definitief verwijderd"
+            }
+        },
+        "replicate": {
+            "label": "Dupliceren",
+            "modal": {
+                "heading": ":label dupliceren",
+                "submit": "Dupliceren"
+            },
+            "notification": "Gedupliceerd"
+        },
+        "attach": {
+            "label": "Koppelen",
+            "modal": {
+                "heading": ":label koppelen",
+                "submit": "Koppelen"
+            },
+            "notification": "Gekoppeld"
+        },
+        "detach": {
+            "label": "Ontkoppelen",
+            "modal": {
+                "heading": ":label ontkoppelen",
+                "submit": "Ontkoppelen"
+            },
+            "notification": "Ontkoppeld"
+        },
+        "associate": {
+            "label": "Toewijzen",
+            "modal": {
+                "heading": ":label toewijzen",
+                "submit": "Toewijzen"
+            },
+            "notification": "Toegewezen"
+        },
+        "dissociate": {
+            "label": "Toewijzing opheffen",
+            "modal": {
+                "heading": "Toewijzing van :label opheffen",
+                "submit": "Toewijzing opheffen"
+            },
+            "notification": "Toewijzing opgeheven"
+        },
+        "detach_bulk": {
+            "heading": "Geselecteerde records ontkoppelen",
+            "notification": "Ontkoppeld"
+        },
+        "dissociate_bulk": {
+            "heading": "Koppeling van geselecteerde records opheffen",
+            "notification": "Koppeling opgeheven"
+        },
+        "rate_limited": {
+            "title": "Te veel pogingen",
+            "body": "Wacht :seconds seconde voordat je het opnieuw probeert.|Wacht :seconds seconden voordat je het opnieuw probeert."
+        },
+        "password_confirmation": {
+            "incorrect": "Het wachtwoord is onjuist.",
+            "throttled": "Te veel pogingen. Probeer het over :seconds seconden opnieuw."
+        },
+        "bulk": {
+            "unauthorized_records": ":count geselecteerd record is overgeslagen omdat je het niet mag wijzigen.|:count geselecteerde records zijn overgeslagen omdat je ze niet mag wijzigen.",
+            "all_failed": "Het record kon niet worden verwerkt.|Geen van de :count records kon worden verwerkt.",
+            "some_failed": ":failure van :total records kon niet worden verwerkt.|:failure van :total records konden niet worden verwerkt."
+        },
+        "history": {
+            "label": "Geschiedenis",
+            "modal": {
+                "heading": "Geschiedenis van :label",
+                "close": "Sluiten"
+            },
+            "empty": "Nog geen versies.",
+            "events": {
+                "created": "Aangemaakt",
+                "updated": "Bijgewerkt",
+                "deleted": "Verwijderd",
+                "restored": "Hersteld",
+                "reverted": "Eerdere versie hersteld",
+                "baseline": "Vóór het begin van de geschiedenis"
+            },
+            "restore": {
+                "label": "Deze versie herstellen",
+                "modal": {
+                    "heading": "Deze versie herstellen?",
+                    "description": "De gevolgde velden krijgen weer hun waarden uit deze versie. De huidige waarden blijven in de geschiedenis.",
+                    "submit": "Herstellen"
+                },
+                "notification": "Versie hersteld"
+            }
+        },
+        "undo": {
+            "done": "Klaar",
+            "notification": "Ongedaan gemaakt",
+            "expired": "Dit kan niet meer ongedaan worden gemaakt.",
+            "conflict": "Het record is sindsdien gewijzigd, dus dit kan niet ongedaan worden gemaakt.",
+            "unavailable": "Dit kan niet meer ongedaan worden gemaakt omdat het record weg is."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Inloggen",
+            "heading": "Log in op je account",
+            "email": "E-mailadres",
+            "password": "Wachtwoord",
+            "remember": "Onthoud mij",
+            "submit": "Inloggen",
+            "forgot_password": "Wachtwoord vergeten?",
+            "register": "Nog geen account? Registreren",
+            "failed": "Deze inloggegevens komen niet overeen met onze gegevens.",
+            "throttled": "Te veel inlogpogingen. Probeer het over :seconds seconden opnieuw."
+        },
+        "register": {
+            "title": "Registreren",
+            "heading": "Account aanmaken",
+            "name": "Naam",
+            "email": "E-mailadres",
+            "password": "Wachtwoord",
+            "password_confirmation": "Wachtwoord bevestigen",
+            "submit": "Registreren",
+            "login": "Heb je al een account? Inloggen"
+        },
+        "password_reset": {
+            "request": {
+                "title": "Wachtwoord herstellen",
+                "heading": "Wachtwoord vergeten?",
+                "description": "Vul je e-mailadres in en we sturen je een herstellink.",
+                "email": "E-mailadres",
+                "submit": "Herstellink versturen",
+                "back": "Terug naar inloggen",
+                "sent": "Als er een account bestaat voor dit e-mailadres, is er een link verstuurd om je wachtwoord te herstellen.",
+                "throttled": "Wacht even voordat je het opnieuw probeert."
+            },
+            "reset": {
+                "title": "Wachtwoord herstellen",
+                "heading": "Kies een nieuw wachtwoord",
+                "email": "E-mailadres",
+                "password": "Nieuw wachtwoord",
+                "password_confirmation": "Nieuw wachtwoord bevestigen",
+                "submit": "Wachtwoord herstellen",
+                "done": "Je wachtwoord is hersteld."
+            }
+        },
+        "email_verification": {
+            "title": "Verifieer je e-mail",
+            "heading": "Verifieer je e-mailadres",
+            "description": "We hebben een verificatielink naar :email gestuurd. Klik erop om verder te gaan.",
+            "resend": "Verificatiemail opnieuw versturen",
+            "sent": "Er is een nieuwe verificatielink verstuurd.",
+            "verified": "Je e-mailadres is geverifieerd."
+        },
+        "profile": {
+            "title": "Profiel",
+            "name": "Naam",
+            "email": "E-mailadres",
+            "password": "Nieuw wachtwoord",
+            "password_confirmation": "Nieuw wachtwoord bevestigen",
+            "password_hint": "Laat leeg om je huidige wachtwoord te behouden.",
+            "current_password": "Huidig wachtwoord",
+            "current_password_hint": "Vereist om je e-mailadres of wachtwoord te wijzigen.",
+            "save": "Wijzigingen opslaan",
+            "saved": "Profiel opgeslagen.",
+            "back": "Terug"
+        },
+        "invitation": {
+            "required": "Registreren kan alleen op uitnodiging.",
+            "invalid": "Deze uitnodiging is voor een ander e-mailadres of is verlopen.",
+            "mail": {
+                "subject": "Je bent uitgenodigd voor :app",
+                "greeting": "Hallo!",
+                "intro": "Je bent uitgenodigd om een account aan te maken bij :app.",
+                "action": "Account aanmaken",
+                "expiry": "Deze link verloopt over :days dag.|Deze link verloopt over :days dagen."
+            }
+        },
+        "sessions": {
+            "device": ":browser op :platform"
+        },
+        "account": {
+            "title": "Account",
+            "logout": "Afmelden",
+            "profile": {
+                "heading": "Profielgegevens",
+                "description": "Je naam en e-mailadres.",
+                "current_password_hint": "Nodig om je e-mailadres te wijzigen."
+            },
+            "password": {
+                "heading": "Wachtwoord",
+                "description": "Gebruik een lang, uniek wachtwoord om je account te beveiligen.",
+                "submit": "Wachtwoord bijwerken",
+                "saved": "Wachtwoord bijgewerkt."
+            },
+            "two_factor": {
+                "heading": "Verificatie in twee stappen",
+                "description": "Voeg bij het aanmelden een tweede stap toe, met een authenticator-app of codes per e-mail."
+            },
+            "sessions": {
+                "heading": "Browsersessies",
+                "description": "De browsers en apparaten waarop je bent aangemeld. Meld de apparaten af die je niet herkent.",
+                "unavailable": "Je sessies kunnen hier niet worden getoond, maar je kunt je nog steeds afmelden bij alle andere sessies.",
+                "this_device": "Dit apparaat",
+                "logout_others": "Andere sessies afmelden",
+                "logout_others_description": "Voer je wachtwoord in om je af te melden op alle andere browsers en apparaten.",
+                "logged_out": "Andere sessies zijn afgemeld."
+            },
+            "delete": {
+                "heading": "Account verwijderen",
+                "description": "Verwijder je account en alle gegevens ervan definitief.",
+                "submit": "Account verwijderen",
+                "confirm_heading": "Je account verwijderen?",
+                "confirm_description": "Dit kan niet ongedaan worden gemaakt. Voer je wachtwoord in om te bevestigen.",
+                "done": "Je account is verwijderd."
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "Filters toepassen",
+            "reset": "Herstellen",
+            "label": "Filteren"
+        }
+    },
+    "email-change": {
+        "sent": "We hebben een link naar :email gestuurd. Je e-mailadres verandert zodra je die opent.",
+        "pending_heading": "E-mailwijziging in behandeling",
+        "pending": "Open de link die we naar :email hebben gestuurd om je nieuwe adres te bevestigen.",
+        "cancel": "Wijziging annuleren",
+        "cancelled": "E-mailwijziging geannuleerd.",
+        "verified": "Je e-mailadres is gewijzigd.",
+        "blocked": "De e-mailwijziging is geannuleerd.",
+        "invalid": "Deze link is niet meer geldig.",
+        "verify_mail": {
+            "subject": "Bevestig je nieuwe e-mailadres",
+            "intro": "Klik op de knop hieronder om dit adres voor je account te gebruiken.",
+            "action": "E-mailadres bevestigen",
+            "expiry": "{1} De link verloopt over :minutes minuut.|[2,*] De link verloopt over :minutes minuten.",
+            "ignore": "Heb je deze wijziging niet aangevraagd? Dan kun je deze e-mail negeren."
+        },
+        "notice_mail": {
+            "subject": "E-mailwijziging aangevraagd",
+            "intro": "Iemand heeft gevraagd het e-mailadres van je account te wijzigen in :email.",
+            "no_action": "Was jij dit, dan hoef je niets te doen. Zo niet, annuleer de wijziging en wijzig je wachtwoord.",
+            "action": "Wijziging annuleren"
+        }
+    },
+    "export": {
+        "label": ":label exporteren",
+        "bulk_label": "Selectie exporteren",
+        "modal": {
+            "heading": ":label exporteren",
+            "submit": "Exporteren",
+            "columns": "Kolommen",
+            "description": "De export loopt op de achtergrond. Je krijgt een melding als de bestanden klaar zijn.",
+            "column_labels": "Kolomlabels"
+        },
+        "notifications": {
+            "started": {
+                "title": "Export gestart",
+                "body": "{1} :count rij wordt geëxporteerd. Je krijgt een melding als de bestanden klaar zijn.|[2,*] :count rijen worden geëxporteerd. Je krijgt een melding als de bestanden klaar zijn."
+            },
+            "completed": {
+                "title": "Export voltooid",
+                "body": "{0} Er zijn geen rijen geëxporteerd.|{1} :count rij is geëxporteerd.|[2,*] :count rijen zijn geëxporteerd.",
+                "failed": "{1} :count rij is mislukt.|[2,*] :count rijen zijn mislukt.",
+                "download_csv": ".csv downloaden",
+                "download_xlsx": ".xlsx downloaden"
+            },
+            "max_rows": {
+                "title": "Te veel rijen",
+                "body": "{1} Je kunt maximaal :count rij tegelijk exporteren.|[2,*] Je kunt maximaal :count rijen tegelijk exporteren."
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "Ja",
+                "false": "Nee"
+            },
+            "placeholder": "Selecteer een optie",
+            "search_prompt": "Begin met typen om te zoeken…",
+            "no_search_results": "Geen opties gevonden voor je zoekopdracht.",
+            "loading": "Laden…"
+        },
+        "key_value": {
+            "locked": "De rijen van :attribute kunnen niet op die manier worden gewijzigd.",
+            "key": "Sleutel",
+            "value": "Waarde",
+            "add": "Rij toevoegen",
+            "delete": "Rij verwijderen",
+            "reorder": "Herschikken"
+        },
+        "repeater": {
+            "cannot_add": "Er kunnen geen items aan :attribute worden toegevoegd.",
+            "cannot_delete": "Er kunnen geen items uit :attribute worden verwijderd.",
+            "cannot_reorder": "De items in :attribute kunnen niet opnieuw worden gerangschikt.",
+            "add": "Toevoegen aan :label",
+            "delete": "Verwijderen",
+            "clone": "Dupliceren",
+            "move_up": "Omhoog",
+            "move_down": "Omlaag",
+            "collapse": "Inklappen",
+            "expand": "Uitklappen",
+            "reorder": "Herschikken",
+            "collapse_all": "Alles inklappen",
+            "expand_all": "Alles uitklappen"
+        },
+        "wizard": {
+            "next": "Volgende",
+            "previous": "Terug",
+            "submit": "Verzenden"
+        },
+        "file_upload": {
+            "drop": "Sleep bestanden hierheen of",
+            "browse": "blader",
+            "uploading": "Uploaden…",
+            "remove": "Verwijderen",
+            "download": "Downloaden",
+            "too_large": "Dit bestand is te groot.",
+            "invalid_type": "Dit bestandstype is niet toegestaan.",
+            "too_small": "Dit bestand is te klein.",
+            "unavailable": "Deze upload is niet meer beschikbaar. Upload het bestand opnieuw.",
+            "invalid_dimensions": "De afmetingen van de afbeelding zijn niet toegestaan.",
+            "invalid_aspect_ratio": "De beeldverhouding van de afbeelding is niet toegestaan.",
+            "chunk_failed": "De upload is onvolledig. Upload het bestand opnieuw.",
+            "types": {
+                "images": "Afbeeldingen",
+                "videos": "Video's",
+                "audio": "Audiobestanden",
+                "text": "Tekstbestanden"
+            }
+        },
+        "tags_input": {
+            "placeholder": "Tag toevoegen…"
+        },
+        "rich_editor": {
+            "link_prompt": "Voer een URL in",
+            "insert_block": ":block invoegen",
+            "edit_block": ":block bewerken",
+            "save_block": "Opslaan",
+            "insert": "Invoegen",
+            "text_colors": {
+                "red": "Rood",
+                "orange": "Oranje",
+                "amber": "Amber",
+                "green": "Groen",
+                "teal": "Blauwgroen",
+                "blue": "Blauw",
+                "indigo": "Indigo",
+                "purple": "Paars",
+                "pink": "Roze",
+                "gray": "Grijs"
+            }
+        },
+        "actions": {
+            "save": "Wijzigingen opslaan",
+            "create": "Aanmaken",
+            "create_another": "Aanmaken & nog een aanmaken",
+            "cancel": "Annuleren",
+            "saved": "Opgeslagen",
+            "created": "Aangemaakt"
+        },
+        "builder": {
+            "add": "Toevoegen aan :label",
+            "block_max_items": ":block kan één keer worden gebruikt.|:block kan maximaal :count keer worden gebruikt."
+        },
+        "slider": {
+            "difference": "Het verschil tussen de waarden moet tussen :min en :max liggen."
+        },
+        "modal_table_select": {
+            "heading": ":label selecteren",
+            "select": "Selecteren"
+        },
+        "translatable": {
+            "attribute": ":attribute (:locale)",
+            "editing_language": "Bewerkingstaal"
+        },
+        "morph_to_select": {
+            "type": "Type"
+        },
+        "icon_picker": {
+            "invalid": "Het geselecteerde pictogram is niet beschikbaar."
+        }
+    },
+    "impersonation": {
+        "action": "Inloggen als gebruiker",
+        "modal_heading": "Inloggen als :name?",
+        "modal_description": "Je ziet het paneel als deze gebruiker totdat je het verlaat.",
+        "banner": "Je bent ingelogd als :name.",
+        "leave": "Verlaten"
+    },
+    "import": {
+        "label": ":label importeren",
+        "column_number": "Kolom :number",
+        "modal": {
+            "heading": ":label importeren",
+            "max_rows": "Bestanden mogen tot :count rijen bevatten.",
+            "submit": "Importeren",
+            "file": "CSV-bestand",
+            "columns": "Kolommen",
+            "skip_column": "Niet importeren",
+            "example": "Voorbeeld-CSV downloaden"
+        },
+        "validation": {
+            "max_rows": "{1} Het bestand mag maximaal :count rij bevatten.|[2,*] Het bestand mag maximaal :count rijen bevatten."
+        },
+        "notifications": {
+            "started": {
+                "title": "Import gestart",
+                "body": "{1} :count rij wordt geïmporteerd. Je krijgt een melding als het klaar is.|[2,*] :count rijen worden geïmporteerd. Je krijgt een melding als het klaar is."
+            },
+            "completed": {
+                "title": "Import voltooid",
+                "body": "{0} Er zijn geen rijen geïmporteerd.|{1} :count rij is geïmporteerd.|[2,*] :count rijen zijn geïmporteerd.",
+                "failed": "{1} :count rij is mislukt.|[2,*] :count rijen zijn mislukt.",
+                "download_failed_rows": "{1} Mislukte rij downloaden|[2,*] Mislukte rijen downloaden"
+            }
+        },
+        "failures": {
+            "record_not_found": "Het bij te werken record is niet gevonden.",
+            "relationship_not_found": "Geen :attribute komt overeen met \":value\".",
+            "unauthorized": "Je mag dit record niet bijwerken.",
+            "unexpected": "De rij kon niet worden geïmporteerd."
+        },
+        "failed_rows": {
+            "error": "Fout"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "Alle rechten voorbehouden."
+        },
+        "notification": {
+            "greeting": "Hallo!",
+            "error_greeting": "Oeps!",
+            "salutation": "Met vriendelijke groet,",
+            "trouble": "Werkt de knop ‘:actionText’ niet? Kopieer deze URL dan in je browser:"
+        },
+        "groups": {
+            "authentication": "Authenticatie",
+            "users": "Gebruikers"
+        },
+        "templates": {
+            "multi_factor_code": "Inlogcode",
+            "email_change_verify": "Nieuw e-mailadres bevestigen",
+            "email_change_notice": "E-mailwijziging aangevraagd",
+            "password_reset": "Wachtwoord opnieuw instellen",
+            "email_verification": "Verificatie van het e-mailadres",
+            "users_invitation": "Gebruikersuitnodiging",
+            "users_invitation_description": "Verstuurd door de gebruikersresource die alfakit:users genereert."
+        },
+        "tags": {
+            "name": "Naam van de ontvanger",
+            "code": "Code",
+            "minutes": "Minuten tot het verloopt",
+            "app": "Naam van de applicatie",
+            "url": "Link",
+            "button": "Knop",
+            "old_email": "Vorig e-mailadres",
+            "new_email": "Nieuw e-mailadres",
+            "days": "Dagen tot het verloopt",
+            "team": "Team",
+            "inviter": "Uitgenodigd door",
+            "role": "Rol",
+            "expires": "Vervaldatum",
+            "reference": "Ticketnummer",
+            "subject": "Onderwerp",
+            "author": "Auteur",
+            "message": "Bericht",
+            "rate_button": "Beoordelingsknop",
+            "type": "Documenttype",
+            "number": "Nummer",
+            "customer": "Klant",
+            "total": "Totaal",
+            "amount_due": "Openstaand bedrag",
+            "due_date": "Vervaldatum",
+            "seller": "Verkoper",
+            "form": "Formulier",
+            "answers": "Antwoorden",
+            "date": "Datum",
+            "title": "Titel",
+            "failures": "Mislukte afleveringen"
+        },
+        "preview": {
+            "navigation": "E-mailvoorbeelden",
+            "title": "E-mailvoorbeelden",
+            "description": "Alle e-mails van de applicatie met voorbeeldgegevens, licht en donker, van links naar rechts en van rechts naar links.",
+            "columns": {
+                "mail": "E-mail",
+                "group": "Groep",
+                "key": "Sleutel",
+                "editable": "Bewerkbaar"
+            },
+            "actions": {
+                "preview": "Voorbeeld"
+            },
+            "empty": "Geen e-mails om te bekijken",
+            "variants": {
+                "light_ltr": "Licht · van links naar rechts",
+                "dark_ltr": "Donker · van links naar rechts",
+                "light_rtl": "Licht · van rechts naar links",
+                "dark_rtl": "Donker · van rechts naar links"
+            },
+            "error": "Dit voorbeeld kon niet worden gemaakt: :message",
+            "frame": "Voorbeeld van :mail (:variant)",
+            "subject": "Onderwerp:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "Ingeschakeld",
+        "not_enabled": "Niet ingesteld",
+        "set_up": "Instellen",
+        "confirm": "Bevestigen",
+        "code": "Code",
+        "remove": "Verwijderen",
+        "remove_description": "Er wordt bij het inloggen niet meer om deze code gevraagd.",
+        "current_password": "Huidig wachtwoord",
+        "invalid_code": "Deze code is ongeldig.",
+        "required": "Stel meervoudige authenticatie in om je account te blijven gebruiken.",
+        "app": {
+            "label": "Authenticator-app",
+            "description": "Gebruik codes uit een authenticator-app wanneer je inlogt.",
+            "challenge": "Voer de 6-cijferige code uit je authenticator-app in.",
+            "set_up_heading": "Authenticator-app instellen",
+            "set_up_description": "Scan de QR-code met je authenticator-app en voer daarna de getoonde code in.",
+            "qr_alt": "QR-code om te scannen met je authenticator-app",
+            "manual_entry": "Of voer deze sleutel handmatig in:",
+            "remove_heading": "Authenticator-app verwijderen?",
+            "enabled": "Authenticator-app ingesteld.",
+            "disabled": "Authenticator-app verwijderd."
+        },
+        "email": {
+            "label": "Codes per e-mail",
+            "description": "Ontvang een code per e-mail wanneer je inlogt.",
+            "challenge": "Voer de code in die we naar :email hebben gestuurd.",
+            "set_up_heading": "Codes per e-mail instellen",
+            "set_up_description": "Voer de code in die we naar :email hebben gestuurd.",
+            "remove_heading": "Geen codes per e-mail meer gebruiken?",
+            "enabled": "Codes per e-mail ingeschakeld.",
+            "disabled": "Codes per e-mail uitgeschakeld.",
+            "resend": "Nieuwe code sturen",
+            "sent": "Er is een nieuwe code verstuurd.",
+            "throttled": "Wacht een minuut voordat je een nieuwe code aanvraagt.",
+            "mail": {
+                "subject": "Je inlogcode",
+                "greeting": "Hallo :name,",
+                "greeting_anonymous": "Hallo,",
+                "intro": "Gebruik deze code om het inloggen af te ronden:",
+                "expiry": "{1} De code verloopt over :minutes minuut.|[2,*] De code verloopt over :minutes minuten.",
+                "ignore": "Heb je niet geprobeerd in te loggen? Wijzig dan je wachtwoord."
+            }
+        },
+        "recovery": {
+            "heading": "Je herstelcodes",
+            "description": "Bewaar deze codes op een veilige plek. Met elke code log je één keer in als je je authenticator-app kwijt bent. Ze worden alleen nu getoond.",
+            "download": "Downloaden",
+            "dismiss": "Ik heb ze bewaard",
+            "regenerate": "Nieuwe herstelcodes",
+            "regenerate_description": "Je huidige herstelcodes werken dan niet meer.",
+            "regenerated": "Nieuwe herstelcodes aangemaakt.",
+            "remaining": "{1} Nog :count herstelcode over.|[2,*] Nog :count herstelcodes over.",
+            "challenge": "Voer een van je herstelcodes in.",
+            "code": "Herstelcode",
+            "use": "Een herstelcode gebruiken"
+        },
+        "challenge": {
+            "title": "Verificatie in twee stappen",
+            "heading": "Bevestig dat jij het bent",
+            "remember_device": "{1} Dit apparaat :days dag vertrouwen|[2,*] Dit apparaat :days dagen vertrouwen",
+            "submit": "Verifiëren",
+            "expired": "Je inlogpoging is verlopen. Log opnieuw in.",
+            "throttled": "Te veel pogingen. Probeer het over :seconds seconden opnieuw.",
+            "use": "In plaats daarvan :method gebruiken",
+            "back": "Terug naar inloggen",
+            "method": "Verificatiemethode",
+            "unavailable": "Stel eerst verificatie in twee stappen in op je profiel."
+        }
+    },
+    "notifications": {
+        "title": "Meldingen",
+        "empty": "Geen meldingen",
+        "mark_all_as_read": "Alles als gelezen markeren",
+        "clear": "Wissen",
+        "unread": "ongelezen"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "Dashboard",
+            "customize": {
+                "span": "{1} :count kolom|[2,*] :count kolommen",
+                "span_full": "Volledige breedte",
+                "invalid": "Deze dashboardindeling is ongeldig."
+            }
+        },
+        "global_search": {
+            "placeholder": "Zoeken…",
+            "no_results": "Geen resultaten gevonden."
+        },
+        "resources": {
+            "list": "Overzicht",
+            "create": {
+                "title": ":label aanmaken",
+                "breadcrumb": "Aanmaken"
+            },
+            "edit": {
+                "title": ":label bewerken",
+                "breadcrumb": "Bewerken"
+            },
+            "view": {
+                "title": ":label bekijken",
+                "breadcrumb": "Bekijken"
+            },
+            "api": {
+                "failed": "Het verzoek is mislukt",
+                "unreachable": "De gegevensbron is niet bereikbaar. Probeer het opnieuw.",
+                "error": "De gegevensbron antwoordde met een fout (:status). Probeer het opnieuw.",
+                "invalid": "De gegevensbron heeft de gegevens geweigerd."
+            }
+        },
+        "tenancy": {
+            "switch": "Team wisselen",
+            "register": "Nieuw team",
+            "profile": "Teaminstellingen"
+        },
+        "errors": {
+            "default": {
+                "title": "Er is iets misgegaan",
+                "body": "Het verzoek kon niet worden voltooid. Probeer het opnieuw."
+            },
+            "403": {
+                "title": "Toegang geweigerd",
+                "body": "Je hebt geen toestemming om dit te doen."
+            },
+            "404": {
+                "title": "Niet gevonden",
+                "body": "De pagina of het record dat je zoekt bestaat niet."
+            }
+        },
+        "command_palette": {
+            "placeholder": "Typ een opdracht of zoek…",
+            "create": "Nieuw :label"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "Niet opgeslagen: het record is gewijzigd",
+                "refused_body": "Iemand anders heeft dit record opgeslagen nadat je het opende. Bekijk de wijzigingen en sla opnieuw op of houd die van jou.",
+                "yes": "Ja",
+                "no": "Nee"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "Neutraal",
+                "description": "De klassieker: ingesprongen inhoud naast een zijbalk, eenvoudige kopteksten en omrande kaarten."
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "Het kenmerkende ontwerp in de AlfaKit-huisstijl: Alfa Navy en Fox Orange op warm crème, titels in Montserrat en tekst in Inter, een zwevende zijbalk met pilnavigatie, een herobanner op elke pagina, verhoogde kaarten, gevulde invoervelden en pilknoppen."
+            },
+            "minimal": {
+                "label": "Minimaal",
+                "description": "Geen zijbalk: de navigatie loopt bovenaan als onderstreepte tabbladen. Vlakke oppervlakken met haarlijnen, onderstreepte invoervelden, vierkante knoppen, compact."
+            },
+            "soft": {
+                "label": "Zacht",
+                "description": "Een smalle pictogrammenbalk, grote schreeftitels, getinte randloze kaarten, gevulde afgeronde invoervelden en gestreepte tabellen."
+            },
+            "corporate": {
+                "label": "Zakelijk",
+                "description": "Marineblauwe zijbalk met accentbalknavigatie, een titelband over de volle breedte, vierkante omrande oppervlakken en compacte gestreepte tabellen."
+            },
+            "filament": {
+                "label": "Filament-stijl",
+                "description": "Grijs canvas, transparante zijbalk, witte omrande kaarten, amberkleurige accenten en Inter, zoals FilamentPHP."
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "Offline",
+                "heading": "Je bent offline",
+                "body": "Controleer je verbinding. Deze pagina laadt vanzelf opnieuw zodra je weer online bent.",
+                "retry": "Opnieuw proberen"
+            }
+        }
+    },
+    "tables": {
+        "record": "record",
+        "records": "records",
+        "search": {
+            "placeholder": "Zoeken",
+            "label": "Zoeken"
+        },
+        "filters": {
+            "label": "Filters",
+            "reset": "Filters resetten",
+            "apply": "Toepassen",
+            "indicator": "Actieve filters",
+            "select": {
+                "placeholder": "Alle",
+                "empty": "Geen"
+            },
+            "ternary": {
+                "all": "Alle",
+                "true": "Ja",
+                "false": "Nee"
+            },
+            "trashed": {
+                "label": "Verwijderde records",
+                "without": "Zonder verwijderde records",
+                "with": "Met verwijderde records",
+                "only": "Alleen verwijderde records"
+            },
+            "remove_all": "Alle filters verwijderen"
+        },
+        "columns": {
+            "toggle": "Kolommen tonen/verbergen",
+            "actions": "Acties",
+            "reset": "Herstellen"
+        },
+        "selection": {
+            "selected": ":count geselecteerd",
+            "select_all": "Alle :count selecteren",
+            "select_page": "Pagina selecteren",
+            "deselect_all": "Alles deselecteren",
+            "bulk_actions": "Bulkacties",
+            "max_exceeded": "U kunt maximaal :count record selecteren.|U kunt maximaal :count records selecteren.",
+            "one_group_only": "Selecteer alleen records uit één groep."
+        },
+        "pagination": {
+            "showing": ":first tot :last van :total resultaten",
+            "per_page": "Per pagina",
+            "all": "Alle",
+            "previous": "Vorige",
+            "next": "Volgende"
+        },
+        "empty": {
+            "heading": "Geen :label",
+            "description": "Maak een :label aan om te beginnen."
+        },
+        "list": {
+            "more": "en :count meer"
+        },
+        "reorder": {
+            "start": "Records herschikken",
+            "stop": "Herschikken voltooien"
+        },
+        "sort": {
+            "ascending": "Oplopend sorteren",
+            "descending": "Aflopend sorteren"
+        },
+        "summaries": {
+            "sum": "Som",
+            "average": "Gemiddelde",
+            "count": "Aantal",
+            "range": "Bereik",
+            "range_value": ":from – :to",
+            "page": "Deze pagina",
+            "all": "Alle :label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "Geen waarde",
+            "trigger": "Records groeperen"
+        },
+        "query_builder": {
+            "label": "Querybouwer",
+            "value": "‘:value’",
+            "operators": {
+                "contains": "bevat",
+                "not_contains": "bevat niet",
+                "starts_with": "begint met",
+                "not_starts_with": "begint niet met",
+                "ends_with": "eindigt op",
+                "not_ends_with": "eindigt niet op",
+                "equals": "is gelijk aan",
+                "not_equals": "is niet gelijk aan",
+                "is_filled": "is ingevuld",
+                "is_blank": "is leeg",
+                "gt": "is groter dan",
+                "gte": "is minstens",
+                "lt": "is kleiner dan",
+                "lte": "is hoogstens",
+                "is_after": "is na",
+                "is_before": "is voor",
+                "is_date": "is op",
+                "is_not_date": "is niet op",
+                "is_true": "is waar",
+                "is_false": "is onwaar",
+                "is": "is",
+                "is_not": "is niet",
+                "has": "heeft",
+                "has_min": "heeft minstens",
+                "has_max": "heeft hoogstens",
+                "is_empty": "heeft geen",
+                "is_not_empty": "heeft enkele",
+                "is_month": "is maand",
+                "is_year": "is jaar"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "Eén keer opslaan kan maximaal :max cellen wijzigen.",
+            "not_editable": "Deze cel kan niet worden bewerkt.",
+            "record_missing": "Dit record bestaat niet meer.",
+            "forbidden": "U mag dit record niet bewerken.",
+            "conflict": "Iemand anders heeft deze cel intussen gewijzigd."
+        },
+        "views": {
+            "too_many": "U kunt maximaal :max weergaven voor deze tabel bewaren.",
+            "invalid_name": "Geef de weergave een naam van maximaal 120 tekens."
+        }
+    },
+    "tenancy": {
+        "billing": "Facturering"
+    },
+    "ui": {
+        "actions": "Acties",
+        "cancel": "Annuleren",
+        "close": "Sluiten",
+        "confirm": "Bevestigen",
+        "save": "Opslaan",
+        "submit": "Verzenden",
+        "search": "Zoeken",
+        "loading": "Laden…",
+        "no_results": "Geen resultaten.",
+        "select_option": "Selecteer een optie",
+        "clear": "Wissen",
+        "remove": "Verwijderen",
+        "add": "Toevoegen",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "developed_by": "Ontwikkeld door :company",
+        "toggle_sidebar": "Zijbalk tonen/verbergen",
+        "toggle_theme": "Thema wisselen",
+        "light": "Licht",
+        "dark": "Donker",
+        "system": "Systeem",
+        "logout": "Uitloggen",
+        "sign_in": "Inloggen",
+        "profile": "Profiel",
+        "notifications": "Meldingen",
+        "mark_all_read": "Alles als gelezen markeren",
+        "clear_notifications": "Meldingen wissen",
+        "no_notifications": "Je hebt geen meldingen.",
+        "unsaved_changes": "Je hebt niet-opgeslagen wijzigingen. Toch verlaten?",
+        "language": "Taal",
+        "navigation": "Navigatie",
+        "more": "Meer",
+        "sidebar": "Zijbalk",
+        "open": "Openen",
+        "download": "Downloaden",
+        "toggle": "Wisselen",
+        "toggle_section": "Sectie in-/uitklappen",
+        "steps": "Stappen",
+        "pagination": "Paginering",
+        "mark_as_read": "Als gelezen markeren",
+        "mobile_sidebar": "Toont de mobiele zijbalk.",
+        "chart": "Grafiek",
+        "command_palette": "Opdrachtpalet",
+        "command_palette_description": "Zoek een opdracht om uit te voeren…",
+        "load_more": "Meer laden",
+        "retry": "Opnieuw proberen",
+        "request_failed": "Het verzoek is mislukt.",
+        "request_timeout": "Het verzoek duurde te lang.",
+        "request_timeout_body": "Controleer je verbinding en probeer het opnieuw.",
+        "page_expired": "Deze pagina is verlopen.",
+        "page_expired_body": "Je wijzigingen zijn niet opgeslagen. Kopieer wat je nodig hebt en laad de pagina daarna opnieuw.",
+        "page_expired_reload": "Opnieuw laden",
+        "exit_fullscreen": "Afsluiten",
+        "widget_not_registered": "Widgetcomponent :component is niet geregistreerd.",
+        "widget_failed": "Deze widget kon niet worden geladen.",
+        "component_not_registered": "Component :component is niet geregistreerd.",
+        "page_not_registered": "Paginacomponent :component is niet geregistreerd in createAlfakit({ pages }).",
+        "breadcrumbs": "Kruimelpad",
+        "opens_in_new_tab": "(opent in een nieuw tabblad)",
+        "chart_filter": "Grafiekfilter",
+        "table": {
+            "filters": "Filters",
+            "reset_filters": "Resetten",
+            "columns": "Kolommen",
+            "per_page": "Per pagina",
+            "showing": ":first–:last van :total",
+            "selected": ":count geselecteerd",
+            "select_all": "Alles selecteren",
+            "deselect_all": "Alles deselecteren",
+            "bulk_actions": "Bulkacties",
+            "empty": "Geen records gevonden.",
+            "previous": "Vorige",
+            "next": "Volgende",
+            "all": "Alle",
+            "select_page": "Pagina selecteren",
+            "select_row": "Rij selecteren",
+            "remove_filter": "Filter verwijderen",
+            "reorder_start": "Herschikken",
+            "reorder_stop": "Klaar",
+            "row_moved": "Rij verplaatst naar positie :position van :total",
+            "reorder_failed": "De nieuwe volgorde kon niet worden opgeslagen",
+            "showing_range": ":first–:last weergegeven",
+            "move_column_up": ":column omhoog verplaatsen",
+            "move_column_down": ":column omlaag verplaatsen",
+            "reset_column_order": "Kolomvolgorde herstellen",
+            "column_order_failed": "De kolomvolgorde kon niet worden opgeslagen",
+            "show_details": "Details tonen",
+            "hide_details": "Details verbergen",
+            "sort_by": "Sorteren op",
+            "sort_ascending": "Oplopend",
+            "sort_descending": "Aflopend",
+            "loading_more": "Meer laden…",
+            "load_more_failed": "Kon niet meer records laden.",
+            "select_group": "Groep :group selecteren",
+            "max_selected": "U kunt maximaal :count record selecteren|U kunt maximaal :count records selecteren",
+            "first_page": "Eerste pagina",
+            "last_page": "Laatste pagina",
+            "reset_columns": "Herstellen",
+            "remove_all_filters": "Alle filters verwijderen",
+            "column_manager": {
+                "position": "Positie :position van :count.",
+                "position_in_group": "Positie :position van :count in :group.",
+                "reordered": ":column verplaatst naar positie :position van :count.",
+                "reordered_deferred": ":column verplaatst naar positie :position van :count. Pas de kolommen toe om je wijzigingen op te slaan.",
+                "reordered_in_group": ":column verplaatst naar positie :position van :count in :group.",
+                "reordered_in_group_deferred": ":column verplaatst naar positie :position van :count in :group. Pas de kolommen toe om je wijzigingen op te slaan."
+            },
+            "views": {
+                "label": "Weergaven",
+                "all": "Alle",
+                "presets": "Weergaven",
+                "shared": "Teamweergaven",
+                "personal": "Mijn weergaven",
+                "modified": "Gewijzigd",
+                "actions": "Weergaveopties",
+                "save_new": "Opslaan als nieuwe weergave",
+                "update": "Weergave bijwerken",
+                "reset": "Wijzigingen herstellen",
+                "rename": "Weergave hernoemen",
+                "delete": "Weergave verwijderen",
+                "share": "Delen met team",
+                "unshare": "Stoppen met delen",
+                "set_default": "Instellen als mijn standaard",
+                "clear_default": "Mijn standaard wissen",
+                "name": "Naam",
+                "name_help": "Slaat de filters, zoekopdracht, sortering, kolommen en groepering op.",
+                "saved": "Weergave opgeslagen",
+                "deleted": "Weergave verwijderd",
+                "failed": "De weergave kon niet worden opgeslagen",
+                "delete_confirm": "De weergave \":name\" verwijderen?",
+                "shared_badge": "Gedeeld",
+                "default_badge": "Standaard"
+            },
+            "spreadsheet": {
+                "open": "Bewerken als spreadsheet",
+                "label": "Spreadsheet",
+                "save": "Wijzigingen opslaan",
+                "undo": "Ongedaan maken",
+                "undo_save": "Laatste opslag ongedaan maken",
+                "discard": "Verwerpen",
+                "close": "Klaar",
+                "discard_confirm": "Niet-opgeslagen wijzigingen verwerpen?",
+                "unsaved": ":count niet-opgeslagen wijziging|:count niet-opgeslagen wijzigingen",
+                "errors": ":count fout|:count fouten",
+                "help": "Pijltoetsen verplaatsen tussen cellen. Enter of F2 bewerkt een cel, Escape annuleert, Tab gaat naar de volgende cel. Ctrl+C kopieert, Ctrl+V plakt, Ctrl+D vult omlaag, Ctrl+Z maakt ongedaan en Ctrl+S slaat op.",
+                "empty": "Geen records om te bewerken.",
+                "no_value": "—",
+                "yes": "Ja",
+                "no": "Nee",
+                "request_failed": "De wijzigingen konden niet worden opgeslagen",
+                "cell_error": "Rij :row, :column: :message",
+                "paste_title": "Cellen plakken",
+                "paste_summary": ":count cel wordt gewijzigd|:count cellen worden gewijzigd",
+                "paste_skipped": ":count alleen-lezen cel wordt overgeslagen|:count alleen-lezen cellen worden overgeslagen",
+                "paste_validating": "Waarden worden gecontroleerd…",
+                "paste_apply": "Toepassen",
+                "filled": ":count cel gevuld|:count cellen gevuld",
+                "cleared": ":count cel gewist|:count cellen gewist",
+                "undone": ":count wijziging ongedaan gemaakt|:count wijzigingen ongedaan gemaakt",
+                "copied": ":count cel gekopieerd|:count cellen gekopieerd",
+                "pasted": ":count cel geplakt|:count cellen geplakt",
+                "saved": ":count cel opgeslagen|:count cellen opgeslagen",
+                "save_failed": ":count cel kon niet worden opgeslagen|:count cellen konden niet worden opgeslagen",
+                "invalid_option": "\":text\" is geen optie van :column (rij :row)",
+                "invalid_boolean": "\":text\" is geen ja of nee voor :column (rij :row)",
+                "invalid_number": "\":text\" is geen getal voor :column (rij :row)"
+            }
+        },
+        "form": {
+            "required": "Verplicht",
+            "drop_files": "Sleep bestanden hierheen of klik om te bladeren",
+            "uploading": "Uploaden…",
+            "add_row": "Rij toevoegen",
+            "add_item": "Item toevoegen",
+            "remove_item": "Verwijderen",
+            "move_up": "Omhoog",
+            "move_down": "Omlaag",
+            "search_placeholder": "Typ om te zoeken…",
+            "next_step": "Volgende",
+            "previous_step": "Terug",
+            "file_too_large": "Dit bestand is te groot.",
+            "file_too_small": "Dit bestand is te klein.",
+            "upload_not_saved": "Een bestand is niet geüpload. Verwijder het of upload het opnieuw voordat je opslaat.",
+            "min_files": "Minstens :count bestand|Minstens :count bestanden",
+            "clone": "Dupliceren",
+            "remove_row": "Rij verwijderen",
+            "pick_color": "Kies een kleur",
+            "link_prompt": "Link-URL",
+            "pick_date": "Kies een datum",
+            "previous_month": "Vorige maand",
+            "next_month": "Volgende maand",
+            "show_password": "Wachtwoord tonen",
+            "hide_password": "Wachtwoord verbergen",
+            "tag_moved": ":tag verplaatst naar positie :position van :total",
+            "reorder_tags_hint": "Druk op Alt en een pijltoets om deze tag te verplaatsen.",
+            "remove_tag": ":tag verwijderen",
+            "file_invalid_type": "Dit bestandstype is niet toegestaan.",
+            "no_options": "Geen opties beschikbaar.",
+            "searching": "Zoeken…",
+            "reorder_item": "Herschikken",
+            "collapse_item": "Inklappen",
+            "expand_item": "Uitklappen",
+            "collapse_all": "Alles inklappen",
+            "expand_all": "Alles uitklappen",
+            "file_missing": "Dit bestand bestaat niet meer.",
+            "option_moved": ":option verplaatst naar positie :position van :total",
+            "reorder_options_hint": "Druk op Alt met een pijltoets om deze optie te verplaatsen.",
+            "color_opacity": "Dekking",
+            "item_moved": "Item verplaatst naar positie :position van :total",
+            "labelled_item_moved": ":item verplaatst naar positie :position van :total",
+            "icon_picker": {
+                "placeholder": "Kies een pictogram",
+                "search": "Pictogrammen zoeken…",
+                "search_label": "Pictogrammen zoeken",
+                "set": "Pictogrammenset",
+                "all_sets": "Alle sets",
+                "icons": "Pictogrammen",
+                "loading": "Pictogrammen laden…",
+                "error": "De pictogrammen konden niet worden geladen.",
+                "no_results": "Geen pictogrammen gevonden.",
+                "results": ":count pictogram|:count pictogrammen",
+                "load_more": "Meer pictogrammen laden",
+                "clear": "Pictogram wissen",
+                "custom_svg": "Eigen SVG",
+                "custom_svg_label": "SVG-code plakken",
+                "use_svg": "SVG gebruiken"
+            },
+            "upload_failed": "Het bestand kon niet worden geüpload."
+        },
+        "editor": {
+            "bold": "Vet",
+            "italic": "Cursief",
+            "underline": "Onderstrepen",
+            "strike": "Doorhalen",
+            "link": "Link",
+            "h2": "Kop 2",
+            "h3": "Kop 3",
+            "heading": "Kop",
+            "blockquote": "Citaat",
+            "code_block": "Codeblok",
+            "bullet_list": "Opsomming",
+            "ordered_list": "Genummerde lijst",
+            "divider": "Scheidingslijn",
+            "image": "Afbeelding invoegen",
+            "undo": "Ongedaan maken",
+            "redo": "Opnieuw",
+            "custom_blocks": "Blok invoegen",
+            "merge_tags": "Samenvoegveld invoegen",
+            "edit_block": "Blok bewerken",
+            "remove_block": "Blok verwijderen",
+            "suggestions": "Suggesties",
+            "subscript": "Subscript",
+            "superscript": "Superscript",
+            "code": "Code",
+            "highlight": "Markeren",
+            "text_color": "Tekstkleur",
+            "h1": "Kop 1",
+            "align_start": "Uitlijnen aan begin",
+            "align_center": "Centreren",
+            "align_end": "Uitlijnen aan einde",
+            "align_justify": "Uitvullen",
+            "details": "Inklapbare sectie",
+            "details_summary": "Samenvatting",
+            "table": "Tabel invoegen",
+            "table_add_column_before": "Kolom ervoor toevoegen",
+            "table_add_column_after": "Kolom erna toevoegen",
+            "table_delete_column": "Kolom verwijderen",
+            "table_add_row_before": "Rij erboven toevoegen",
+            "table_add_row_after": "Rij eronder toevoegen",
+            "table_delete_row": "Rij verwijderen",
+            "table_merge_cells": "Cellen samenvoegen",
+            "table_split_cell": "Cel splitsen",
+            "table_toggle_header_row": "Koprij aan/uit",
+            "table_toggle_header_cell": "Kopcel aan/uit",
+            "table_delete": "Tabel verwijderen",
+            "clear_formatting": "Opmaak wissen",
+            "custom_color": "Aangepaste kleur",
+            "remove_color": "Kleur verwijderen",
+            "toolbar": "Opmaak",
+            "floating_toolbar": "Opmaak van selectie",
+            "custom_blocks_heading": "Aangepaste blokken",
+            "merge_tags_heading": "Samenvoegvelden",
+            "close_panel": "Paneel sluiten",
+            "search_blocks": "Blokken zoeken",
+            "lead": "Inleidende alinea",
+            "small": "Kleine tekst",
+            "grid": "Kolommen invoegen",
+            "grid_delete": "Kolommen verwijderen",
+            "grid_columns": "Aantal kolommen (2–6)",
+            "h4": "Kop 4",
+            "h5": "Kop 5",
+            "h6": "Kop 6",
+            "paragraph": "Alinea",
+            "grid_add_column_before": "Kolom ervoor toevoegen",
+            "grid_add_column_after": "Kolom erna toevoegen",
+            "grid_delete_column": "Kolom verwijderen"
+        },
+        "tenancy": {
+            "switch": "Wisselen",
+            "register": "Nieuw",
+            "profile": "Instellingen",
+            "search": "Zoeken"
+        },
+        "builder": {
+            "pick_block": "Kies een blok",
+            "empty": "Nog geen blokken.",
+            "edit_block": "Blok bewerken",
+            "search_blocks": "Blokken zoeken…",
+            "empty_heading": "Voeg uw eerste blok toe",
+            "empty_description": "Kies er een om te beginnen. U kunt er altijd meer toevoegen, ze herschikken en verwijderen.",
+            "block_actions": "Acties voor :block",
+            "duplicate_block": "Dupliceren"
+        },
+        "slider": {
+            "thumb": "Waarde :number",
+            "minimum": "Minimum",
+            "maximum": "Maximum"
+        },
+        "code_editor": {
+            "tab_hint": "Tab springt in. Druk op Escape en daarna op Tab om de editor te verlaten."
+        },
+        "table_select": {
+            "change": "Wijzigen",
+            "clear": "Selectie wissen",
+            "remove": ":label verwijderen",
+            "confirm": "Selecteren",
+            "none": "Niets geselecteerd",
+            "load_failed": "De records konden niet worden geladen.",
+            "select_record": ":label selecteren",
+            "max_reached": "Je kunt maximaal :count record selecteren.|Je kunt maximaal :count records selecteren."
+        },
+        "confirm_password": "Bevestig je wachtwoord om door te gaan",
+        "current_password": "Huidig wachtwoord",
+        "sub_navigation": "Paginanavigatie",
+        "table_grouping": {
+            "group_by": "Groeperen op",
+            "none": "Geen groepering",
+            "direction": "Groeperingsrichting",
+            "ascending": "Oplopend",
+            "descending": "Aflopend",
+            "collapse": "Groep inklappen",
+            "expand": "Groep uitklappen"
+        },
+        "table_filters": {
+            "apply": "Toepassen",
+            "cancel": "Annuleren"
+        },
+        "query_builder": {
+            "add_rule": "Regel toevoegen",
+            "add_group": "Groep toevoegen",
+            "remove_rule": "Regel verwijderen",
+            "remove_group": "Groep verwijderen",
+            "and": "en",
+            "or": "of",
+            "combinator": "Regels combineren met",
+            "constraint": "Veld",
+            "operator": "Operator",
+            "value": "Waarde",
+            "empty": "Nog geen regels.",
+            "select_placeholder": "Selecteren…",
+            "search_options": "Opties zoeken"
+        },
+        "translatable": {
+            "languages": "Vertalingen van :field",
+            "has_errors": "bevat fouten"
+        },
+        "schema_contract": {
+            "title": "Deze pagina kan niet worden weergegeven",
+            "body": "De server stuurt AlfaKit-schemacontract :server, maar deze frontend is gebouwd voor contract :client. Werk alfasix/alfakit en de @alfakit-pakketten bij naar dezelfde hoofdversie en bouw de frontend opnieuw."
+        },
+        "debug": {
+            "title": "Debug",
+            "open": "Debugpaneel openen",
+            "description": "Schemaboom, formulierstatus, interne verzoeken en tijden van deze pagina. Alleen zichtbaar zolang app.debug aan staat.",
+            "schema": "Schema",
+            "form": "Formulier",
+            "requests": "Verzoeken",
+            "timings": "Tijden",
+            "hidden": "verborgen",
+            "unauthorized": "niet geautoriseerd",
+            "processing": "bezig",
+            "refreshing": "vernieuwen",
+            "no_forms": "Geen formulieren op deze pagina.",
+            "no_requests": "Nog geen interne verzoeken.",
+            "clear": "Wissen",
+            "server_time": "Servertijd",
+            "memory": "Piekgeheugen",
+            "queries": "Queries",
+            "payload": "Paginapayload",
+            "closures": "Geëvalueerde closures",
+            "no_closures": "Er zijn geen closures geëvalueerd.",
+            "deprecations": "Verouderde functies",
+            "times": "×:count",
+            "page": "Pagina",
+            "values": "Waarden",
+            "errors": "Fouten",
+            "dirty": "Gewijzigde velden",
+            "status": "Status",
+            "duration": "Duur",
+            "failed": "mislukt",
+            "size": "Grootte",
+            "no_tree": "De server stuurde geen schemaboom voor deze pagina."
+        },
+        "file_upload": {
+            "remove": ":name verwijderen",
+            "move_up": ":name omhoog verplaatsen",
+            "move_down": ":name omlaag verplaatsen",
+            "edit": ":name bewerken",
+            "open": ":name openen",
+            "download": ":name downloaden"
+        },
+        "image_editor": {
+            "title": "Afbeelding bewerken",
+            "keyboard_hint": "Pijltoetsen verplaatsen het bijsnijgebied. Shift en pijltoetsen wijzigen de grootte.",
+            "crop_area": "Bijsnijgebied",
+            "aspect_ratio": "Beeldverhouding",
+            "free": "Vrij",
+            "rotate_left": "Linksom draaien",
+            "rotate_right": "Rechtsom draaien",
+            "flip_horizontal": "Horizontaal spiegelen",
+            "flip_vertical": "Verticaal spiegelen",
+            "reset": "Herstellen",
+            "cancel": "Annuleren",
+            "save": "Toepassen",
+            "zoom_in": "Inzoomen",
+            "zoom_out": "Uitzoomen",
+            "zoom_hint": "Met de plus- en mintoetsen zoomt u de afbeelding.",
+            "inputs": "Positie en grootte",
+            "x": "X",
+            "y": "Y",
+            "width": "Breedte",
+            "height": "Hoogte",
+            "rotation": "Rotatie",
+            "scale_x": "Schaal X",
+            "scale_y": "Schaal Y",
+            "load_failed": "De afbeelding kon niet worden geopend."
+        },
+        "unsaved_changes_close": "Er zijn niet-opgeslagen wijzigingen. Toch sluiten?",
+        "chart_empty": "Geen gegevens om te tonen",
+        "list": {
+            "show_more": "+:count meer",
+            "show_less": "Minder tonen"
+        },
+        "unread_notifications": "ongelezen",
+        "global_search": {
+            "results": ":count resultaat beschikbaar.|:count resultaten beschikbaar."
+        },
+        "palette": {
+            "placeholder": "Typ een opdracht of zoek…",
+            "groups": {
+                "recent": "Recent",
+                "actions": "Acties",
+                "commands": "Opdrachten",
+                "create": "Aanmaken",
+                "navigation": "Ga naar",
+                "search": "Zoekresultaten",
+                "theme": "Thema",
+                "help": "Help"
+            },
+            "theme": {
+                "light": "Licht thema",
+                "dark": "Donker thema",
+                "system": "Systeemthema"
+            },
+            "shortcuts": "Sneltoetsen"
+        },
+        "shortcuts": {
+            "then": "dan",
+            "open_palette": "Opdrachtenpalet openen",
+            "show_overlay": "Sneltoetsen tonen",
+            "focus_search": "In de tabel zoeken",
+            "go_dashboard": "Naar het dashboard",
+            "title": "Sneltoetsen",
+            "description": "Sneltoetsen op deze pagina.",
+            "groups": {
+                "general": "Algemeen",
+                "navigation": "Navigatie",
+                "commands": "Opdrachten",
+                "actions": "Acties op deze pagina"
+            },
+            "saved": "Sneltoets opgeslagen.",
+            "save_failed": "De sneltoets kon niet worden opgeslagen.",
+            "cancelled": "Wijziging geannuleerd.",
+            "conflict": "Al in gebruik door ‘:label’.",
+            "recording": "Druk de nieuwe toetsen voor ‘:label’ in. Escape annuleert.",
+            "press_keys": "Druk op toetsen…",
+            "off": "Uit",
+            "change": "Wijzigen",
+            "change_label": "Sneltoets voor :label wijzigen",
+            "turn_off": "Uitzetten",
+            "turn_off_label": "Sneltoets voor :label uitzetten",
+            "reset": "Herstellen",
+            "reset_label": "Sneltoets voor :label herstellen"
+        },
+        "versions": {
+            "list": "Versies",
+            "current": "Huidig",
+            "by": ":author · :time",
+            "restore_label": "Versie van :time herstellen",
+            "no_changes": "Geen gevolgde velden gewijzigd.",
+            "empty_value": "Leeg",
+            "added": "Toegevoegd:",
+            "removed": "Verwijderd:",
+            "old_value": "Voor:",
+            "new_value": "Na:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "Dashboardindeling",
+                "edit": "Dashboard bewerken",
+                "save": "Opslaan",
+                "cancel": "Annuleren",
+                "reset": "Standaard herstellen",
+                "move_help": "Gebruik de pijltjestoetsen om de widget te verplaatsen, Home of End om hem naar het begin of einde te zetten.",
+                "empty": "Nog geen widgets op dit dashboard.",
+                "pending": ":widget verschijnt na het opslaan.",
+                "move": ":widget verplaatsen",
+                "sortable": "sorteerbaar",
+                "size": "Grootte van :widget",
+                "hide": ":widget verbergen",
+                "library": "Widgetbibliotheek",
+                "add": "Widget toevoegen",
+                "library_empty": "Alle widgets staan op het dashboard.",
+                "add_widget": ":widget toevoegen",
+                "editing": "Dashboard bewerken",
+                "moved": ":widget verplaatst naar positie :position van :total",
+                "hidden": ":widget verborgen",
+                "added": ":widget toegevoegd",
+                "reset_done": "Standaardindeling hersteld",
+                "saved": "Dashboard opgeslagen",
+                "failed": "Het dashboard kon niet worden opgeslagen."
+            }
+        },
+        "undo": {
+            "label": "Ongedaan maken",
+            "aria": "Ongedaan maken (Ctrl+Z), nog :seconds seconden"
+        },
+        "realtime": {
+            "presence": {
+                "label": "Ook bij dit record",
+                "editing": ":name is aan het bewerken",
+                "viewing": ":name bekijkt dit",
+                "more": "{1} en :count andere persoon|[2,*] en :count andere personen"
+            },
+            "conflict": {
+                "refused": "Je wijzigingen zijn niet opgeslagen: dit record is gewijzigd nadat je het opende.",
+                "saved_by": ":name heeft :time wijzigingen opgeslagen",
+                "saved_by_someone": "Iemand heeft :time wijzigingen opgeslagen",
+                "deleted_by": ":name heeft dit record :time verwijderd",
+                "deleted_by_someone": "Iemand heeft dit record :time verwijderd",
+                "review": "Wijzigingen bekijken",
+                "reload": "Opnieuw laden",
+                "keep_mine": "Mijn wijzigingen houden",
+                "dismiss": "Sluiten",
+                "loading": "Wijzigingen laden…",
+                "failed": "De wijzigingen konden niet worden geladen.",
+                "no_changes": "Geen enkel veld wijkt af van wat je hebt geladen.",
+                "caption": "Velden die zijn gewijzigd sinds je het record opende",
+                "field": "Veld",
+                "theirs": "Opgeslagen",
+                "mine": "Jouw waarde",
+                "actions": "Acties",
+                "both_changed": "Door beide gewijzigd",
+                "empty": "Leeg",
+                "use_theirs": "Opgeslagen waarde gebruiken",
+                "use_theirs_label": "Opgeslagen waarde van :field gebruiken"
+            },
+            "new_records": "{1} :count nieuw record — tonen|[2,*] :count nieuwe records — tonen"
+        },
+        "starter_kit": {
+            "choose_tenant": "Kies een tenant"
+        },
+        "dev_tools": {
+            "open": "Schema-inspector openen",
+            "title": "Schema-inspector",
+            "server_time": "Servertijd",
+            "not_measured": "Niet gemeten",
+            "milliseconds": ":value ms",
+            "payload": "Payloadgrootte",
+            "context": "Contexttoken",
+            "panel": "Paneel",
+            "page": "Pagina",
+            "component": "Component",
+            "tenant": "Tenant",
+            "bound_to_user": "Gekoppeld aan de gebruiker",
+            "yes": "Ja",
+            "no": "Nee",
+            "issued_at": "Uitgegeven",
+            "expires_at": "Verloopt",
+            "never": "Nooit",
+            "classes": "Klassen",
+            "roles": {
+                "page": "Pagina",
+                "resource": "Resource",
+                "model": "Model"
+            },
+            "open_in_editor": ":class openen in :editor",
+            "no_editor": "Stel APP_EDITOR (config app.editor) in om deze klassen in je editor te openen.",
+            "schema": "Schema",
+            "copy": "JSON kopiëren",
+            "copied": "Gekopieerd",
+            "search": "Sleutels en waarden zoeken",
+            "no_matches": "Niets komt overeen met ‘:query’.",
+            "collapse": ":key inklappen",
+            "expand": ":key uitklappen"
+        },
+        "change_language": "Taal wijzigen",
+        "powered_by": "Mogelijk gemaakt door :product · :company",
+        "close_notification": "Melding sluiten",
+        "pwa": {
+            "install": "App installeren",
+            "ios_hint": "Tik op de deelknop en daarna op ‘Zet op beginscherm’ om deze app te installeren.",
+            "update_available": "Er is een nieuwe versie beschikbaar",
+            "reload": "Opnieuw laden",
+            "notifications": {
+                "enable": "Meldingen inschakelen",
+                "disable": "Meldingen uitschakelen",
+                "enabled": "Meldingen staan aan op dit apparaat",
+                "disabled": "Meldingen staan uit op dit apparaat",
+                "blocked": "Meldingen zijn geblokkeerd in je browserinstellingen",
+                "failed": "Meldingen konden niet worden gewijzigd. Probeer het opnieuw."
+            }
+        }
+    },
+    "users": {
+        "model_label": "gebruiker",
+        "plural_model_label": "gebruikers",
+        "never": "Nooit",
+        "sections": {
+            "account": "Account",
+            "security": "Beveiliging"
+        },
+        "fields": {
+            "name": "Naam",
+            "email": "E-mailadres",
+            "password": "Wachtwoord",
+            "password_help": "Laat leeg om het huidige wachtwoord te behouden.",
+            "password_confirmation": "Bevestig wachtwoord",
+            "current_password": "Huidig wachtwoord",
+            "new_password": "Nieuw wachtwoord",
+            "password_change_required": "Nieuw wachtwoord vereisen",
+            "password_change_required_help": "De gebruiker moet bij de volgende aanmelding een nieuw wachtwoord kiezen.",
+            "roles": "Rollen",
+            "status": "Status",
+            "ban_reason": "Reden",
+            "created_at": "Aangemaakt",
+            "last_login_at": "Laatste aanmelding",
+            "last_login_ip": "IP van laatste aanmelding",
+            "two_factor": "Tweestapsverificatie"
+        },
+        "status": {
+            "active": "Actief",
+            "invited": "Uitgenodigd",
+            "suspended": "Geschorst",
+            "banned": "Verbannen"
+        },
+        "actions": {
+            "invite": {
+                "label": "Gebruiker uitnodigen",
+                "heading": "Een gebruiker uitnodigen",
+                "description": "Er volgt een e-mail met een link om een wachtwoord te kiezen.",
+                "submit": "Uitnodiging versturen",
+                "done": "Uitnodiging verstuurd"
+            },
+            "resend_invitation": {
+                "label": "Uitnodiging opnieuw versturen",
+                "done": "Uitnodiging opnieuw verstuurd"
+            },
+            "suspend": {
+                "label": "Schorsen",
+                "description": "De gebruiker wordt afgemeld en kan pas weer inloggen als je de schorsing opheft.",
+                "done": "Gebruiker geschorst"
+            },
+            "unsuspend": {
+                "label": "Schorsing opheffen",
+                "done": "De gebruiker kan weer inloggen"
+            },
+            "ban": {
+                "label": "Verbannen",
+                "description": "De gebruiker wordt afgemeld en uit het paneel geweerd. De reden is alleen zichtbaar voor beheerders.",
+                "done": "Gebruiker verbannen"
+            },
+            "unban": {
+                "label": "Verbanning opheffen",
+                "done": "Verbanning opgeheven"
+            },
+            "require_password_change": {
+                "label": "Nieuw wachtwoord vereisen",
+                "description": "De gebruiker moet een nieuw wachtwoord kiezen voordat hij het paneel weer kan gebruiken.",
+                "done": "De gebruiker wordt om een nieuw wachtwoord gevraagd"
+            },
+            "reset_two_factor": {
+                "label": "Tweestapsverificatie resetten",
+                "description": "Schakelt alle tweede factoren en herstelcodes uit. De gebruiker logt in met zijn wachtwoord en kan het opnieuw instellen.",
+                "done": "Tweestapsverificatie gereset"
+            },
+            "revoke_session": {
+                "label": "Een sessie afmelden",
+                "session": "Sessie",
+                "done": "Sessie afgemeld"
+            },
+            "revoke_sessions": {
+                "label": "Overal afmelden",
+                "description": "Beëindigt alle sessies van deze gebruiker op alle apparaten.",
+                "done": "Overal afgemeld"
+            }
+        },
+        "blocked": {
+            "suspended": "Je account is geschorst. Neem contact op met een beheerder.",
+            "banned": "Je account is verbannen."
+        },
+        "invitation": {
+            "title": "Uitnodiging accepteren",
+            "heading": "Welkom bij :app",
+            "submit": "Wachtwoord instellen en inloggen",
+            "accepted": "Welkom! Je wachtwoord is ingesteld.",
+            "invalid": "Deze uitnodigingslink is ongeldig of al gebruikt.",
+            "mail": {
+                "subject": "Je bent uitgenodigd voor :app",
+                "greeting": "Hallo!",
+                "intro": "Je bent uitgenodigd voor :app. Kies een wachtwoord om je account te activeren.",
+                "action": "Uitnodiging accepteren",
+                "expiry": "Deze link verloopt over :days dagen."
+            }
+        },
+        "change_password": {
+            "title": "Kies een nieuw wachtwoord",
+            "heading": "Kies een nieuw wachtwoord",
+            "description": "Een beheerder heeft je gevraagd je wachtwoord te wijzigen voordat je verdergaat.",
+            "submit": "Wachtwoord opslaan",
+            "done": "Je wachtwoord is gewijzigd."
+        },
+        "sessions": {
+            "heading": "Sessies",
+            "description": "Browsers en apparaten waarop deze gebruiker is ingelogd.",
+            "empty": "Geen actieve sessies",
+            "device": "Apparaat",
+            "ip_address": "IP-adres",
+            "last_active": "Laatst actief",
+            "unknown_device": "Onbekend apparaat"
+        }
+    }
+}

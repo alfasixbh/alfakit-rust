@@ -12,10 +12,10 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 
 use crate::actions::{ActionContext, ActionItem, ActionOutcome, ActionOwner, CreateAction, DeleteAction, EditAction, schemas};
-use crate::panel::{HasPanelUser, Panel};
+use crate::panel::{HasPanelUser, Panel, Visit};
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
-use crate::scope::{Operation, PanelUser, Scope};
+use crate::scope::{Operation, Scope};
 use crate::source::DataSource;
 use crate::support::headline;
 use crate::tables::TableState;
@@ -89,12 +89,12 @@ impl Nested {
 
 /// The nested resource `child` under `parent`'s record `key`; 404 when the parent record or the
 /// nesting does not exist, 403 when the user may not view the parent.
-async fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, parent: &str, key: Value, child: &str) -> laravel::Result<Nested> {
+async fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, parent: &str, key: Value, child: &str) -> laravel::Result<Nested> {
     let resource = panel.find(child).or_abort(404)?.clone();
     let nesting = resource.parent().filter(|nesting| nesting.resource == parent).or_abort(404)?;
     let parent = panel.find(parent).or_abort(404)?.clone();
     let parent_record = parent.source().find(key, Vec::new()).await?.or_abort(404)?;
-    let scope = Scope::new(panel.id.as_str(), user.clone()).with_record(parent_record.clone());
+    let scope = super::scope_for(panel, visit).with_record(parent_record.clone());
 
     super::authorize(parent.as_ref(), Ability::View, &scope).await?;
 
@@ -105,14 +105,14 @@ async fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, paren
     Ok(Nested { parent, parent_record, resource, source, base })
 }
 
-fn token<U: HasPanelUser>(panel: &Panel<U>, nested: &Nested, page: &str, record: Option<Value>, user: &PanelUser) -> laravel::Result<String> {
-    Context::new(&panel.id, Some(nested.resource.slug()), page, record, user.key.clone()).with_parent(json!([nested.parent.slug(), nested.parent_record.key])).seal()
+fn token<U: HasPanelUser>(panel: &Panel<U>, nested: &Nested, page: &str, record: Option<Value>, visit: &Visit) -> laravel::Result<String> {
+    Context::new(&panel.id, Some(nested.resource.slug()), page, record, super::user_key(visit)).with_parent(json!([nested.parent.slug(), nested.parent_record.key])).seal()
 }
 
 /// `GET /{parent}/{key}/{child}`: the parent record's child records.
-pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, (parent, key, child): (String, String, String), query: HashMap<String, String>) -> laravel::Result<Response> {
-    let nested = resolve(panel, &user, &parent, json!(key), &child).await?;
-    let scope = Scope::new(panel.id.as_str(), user.clone());
+pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &Visit, (parent, key, child): (String, String, String), query: HashMap<String, String>) -> laravel::Result<Response> {
+    let nested = resolve(panel, visit, &parent, json!(key), &child).await?;
+    let scope = super::scope_for(panel, visit);
 
     super::authorize(nested.resource.as_ref(), Ability::ViewAny, &scope).await?;
 
@@ -150,16 +150,16 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         "breadcrumbs": breadcrumbs,
         "headerActions": header_actions,
         "content": [block],
-        "token": token(panel, &nested, "list", None, &user)?,
+        "token": token(panel, &nested, "list", None, visit)?,
     });
 
-    super::render(panel, &session, &user, &super::request_url(&nested.base, &query), page).await
+    super::render(panel, &session, visit, page).await
 }
 
 /// `GET /{parent}/{key}/{child}/create`
-pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, (parent, key, child): (String, String, String)) -> laravel::Result<Response> {
-    let nested = resolve(panel, &user, &parent, json!(key), &child).await?;
-    let scope = Scope::new(panel.id.as_str(), user.clone()).with_operation(Operation::Create);
+pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &Visit, (parent, key, child): (String, String, String)) -> laravel::Result<Response> {
+    let nested = resolve(panel, visit, &parent, json!(key), &child).await?;
+    let scope = super::scope_for(panel, visit).with_operation(Operation::Create);
 
     super::authorize(nested.resource.as_ref(), Ability::Create, &scope).await?;
 
@@ -175,18 +175,18 @@ pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sess
         "title": title,
         "heading": title,
         "breadcrumbs": breadcrumbs,
-        "content": [form.block(&scope, "create", state, super::form_actions("create", "Create", &nested.base))],
-        "token": token(panel, &nested, "create", None, &user)?,
+        "content": [form.block(&scope, "create", state, super::form_actions(&scope, "create", &scope.t("forms.actions.create"), &nested.base))],
+        "token": token(panel, &nested, "create", None, visit)?,
     });
 
-    super::render(panel, &session, &user, &format!("{}/create", nested.base), page).await
+    super::render(panel, &session, visit, page).await
 }
 
 /// `GET /{parent}/{key}/{child}/{record}/edit`: 404 for a record of another parent.
-pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: PanelUser, (parent, key, child, record): (String, String, String, String)) -> laravel::Result<Response> {
-    let nested = resolve(panel, &user, &parent, json!(key), &child).await?;
+pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &Visit, (parent, key, child, record): (String, String, String, String)) -> laravel::Result<Response> {
+    let nested = resolve(panel, visit, &parent, json!(key), &child).await?;
     let record = nested.source.find(json!(record), Vec::new()).await?.or_abort(404)?;
-    let scope = Scope::new(panel.id.as_str(), user.clone()).with_operation(Operation::Edit).with_record(record.clone());
+    let scope = super::scope_for(panel, visit).with_operation(Operation::Edit).with_record(record.clone());
 
     super::authorize(nested.resource.as_ref(), Ability::Update, &scope).await?;
 
@@ -204,29 +204,29 @@ pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         "title": title,
         "heading": title,
         "breadcrumbs": breadcrumbs,
-        "content": [form.block(&scope, "edit", state, super::form_actions("save", "Save changes", &nested.base))],
-        "token": token(panel, &nested, "edit", Some(record.key.clone()), &user)?,
+        "content": [form.block(&scope, "edit", state, super::form_actions(&scope, "save", &scope.t("forms.actions.save"), &nested.base))],
+        "token": token(panel, &nested, "edit", Some(record.key.clone()), visit)?,
         "record": record.key,
     });
 
-    super::render(panel, &session, &user, &nested.edit_url(&record), page).await
+    super::render(panel, &session, visit, page).await
 }
 
 /// The nesting a token names: `[parent slug, parent key]`.
-async fn from_context<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: &PanelUser) -> laravel::Result<Nested> {
+async fn from_context<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit) -> laravel::Result<Nested> {
     let parent = context.parent.as_ref().and_then(Value::as_array).or_abort(400)?;
     let slug = parent.first().and_then(Value::as_str).or_abort(400)?;
     let key = parent.get(1).cloned().or_abort(400)?;
 
-    resolve(panel, user, slug, key, context.resource.as_deref().unwrap_or_default()).await
+    resolve(panel, visit, slug, key, context.resource.as_deref().unwrap_or_default()).await
 }
 
 /// `POST _alfakit/actions` on a nested resource's page.
-pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: PanelUser, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
-    let nested = from_context(panel, context, &user).await?;
+pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
+    let nested = from_context(panel, context, visit).await?;
     let name = body["action"].as_str().unwrap_or_default().to_owned();
     let data = body["data"].as_object().cloned().unwrap_or_default();
-    let scope = Scope::new(panel.id.as_str(), user.clone());
+    let scope = super::scope_for(panel, visit);
 
     let outcome = match (context.page.as_str(), name.as_str()) {
         ("create", "create") => {
@@ -278,13 +278,13 @@ pub(super) fn is_page_form(context: &Context, body: &Value) -> bool {
 
 /// The nested list's table of an action request: its row (Edit, Delete) and header actions,
 /// owned by the nested resource, over the parent's related records.
-pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, user: &PanelUser) -> laravel::Result<super::relation_managers::Located> {
+pub(super) async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit) -> laravel::Result<super::relation_managers::Located> {
     if context.page != "list" {
         return Err(laravel::abort(404));
     }
 
-    let nested = from_context(panel, context, user).await?;
-    let scope = super::scope_for(panel, user.clone());
+    let nested = from_context(panel, context, visit).await?;
+    let scope = super::scope_for(panel, visit);
     let owner = nested.owner(&scope).await;
     let mut table = nested.resource.table(&scope).with_action_owner(Some(owner.clone()));
     table.record_actions = nested.row_actions(&table);

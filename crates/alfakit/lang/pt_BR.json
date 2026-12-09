@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "Tem certeza de que deseja fazer isso?",
+            "confirm": "Confirmar",
+            "submit": "Enviar",
+            "cancel": "Cancelar",
+            "close": "Fechar"
+        },
+        "create": {
+            "label": "Criar :label",
+            "modal": {
+                "heading": "Criar :label",
+                "submit": "Criar"
+            },
+            "notification": "Criado",
+            "create_another": "Criar e criar outro"
+        },
+        "edit": {
+            "label": "Editar",
+            "modal": {
+                "heading": "Editar :label",
+                "submit": "Salvar"
+            },
+            "notification": "Salvo"
+        },
+        "view": {
+            "label": "Visualizar",
+            "modal": {
+                "heading": "Visualizar :label"
+            }
+        },
+        "delete": {
+            "label": "Excluir",
+            "modal": {
+                "heading": "Excluir :label",
+                "submit": "Excluir"
+            },
+            "notification": "Excluído",
+            "bulk": {
+                "heading": "Excluir registros selecionados",
+                "notification": "Excluídos"
+            }
+        },
+        "restore": {
+            "label": "Restaurar",
+            "modal": {
+                "heading": "Restaurar :label",
+                "submit": "Restaurar"
+            },
+            "notification": "Restaurado",
+            "bulk": {
+                "heading": "Restaurar registros selecionados",
+                "notification": "Restaurados"
+            }
+        },
+        "force_delete": {
+            "label": "Forçar exclusão",
+            "modal": {
+                "heading": "Excluir permanentemente :label",
+                "description": "Esta ação não pode ser desfeita.",
+                "submit": "Excluir"
+            },
+            "notification": "Excluído permanentemente",
+            "bulk": {
+                "heading": "Excluir permanentemente os registros selecionados",
+                "notification": "Excluídos permanentemente"
+            }
+        },
+        "replicate": {
+            "label": "Duplicar",
+            "modal": {
+                "heading": "Duplicar :label",
+                "submit": "Duplicar"
+            },
+            "notification": "Duplicado"
+        },
+        "attach": {
+            "label": "Anexar",
+            "modal": {
+                "heading": "Anexar :label",
+                "submit": "Anexar"
+            },
+            "notification": "Anexado"
+        },
+        "detach": {
+            "label": "Desanexar",
+            "modal": {
+                "heading": "Desanexar :label",
+                "submit": "Desanexar"
+            },
+            "notification": "Desanexado"
+        },
+        "associate": {
+            "label": "Associar",
+            "modal": {
+                "heading": "Associar :label",
+                "submit": "Associar"
+            },
+            "notification": "Associado"
+        },
+        "dissociate": {
+            "label": "Desassociar",
+            "modal": {
+                "heading": "Desassociar :label",
+                "submit": "Desassociar"
+            },
+            "notification": "Desassociado"
+        },
+        "detach_bulk": {
+            "heading": "Desanexar os registros selecionados",
+            "notification": "Desanexado"
+        },
+        "dissociate_bulk": {
+            "heading": "Desassociar os registros selecionados",
+            "notification": "Desassociado"
+        },
+        "rate_limited": {
+            "title": "Muitas tentativas",
+            "body": "Aguarde :seconds segundo antes de tentar novamente.|Aguarde :seconds segundos antes de tentar novamente."
+        },
+        "password_confirmation": {
+            "incorrect": "A senha está incorreta.",
+            "throttled": "Muitas tentativas. Tente novamente em :seconds segundos."
+        },
+        "bulk": {
+            "unauthorized_records": ":count registro selecionado foi ignorado porque você não tem permissão para alterá-lo.|:count registros selecionados foram ignorados porque você não tem permissão para alterá-los.",
+            "all_failed": "Não foi possível processar o registro.|Nenhum dos :count registros pôde ser processado.",
+            "some_failed": ":failure de :total registros não pôde ser processado.|:failure de :total registros não puderam ser processados."
+        },
+        "history": {
+            "label": "Histórico",
+            "modal": {
+                "heading": "Histórico de :label",
+                "close": "Fechar"
+            },
+            "empty": "Ainda não há versões.",
+            "events": {
+                "created": "Criado",
+                "updated": "Atualizado",
+                "deleted": "Excluído",
+                "restored": "Restaurado",
+                "reverted": "Versão anterior restaurada",
+                "baseline": "Antes do início do histórico"
+            },
+            "restore": {
+                "label": "Restaurar esta versão",
+                "modal": {
+                    "heading": "Restaurar esta versão?",
+                    "description": "Os campos acompanhados voltam aos valores desta versão. Os valores atuais permanecem no histórico.",
+                    "submit": "Restaurar"
+                },
+                "notification": "Versão restaurada"
+            }
+        },
+        "undo": {
+            "done": "Concluído",
+            "notification": "Desfeito",
+            "expired": "Isso não pode mais ser desfeito.",
+            "conflict": "O registro foi alterado desde então, por isso não é possível desfazer.",
+            "unavailable": "Não é mais possível desfazer porque o registro não existe mais."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Entrar",
+            "heading": "Entre na sua conta",
+            "email": "Endereço de e-mail",
+            "password": "Senha",
+            "remember": "Lembrar de mim",
+            "submit": "Entrar",
+            "forgot_password": "Esqueceu sua senha?",
+            "register": "Não tem uma conta? Cadastre-se",
+            "failed": "Essas credenciais não correspondem aos nossos registros.",
+            "throttled": "Muitas tentativas de login. Tente novamente em :seconds segundos."
+        },
+        "register": {
+            "title": "Cadastrar-se",
+            "heading": "Criar uma conta",
+            "name": "Nome",
+            "email": "Endereço de e-mail",
+            "password": "Senha",
+            "password_confirmation": "Confirmar senha",
+            "submit": "Cadastrar-se",
+            "login": "Já tem uma conta? Entre"
+        },
+        "password_reset": {
+            "request": {
+                "title": "Redefinir senha",
+                "heading": "Esqueceu sua senha?",
+                "description": "Informe seu e-mail e enviaremos um link de redefinição.",
+                "email": "Endereço de e-mail",
+                "submit": "Enviar link de redefinição",
+                "back": "Voltar para o login",
+                "sent": "Se existir uma conta com esse e-mail, um link de redefinição de senha foi enviado.",
+                "throttled": "Aguarde antes de tentar novamente."
+            },
+            "reset": {
+                "title": "Redefinir senha",
+                "heading": "Escolha uma nova senha",
+                "email": "Endereço de e-mail",
+                "password": "Nova senha",
+                "password_confirmation": "Confirmar nova senha",
+                "submit": "Redefinir senha",
+                "done": "Sua senha foi redefinida."
+            }
+        },
+        "email_verification": {
+            "title": "Verifique seu e-mail",
+            "heading": "Verifique seu endereço de e-mail",
+            "description": "Enviamos um link de verificação para :email. Clique nele para continuar.",
+            "resend": "Reenviar e-mail de verificação",
+            "sent": "Um novo link de verificação foi enviado.",
+            "verified": "Seu endereço de e-mail foi verificado."
+        },
+        "profile": {
+            "title": "Perfil",
+            "name": "Nome",
+            "email": "Endereço de e-mail",
+            "password": "Nova senha",
+            "password_confirmation": "Confirmar nova senha",
+            "password_hint": "Deixe em branco para manter sua senha atual.",
+            "current_password": "Senha atual",
+            "current_password_hint": "Necessária para alterar seu e-mail ou senha.",
+            "save": "Salvar alterações",
+            "saved": "Perfil salvo.",
+            "back": "Voltar"
+        },
+        "invitation": {
+            "required": "O cadastro é somente por convite.",
+            "invalid": "Este convite é para outro endereço de e-mail ou expirou.",
+            "mail": {
+                "subject": "Você foi convidado para :app",
+                "greeting": "Olá!",
+                "intro": "Você foi convidado a criar uma conta em :app.",
+                "action": "Criar sua conta",
+                "expiry": "Este link expira em :days dia.|Este link expira em :days dias."
+            }
+        },
+        "sessions": {
+            "device": ":browser no :platform"
+        },
+        "account": {
+            "title": "Conta",
+            "logout": "Sair",
+            "profile": {
+                "heading": "Informações do perfil",
+                "description": "Seu nome e endereço de e-mail.",
+                "current_password_hint": "Necessária para alterar seu endereço de e-mail."
+            },
+            "password": {
+                "heading": "Senha",
+                "description": "Use uma senha longa e exclusiva para manter sua conta segura.",
+                "submit": "Atualizar senha",
+                "saved": "Senha atualizada."
+            },
+            "two_factor": {
+                "heading": "Verificação em duas etapas",
+                "description": "Adicione uma segunda etapa ao entrar, com um aplicativo autenticador ou códigos por e-mail."
+            },
+            "sessions": {
+                "heading": "Sessões do navegador",
+                "description": "Os navegadores e dispositivos em que você está conectado. Encerre os que não reconhecer.",
+                "unavailable": "Suas sessões não podem ser listadas aqui, mas você ainda pode encerrar todas as outras sessões.",
+                "this_device": "Este dispositivo",
+                "logout_others": "Encerrar outras sessões",
+                "logout_others_description": "Digite sua senha para sair da sua conta em todos os outros navegadores e dispositivos.",
+                "logged_out": "Outras sessões encerradas."
+            },
+            "delete": {
+                "heading": "Excluir conta",
+                "description": "Exclua permanentemente sua conta e todos os seus dados.",
+                "submit": "Excluir conta",
+                "confirm_heading": "Excluir sua conta?",
+                "confirm_description": "Isso não pode ser desfeito. Digite sua senha para confirmar.",
+                "done": "Sua conta foi excluída."
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "Aplicar filtros",
+            "reset": "Redefinir",
+            "label": "Filtrar"
+        }
+    },
+    "email-change": {
+        "sent": "Enviamos um link para :email. Seu endereço muda quando você abri-lo.",
+        "pending_heading": "Alteração de e-mail pendente",
+        "pending": "Abra o link que enviamos para :email para confirmar seu novo endereço.",
+        "cancel": "Cancelar alteração",
+        "cancelled": "Alteração de e-mail cancelada.",
+        "verified": "Seu endereço de e-mail foi alterado.",
+        "blocked": "A alteração de e-mail foi cancelada.",
+        "invalid": "Este link não é mais válido.",
+        "verify_mail": {
+            "subject": "Confirme seu novo endereço de e-mail",
+            "intro": "Clique no botão abaixo para usar este endereço na sua conta.",
+            "action": "Confirmar endereço de e-mail",
+            "expiry": "{1} O link expira em :minutes minuto.|[2,*] O link expira em :minutes minutos.",
+            "ignore": "Se você não pediu esta alteração, ignore este e-mail."
+        },
+        "notice_mail": {
+            "subject": "Alteração de e-mail solicitada",
+            "intro": "Alguém pediu para alterar o e-mail da sua conta para :email.",
+            "no_action": "Se foi você, não é preciso fazer nada. Caso contrário, cancele a alteração e mude sua senha.",
+            "action": "Cancelar a alteração"
+        }
+    },
+    "export": {
+        "label": "Exportar :label",
+        "bulk_label": "Exportar selecionados",
+        "modal": {
+            "heading": "Exportar :label",
+            "submit": "Exportar",
+            "columns": "Colunas",
+            "description": "A exportação roda em segundo plano. Você será notificado quando os arquivos estiverem prontos.",
+            "column_labels": "Rótulos das colunas"
+        },
+        "notifications": {
+            "started": {
+                "title": "Exportação iniciada",
+                "body": "{1} :count linha está sendo exportada. Você será notificado quando os arquivos estiverem prontos.|[2,*] :count linhas estão sendo exportadas. Você será notificado quando os arquivos estiverem prontos."
+            },
+            "completed": {
+                "title": "Exportação concluída",
+                "body": "{0} Nenhuma linha foi exportada.|{1} :count linha foi exportada.|[2,*] :count linhas foram exportadas.",
+                "failed": "{1} :count linha falhou.|[2,*] :count linhas falharam.",
+                "download_csv": "Baixar .csv",
+                "download_xlsx": "Baixar .xlsx"
+            },
+            "max_rows": {
+                "title": "Linhas demais",
+                "body": "{1} Você pode exportar no máximo :count linha por vez.|[2,*] Você pode exportar no máximo :count linhas por vez."
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "Sim",
+                "false": "Não"
+            },
+            "placeholder": "Selecione uma opção",
+            "search_prompt": "Comece a digitar para pesquisar…",
+            "no_search_results": "Nenhuma opção corresponde à sua pesquisa.",
+            "loading": "Carregando…"
+        },
+        "key_value": {
+            "locked": "As linhas de :attribute não podem ser alteradas dessa forma.",
+            "key": "Chave",
+            "value": "Valor",
+            "add": "Adicionar linha",
+            "delete": "Excluir linha",
+            "reorder": "Reordenar"
+        },
+        "repeater": {
+            "cannot_add": "Não é possível adicionar itens a :attribute.",
+            "cannot_delete": "Não é possível remover itens de :attribute.",
+            "cannot_reorder": "Os itens de :attribute não podem ser reordenados.",
+            "add": "Adicionar a :label",
+            "delete": "Excluir",
+            "clone": "Duplicar",
+            "move_up": "Mover para cima",
+            "move_down": "Mover para baixo",
+            "collapse": "Recolher",
+            "expand": "Expandir",
+            "reorder": "Reordenar",
+            "collapse_all": "Recolher tudo",
+            "expand_all": "Expandir tudo"
+        },
+        "wizard": {
+            "next": "Próximo",
+            "previous": "Voltar",
+            "submit": "Enviar"
+        },
+        "file_upload": {
+            "drop": "Arraste e solte arquivos ou",
+            "browse": "procure",
+            "uploading": "Enviando…",
+            "remove": "Remover",
+            "download": "Baixar",
+            "too_large": "Este arquivo é muito grande.",
+            "invalid_type": "Este tipo de arquivo não é permitido.",
+            "too_small": "Este arquivo é muito pequeno.",
+            "unavailable": "Este envio não está mais disponível. Envie o arquivo novamente.",
+            "invalid_dimensions": "As dimensões da imagem não são permitidas.",
+            "invalid_aspect_ratio": "A proporção da imagem não é permitida.",
+            "chunk_failed": "O envio está incompleto. Envie o arquivo novamente.",
+            "types": {
+                "images": "Imagens",
+                "videos": "Vídeos",
+                "audio": "Áudio",
+                "text": "Arquivos de texto"
+            }
+        },
+        "tags_input": {
+            "placeholder": "Adicionar uma tag…"
+        },
+        "rich_editor": {
+            "link_prompt": "Informe uma URL",
+            "insert_block": "Inserir :block",
+            "edit_block": "Editar :block",
+            "save_block": "Salvar",
+            "insert": "Inserir",
+            "text_colors": {
+                "red": "Vermelho",
+                "orange": "Laranja",
+                "amber": "Âmbar",
+                "green": "Verde",
+                "teal": "Verde-azulado",
+                "blue": "Azul",
+                "indigo": "Índigo",
+                "purple": "Roxo",
+                "pink": "Rosa",
+                "gray": "Cinza"
+            }
+        },
+        "actions": {
+            "save": "Salvar alterações",
+            "create": "Criar",
+            "create_another": "Criar e criar outro",
+            "cancel": "Cancelar",
+            "saved": "Salvo",
+            "created": "Criado"
+        },
+        "builder": {
+            "add": "Adicionar a :label",
+            "block_max_items": ":block pode ser usado uma vez.|:block pode ser usado até :count vezes."
+        },
+        "slider": {
+            "difference": "A diferença entre os valores deve estar entre :min e :max."
+        },
+        "modal_table_select": {
+            "heading": "Selecionar :label",
+            "select": "Selecionar"
+        },
+        "translatable": {
+            "attribute": ":attribute (:locale)",
+            "editing_language": "Idioma de edição"
+        },
+        "morph_to_select": {
+            "type": "Tipo"
+        },
+        "icon_picker": {
+            "invalid": "O ícone selecionado não está disponível."
+        }
+    },
+    "impersonation": {
+        "action": "Personificar",
+        "modal_heading": "Entrar como :name?",
+        "modal_description": "Você verá o painel como este usuário até sair.",
+        "banner": "Você está conectado como :name.",
+        "leave": "Sair"
+    },
+    "import": {
+        "label": "Importar :label",
+        "column_number": "Coluna :number",
+        "modal": {
+            "heading": "Importar :label",
+            "max_rows": "Os arquivos podem ter até :count linhas.",
+            "submit": "Importar",
+            "file": "Arquivo CSV",
+            "columns": "Colunas",
+            "skip_column": "Não importar",
+            "example": "Baixar CSV de exemplo"
+        },
+        "validation": {
+            "max_rows": "{1} O arquivo pode ter no máximo :count linha.|[2,*] O arquivo pode ter no máximo :count linhas."
+        },
+        "notifications": {
+            "started": {
+                "title": "Importação iniciada",
+                "body": "{1} :count linha está sendo importada. Você será notificado quando terminar.|[2,*] :count linhas estão sendo importadas. Você será notificado quando terminar."
+            },
+            "completed": {
+                "title": "Importação concluída",
+                "body": "{0} Nenhuma linha foi importada.|{1} :count linha foi importada.|[2,*] :count linhas foram importadas.",
+                "failed": "{1} :count linha falhou.|[2,*] :count linhas falharam.",
+                "download_failed_rows": "{1} Baixar a linha com falha|[2,*] Baixar as linhas com falha"
+            }
+        },
+        "failures": {
+            "record_not_found": "O registro a ser atualizado não foi encontrado.",
+            "relationship_not_found": "Nenhum :attribute corresponde a \":value\".",
+            "unauthorized": "Você não tem permissão para atualizar este registro.",
+            "unexpected": "Não foi possível importar a linha."
+        },
+        "failed_rows": {
+            "error": "Erro"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "Todos os direitos reservados."
+        },
+        "notification": {
+            "greeting": "Olá!",
+            "error_greeting": "Ops!",
+            "salutation": "Atenciosamente,",
+            "trouble": "Se o botão \":actionText\" não funcionar, copie e cole esta URL no navegador:"
+        },
+        "groups": {
+            "authentication": "Autenticação",
+            "users": "Usuários"
+        },
+        "templates": {
+            "multi_factor_code": "Código de acesso",
+            "email_change_verify": "Confirmar um novo endereço de e-mail",
+            "email_change_notice": "Alteração de e-mail solicitada",
+            "password_reset": "Redefinição de senha",
+            "email_verification": "Verificação do endereço de e-mail",
+            "users_invitation": "Convite de usuário",
+            "users_invitation_description": "Enviado pelo recurso de usuários gerado por alfakit:users."
+        },
+        "tags": {
+            "name": "Nome do destinatário",
+            "code": "Código",
+            "minutes": "Minutos até expirar",
+            "app": "Nome do aplicativo",
+            "url": "Link",
+            "button": "Botão",
+            "old_email": "Endereço de e-mail anterior",
+            "new_email": "Novo endereço de e-mail",
+            "days": "Dias até expirar",
+            "team": "Equipe",
+            "inviter": "Convidado por",
+            "role": "Função",
+            "expires": "Data de expiração",
+            "reference": "Referência do ticket",
+            "subject": "Assunto",
+            "author": "Autor",
+            "message": "Mensagem",
+            "rate_button": "Botão de avaliação",
+            "type": "Tipo de documento",
+            "number": "Número",
+            "customer": "Cliente",
+            "total": "Total",
+            "amount_due": "Valor devido",
+            "due_date": "Data de vencimento",
+            "seller": "Vendedor",
+            "form": "Formulário",
+            "answers": "Respostas",
+            "date": "Data",
+            "title": "Título",
+            "failures": "Entregas com falha"
+        },
+        "preview": {
+            "navigation": "Pré-visualizações de e-mail",
+            "title": "Pré-visualizações de e-mail",
+            "description": "Todos os e-mails do aplicativo com dados de exemplo, claro e escuro, da esquerda para a direita e da direita para a esquerda.",
+            "columns": {
+                "mail": "E-mail",
+                "group": "Grupo",
+                "key": "Chave",
+                "editable": "Editável"
+            },
+            "actions": {
+                "preview": "Pré-visualizar"
+            },
+            "empty": "Nenhum e-mail para pré-visualizar",
+            "variants": {
+                "light_ltr": "Claro · da esquerda para a direita",
+                "dark_ltr": "Escuro · da esquerda para a direita",
+                "light_rtl": "Claro · da direita para a esquerda",
+                "dark_rtl": "Escuro · da direita para a esquerda"
+            },
+            "error": "Não foi possível gerar esta pré-visualização: :message",
+            "frame": "Pré-visualização de :mail (:variant)",
+            "subject": "Assunto:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "Ativado",
+        "not_enabled": "Não configurado",
+        "set_up": "Configurar",
+        "confirm": "Confirmar",
+        "code": "Código",
+        "remove": "Remover",
+        "remove_description": "Este código não será mais solicitado ao entrar.",
+        "current_password": "Senha atual",
+        "invalid_code": "Este código não é válido.",
+        "required": "Configure a autenticação multifator para continuar usando sua conta.",
+        "app": {
+            "label": "Aplicativo autenticador",
+            "description": "Use códigos de um aplicativo autenticador ao entrar.",
+            "challenge": "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+            "set_up_heading": "Configurar um aplicativo autenticador",
+            "set_up_description": "Escaneie o código QR com seu aplicativo autenticador e digite o código exibido.",
+            "qr_alt": "Código QR para escanear com seu aplicativo autenticador",
+            "manual_entry": "Ou digite esta chave manualmente:",
+            "remove_heading": "Remover o aplicativo autenticador?",
+            "enabled": "Aplicativo autenticador configurado.",
+            "disabled": "Aplicativo autenticador removido."
+        },
+        "email": {
+            "label": "Códigos por e-mail",
+            "description": "Receba um código por e-mail ao entrar.",
+            "challenge": "Digite o código que enviamos para :email.",
+            "set_up_heading": "Configurar códigos por e-mail",
+            "set_up_description": "Digite o código que enviamos para :email.",
+            "remove_heading": "Parar de usar códigos por e-mail?",
+            "enabled": "Códigos por e-mail ativados.",
+            "disabled": "Códigos por e-mail desativados.",
+            "resend": "Enviar um novo código",
+            "sent": "Um novo código foi enviado.",
+            "throttled": "Aguarde um minuto antes de pedir outro código.",
+            "mail": {
+                "subject": "Seu código de acesso",
+                "greeting": "Olá, :name,",
+                "greeting_anonymous": "Olá,",
+                "intro": "Use este código para concluir o acesso:",
+                "expiry": "{1} O código expira em :minutes minuto.|[2,*] O código expira em :minutes minutos.",
+                "ignore": "Se você não tentou entrar, altere sua senha."
+            }
+        },
+        "recovery": {
+            "heading": "Seus códigos de recuperação",
+            "description": "Guarde estes códigos em um lugar seguro. Cada um permite entrar uma vez se você perder o aplicativo autenticador. Eles são exibidos apenas agora.",
+            "download": "Baixar",
+            "dismiss": "Já os guardei",
+            "regenerate": "Novos códigos de recuperação",
+            "regenerate_description": "Seus códigos de recuperação atuais deixarão de funcionar.",
+            "regenerated": "Novos códigos de recuperação gerados.",
+            "remaining": "{1} Resta :count código de recuperação.|[2,*] Restam :count códigos de recuperação.",
+            "challenge": "Digite um dos seus códigos de recuperação.",
+            "code": "Código de recuperação",
+            "use": "Usar um código de recuperação"
+        },
+        "challenge": {
+            "title": "Verificação em duas etapas",
+            "heading": "Confirme que é você",
+            "remember_device": "{1} Confiar neste dispositivo por :days dia|[2,*] Confiar neste dispositivo por :days dias",
+            "submit": "Verificar",
+            "expired": "Seu acesso expirou. Entre novamente.",
+            "throttled": "Muitas tentativas. Tente novamente em :seconds segundos.",
+            "use": "Usar :method",
+            "back": "Voltar para o login",
+            "method": "Método de verificação",
+            "unavailable": "Configure primeiro a verificação em duas etapas no seu perfil."
+        }
+    },
+    "notifications": {
+        "title": "Notificações",
+        "empty": "Nenhuma notificação",
+        "mark_all_as_read": "Marcar todas como lidas",
+        "clear": "Limpar",
+        "unread": "não lidas"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "Painel",
+            "customize": {
+                "span": "{1} :count coluna|[2,*] :count colunas",
+                "span_full": "Largura total",
+                "invalid": "Este layout do painel não é válido."
+            }
+        },
+        "global_search": {
+            "placeholder": "Pesquisar…",
+            "no_results": "Nenhum resultado encontrado."
+        },
+        "resources": {
+            "list": "Lista",
+            "create": {
+                "title": "Criar :label",
+                "breadcrumb": "Criar"
+            },
+            "edit": {
+                "title": "Editar :label",
+                "breadcrumb": "Editar"
+            },
+            "view": {
+                "title": "Visualizar :label",
+                "breadcrumb": "Visualizar"
+            },
+            "api": {
+                "failed": "A solicitação falhou",
+                "unreachable": "Não foi possível acessar a fonte de dados. Tente novamente.",
+                "error": "A fonte de dados respondeu com um erro (:status). Tente novamente.",
+                "invalid": "A fonte de dados recusou os dados."
+            }
+        },
+        "tenancy": {
+            "switch": "Trocar de equipe",
+            "register": "Nova equipe",
+            "profile": "Configurações da equipe"
+        },
+        "errors": {
+            "default": {
+                "title": "Algo deu errado",
+                "body": "Não foi possível concluir a solicitação. Tente novamente."
+            },
+            "403": {
+                "title": "Acesso negado",
+                "body": "Você não tem permissão para fazer isso."
+            },
+            "404": {
+                "title": "Não encontrado",
+                "body": "A página ou o registro que você procura não existe."
+            }
+        },
+        "command_palette": {
+            "placeholder": "Digite um comando ou pesquise…",
+            "create": "Novo :label"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "Não salvo: o registro foi alterado",
+                "refused_body": "Outra pessoa salvou este registro depois que você o abriu. Revise as alterações e salve novamente ou mantenha as suas.",
+                "yes": "Sim",
+                "no": "Não"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "Neutro",
+                "description": "O clássico: conteúdo recuado ao lado de uma barra lateral, cabeçalhos simples e cartões com borda."
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "O design característico da marca AlfaKit: Alfa Navy e Fox Orange sobre creme quente, títulos em Montserrat e texto em Inter, uma barra lateral flutuante com navegação em pílulas, um banner de destaque em cada página, cartões elevados, campos preenchidos e botões em pílula."
+            },
+            "minimal": {
+                "label": "Minimalista",
+                "description": "Sem barra lateral: a navegação corre no topo como abas sublinhadas. Superfícies planas com linhas finas, campos sublinhados, botões quadrados, compacto."
+            },
+            "soft": {
+                "label": "Suave",
+                "description": "Um trilho de ícones estreito, títulos grandes com serifa, cartões tingidos sem borda, campos preenchidos arredondados e tabelas listradas."
+            },
+            "corporate": {
+                "label": "Corporativo",
+                "description": "Barra lateral azul-marinho com navegação por barra de destaque, uma faixa de título de largura total, superfícies quadradas com borda e tabelas listradas densas."
+            },
+            "filament": {
+                "label": "Estilo Filament",
+                "description": "Tela cinza, barra lateral transparente, cartões brancos com contorno, detalhes em âmbar e Inter, como o FilamentPHP."
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "Offline",
+                "heading": "Você está offline",
+                "body": "Verifique sua conexão. Esta página será recarregada automaticamente quando você voltar a ficar online.",
+                "retry": "Tentar novamente"
+            }
+        }
+    },
+    "tables": {
+        "record": "registro",
+        "records": "registros",
+        "search": {
+            "placeholder": "Pesquisar",
+            "label": "Pesquisar"
+        },
+        "filters": {
+            "label": "Filtros",
+            "reset": "Redefinir filtros",
+            "apply": "Aplicar",
+            "indicator": "Filtros ativos",
+            "select": {
+                "placeholder": "Todos",
+                "empty": "Nenhum"
+            },
+            "ternary": {
+                "all": "Todos",
+                "true": "Sim",
+                "false": "Não"
+            },
+            "trashed": {
+                "label": "Registros excluídos",
+                "without": "Sem registros excluídos",
+                "with": "Com registros excluídos",
+                "only": "Somente registros excluídos"
+            },
+            "remove_all": "Remover todos os filtros"
+        },
+        "columns": {
+            "toggle": "Mostrar/ocultar colunas",
+            "actions": "Ações",
+            "reset": "Redefinir"
+        },
+        "selection": {
+            "selected": "Selecionados: :count",
+            "select_all": "Selecionar todos (:count)",
+            "select_page": "Selecionar página",
+            "deselect_all": "Desmarcar todos",
+            "bulk_actions": "Ações em massa",
+            "max_exceeded": "Você pode selecionar até :count registro.|Você pode selecionar até :count registros.",
+            "one_group_only": "Selecione registros de apenas um grupo."
+        },
+        "pagination": {
+            "showing": "Mostrando :first a :last de :total resultados",
+            "per_page": "Por página",
+            "all": "Todos",
+            "previous": "Anterior",
+            "next": "Próximo"
+        },
+        "empty": {
+            "heading": "Nenhum :label",
+            "description": "Crie um :label para começar."
+        },
+        "list": {
+            "more": "e mais :count"
+        },
+        "reorder": {
+            "start": "Reordenar registros",
+            "stop": "Concluir reordenação"
+        },
+        "sort": {
+            "ascending": "Ordem crescente",
+            "descending": "Ordem decrescente"
+        },
+        "summaries": {
+            "sum": "Soma",
+            "average": "Média",
+            "count": "Contagem",
+            "range": "Intervalo",
+            "range_value": ":from – :to",
+            "page": "Esta página",
+            "all": "Todos: :label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "Sem valor",
+            "trigger": "Agrupar registros"
+        },
+        "query_builder": {
+            "label": "Construtor de consultas",
+            "value": "“:value”",
+            "operators": {
+                "contains": "contém",
+                "not_contains": "não contém",
+                "starts_with": "começa com",
+                "not_starts_with": "não começa com",
+                "ends_with": "termina com",
+                "not_ends_with": "não termina com",
+                "equals": "é igual a",
+                "not_equals": "não é igual a",
+                "is_filled": "está preenchido",
+                "is_blank": "está vazio",
+                "gt": "é maior que",
+                "gte": "é no mínimo",
+                "lt": "é menor que",
+                "lte": "é no máximo",
+                "is_after": "é depois de",
+                "is_before": "é antes de",
+                "is_date": "é em",
+                "is_not_date": "não é em",
+                "is_true": "é verdadeiro",
+                "is_false": "é falso",
+                "is": "é",
+                "is_not": "não é",
+                "has": "tem",
+                "has_min": "tem pelo menos",
+                "has_max": "tem no máximo",
+                "is_empty": "não tem nenhum",
+                "is_not_empty": "tem algum",
+                "is_month": "é o mês",
+                "is_year": "é o ano"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "Um salvamento pode alterar no máximo :max células.",
+            "not_editable": "Esta célula não pode ser editada.",
+            "record_missing": "Este registro não existe mais.",
+            "forbidden": "Você não pode editar este registro.",
+            "conflict": "Outra pessoa alterou esta célula nesse meio-tempo."
+        },
+        "views": {
+            "too_many": "Você pode manter no máximo :max visualizações nesta tabela.",
+            "invalid_name": "Dê à visualização um nome com no máximo 120 caracteres."
+        }
+    },
+    "tenancy": {
+        "billing": "Faturamento"
+    },
+    "ui": {
+        "actions": "Ações",
+        "cancel": "Cancelar",
+        "close": "Fechar",
+        "confirm": "Confirmar",
+        "save": "Salvar",
+        "submit": "Enviar",
+        "search": "Pesquisar",
+        "loading": "Carregando…",
+        "no_results": "Nenhum resultado.",
+        "select_option": "Selecione uma opção",
+        "clear": "Limpar",
+        "remove": "Remover",
+        "add": "Adicionar",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "developed_by": "Desenvolvido por :company",
+        "toggle_sidebar": "Mostrar/ocultar barra lateral",
+        "toggle_theme": "Alternar tema",
+        "light": "Claro",
+        "dark": "Escuro",
+        "system": "Sistema",
+        "logout": "Sair",
+        "sign_in": "Entrar",
+        "profile": "Perfil",
+        "notifications": "Notificações",
+        "mark_all_read": "Marcar todas como lidas",
+        "clear_notifications": "Limpar notificações",
+        "no_notifications": "Você não tem notificações.",
+        "unsaved_changes": "Você tem alterações não salvas. Deseja sair mesmo assim?",
+        "language": "Idioma",
+        "navigation": "Navegação",
+        "more": "Mais",
+        "sidebar": "Barra lateral",
+        "open": "Abrir",
+        "download": "Baixar",
+        "toggle": "Alternar",
+        "toggle_section": "Mostrar/ocultar seção",
+        "steps": "Etapas",
+        "pagination": "Paginação",
+        "mark_as_read": "Marcar como lida",
+        "mobile_sidebar": "Exibe a barra lateral móvel.",
+        "chart": "Gráfico",
+        "command_palette": "Paleta de comandos",
+        "command_palette_description": "Pesquise um comando para executar…",
+        "load_more": "Carregar mais",
+        "retry": "Tentar novamente",
+        "request_failed": "A solicitação falhou.",
+        "request_timeout": "A solicitação demorou demais.",
+        "request_timeout_body": "Verifique sua conexão e tente novamente.",
+        "page_expired": "Esta página expirou.",
+        "page_expired_body": "Suas alterações não foram salvas. Copie o que precisar e recarregue a página para continuar.",
+        "page_expired_reload": "Recarregar",
+        "exit_fullscreen": "Sair",
+        "widget_not_registered": "O componente de widget :component não está registrado.",
+        "widget_failed": "Não foi possível carregar este widget.",
+        "component_not_registered": "O componente :component não está registrado.",
+        "page_not_registered": "O componente de página :component não está registrado em createAlfakit({ pages }).",
+        "breadcrumbs": "Trilha de navegação",
+        "opens_in_new_tab": "(abre em uma nova aba)",
+        "chart_filter": "Filtro do gráfico",
+        "table": {
+            "filters": "Filtros",
+            "reset_filters": "Redefinir",
+            "columns": "Colunas",
+            "per_page": "Por página",
+            "showing": ":first–:last de :total",
+            "selected": "Selecionados: :count",
+            "select_all": "Selecionar todos",
+            "deselect_all": "Desmarcar todos",
+            "bulk_actions": "Ações em massa",
+            "empty": "Nenhum registro encontrado.",
+            "previous": "Anterior",
+            "next": "Próximo",
+            "all": "Todos",
+            "select_page": "Selecionar página",
+            "select_row": "Selecionar linha",
+            "remove_filter": "Remover filtro",
+            "reorder_start": "Reordenar",
+            "reorder_stop": "Concluído",
+            "row_moved": "Linha movida para a posição :position de :total",
+            "reorder_failed": "Não foi possível salvar a nova ordem",
+            "showing_range": "Mostrando :first–:last",
+            "move_column_up": "Mover :column para cima",
+            "move_column_down": "Mover :column para baixo",
+            "reset_column_order": "Redefinir ordem das colunas",
+            "column_order_failed": "Não foi possível salvar a ordem das colunas",
+            "show_details": "Mostrar detalhes",
+            "hide_details": "Ocultar detalhes",
+            "sort_by": "Ordenar por",
+            "sort_ascending": "Crescente",
+            "sort_descending": "Decrescente",
+            "loading_more": "Carregando mais…",
+            "load_more_failed": "Não foi possível carregar mais registros.",
+            "select_group": "Selecionar grupo :group",
+            "max_selected": "Você pode selecionar até :count registro|Você pode selecionar até :count registros",
+            "first_page": "Primeira página",
+            "last_page": "Última página",
+            "reset_columns": "Redefinir",
+            "remove_all_filters": "Remover todos os filtros",
+            "column_manager": {
+                "position": "Posição :position de :count.",
+                "position_in_group": "Posição :position de :count em :group.",
+                "reordered": ":column movida para a posição :position de :count.",
+                "reordered_deferred": ":column movida para a posição :position de :count. Aplique as colunas para salvar as alterações.",
+                "reordered_in_group": ":column movida para a posição :position de :count em :group.",
+                "reordered_in_group_deferred": ":column movida para a posição :position de :count em :group. Aplique as colunas para salvar as alterações."
+            },
+            "views": {
+                "label": "Visualizações",
+                "all": "Todos",
+                "presets": "Visualizações",
+                "shared": "Visualizações da equipe",
+                "personal": "Minhas visualizações",
+                "modified": "Modificada",
+                "actions": "Opções da visualização",
+                "save_new": "Salvar como nova visualização",
+                "update": "Atualizar visualização",
+                "reset": "Redefinir alterações",
+                "rename": "Renomear visualização",
+                "delete": "Excluir visualização",
+                "share": "Compartilhar com a equipe",
+                "unshare": "Parar de compartilhar",
+                "set_default": "Definir como meu padrão",
+                "clear_default": "Limpar meu padrão",
+                "name": "Nome",
+                "name_help": "Salva os filtros, a pesquisa, a ordenação, as colunas e o agrupamento.",
+                "saved": "Visualização salva",
+                "deleted": "Visualização excluída",
+                "failed": "Não foi possível salvar a visualização",
+                "delete_confirm": "Excluir a visualização \":name\"?",
+                "shared_badge": "Compartilhada",
+                "default_badge": "Padrão"
+            },
+            "spreadsheet": {
+                "open": "Editar como planilha",
+                "label": "Planilha",
+                "save": "Salvar alterações",
+                "undo": "Desfazer",
+                "undo_save": "Desfazer o último salvamento",
+                "discard": "Descartar",
+                "close": "Concluir",
+                "discard_confirm": "Descartar as alterações não salvas?",
+                "unsaved": ":count alteração não salva|:count alterações não salvas",
+                "errors": ":count erro|:count erros",
+                "help": "As setas movem entre células. Enter ou F2 edita uma célula, Esc cancela, Tab vai para a próxima célula. Ctrl+C copia, Ctrl+V cola, Ctrl+D preenche para baixo, Ctrl+Z desfaz e Ctrl+S salva.",
+                "empty": "Nenhum registro para editar.",
+                "no_value": "—",
+                "yes": "Sim",
+                "no": "Não",
+                "request_failed": "Não foi possível salvar as alterações",
+                "cell_error": "Linha :row, :column: :message",
+                "paste_title": "Colar células",
+                "paste_summary": ":count célula será alterada|:count células serão alteradas",
+                "paste_skipped": ":count célula somente leitura é ignorada|:count células somente leitura são ignoradas",
+                "paste_validating": "Verificando os valores…",
+                "paste_apply": "Aplicar",
+                "filled": ":count célula preenchida|:count células preenchidas",
+                "cleared": ":count célula limpa|:count células limpas",
+                "undone": ":count alteração desfeita|:count alterações desfeitas",
+                "copied": ":count célula copiada|:count células copiadas",
+                "pasted": ":count célula colada|:count células coladas",
+                "saved": ":count célula salva|:count células salvas",
+                "save_failed": ":count célula não pôde ser salva|:count células não puderam ser salvas",
+                "invalid_option": "\":text\" não é uma opção de :column (linha :row)",
+                "invalid_boolean": "\":text\" não é sim ou não para :column (linha :row)",
+                "invalid_number": "\":text\" não é um número para :column (linha :row)"
+            }
+        },
+        "form": {
+            "required": "Obrigatório",
+            "drop_files": "Solte os arquivos aqui ou clique para procurar",
+            "uploading": "Enviando…",
+            "add_row": "Adicionar linha",
+            "add_item": "Adicionar item",
+            "remove_item": "Remover",
+            "move_up": "Mover para cima",
+            "move_down": "Mover para baixo",
+            "search_placeholder": "Digite para pesquisar…",
+            "next_step": "Próximo",
+            "previous_step": "Voltar",
+            "file_too_large": "Este arquivo é muito grande.",
+            "file_too_small": "Este arquivo é muito pequeno.",
+            "upload_not_saved": "Um arquivo não foi enviado. Remova-o ou envie-o novamente antes de salvar.",
+            "min_files": "Pelo menos :count arquivo|Pelo menos :count arquivos",
+            "clone": "Duplicar",
+            "remove_row": "Remover linha",
+            "pick_color": "Escolher uma cor",
+            "link_prompt": "URL do link",
+            "pick_date": "Escolher uma data",
+            "previous_month": "Mês anterior",
+            "next_month": "Próximo mês",
+            "show_password": "Mostrar senha",
+            "hide_password": "Ocultar senha",
+            "tag_moved": ":tag movida para a posição :position de :total",
+            "reorder_tags_hint": "Pressione Alt e uma tecla de seta para mover esta tag.",
+            "remove_tag": "Remover :tag",
+            "file_invalid_type": "Este tipo de arquivo não é permitido.",
+            "no_options": "Nenhuma opção disponível.",
+            "searching": "Pesquisando…",
+            "reorder_item": "Reordenar",
+            "collapse_item": "Recolher",
+            "expand_item": "Expandir",
+            "collapse_all": "Recolher tudo",
+            "expand_all": "Expandir tudo",
+            "file_missing": "Este arquivo não existe mais.",
+            "option_moved": ":option movido para a posição :position de :total",
+            "reorder_options_hint": "Pressione Alt com uma seta para mover esta opção.",
+            "color_opacity": "Opacidade",
+            "item_moved": "Item movido para a posição :position de :total",
+            "labelled_item_moved": ":item movido para a posição :position de :total",
+            "icon_picker": {
+                "placeholder": "Escolha um ícone",
+                "search": "Pesquisar ícones…",
+                "search_label": "Pesquisar ícones",
+                "set": "Conjunto de ícones",
+                "all_sets": "Todos os conjuntos",
+                "icons": "Ícones",
+                "loading": "Carregando ícones…",
+                "error": "Não foi possível carregar os ícones.",
+                "no_results": "Nenhum ícone encontrado.",
+                "results": ":count ícone|:count ícones",
+                "load_more": "Carregar mais ícones",
+                "clear": "Limpar ícone",
+                "custom_svg": "SVG personalizado",
+                "custom_svg_label": "Cole o código SVG",
+                "use_svg": "Usar SVG"
+            },
+            "upload_failed": "Não foi possível enviar o arquivo."
+        },
+        "editor": {
+            "bold": "Negrito",
+            "italic": "Itálico",
+            "underline": "Sublinhado",
+            "strike": "Tachado",
+            "link": "Link",
+            "h2": "Título 2",
+            "h3": "Título 3",
+            "heading": "Título",
+            "blockquote": "Citação",
+            "code_block": "Bloco de código",
+            "bullet_list": "Lista com marcadores",
+            "ordered_list": "Lista numerada",
+            "divider": "Divisor",
+            "image": "Inserir imagem",
+            "undo": "Desfazer",
+            "redo": "Refazer",
+            "custom_blocks": "Inserir bloco",
+            "merge_tags": "Inserir tag de mesclagem",
+            "edit_block": "Editar bloco",
+            "remove_block": "Remover bloco",
+            "suggestions": "Sugestões",
+            "subscript": "Subscrito",
+            "superscript": "Sobrescrito",
+            "code": "Código",
+            "highlight": "Destacar",
+            "text_color": "Cor do texto",
+            "h1": "Título 1",
+            "align_start": "Alinhar ao início",
+            "align_center": "Centralizar",
+            "align_end": "Alinhar ao fim",
+            "align_justify": "Justificar",
+            "details": "Seção recolhível",
+            "details_summary": "Resumo",
+            "table": "Inserir tabela",
+            "table_add_column_before": "Adicionar coluna antes",
+            "table_add_column_after": "Adicionar coluna depois",
+            "table_delete_column": "Excluir coluna",
+            "table_add_row_before": "Adicionar linha acima",
+            "table_add_row_after": "Adicionar linha abaixo",
+            "table_delete_row": "Excluir linha",
+            "table_merge_cells": "Mesclar células",
+            "table_split_cell": "Dividir célula",
+            "table_toggle_header_row": "Alternar linha de cabeçalho",
+            "table_toggle_header_cell": "Alternar célula de cabeçalho",
+            "table_delete": "Excluir tabela",
+            "clear_formatting": "Limpar formatação",
+            "custom_color": "Cor personalizada",
+            "remove_color": "Remover cor",
+            "toolbar": "Formatação",
+            "floating_toolbar": "Formatação da seleção",
+            "custom_blocks_heading": "Blocos personalizados",
+            "merge_tags_heading": "Tags de mesclagem",
+            "close_panel": "Fechar painel",
+            "search_blocks": "Pesquisar blocos",
+            "lead": "Parágrafo de destaque",
+            "small": "Texto pequeno",
+            "grid": "Inserir colunas",
+            "grid_delete": "Excluir colunas",
+            "grid_columns": "Número de colunas (2–6)",
+            "h4": "Título 4",
+            "h5": "Título 5",
+            "h6": "Título 6",
+            "paragraph": "Parágrafo",
+            "grid_add_column_before": "Adicionar coluna antes",
+            "grid_add_column_after": "Adicionar coluna depois",
+            "grid_delete_column": "Excluir coluna"
+        },
+        "tenancy": {
+            "switch": "Trocar",
+            "register": "Nova",
+            "profile": "Configurações",
+            "search": "Pesquisar"
+        },
+        "builder": {
+            "pick_block": "Escolha um bloco",
+            "empty": "Ainda não há blocos.",
+            "edit_block": "Editar bloco",
+            "search_blocks": "Pesquisar blocos…",
+            "empty_heading": "Adicione seu primeiro bloco",
+            "empty_description": "Escolha um para começar. Você pode adicionar mais, reordenar e remover a qualquer momento.",
+            "block_actions": "Ações de :block",
+            "duplicate_block": "Duplicar"
+        },
+        "slider": {
+            "thumb": "Valor :number",
+            "minimum": "Mínimo",
+            "maximum": "Máximo"
+        },
+        "code_editor": {
+            "tab_hint": "Tab adiciona recuo. Pressione Esc e depois Tab para sair do editor."
+        },
+        "table_select": {
+            "change": "Alterar",
+            "clear": "Limpar seleção",
+            "remove": "Remover :label",
+            "confirm": "Selecionar",
+            "none": "Nada selecionado",
+            "load_failed": "Não foi possível carregar os registros.",
+            "select_record": "Selecionar :label",
+            "max_reached": "Você pode selecionar até :count registro.|Você pode selecionar até :count registros."
+        },
+        "confirm_password": "Confirme sua senha para continuar",
+        "current_password": "Senha atual",
+        "sub_navigation": "Navegação da página",
+        "table_grouping": {
+            "group_by": "Agrupar por",
+            "none": "Sem agrupamento",
+            "direction": "Direção do agrupamento",
+            "ascending": "Crescente",
+            "descending": "Decrescente",
+            "collapse": "Recolher grupo",
+            "expand": "Expandir grupo"
+        },
+        "table_filters": {
+            "apply": "Aplicar",
+            "cancel": "Cancelar"
+        },
+        "query_builder": {
+            "add_rule": "Adicionar regra",
+            "add_group": "Adicionar grupo",
+            "remove_rule": "Remover regra",
+            "remove_group": "Remover grupo",
+            "and": "e",
+            "or": "ou",
+            "combinator": "Combinar regras com",
+            "constraint": "Campo",
+            "operator": "Operador",
+            "value": "Valor",
+            "empty": "Nenhuma regra ainda.",
+            "select_placeholder": "Selecionar…",
+            "search_options": "Pesquisar opções"
+        },
+        "translatable": {
+            "languages": "Traduções de :field",
+            "has_errors": "contém erros"
+        },
+        "schema_contract": {
+            "title": "Esta página não pode ser exibida",
+            "body": "O servidor envia o contrato de esquema do AlfaKit :server, mas este frontend foi compilado para o contrato :client. Atualize alfasix/alfakit e os pacotes @alfakit para a mesma versão principal e recompile o frontend."
+        },
+        "debug": {
+            "title": "Depuração",
+            "open": "Abrir painel de depuração",
+            "description": "Árvore do esquema, estado do formulário, requisições internas e tempos desta página. Visível apenas enquanto app.debug está ativo.",
+            "schema": "Esquema",
+            "form": "Formulário",
+            "requests": "Requisições",
+            "timings": "Tempos",
+            "hidden": "oculto",
+            "unauthorized": "não autorizado",
+            "processing": "processando",
+            "refreshing": "atualizando",
+            "no_forms": "Nenhum formulário nesta página.",
+            "no_requests": "Nenhuma requisição interna ainda.",
+            "clear": "Limpar",
+            "server_time": "Tempo do servidor",
+            "memory": "Pico de memória",
+            "queries": "Consultas",
+            "payload": "Payload da página",
+            "closures": "Closures avaliadas",
+            "no_closures": "Nenhuma closure foi avaliada.",
+            "deprecations": "Recursos obsoletos",
+            "times": "×:count",
+            "page": "Página",
+            "values": "Valores",
+            "errors": "Erros",
+            "dirty": "Campos alterados",
+            "status": "Status",
+            "duration": "Duração",
+            "failed": "falhou",
+            "size": "Tamanho",
+            "no_tree": "O servidor não enviou uma árvore de esquema para esta página."
+        },
+        "file_upload": {
+            "remove": "Remover :name",
+            "move_up": "Mover :name para cima",
+            "move_down": "Mover :name para baixo",
+            "edit": "Editar :name",
+            "open": "Abrir :name",
+            "download": "Baixar :name"
+        },
+        "image_editor": {
+            "title": "Editar imagem",
+            "keyboard_hint": "As setas movem a área de corte. Shift e as setas a redimensionam.",
+            "crop_area": "Área de corte",
+            "aspect_ratio": "Proporção",
+            "free": "Livre",
+            "rotate_left": "Girar para a esquerda",
+            "rotate_right": "Girar para a direita",
+            "flip_horizontal": "Inverter horizontalmente",
+            "flip_vertical": "Inverter verticalmente",
+            "reset": "Redefinir",
+            "cancel": "Cancelar",
+            "save": "Aplicar",
+            "zoom_in": "Aumentar zoom",
+            "zoom_out": "Diminuir zoom",
+            "zoom_hint": "As teclas mais e menos ampliam ou reduzem a imagem.",
+            "inputs": "Posição e tamanho",
+            "x": "X",
+            "y": "Y",
+            "width": "Largura",
+            "height": "Altura",
+            "rotation": "Rotação",
+            "scale_x": "Escala X",
+            "scale_y": "Escala Y",
+            "load_failed": "Não foi possível abrir a imagem."
+        },
+        "unsaved_changes_close": "Você tem alterações não salvas. Fechar mesmo assim?",
+        "chart_empty": "Sem dados para exibir",
+        "list": {
+            "show_more": "+:count mais",
+            "show_less": "Mostrar menos"
+        },
+        "unread_notifications": "não lidas",
+        "global_search": {
+            "results": ":count resultado disponível.|:count resultados disponíveis."
+        },
+        "palette": {
+            "placeholder": "Digite um comando ou pesquise…",
+            "groups": {
+                "recent": "Recentes",
+                "actions": "Ações",
+                "commands": "Comandos",
+                "create": "Criar",
+                "navigation": "Ir para",
+                "search": "Resultados da pesquisa",
+                "theme": "Tema",
+                "help": "Ajuda"
+            },
+            "theme": {
+                "light": "Tema claro",
+                "dark": "Tema escuro",
+                "system": "Tema do sistema"
+            },
+            "shortcuts": "Atalhos de teclado"
+        },
+        "shortcuts": {
+            "then": "depois",
+            "open_palette": "Abrir a paleta de comandos",
+            "show_overlay": "Mostrar atalhos de teclado",
+            "focus_search": "Pesquisar na tabela",
+            "go_dashboard": "Ir para o painel",
+            "title": "Atalhos de teclado",
+            "description": "Atalhos disponíveis nesta página.",
+            "groups": {
+                "general": "Geral",
+                "navigation": "Navegação",
+                "commands": "Comandos",
+                "actions": "Ações desta página"
+            },
+            "saved": "Atalho salvo.",
+            "save_failed": "Não foi possível salvar o atalho.",
+            "cancelled": "Alteração cancelada.",
+            "conflict": "Já usado por “:label”.",
+            "recording": "Pressione as novas teclas para “:label”. Escape cancela.",
+            "press_keys": "Pressione as teclas…",
+            "off": "Desativado",
+            "change": "Alterar",
+            "change_label": "Alterar o atalho de :label",
+            "turn_off": "Desativar",
+            "turn_off_label": "Desativar o atalho de :label",
+            "reset": "Redefinir",
+            "reset_label": "Redefinir o atalho de :label"
+        },
+        "versions": {
+            "list": "Versões",
+            "current": "Atual",
+            "by": ":author · :time",
+            "restore_label": "Restaurar a versão de :time",
+            "no_changes": "Nenhum campo acompanhado mudou.",
+            "empty_value": "Vazio",
+            "added": "Adicionado:",
+            "removed": "Removido:",
+            "old_value": "Antes:",
+            "new_value": "Depois:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "Layout do painel",
+                "edit": "Editar painel",
+                "save": "Salvar",
+                "cancel": "Cancelar",
+                "reset": "Restaurar padrão",
+                "move_help": "Use as setas para mover o widget e Home ou End para levá-lo ao início ou ao fim.",
+                "empty": "Ainda não há widgets neste painel.",
+                "pending": ":widget aparece depois de salvar.",
+                "move": "Mover :widget",
+                "sortable": "ordenável",
+                "size": "Tamanho de :widget",
+                "hide": "Ocultar :widget",
+                "library": "Biblioteca de widgets",
+                "add": "Adicionar widget",
+                "library_empty": "Todos os widgets estão no painel.",
+                "add_widget": "Adicionar :widget",
+                "editing": "Editando o painel",
+                "moved": ":widget movido para a posição :position de :total",
+                "hidden": ":widget oculto",
+                "added": ":widget adicionado",
+                "reset_done": "Layout padrão restaurado",
+                "saved": "Painel salvo",
+                "failed": "Não foi possível salvar o painel."
+            }
+        },
+        "undo": {
+            "label": "Desfazer",
+            "aria": "Desfazer (Ctrl+Z), restam :seconds segundos"
+        },
+        "realtime": {
+            "presence": {
+                "label": "Também neste registro",
+                "editing": ":name está editando",
+                "viewing": ":name está visualizando",
+                "more": "{1} e mais :count pessoa|[2,*] e mais :count pessoas"
+            },
+            "conflict": {
+                "refused": "Suas alterações não foram salvas: este registro foi alterado depois que você o abriu.",
+                "saved_by": ":name salvou alterações :time",
+                "saved_by_someone": "Alguém salvou alterações :time",
+                "deleted_by": ":name excluiu este registro :time",
+                "deleted_by_someone": "Alguém excluiu este registro :time",
+                "review": "Revisar alterações",
+                "reload": "Recarregar",
+                "keep_mine": "Manter as minhas",
+                "dismiss": "Dispensar",
+                "loading": "Carregando alterações…",
+                "failed": "Não foi possível carregar as alterações.",
+                "no_changes": "Nenhum campo difere do que você carregou.",
+                "caption": "Campos alterados desde que você abriu o registro",
+                "field": "Campo",
+                "theirs": "Salvo",
+                "mine": "Seu",
+                "actions": "Ações",
+                "both_changed": "Alterado por ambos",
+                "empty": "Vazio",
+                "use_theirs": "Usar o valor salvo",
+                "use_theirs_label": "Usar o valor salvo de :field"
+            },
+            "new_records": "{1} :count novo registro — mostrar|[2,*] :count novos registros — mostrar"
+        },
+        "starter_kit": {
+            "choose_tenant": "Escolha um inquilino"
+        },
+        "dev_tools": {
+            "open": "Abrir o inspetor de esquema",
+            "title": "Inspetor de esquema",
+            "server_time": "Tempo do servidor",
+            "not_measured": "Não medido",
+            "milliseconds": ":value ms",
+            "payload": "Tamanho do payload",
+            "context": "Token de contexto",
+            "panel": "Painel",
+            "page": "Página",
+            "component": "Componente",
+            "tenant": "Inquilino",
+            "bound_to_user": "Vinculado ao usuário",
+            "yes": "Sim",
+            "no": "Não",
+            "issued_at": "Emitido",
+            "expires_at": "Expira",
+            "never": "Nunca",
+            "classes": "Classes",
+            "roles": {
+                "page": "Página",
+                "resource": "Recurso",
+                "model": "Modelo"
+            },
+            "open_in_editor": "Abrir :class no :editor",
+            "no_editor": "Defina APP_EDITOR (config app.editor) para abrir estas classes no seu editor.",
+            "schema": "Esquema",
+            "copy": "Copiar JSON",
+            "copied": "Copiado",
+            "search": "Pesquisar chaves e valores",
+            "no_matches": "Nada corresponde a “:query”.",
+            "collapse": "Recolher :key",
+            "expand": "Expandir :key"
+        },
+        "change_language": "Alterar idioma",
+        "powered_by": "Desenvolvido com :product · :company",
+        "close_notification": "Fechar notificação",
+        "pwa": {
+            "install": "Instalar aplicativo",
+            "ios_hint": "Para instalar este aplicativo, toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.",
+            "update_available": "Uma nova versão está disponível",
+            "reload": "Recarregar",
+            "notifications": {
+                "enable": "Ativar notificações",
+                "disable": "Desativar notificações",
+                "enabled": "As notificações estão ativadas neste dispositivo",
+                "disabled": "As notificações estão desativadas neste dispositivo",
+                "blocked": "As notificações estão bloqueadas nas configurações do navegador",
+                "failed": "Não foi possível alterar as notificações. Tente novamente."
+            }
+        }
+    },
+    "users": {
+        "model_label": "usuário",
+        "plural_model_label": "usuários",
+        "never": "Nunca",
+        "sections": {
+            "account": "Conta",
+            "security": "Segurança"
+        },
+        "fields": {
+            "name": "Nome",
+            "email": "Endereço de e-mail",
+            "password": "Senha",
+            "password_help": "Deixe em branco para manter a senha atual.",
+            "password_confirmation": "Confirmar senha",
+            "current_password": "Senha atual",
+            "new_password": "Nova senha",
+            "password_change_required": "Exigir uma nova senha",
+            "password_change_required_help": "O usuário precisará escolher uma nova senha no próximo acesso.",
+            "roles": "Funções",
+            "status": "Status",
+            "ban_reason": "Motivo",
+            "created_at": "Criado",
+            "last_login_at": "Último acesso",
+            "last_login_ip": "IP do último acesso",
+            "two_factor": "Autenticação em dois fatores"
+        },
+        "status": {
+            "active": "Ativo",
+            "invited": "Convidado",
+            "suspended": "Suspenso",
+            "banned": "Banido"
+        },
+        "actions": {
+            "invite": {
+                "label": "Convidar usuário",
+                "heading": "Convidar um usuário",
+                "description": "A pessoa receberá um e-mail com um link para escolher a senha.",
+                "submit": "Enviar convite",
+                "done": "Convite enviado"
+            },
+            "resend_invitation": {
+                "label": "Reenviar convite",
+                "done": "Convite reenviado"
+            },
+            "suspend": {
+                "label": "Suspender",
+                "description": "O usuário será desconectado e não poderá entrar até que você o reative.",
+                "done": "Usuário suspenso"
+            },
+            "unsuspend": {
+                "label": "Reativar",
+                "done": "O usuário pode entrar novamente"
+            },
+            "ban": {
+                "label": "Banir",
+                "description": "O usuário será desconectado e bloqueado no painel. O motivo é visível apenas para administradores.",
+                "done": "Usuário banido"
+            },
+            "unban": {
+                "label": "Remover banimento",
+                "done": "Banimento removido"
+            },
+            "require_password_change": {
+                "label": "Exigir uma nova senha",
+                "description": "O usuário precisará escolher uma nova senha antes de voltar a usar o painel.",
+                "done": "Uma nova senha será solicitada ao usuário"
+            },
+            "reset_two_factor": {
+                "label": "Redefinir a autenticação em dois fatores",
+                "description": "Desativa todos os segundos fatores e códigos de recuperação. O usuário entra com a senha e pode configurar novamente.",
+                "done": "Autenticação em dois fatores redefinida"
+            },
+            "revoke_session": {
+                "label": "Encerrar uma sessão",
+                "session": "Sessão",
+                "done": "Sessão encerrada"
+            },
+            "revoke_sessions": {
+                "label": "Sair de todos os lugares",
+                "description": "Encerra todas as sessões deste usuário em todos os dispositivos.",
+                "done": "Desconectado de todos os lugares"
+            }
+        },
+        "blocked": {
+            "suspended": "Sua conta está suspensa. Entre em contato com um administrador.",
+            "banned": "Sua conta foi banida."
+        },
+        "invitation": {
+            "title": "Aceitar convite",
+            "heading": "Boas-vindas ao :app",
+            "submit": "Definir senha e entrar",
+            "accepted": "Boas-vindas! Sua senha foi definida.",
+            "invalid": "Este link de convite é inválido ou já foi usado.",
+            "mail": {
+                "subject": "Você foi convidado para o :app",
+                "greeting": "Olá!",
+                "intro": "Você foi convidado para o :app. Escolha uma senha para ativar sua conta.",
+                "action": "Aceitar convite",
+                "expiry": "Este link expira em :days dias."
+            }
+        },
+        "change_password": {
+            "title": "Escolha uma nova senha",
+            "heading": "Escolha uma nova senha",
+            "description": "Um administrador pediu que você altere sua senha antes de continuar.",
+            "submit": "Salvar senha",
+            "done": "Sua senha foi alterada."
+        },
+        "sessions": {
+            "heading": "Sessões",
+            "description": "Navegadores e dispositivos em que este usuário está conectado.",
+            "empty": "Nenhuma sessão ativa",
+            "device": "Dispositivo",
+            "ip_address": "Endereço IP",
+            "last_active": "Última atividade",
+            "unknown_device": "Dispositivo desconhecido"
+        }
+    }
+}

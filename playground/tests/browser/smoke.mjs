@@ -31,8 +31,8 @@ await check('sign in', async () => {
   await page.getByLabel(/email/i).fill('admin@example.com')
   await page.getByLabel(/^password/i).fill('password')
   await page.getByRole('button', { name: /sign in/i }).click()
-  // The panel's root is the dashboard when it has one, else the first resource.
-  await page.waitForURL(/\/admin(\/posts)?$/)
+  await page.waitForURL(/\/admin$/)
+  await page.goto(`${base}/admin/posts`)
 })
 await check('list', async () => {
   await page.goto(`${base}/admin/posts`)

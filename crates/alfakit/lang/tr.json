@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "Bu işlemi yapmak istediğinizden emin misiniz?",
+            "confirm": "Onayla",
+            "submit": "Gönder",
+            "cancel": "İptal",
+            "close": "Kapat"
+        },
+        "create": {
+            "label": "Yeni :label",
+            "modal": {
+                "heading": ":label oluştur",
+                "submit": "Oluştur"
+            },
+            "notification": "Oluşturuldu",
+            "create_another": "Oluştur ve yenisini ekle"
+        },
+        "edit": {
+            "label": "Düzenle",
+            "modal": {
+                "heading": ":label düzenle",
+                "submit": "Kaydet"
+            },
+            "notification": "Kaydedildi"
+        },
+        "view": {
+            "label": "Görüntüle",
+            "modal": {
+                "heading": ":label görüntüle"
+            }
+        },
+        "delete": {
+            "label": "Sil",
+            "modal": {
+                "heading": ":label sil",
+                "submit": "Sil"
+            },
+            "notification": "Silindi",
+            "bulk": {
+                "heading": "Seçili kayıtları sil",
+                "notification": "Silindi"
+            }
+        },
+        "restore": {
+            "label": "Geri yükle",
+            "modal": {
+                "heading": ":label geri yükle",
+                "submit": "Geri yükle"
+            },
+            "notification": "Geri yüklendi",
+            "bulk": {
+                "heading": "Seçili kayıtları geri yükle",
+                "notification": "Geri yüklendi"
+            }
+        },
+        "force_delete": {
+            "label": "Kalıcı olarak sil",
+            "modal": {
+                "heading": ":label kalıcı olarak sil",
+                "description": "Bu işlem geri alınamaz.",
+                "submit": "Sil"
+            },
+            "notification": "Kalıcı olarak silindi",
+            "bulk": {
+                "heading": "Seçili kayıtları kalıcı olarak sil",
+                "notification": "Kalıcı olarak silindi"
+            }
+        },
+        "replicate": {
+            "label": "Çoğalt",
+            "modal": {
+                "heading": ":label çoğalt",
+                "submit": "Çoğalt"
+            },
+            "notification": "Çoğaltıldı"
+        },
+        "attach": {
+            "label": "Bağla",
+            "modal": {
+                "heading": ":label bağla",
+                "submit": "Bağla"
+            },
+            "notification": "Bağlandı"
+        },
+        "detach": {
+            "label": "Bağlantıyı kaldır",
+            "modal": {
+                "heading": ":label bağlantısını kaldır",
+                "submit": "Bağlantıyı kaldır"
+            },
+            "notification": "Bağlantı kaldırıldı"
+        },
+        "associate": {
+            "label": "İlişkilendir",
+            "modal": {
+                "heading": ":label ilişkilendir",
+                "submit": "İlişkilendir"
+            },
+            "notification": "İlişkilendirildi"
+        },
+        "dissociate": {
+            "label": "İlişkiyi kaldır",
+            "modal": {
+                "heading": ":label ilişkisini kaldır",
+                "submit": "İlişkiyi kaldır"
+            },
+            "notification": "İlişki kaldırıldı"
+        },
+        "detach_bulk": {
+            "heading": "Seçili kayıtları ayır",
+            "notification": "Ayrıldı"
+        },
+        "dissociate_bulk": {
+            "heading": "Seçili kayıtların ilişkisini kaldır",
+            "notification": "İlişki kaldırıldı"
+        },
+        "rate_limited": {
+            "title": "Çok fazla deneme",
+            "body": "Tekrar denemeden önce lütfen :seconds saniye bekleyin.|Tekrar denemeden önce lütfen :seconds saniye bekleyin."
+        },
+        "password_confirmation": {
+            "incorrect": "Parola yanlış.",
+            "throttled": "Çok fazla deneme. :seconds saniye sonra tekrar deneyin."
+        },
+        "bulk": {
+            "unauthorized_records": "Değiştirme izniniz olmadığı için :count seçili kayıt atlandı.|Değiştirme izniniz olmadığı için :count seçili kayıt atlandı.",
+            "all_failed": "Kayıt işlenemedi.|:count kaydın hiçbiri işlenemedi.",
+            "some_failed": ":total kayıttan :failure tanesi işlenemedi.|:total kayıttan :failure tanesi işlenemedi."
+        },
+        "history": {
+            "label": "Geçmiş",
+            "modal": {
+                "heading": ":label geçmişi",
+                "close": "Kapat"
+            },
+            "empty": "Henüz sürüm yok.",
+            "events": {
+                "created": "Oluşturuldu",
+                "updated": "Güncellendi",
+                "deleted": "Silindi",
+                "restored": "Geri yüklendi",
+                "reverted": "Önceki bir sürüm geri yüklendi",
+                "baseline": "Geçmiş başlamadan önce"
+            },
+            "restore": {
+                "label": "Bu sürümü geri yükle",
+                "modal": {
+                    "heading": "Bu sürüm geri yüklensin mi?",
+                    "description": "İzlenen alanlar bu sürümdeki değerlerine döner. Geçerli değerler geçmişte kalır.",
+                    "submit": "Geri yükle"
+                },
+                "notification": "Sürüm geri yüklendi"
+            }
+        },
+        "undo": {
+            "done": "Tamamlandı",
+            "notification": "Geri alındı",
+            "expired": "Bu artık geri alınamaz.",
+            "conflict": "Kayıt o zamandan beri değişti, bu yüzden geri alınamaz.",
+            "unavailable": "Kayıt artık olmadığı için geri alınamaz."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Giriş yap",
+            "heading": "Hesabınıza giriş yapın",
+            "email": "E-posta adresi",
+            "password": "Şifre",
+            "remember": "Beni hatırla",
+            "submit": "Giriş yap",
+            "forgot_password": "Şifrenizi mi unuttunuz?",
+            "register": "Hesabınız yok mu? Kayıt olun",
+            "failed": "Bu kimlik bilgileri kayıtlarımızla eşleşmiyor.",
+            "throttled": "Çok fazla giriş denemesi. Lütfen :seconds saniye sonra tekrar deneyin."
+        },
+        "register": {
+            "title": "Kayıt ol",
+            "heading": "Hesap oluşturun",
+            "name": "Ad",
+            "email": "E-posta adresi",
+            "password": "Şifre",
+            "password_confirmation": "Şifreyi onayla",
+            "submit": "Kayıt ol",
+            "login": "Zaten hesabınız var mı? Giriş yapın"
+        },
+        "password_reset": {
+            "request": {
+                "title": "Şifreyi sıfırla",
+                "heading": "Şifrenizi mi unuttunuz?",
+                "description": "E-posta adresinizi girin, size bir sıfırlama bağlantısı gönderelim.",
+                "email": "E-posta adresi",
+                "submit": "Sıfırlama bağlantısı gönder",
+                "back": "Girişe dön",
+                "sent": "Bu e-posta adresine ait bir hesap varsa şifre sıfırlama bağlantısı gönderildi.",
+                "throttled": "Lütfen tekrar denemeden önce bekleyin."
+            },
+            "reset": {
+                "title": "Şifreyi sıfırla",
+                "heading": "Yeni bir şifre belirleyin",
+                "email": "E-posta adresi",
+                "password": "Yeni şifre",
+                "password_confirmation": "Yeni şifreyi onayla",
+                "submit": "Şifreyi sıfırla",
+                "done": "Şifreniz sıfırlandı."
+            }
+        },
+        "email_verification": {
+            "title": "E-postanızı doğrulayın",
+            "heading": "E-posta adresinizi doğrulayın",
+            "description": ":email adresine bir doğrulama bağlantısı gönderdik. Devam etmek için bağlantıya tıklayın.",
+            "resend": "Doğrulama e-postasını yeniden gönder",
+            "sent": "Yeni bir doğrulama bağlantısı gönderildi.",
+            "verified": "E-posta adresiniz doğrulandı."
+        },
+        "profile": {
+            "title": "Profil",
+            "name": "Ad",
+            "email": "E-posta adresi",
+            "password": "Yeni şifre",
+            "password_confirmation": "Yeni şifreyi onayla",
+            "password_hint": "Mevcut şifrenizi korumak için boş bırakın.",
+            "current_password": "Mevcut şifre",
+            "current_password_hint": "E-posta adresinizi veya şifrenizi değiştirmek için gereklidir.",
+            "save": "Değişiklikleri kaydet",
+            "saved": "Profil kaydedildi.",
+            "back": "Geri"
+        },
+        "invitation": {
+            "required": "Kayıt yalnızca davetle yapılabilir.",
+            "invalid": "Bu davet başka bir e-posta adresi için veya süresi dolmuş.",
+            "mail": {
+                "subject": ":app uygulamasına davet edildiniz",
+                "greeting": "Merhaba!",
+                "intro": ":app üzerinde hesap oluşturmaya davet edildiniz.",
+                "action": "Hesabını oluştur",
+                "expiry": "Bu bağlantının süresi :days gün içinde dolar.|Bu bağlantının süresi :days gün içinde dolar."
+            }
+        },
+        "sessions": {
+            "device": ":platform üzerinde :browser"
+        },
+        "account": {
+            "title": "Hesap",
+            "logout": "Oturumu kapat",
+            "profile": {
+                "heading": "Profil bilgileri",
+                "description": "Adınız ve e-posta adresiniz.",
+                "current_password_hint": "E-posta adresinizi değiştirmek için gereklidir."
+            },
+            "password": {
+                "heading": "Parola",
+                "description": "Hesabınızı güvende tutmak için uzun ve benzersiz bir parola kullanın.",
+                "submit": "Parolayı güncelle",
+                "saved": "Parola güncellendi."
+            },
+            "two_factor": {
+                "heading": "İki adımlı doğrulama",
+                "description": "Oturum açarken kimlik doğrulama uygulaması veya e-postayla gelen kodlarla ikinci bir adım ekleyin."
+            },
+            "sessions": {
+                "heading": "Tarayıcı oturumları",
+                "description": "Oturum açtığınız tarayıcılar ve cihazlar. Tanımadıklarınızdan çıkış yapın.",
+                "unavailable": "Oturumlarınız burada listelenemiyor, ancak diğer tüm oturumlardan yine de çıkış yapabilirsiniz.",
+                "this_device": "Bu cihaz",
+                "logout_others": "Diğer oturumlardan çıkış yap",
+                "logout_others_description": "Diğer tüm tarayıcı ve cihazlarda hesabınızdan çıkış yapmak için parolanızı girin.",
+                "logged_out": "Diğer oturumlardan çıkış yapıldı."
+            },
+            "delete": {
+                "heading": "Hesabı sil",
+                "description": "Hesabınızı ve tüm verilerini kalıcı olarak silin.",
+                "submit": "Hesabı sil",
+                "confirm_heading": "Hesabınız silinsin mi?",
+                "confirm_description": "Bu işlem geri alınamaz. Onaylamak için parolanızı girin.",
+                "done": "Hesabınız silindi."
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "Filtreleri uygula",
+            "reset": "Sıfırla",
+            "label": "Filtrele"
+        }
+    },
+    "email-change": {
+        "sent": ":email adresine bir bağlantı gönderdik. Bağlantıyı açtığınızda e-posta adresiniz değişir.",
+        "pending_heading": "E-posta değişikliği bekliyor",
+        "pending": "Yeni adresinizi onaylamak için :email adresine gönderdiğimiz bağlantıyı açın.",
+        "cancel": "Değişikliği iptal et",
+        "cancelled": "E-posta değişikliği iptal edildi.",
+        "verified": "E-posta adresiniz değiştirildi.",
+        "blocked": "E-posta değişikliği iptal edildi.",
+        "invalid": "Bu bağlantı artık geçerli değil.",
+        "verify_mail": {
+            "subject": "Yeni e-posta adresinizi onaylayın",
+            "intro": "Bu adresi hesabınız için kullanmak üzere aşağıdaki düğmeye tıklayın.",
+            "action": "E-posta adresini onayla",
+            "expiry": "{1} Bağlantının süresi :minutes dakika içinde dolar.|[2,*] Bağlantının süresi :minutes dakika içinde dolar.",
+            "ignore": "Bu değişikliği siz istemediyseniz bu e-postayı yok sayabilirsiniz."
+        },
+        "notice_mail": {
+            "subject": "E-posta değişikliği istendi",
+            "intro": "Birisi hesabınızın e-posta adresini :email olarak değiştirmek istedi.",
+            "no_action": "Bu sizseniz bir şey yapmanız gerekmez. Değilse değişikliği iptal edip parolanızı değiştirin.",
+            "action": "Değişikliği iptal et"
+        }
+    },
+    "export": {
+        "label": ":label dışa aktar",
+        "bulk_label": "Seçilenleri dışa aktar",
+        "modal": {
+            "heading": ":label dışa aktar",
+            "submit": "Dışa aktar",
+            "columns": "Sütunlar",
+            "description": "Dışa aktarma arka planda çalışır. Dosyalar hazır olduğunda bildirim alacaksınız.",
+            "column_labels": "Sütun etiketleri"
+        },
+        "notifications": {
+            "started": {
+                "title": "Dışa aktarma başladı",
+                "body": ":count satır dışa aktarılıyor. Dosyalar hazır olduğunda bildirim alacaksınız."
+            },
+            "completed": {
+                "title": "Dışa aktarma tamamlandı",
+                "body": "{0} Hiç satır dışa aktarılmadı.|[1,*] :count satır dışa aktarıldı.",
+                "failed": ":count satır başarısız oldu.",
+                "download_csv": ".csv indir",
+                "download_xlsx": ".xlsx indir"
+            },
+            "max_rows": {
+                "title": "Çok fazla satır",
+                "body": "Tek seferde en fazla :count satır dışa aktarabilirsiniz."
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "Evet",
+                "false": "Hayır"
+            },
+            "placeholder": "Bir seçenek seçin",
+            "search_prompt": "Aramak için yazmaya başlayın…",
+            "no_search_results": "Aramanızla eşleşen seçenek yok.",
+            "loading": "Yükleniyor…"
+        },
+        "key_value": {
+            "locked": ":attribute satırları bu şekilde değiştirilemez.",
+            "key": "Anahtar",
+            "value": "Değer",
+            "add": "Satır ekle",
+            "delete": "Satırı sil",
+            "reorder": "Yeniden sırala"
+        },
+        "repeater": {
+            "cannot_add": ":attribute alanına öğe eklenemez.",
+            "cannot_delete": ":attribute alanından öğe kaldırılamaz.",
+            "cannot_reorder": ":attribute alanındaki öğeler yeniden sıralanamaz.",
+            "add": ":label öğesine ekle",
+            "delete": "Sil",
+            "clone": "Çoğalt",
+            "move_up": "Yukarı taşı",
+            "move_down": "Aşağı taşı",
+            "collapse": "Daralt",
+            "expand": "Genişlet",
+            "reorder": "Yeniden sırala",
+            "collapse_all": "Tümünü daralt",
+            "expand_all": "Tümünü genişlet"
+        },
+        "wizard": {
+            "next": "İleri",
+            "previous": "Geri",
+            "submit": "Gönder"
+        },
+        "file_upload": {
+            "drop": "Dosyaları sürükleyip bırakın veya",
+            "browse": "göz atın",
+            "uploading": "Yükleniyor…",
+            "remove": "Kaldır",
+            "download": "İndir",
+            "too_large": "Bu dosya çok büyük.",
+            "invalid_type": "Bu dosya türüne izin verilmiyor.",
+            "too_small": "Bu dosya çok küçük.",
+            "unavailable": "Bu yükleme artık kullanılamıyor. Dosyayı yeniden yükleyin.",
+            "invalid_dimensions": "Görsel boyutlarına izin verilmiyor.",
+            "invalid_aspect_ratio": "Görselin en boy oranına izin verilmiyor.",
+            "chunk_failed": "Yükleme tamamlanmadı. Dosyayı yeniden yükleyin.",
+            "types": {
+                "images": "Görseller",
+                "videos": "Videolar",
+                "audio": "Ses dosyaları",
+                "text": "Metin dosyaları"
+            }
+        },
+        "tags_input": {
+            "placeholder": "Etiket ekle…"
+        },
+        "rich_editor": {
+            "link_prompt": "Bir URL girin",
+            "insert_block": ":block ekle",
+            "edit_block": ":block düzenle",
+            "save_block": "Kaydet",
+            "insert": "Ekle",
+            "text_colors": {
+                "red": "Kırmızı",
+                "orange": "Turuncu",
+                "amber": "Kehribar",
+                "green": "Yeşil",
+                "teal": "Camgöbeği",
+                "blue": "Mavi",
+                "indigo": "Çivit",
+                "purple": "Mor",
+                "pink": "Pembe",
+                "gray": "Gri"
+            }
+        },
+        "actions": {
+            "save": "Değişiklikleri kaydet",
+            "create": "Oluştur",
+            "create_another": "Oluştur ve yenisini ekle",
+            "cancel": "İptal",
+            "saved": "Kaydedildi",
+            "created": "Oluşturuldu"
+        },
+        "builder": {
+            "add": ":label öğesine ekle",
+            "block_max_items": ":block yalnızca bir kez kullanılabilir.|:block en fazla :count kez kullanılabilir."
+        },
+        "slider": {
+            "difference": "Değerler arasındaki fark :min ile :max arasında olmalıdır."
+        },
+        "modal_table_select": {
+            "heading": ":label seçin",
+            "select": "Seç"
+        },
+        "translatable": {
+            "attribute": ":attribute (:locale)",
+            "editing_language": "Düzenleme dili"
+        },
+        "morph_to_select": {
+            "type": "Tür"
+        },
+        "icon_picker": {
+            "invalid": "Seçilen simge kullanılamıyor."
+        }
+    },
+    "impersonation": {
+        "action": "Kullanıcı olarak gir",
+        "modal_heading": ":name olarak giriş yapılsın mı?",
+        "modal_description": "Ayrılana kadar paneli bu kullanıcı olarak göreceksiniz.",
+        "banner": ":name olarak giriş yaptınız.",
+        "leave": "Ayrıl"
+    },
+    "import": {
+        "label": ":label içe aktar",
+        "column_number": "Sütun :number",
+        "modal": {
+            "heading": ":label içe aktar",
+            "max_rows": "Dosyalar en fazla :count satır içerebilir.",
+            "submit": "İçe aktar",
+            "file": "CSV dosyası",
+            "columns": "Sütunlar",
+            "skip_column": "İçe aktarma",
+            "example": "Örnek CSV indir"
+        },
+        "validation": {
+            "max_rows": "Dosya en fazla :count satır içerebilir."
+        },
+        "notifications": {
+            "started": {
+                "title": "İçe aktarma başladı",
+                "body": ":count satır içe aktarılıyor. Bittiğinde bildirim alacaksınız."
+            },
+            "completed": {
+                "title": "İçe aktarma tamamlandı",
+                "body": "{0} Hiç satır içe aktarılmadı.|[1,*] :count satır içe aktarıldı.",
+                "failed": ":count satır başarısız oldu.",
+                "download_failed_rows": "Başarısız satırları indir"
+            }
+        },
+        "failures": {
+            "record_not_found": "Güncellenecek kayıt bulunamadı.",
+            "relationship_not_found": ":attribute için \":value\" ile eşleşen kayıt yok.",
+            "unauthorized": "Bu kaydı güncelleme yetkiniz yok.",
+            "unexpected": "Satır içe aktarılamadı."
+        },
+        "failed_rows": {
+            "error": "Hata"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "Tüm hakları saklıdır."
+        },
+        "notification": {
+            "greeting": "Merhaba!",
+            "error_greeting": "Hay aksi!",
+            "salutation": "Saygılarımızla,",
+            "trouble": "\":actionText\" düğmesi çalışmazsa bu URL’yi tarayıcınıza yapıştırın:"
+        },
+        "groups": {
+            "authentication": "Kimlik doğrulama",
+            "users": "Kullanıcılar"
+        },
+        "templates": {
+            "multi_factor_code": "Giriş kodu",
+            "email_change_verify": "Yeni e-posta adresini onaylama",
+            "email_change_notice": "E-posta değişikliği istendi",
+            "password_reset": "Parola sıfırlama",
+            "email_verification": "E-posta adresi doğrulama",
+            "users_invitation": "Kullanıcı daveti",
+            "users_invitation_description": "alfakit:users komutunun oluşturduğu kullanıcılar kaynağı tarafından gönderilir."
+        },
+        "tags": {
+            "name": "Alıcının adı",
+            "code": "Kod",
+            "minutes": "Süresinin dolmasına kalan dakika",
+            "app": "Uygulama adı",
+            "url": "Bağlantı",
+            "button": "Düğme",
+            "old_email": "Önceki e-posta adresi",
+            "new_email": "Yeni e-posta adresi",
+            "days": "Süresinin dolmasına kalan gün",
+            "team": "Takım",
+            "inviter": "Davet eden",
+            "role": "Rol",
+            "expires": "Son kullanma tarihi",
+            "reference": "Talep numarası",
+            "subject": "Konu",
+            "author": "Yazar",
+            "message": "Mesaj",
+            "rate_button": "Değerlendirme düğmesi",
+            "type": "Belge türü",
+            "number": "Numara",
+            "customer": "Müşteri",
+            "total": "Toplam",
+            "amount_due": "Ödenecek tutar",
+            "due_date": "Son ödeme tarihi",
+            "seller": "Satıcı",
+            "form": "Form",
+            "answers": "Yanıtlar",
+            "date": "Tarih",
+            "title": "Başlık",
+            "failures": "Başarısız teslimatlar"
+        },
+        "preview": {
+            "navigation": "E-posta önizlemeleri",
+            "title": "E-posta önizlemeleri",
+            "description": "Uygulamanın tüm e-postaları örnek verilerle; açık ve koyu, soldan sağa ve sağdan sola.",
+            "columns": {
+                "mail": "E-posta",
+                "group": "Grup",
+                "key": "Anahtar",
+                "editable": "Düzenlenebilir"
+            },
+            "actions": {
+                "preview": "Önizle"
+            },
+            "empty": "Önizlenecek e-posta yok",
+            "variants": {
+                "light_ltr": "Açık · soldan sağa",
+                "dark_ltr": "Koyu · soldan sağa",
+                "light_rtl": "Açık · sağdan sola",
+                "dark_rtl": "Koyu · sağdan sola"
+            },
+            "error": "Bu önizleme oluşturulamadı: :message",
+            "frame": ":mail önizlemesi (:variant)",
+            "subject": "Konu:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "Etkin",
+        "not_enabled": "Ayarlanmadı",
+        "set_up": "Ayarla",
+        "confirm": "Onayla",
+        "code": "Kod",
+        "remove": "Kaldır",
+        "remove_description": "Giriş yaparken bu kod artık sorulmayacak.",
+        "current_password": "Mevcut parola",
+        "invalid_code": "Bu kod geçerli değil.",
+        "required": "Hesabınızı kullanmaya devam etmek için çok faktörlü kimlik doğrulamayı ayarlayın.",
+        "app": {
+            "label": "Kimlik doğrulama uygulaması",
+            "description": "Giriş yaparken bir kimlik doğrulama uygulamasının kodlarını kullanın.",
+            "challenge": "Kimlik doğrulama uygulamanızdaki 6 haneli kodu girin.",
+            "set_up_heading": "Kimlik doğrulama uygulaması ayarla",
+            "set_up_description": "QR kodunu kimlik doğrulama uygulamanızla tarayın, ardından gösterilen kodu girin.",
+            "qr_alt": "Kimlik doğrulama uygulamanızla taranacak QR kodu",
+            "manual_entry": "Veya bu anahtarı elle girin:",
+            "remove_heading": "Kimlik doğrulama uygulaması kaldırılsın mı?",
+            "enabled": "Kimlik doğrulama uygulaması ayarlandı.",
+            "disabled": "Kimlik doğrulama uygulaması kaldırıldı."
+        },
+        "email": {
+            "label": "E-posta kodları",
+            "description": "Giriş yaparken e-postayla bir kod alın.",
+            "challenge": ":email adresine gönderdiğimiz kodu girin.",
+            "set_up_heading": "E-posta kodlarını ayarla",
+            "set_up_description": ":email adresine gönderdiğimiz kodu girin.",
+            "remove_heading": "E-posta kodları kullanımı durdurulsun mu?",
+            "enabled": "E-posta kodları açıldı.",
+            "disabled": "E-posta kodları kapatıldı.",
+            "resend": "Yeni kod gönder",
+            "sent": "Yeni bir kod gönderildi.",
+            "throttled": "Başka bir kod istemeden önce lütfen bir dakika bekleyin.",
+            "mail": {
+                "subject": "Giriş kodunuz",
+                "greeting": "Merhaba :name,",
+                "greeting_anonymous": "Merhaba,",
+                "intro": "Girişi tamamlamak için bu kodu kullanın:",
+                "expiry": "{1} Kodun süresi :minutes dakika içinde dolar.|[2,*] Kodun süresi :minutes dakika içinde dolar.",
+                "ignore": "Giriş yapmayı denemediyseniz parolanızı değiştirin."
+            }
+        },
+        "recovery": {
+            "heading": "Kurtarma kodlarınız",
+            "description": "Bu kodları güvenli bir yerde saklayın. Kimlik doğrulama uygulamanızı kaybederseniz her biri bir kez giriş yapmanızı sağlar. Yalnızca şimdi gösterilirler.",
+            "download": "İndir",
+            "dismiss": "Kaydettim",
+            "regenerate": "Yeni kurtarma kodları",
+            "regenerate_description": "Mevcut kurtarma kodlarınız artık çalışmayacak.",
+            "regenerated": "Yeni kurtarma kodları oluşturuldu.",
+            "remaining": "{1} :count kurtarma kodu kaldı.|[2,*] :count kurtarma kodu kaldı.",
+            "challenge": "Kurtarma kodlarınızdan birini girin.",
+            "code": "Kurtarma kodu",
+            "use": "Kurtarma kodu kullan"
+        },
+        "challenge": {
+            "title": "İki adımlı doğrulama",
+            "heading": "Siz olduğunuzu doğrulayın",
+            "remember_device": "{1} Bu cihaza :days gün güven|[2,*] Bu cihaza :days gün güven",
+            "submit": "Doğrula",
+            "expired": "Girişinizin süresi doldu. Yeniden giriş yapın.",
+            "throttled": "Çok fazla deneme. :seconds saniye sonra tekrar deneyin.",
+            "use": "Bunun yerine :method kullan",
+            "back": "Girişe dön",
+            "method": "Doğrulama yöntemi",
+            "unavailable": "Önce profilinizde iki adımlı doğrulamayı ayarlayın."
+        }
+    },
+    "notifications": {
+        "title": "Bildirimler",
+        "empty": "Bildirim yok",
+        "mark_all_as_read": "Tümünü okundu olarak işaretle",
+        "clear": "Temizle",
+        "unread": "okunmamış"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "Kontrol paneli",
+            "customize": {
+                "span": "{1} :count sütun|[2,*] :count sütun",
+                "span_full": "Tam genişlik",
+                "invalid": "Bu pano düzeni geçersiz."
+            }
+        },
+        "global_search": {
+            "placeholder": "Ara…",
+            "no_results": "Sonuç bulunamadı."
+        },
+        "resources": {
+            "list": "Liste",
+            "create": {
+                "title": ":label oluştur",
+                "breadcrumb": "Oluştur"
+            },
+            "edit": {
+                "title": ":label düzenle",
+                "breadcrumb": "Düzenle"
+            },
+            "view": {
+                "title": ":label görüntüle",
+                "breadcrumb": "Görüntüle"
+            },
+            "api": {
+                "failed": "İstek başarısız oldu",
+                "unreachable": "Veri kaynağına ulaşılamadı. Lütfen tekrar deneyin.",
+                "error": "Veri kaynağı bir hatayla yanıt verdi (:status). Lütfen tekrar deneyin.",
+                "invalid": "Veri kaynağı verileri reddetti."
+            }
+        },
+        "tenancy": {
+            "switch": "Takım değiştir",
+            "register": "Yeni takım",
+            "profile": "Takım ayarları"
+        },
+        "errors": {
+            "default": {
+                "title": "Bir şeyler ters gitti",
+                "body": "İstek tamamlanamadı. Lütfen tekrar deneyin."
+            },
+            "403": {
+                "title": "Erişim reddedildi",
+                "body": "Bunu yapma izniniz yok."
+            },
+            "404": {
+                "title": "Bulunamadı",
+                "body": "Aradığınız sayfa veya kayıt mevcut değil."
+            }
+        },
+        "command_palette": {
+            "placeholder": "Bir komut yazın veya arayın…",
+            "create": "Yeni :label"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "Kaydedilmedi: kayıt değiştirildi",
+                "refused_body": "Siz açtıktan sonra başka biri bu kaydı kaydetti. Değişikliklerini inceleyin, ardından yeniden kaydedin veya kendinizinkini koruyun.",
+                "yes": "Evet",
+                "no": "Hayır"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "Nötr",
+                "description": "Klasik: kenar çubuğunun yanında içe yerleştirilmiş içerik, sade başlıklar ve kenarlıklı kartlar."
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "AlfaKit markasının imza tasarımı: sıcak krem üzerinde Alfa Navy ve Fox Orange, Montserrat başlıklar ve Inter metin, hap biçimli gezinmeye sahip yüzen kenar çubuğu, her sayfada kahraman afişi, yükseltilmiş kartlar, dolgulu giriş alanları ve hap biçimli düğmeler."
+            },
+            "minimal": {
+                "label": "Minimal",
+                "description": "Kenar çubuğu yok: gezinme üstte altı çizili sekmeler olarak yer alır. İnce çizgili düz yüzeyler, altı çizili giriş alanları, kare düğmeler, kompakt."
+            },
+            "soft": {
+                "label": "Yumuşak",
+                "description": "İnce bir simge şeridi, büyük tırnaklı başlıklar, renklendirilmiş kenarlıksız kartlar, dolgulu yuvarlak giriş alanları ve çizgili tablolar."
+            },
+            "corporate": {
+                "label": "Kurumsal",
+                "description": "Vurgu çubuklu gezinmeye sahip lacivert kenar çubuğu, tam genişlikte başlık bandı, kare kenarlıklı yüzeyler ve sık çizgili tablolar."
+            },
+            "filament": {
+                "label": "Filament tarzı",
+                "description": "Gri zemin, saydam kenar çubuğu, halkalı beyaz kartlar, kehribar vurgular ve Inter; FilamentPHP gibi."
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "Çevrimdışı",
+                "heading": "Çevrimdışısınız",
+                "body": "Bağlantınızı kontrol edin. Tekrar çevrimiçi olduğunuzda bu sayfa kendiliğinden yenilenir.",
+                "retry": "Tekrar dene"
+            }
+        }
+    },
+    "tables": {
+        "record": "kayıt",
+        "records": "kayıtlar",
+        "search": {
+            "placeholder": "Ara",
+            "label": "Ara"
+        },
+        "filters": {
+            "label": "Filtreler",
+            "reset": "Filtreleri sıfırla",
+            "apply": "Uygula",
+            "indicator": "Etkin filtreler",
+            "select": {
+                "placeholder": "Tümü",
+                "empty": "Yok"
+            },
+            "ternary": {
+                "all": "Tümü",
+                "true": "Evet",
+                "false": "Hayır"
+            },
+            "trashed": {
+                "label": "Silinmiş kayıtlar",
+                "without": "Silinmiş kayıtlar hariç",
+                "with": "Silinmiş kayıtlar dahil",
+                "only": "Yalnızca silinmiş kayıtlar"
+            },
+            "remove_all": "Tüm filtreleri kaldır"
+        },
+        "columns": {
+            "toggle": "Sütunları göster/gizle",
+            "actions": "İşlemler",
+            "reset": "Sıfırla"
+        },
+        "selection": {
+            "selected": ":count seçildi",
+            "select_all": ":count kaydın tümünü seç",
+            "select_page": "Sayfayı seç",
+            "deselect_all": "Tüm seçimi kaldır",
+            "bulk_actions": "Toplu işlemler",
+            "max_exceeded": "En fazla :count kayıt seçebilirsiniz.|En fazla :count kayıt seçebilirsiniz.",
+            "one_group_only": "Yalnızca tek bir grubun kayıtlarını seçin."
+        },
+        "pagination": {
+            "showing": ":total sonuçtan :first - :last arası gösteriliyor",
+            "per_page": "Sayfa başına",
+            "all": "Tümü",
+            "previous": "Önceki",
+            "next": "Sonraki"
+        },
+        "empty": {
+            "heading": ":label yok",
+            "description": "Başlamak için bir :label oluşturun."
+        },
+        "list": {
+            "more": "ve :count tane daha"
+        },
+        "reorder": {
+            "start": "Kayıtları yeniden sırala",
+            "stop": "Sıralamayı bitir"
+        },
+        "sort": {
+            "ascending": "Artan sırala",
+            "descending": "Azalan sırala"
+        },
+        "summaries": {
+            "sum": "Toplam",
+            "average": "Ortalama",
+            "count": "Sayı",
+            "range": "Aralık",
+            "range_value": ":from – :to",
+            "page": "Bu sayfa",
+            "all": "Tüm :label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "Değer yok",
+            "trigger": "Kayıtları grupla"
+        },
+        "query_builder": {
+            "label": "Sorgu oluşturucu",
+            "value": "“:value”",
+            "operators": {
+                "contains": "içerir",
+                "not_contains": "içermez",
+                "starts_with": "ile başlar",
+                "not_starts_with": "ile başlamaz",
+                "ends_with": "ile biter",
+                "not_ends_with": "ile bitmez",
+                "equals": "eşittir",
+                "not_equals": "eşit değildir",
+                "is_filled": "dolu",
+                "is_blank": "boş",
+                "gt": "büyüktür",
+                "gte": "en az",
+                "lt": "küçüktür",
+                "lte": "en fazla",
+                "is_after": "sonra",
+                "is_before": "önce",
+                "is_date": "tarihinde",
+                "is_not_date": "tarihinde değil",
+                "is_true": "doğru",
+                "is_false": "yanlış",
+                "is": "şudur",
+                "is_not": "şu değildir",
+                "has": "sahip",
+                "has_min": "en az sahip",
+                "has_max": "en fazla sahip",
+                "is_empty": "hiç yok",
+                "is_not_empty": "bazıları var",
+                "is_month": "ay şudur",
+                "is_year": "yıl şudur"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "Bir kayıtta en fazla :max hücre değiştirilebilir.",
+            "not_editable": "Bu hücre düzenlenemez.",
+            "record_missing": "Bu kayıt artık mevcut değil.",
+            "forbidden": "Bu kaydı düzenleyemezsiniz.",
+            "conflict": "Bu hücre bu arada başka biri tarafından değiştirildi."
+        },
+        "views": {
+            "too_many": "Bu tabloda en fazla :max görünüm saklayabilirsiniz.",
+            "invalid_name": "Görünüme en fazla 120 karakterlik bir ad verin."
+        }
+    },
+    "tenancy": {
+        "billing": "Faturalandırma"
+    },
+    "ui": {
+        "actions": "İşlemler",
+        "cancel": "İptal",
+        "close": "Kapat",
+        "confirm": "Onayla",
+        "save": "Kaydet",
+        "submit": "Gönder",
+        "search": "Ara",
+        "loading": "Yükleniyor…",
+        "no_results": "Sonuç yok.",
+        "select_option": "Bir seçenek seçin",
+        "clear": "Temizle",
+        "remove": "Kaldır",
+        "add": "Ekle",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "developed_by": ":company tarafından geliştirildi",
+        "toggle_sidebar": "Kenar çubuğunu aç/kapat",
+        "toggle_theme": "Temayı değiştir",
+        "light": "Açık",
+        "dark": "Koyu",
+        "system": "Sistem",
+        "logout": "Çıkış yap",
+        "sign_in": "Giriş yap",
+        "profile": "Profil",
+        "notifications": "Bildirimler",
+        "mark_all_read": "Tümünü okundu olarak işaretle",
+        "clear_notifications": "Bildirimleri temizle",
+        "no_notifications": "Hiç bildiriminiz yok.",
+        "unsaved_changes": "Kaydedilmemiş değişiklikleriniz var. Yine de çıkılsın mı?",
+        "language": "Dil",
+        "navigation": "Gezinme",
+        "more": "Daha fazla",
+        "sidebar": "Kenar çubuğu",
+        "open": "Aç",
+        "download": "İndir",
+        "toggle": "Aç/Kapat",
+        "toggle_section": "Bölümü aç/kapat",
+        "steps": "Adımlar",
+        "pagination": "Sayfalama",
+        "mark_as_read": "Okundu olarak işaretle",
+        "mobile_sidebar": "Mobil kenar çubuğunu gösterir.",
+        "chart": "Grafik",
+        "command_palette": "Komut paleti",
+        "command_palette_description": "Çalıştırılacak bir komut arayın…",
+        "load_more": "Daha fazla yükle",
+        "retry": "Yeniden dene",
+        "request_failed": "İstek başarısız oldu.",
+        "request_timeout": "İstek çok uzun sürdü.",
+        "request_timeout_body": "Bağlantınızı kontrol edip tekrar deneyin.",
+        "page_expired": "Bu sayfanın süresi doldu.",
+        "page_expired_body": "Değişiklikleriniz kaydedilmedi. İhtiyacınız olanı kopyalayın, ardından devam etmek için sayfayı yeniden yükleyin.",
+        "page_expired_reload": "Yeniden yükle",
+        "exit_fullscreen": "Çık",
+        "widget_not_registered": ":component widget bileşeni kayıtlı değil.",
+        "widget_failed": "Bu bileşen yüklenemedi.",
+        "component_not_registered": ":component bileşeni kayıtlı değil.",
+        "page_not_registered": ":component sayfa bileşeni createAlfakit({ pages }) içinde kayıtlı değil.",
+        "breadcrumbs": "İçerik haritası",
+        "opens_in_new_tab": "(yeni sekmede açılır)",
+        "chart_filter": "Grafik filtresi",
+        "table": {
+            "filters": "Filtreler",
+            "reset_filters": "Sıfırla",
+            "columns": "Sütunlar",
+            "per_page": "Sayfa başına",
+            "showing": ":first–:last / :total",
+            "selected": ":count seçildi",
+            "select_all": "Tümünü seç",
+            "deselect_all": "Tüm seçimi kaldır",
+            "bulk_actions": "Toplu işlemler",
+            "empty": "Kayıt bulunamadı.",
+            "previous": "Önceki",
+            "next": "Sonraki",
+            "all": "Tümü",
+            "select_page": "Sayfayı seç",
+            "select_row": "Satırı seç",
+            "remove_filter": "Filtreyi kaldır",
+            "reorder_start": "Yeniden sırala",
+            "reorder_stop": "Bitti",
+            "row_moved": "Satır :total içinde :position. konuma taşındı",
+            "reorder_failed": "Yeni sıralama kaydedilemedi",
+            "showing_range": ":first–:last gösteriliyor",
+            "move_column_up": ":column yukarı taşı",
+            "move_column_down": ":column aşağı taşı",
+            "reset_column_order": "Sütun sırasını sıfırla",
+            "column_order_failed": "Sütun sırası kaydedilemedi",
+            "show_details": "Ayrıntıları göster",
+            "hide_details": "Ayrıntıları gizle",
+            "sort_by": "Sırala",
+            "sort_ascending": "Artan",
+            "sort_descending": "Azalan",
+            "loading_more": "Daha fazla yükleniyor…",
+            "load_more_failed": "Daha fazla kayıt yüklenemedi.",
+            "select_group": ":group grubunu seç",
+            "max_selected": "En fazla :count kayıt seçebilirsiniz|En fazla :count kayıt seçebilirsiniz",
+            "first_page": "İlk sayfa",
+            "last_page": "Son sayfa",
+            "reset_columns": "Sıfırla",
+            "remove_all_filters": "Tüm filtreleri kaldır",
+            "column_manager": {
+                "position": ":count içinde :position. sıra.",
+                "position_in_group": ":group içinde :count içinde :position. sıra.",
+                "reordered": ":column, :count içinde :position. sıraya taşındı.",
+                "reordered_deferred": ":column, :count içinde :position. sıraya taşındı. Değişiklikleri kaydetmek için sütunları uygulayın.",
+                "reordered_in_group": ":column, :group içinde :count içinde :position. sıraya taşındı.",
+                "reordered_in_group_deferred": ":column, :group içinde :count içinde :position. sıraya taşındı. Değişiklikleri kaydetmek için sütunları uygulayın."
+            },
+            "views": {
+                "label": "Görünümler",
+                "all": "Tümü",
+                "presets": "Görünümler",
+                "shared": "Ekip görünümleri",
+                "personal": "Görünümlerim",
+                "modified": "Değiştirildi",
+                "actions": "Görünüm seçenekleri",
+                "save_new": "Yeni görünüm olarak kaydet",
+                "update": "Görünümü güncelle",
+                "reset": "Değişiklikleri sıfırla",
+                "rename": "Görünümü yeniden adlandır",
+                "delete": "Görünümü sil",
+                "share": "Ekiple paylaş",
+                "unshare": "Paylaşmayı durdur",
+                "set_default": "Varsayılanım yap",
+                "clear_default": "Varsayılanımı temizle",
+                "name": "Ad",
+                "name_help": "Filtreleri, aramayı, sıralamayı, sütunları ve gruplamayı kaydeder.",
+                "saved": "Görünüm kaydedildi",
+                "deleted": "Görünüm silindi",
+                "failed": "Görünüm kaydedilemedi",
+                "delete_confirm": "\":name\" görünümü silinsin mi?",
+                "shared_badge": "Paylaşılan",
+                "default_badge": "Varsayılan"
+            },
+            "spreadsheet": {
+                "open": "Elektronik tablo olarak düzenle",
+                "label": "Elektronik tablo",
+                "save": "Değişiklikleri kaydet",
+                "undo": "Geri al",
+                "undo_save": "Son kaydetmeyi geri al",
+                "discard": "Vazgeç",
+                "close": "Bitti",
+                "discard_confirm": "Kaydedilmemiş değişikliklerden vazgeçilsin mi?",
+                "unsaved": "Kaydedilmemiş değişiklik: :count",
+                "errors": "Hata: :count",
+                "help": "Ok tuşları hücreler arasında gezinir. Enter veya F2 hücreyi düzenler, Escape iptal eder, Tab sonraki hücreye geçer. Ctrl+C kopyalar, Ctrl+V yapıştırır, Ctrl+D aşağı doldurur, Ctrl+Z geri alır ve Ctrl+S kaydeder.",
+                "empty": "Düzenlenecek kayıt yok.",
+                "no_value": "—",
+                "yes": "Evet",
+                "no": "Hayır",
+                "request_failed": "Değişiklikler kaydedilemedi",
+                "cell_error": "Satır :row, :column: :message",
+                "paste_title": "Hücreleri yapıştır",
+                "paste_summary": "Değişecek hücre: :count",
+                "paste_skipped": "Atlanan salt okunur hücre: :count",
+                "paste_validating": "Değerler kontrol ediliyor…",
+                "paste_apply": "Uygula",
+                "filled": "Doldurulan hücre: :count",
+                "cleared": "Temizlenen hücre: :count",
+                "undone": "Geri alınan değişiklik: :count",
+                "copied": "Kopyalanan hücre: :count",
+                "pasted": "Yapıştırılan hücre: :count",
+                "saved": "Kaydedilen hücre: :count",
+                "save_failed": "Kaydedilemeyen hücre: :count",
+                "invalid_option": "\":text\", :column için bir seçenek değil (satır :row)",
+                "invalid_boolean": "\":text\", :column için evet veya hayır değil (satır :row)",
+                "invalid_number": "\":text\", :column için bir sayı değil (satır :row)"
+            }
+        },
+        "form": {
+            "required": "Zorunlu",
+            "drop_files": "Dosyaları buraya bırakın veya göz atmak için tıklayın",
+            "uploading": "Yükleniyor…",
+            "add_row": "Satır ekle",
+            "add_item": "Öğe ekle",
+            "remove_item": "Kaldır",
+            "move_up": "Yukarı taşı",
+            "move_down": "Aşağı taşı",
+            "search_placeholder": "Aramak için yazın…",
+            "next_step": "İleri",
+            "previous_step": "Geri",
+            "file_too_large": "Bu dosya çok büyük.",
+            "file_too_small": "Bu dosya çok küçük.",
+            "upload_not_saved": "Bir dosya yüklenmedi. Kaydetmeden önce kaldırın veya yeniden yükleyin.",
+            "min_files": "En az :count dosya",
+            "clone": "Çoğalt",
+            "remove_row": "Satırı kaldır",
+            "pick_color": "Renk seçin",
+            "link_prompt": "Bağlantı URL'si",
+            "pick_date": "Tarih seçin",
+            "previous_month": "Önceki ay",
+            "next_month": "Sonraki ay",
+            "show_password": "Şifreyi göster",
+            "hide_password": "Şifreyi gizle",
+            "tag_moved": ":tag, :total içinde :position. konuma taşındı",
+            "reorder_tags_hint": "Bu etiketi taşımak için Alt ile bir ok tuşuna basın.",
+            "remove_tag": ":tag kaldır",
+            "file_invalid_type": "Bu dosya türüne izin verilmiyor.",
+            "no_options": "Kullanılabilir seçenek yok.",
+            "searching": "Aranıyor…",
+            "reorder_item": "Yeniden sırala",
+            "collapse_item": "Daralt",
+            "expand_item": "Genişlet",
+            "collapse_all": "Tümünü daralt",
+            "expand_all": "Tümünü genişlet",
+            "file_missing": "Bu dosya artık mevcut değil.",
+            "option_moved": ":option, :total içinde :position. sıraya taşındı",
+            "reorder_options_hint": "Bu seçeneği taşımak için Alt ve bir ok tuşuna basın.",
+            "color_opacity": "Opaklık",
+            "item_moved": "Öğe :total öğeden :position. konuma taşındı",
+            "labelled_item_moved": ":item, :total öğeden :position. konuma taşındı",
+            "icon_picker": {
+                "placeholder": "Bir simge seçin",
+                "search": "Simge ara…",
+                "search_label": "Simge ara",
+                "set": "Simge seti",
+                "all_sets": "Tüm setler",
+                "icons": "Simgeler",
+                "loading": "Simgeler yükleniyor…",
+                "error": "Simgeler yüklenemedi.",
+                "no_results": "Simge bulunamadı.",
+                "results": ":count simge|:count simge",
+                "load_more": "Daha fazla simge yükle",
+                "clear": "Simgeyi temizle",
+                "custom_svg": "Özel SVG",
+                "custom_svg_label": "SVG kodunu yapıştırın",
+                "use_svg": "SVG'yi kullan"
+            },
+            "upload_failed": "Dosya yüklenemedi."
+        },
+        "editor": {
+            "bold": "Kalın",
+            "italic": "İtalik",
+            "underline": "Altı çizili",
+            "strike": "Üstü çizili",
+            "link": "Bağlantı",
+            "h2": "Başlık 2",
+            "h3": "Başlık 3",
+            "heading": "Başlık",
+            "blockquote": "Alıntı",
+            "code_block": "Kod bloğu",
+            "bullet_list": "Madde işaretli liste",
+            "ordered_list": "Numaralı liste",
+            "divider": "Ayırıcı",
+            "image": "Görsel ekle",
+            "undo": "Geri al",
+            "redo": "Yinele",
+            "custom_blocks": "Blok ekle",
+            "merge_tags": "Birleştirme etiketi ekle",
+            "edit_block": "Bloğu düzenle",
+            "remove_block": "Bloğu kaldır",
+            "suggestions": "Öneriler",
+            "subscript": "Alt simge",
+            "superscript": "Üst simge",
+            "code": "Kod",
+            "highlight": "Vurgula",
+            "text_color": "Metin rengi",
+            "h1": "Başlık 1",
+            "align_start": "Başa hizala",
+            "align_center": "Ortala",
+            "align_end": "Sona hizala",
+            "align_justify": "İki yana yasla",
+            "details": "Daraltılabilir bölüm",
+            "details_summary": "Özet",
+            "table": "Tablo ekle",
+            "table_add_column_before": "Öncesine sütun ekle",
+            "table_add_column_after": "Sonrasına sütun ekle",
+            "table_delete_column": "Sütunu sil",
+            "table_add_row_before": "Üstüne satır ekle",
+            "table_add_row_after": "Altına satır ekle",
+            "table_delete_row": "Satırı sil",
+            "table_merge_cells": "Hücreleri birleştir",
+            "table_split_cell": "Hücreyi böl",
+            "table_toggle_header_row": "Başlık satırını değiştir",
+            "table_toggle_header_cell": "Başlık hücresini değiştir",
+            "table_delete": "Tabloyu sil",
+            "clear_formatting": "Biçimlendirmeyi temizle",
+            "custom_color": "Özel renk",
+            "remove_color": "Rengi kaldır",
+            "toolbar": "Biçimlendirme",
+            "floating_toolbar": "Seçim biçimlendirmesi",
+            "custom_blocks_heading": "Özel bloklar",
+            "merge_tags_heading": "Birleştirme etiketleri",
+            "close_panel": "Paneli kapat",
+            "search_blocks": "Bloklarda ara",
+            "lead": "Giriş paragrafı",
+            "small": "Küçük metin",
+            "grid": "Sütun ekle",
+            "grid_delete": "Sütunları sil",
+            "grid_columns": "Sütun sayısı (2–6)",
+            "h4": "Başlık 4",
+            "h5": "Başlık 5",
+            "h6": "Başlık 6",
+            "paragraph": "Paragraf",
+            "grid_add_column_before": "Öncesine sütun ekle",
+            "grid_add_column_after": "Sonrasına sütun ekle",
+            "grid_delete_column": "Sütunu sil"
+        },
+        "tenancy": {
+            "switch": "Değiştir",
+            "register": "Yeni",
+            "profile": "Ayarlar",
+            "search": "Ara"
+        },
+        "builder": {
+            "pick_block": "Bir blok seçin",
+            "empty": "Henüz blok yok.",
+            "edit_block": "Bloğu düzenle",
+            "search_blocks": "Bloklarda ara…",
+            "empty_heading": "İlk bloğunuzu ekleyin",
+            "empty_description": "Başlamak için birini seçin. İstediğiniz zaman daha fazla ekleyebilir, sıralayabilir ve kaldırabilirsiniz.",
+            "block_actions": ":block işlemleri",
+            "duplicate_block": "Çoğalt"
+        },
+        "slider": {
+            "thumb": "Değer :number",
+            "minimum": "En az",
+            "maximum": "En çok"
+        },
+        "code_editor": {
+            "tab_hint": "Tab girinti ekler. Düzenleyiciden çıkmak için Escape ve ardından Tab tuşuna basın."
+        },
+        "table_select": {
+            "change": "Değiştir",
+            "clear": "Seçimi temizle",
+            "remove": ":label öğesini kaldır",
+            "confirm": "Seç",
+            "none": "Hiçbir şey seçilmedi",
+            "load_failed": "Kayıtlar yüklenemedi.",
+            "select_record": ":label öğesini seç",
+            "max_reached": "En fazla :count kayıt seçebilirsiniz.|En fazla :count kayıt seçebilirsiniz."
+        },
+        "confirm_password": "Devam etmek için parolanızı onaylayın",
+        "current_password": "Mevcut parola",
+        "sub_navigation": "Sayfa gezintisi",
+        "table_grouping": {
+            "group_by": "Grupla",
+            "none": "Gruplama yok",
+            "direction": "Gruplama yönü",
+            "ascending": "Artan",
+            "descending": "Azalan",
+            "collapse": "Grubu daralt",
+            "expand": "Grubu genişlet"
+        },
+        "table_filters": {
+            "apply": "Uygula",
+            "cancel": "İptal"
+        },
+        "query_builder": {
+            "add_rule": "Kural ekle",
+            "add_group": "Grup ekle",
+            "remove_rule": "Kuralı kaldır",
+            "remove_group": "Grubu kaldır",
+            "and": "ve",
+            "or": "veya",
+            "combinator": "Kuralları şununla birleştir",
+            "constraint": "Alan",
+            "operator": "Operatör",
+            "value": "Değer",
+            "empty": "Henüz kural yok.",
+            "select_placeholder": "Seçin…",
+            "search_options": "Seçeneklerde ara"
+        },
+        "translatable": {
+            "languages": ":field çevirileri",
+            "has_errors": "hatalar içeriyor"
+        },
+        "schema_contract": {
+            "title": "Bu sayfa görüntülenemiyor",
+            "body": "Sunucu AlfaKit şema sözleşmesi :server gönderiyor, ancak bu ön yüz :client sözleşmesi için derlendi. alfasix/alfakit ve @alfakit paketlerini aynı ana sürüme güncelleyin ve ön yüzü yeniden derleyin."
+        },
+        "debug": {
+            "title": "Hata ayıklama",
+            "open": "Hata ayıklama panelini aç",
+            "description": "Bu sayfanın şema ağacı, form durumu, iç istekleri ve süreleri. Yalnızca app.debug açıkken görünür.",
+            "schema": "Şema",
+            "form": "Form",
+            "requests": "İstekler",
+            "timings": "Süreler",
+            "hidden": "gizli",
+            "unauthorized": "yetkisiz",
+            "processing": "işleniyor",
+            "refreshing": "yenileniyor",
+            "no_forms": "Bu sayfada form yok.",
+            "no_requests": "Henüz iç istek yok.",
+            "clear": "Temizle",
+            "server_time": "Sunucu süresi",
+            "memory": "En yüksek bellek",
+            "queries": "Sorgular",
+            "payload": "Sayfa yükü",
+            "closures": "Değerlendirilen closure’lar",
+            "no_closures": "Hiçbir closure değerlendirilmedi.",
+            "deprecations": "Kullanımdan kaldırılanlar",
+            "times": "×:count",
+            "page": "Sayfa",
+            "values": "Değerler",
+            "errors": "Hatalar",
+            "dirty": "Değişen alanlar",
+            "status": "Durum",
+            "duration": "Süre",
+            "failed": "başarısız",
+            "size": "Boyut",
+            "no_tree": "Sunucu bu sayfa için şema ağacı göndermedi."
+        },
+        "file_upload": {
+            "remove": ":name kaldır",
+            "move_up": ":name yukarı taşı",
+            "move_down": ":name aşağı taşı",
+            "edit": ":name düzenle",
+            "open": ":name aç",
+            "download": ":name indir"
+        },
+        "image_editor": {
+            "title": "Görseli düzenle",
+            "keyboard_hint": "Ok tuşları kırpma alanını taşır. Shift ve ok tuşları boyutunu değiştirir.",
+            "crop_area": "Kırpma alanı",
+            "aspect_ratio": "En boy oranı",
+            "free": "Serbest",
+            "rotate_left": "Sola döndür",
+            "rotate_right": "Sağa döndür",
+            "flip_horizontal": "Yatay çevir",
+            "flip_vertical": "Dikey çevir",
+            "reset": "Sıfırla",
+            "cancel": "İptal",
+            "save": "Uygula",
+            "zoom_in": "Yakınlaştır",
+            "zoom_out": "Uzaklaştır",
+            "zoom_hint": "Artı ve eksi tuşları görüntüyü yakınlaştırır ve uzaklaştırır.",
+            "inputs": "Konum ve boyut",
+            "x": "X",
+            "y": "Y",
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "rotation": "Döndürme",
+            "scale_x": "X ölçeği",
+            "scale_y": "Y ölçeği",
+            "load_failed": "Görüntü açılamadı."
+        },
+        "unsaved_changes_close": "Kaydedilmemiş değişiklikler var. Yine de kapatılsın mı?",
+        "chart_empty": "Gösterilecek veri yok",
+        "list": {
+            "show_more": "+:count daha",
+            "show_less": "Daha az göster"
+        },
+        "unread_notifications": "okunmamış",
+        "global_search": {
+            "results": ":count sonuç mevcut.|:count sonuç mevcut."
+        },
+        "palette": {
+            "placeholder": "Bir komut yazın veya arayın…",
+            "groups": {
+                "recent": "Son açılanlar",
+                "actions": "İşlemler",
+                "commands": "Komutlar",
+                "create": "Oluştur",
+                "navigation": "Git",
+                "search": "Arama sonuçları",
+                "theme": "Tema",
+                "help": "Yardım"
+            },
+            "theme": {
+                "light": "Açık tema",
+                "dark": "Koyu tema",
+                "system": "Sistem teması"
+            },
+            "shortcuts": "Klavye kısayolları"
+        },
+        "shortcuts": {
+            "then": "sonra",
+            "open_palette": "Komut paletini aç",
+            "show_overlay": "Klavye kısayollarını göster",
+            "focus_search": "Tabloda ara",
+            "go_dashboard": "Panoya git",
+            "title": "Klavye kısayolları",
+            "description": "Bu sayfadaki kısayollar.",
+            "groups": {
+                "general": "Genel",
+                "navigation": "Gezinme",
+                "commands": "Komutlar",
+                "actions": "Bu sayfadaki işlemler"
+            },
+            "saved": "Kısayol kaydedildi.",
+            "save_failed": "Kısayol kaydedilemedi.",
+            "cancelled": "Değişiklik iptal edildi.",
+            "conflict": "“:label” tarafından zaten kullanılıyor.",
+            "recording": "“:label” için yeni tuşlara basın. Escape iptal eder.",
+            "press_keys": "Tuşlara basın…",
+            "off": "Kapalı",
+            "change": "Değiştir",
+            "change_label": ":label kısayolunu değiştir",
+            "turn_off": "Kapat",
+            "turn_off_label": ":label kısayolunu kapat",
+            "reset": "Sıfırla",
+            "reset_label": ":label kısayolunu sıfırla"
+        },
+        "versions": {
+            "list": "Sürümler",
+            "current": "Geçerli",
+            "by": ":author · :time",
+            "restore_label": ":time sürümünü geri yükle",
+            "no_changes": "İzlenen alanlarda değişiklik yok.",
+            "empty_value": "Boş",
+            "added": "Eklendi:",
+            "removed": "Kaldırıldı:",
+            "old_value": "Önce:",
+            "new_value": "Sonra:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "Pano düzeni",
+                "edit": "Panoyu düzenle",
+                "save": "Kaydet",
+                "cancel": "İptal",
+                "reset": "Varsayılana sıfırla",
+                "move_help": "Bileşeni taşımak için ok tuşlarını, başa veya sona taşımak için Home ya da End tuşunu kullanın.",
+                "empty": "Bu panoda henüz bileşen yok.",
+                "pending": ":widget kaydettikten sonra görünür.",
+                "move": ":widget öğesini taşı",
+                "sortable": "sıralanabilir",
+                "size": ":widget boyutu",
+                "hide": ":widget öğesini gizle",
+                "library": "Bileşen kitaplığı",
+                "add": "Bileşen ekle",
+                "library_empty": "Tüm bileşenler panoda.",
+                "add_widget": ":widget ekle",
+                "editing": "Pano düzenleniyor",
+                "moved": ":widget, :total içinde :position. sıraya taşındı",
+                "hidden": ":widget gizlendi",
+                "added": ":widget eklendi",
+                "reset_done": "Varsayılan düzen geri yüklendi",
+                "saved": "Pano kaydedildi",
+                "failed": "Pano kaydedilemedi."
+            }
+        },
+        "undo": {
+            "label": "Geri al",
+            "aria": "Geri al (Ctrl+Z), :seconds saniye kaldı"
+        },
+        "realtime": {
+            "presence": {
+                "label": "Bu kayıtta bulunan diğer kişiler",
+                "editing": ":name düzenliyor",
+                "viewing": ":name görüntülüyor",
+                "more": "ve :count kişi daha"
+            },
+            "conflict": {
+                "refused": "Değişiklikleriniz kaydedilmedi: bu kayıt siz açtıktan sonra değiştirildi.",
+                "saved_by": ":name :time değişiklikleri kaydetti",
+                "saved_by_someone": "Birisi :time değişiklikleri kaydetti",
+                "deleted_by": ":name bu kaydı :time sildi",
+                "deleted_by_someone": "Birisi bu kaydı :time sildi",
+                "review": "Değişiklikleri incele",
+                "reload": "Yeniden yükle",
+                "keep_mine": "Benimkini koru",
+                "dismiss": "Kapat",
+                "loading": "Değişiklikler yükleniyor…",
+                "failed": "Değişiklikler yüklenemedi.",
+                "no_changes": "Hiçbir alan yüklediğinizden farklı değil.",
+                "caption": "Kaydı açtığınızdan beri değişen alanlar",
+                "field": "Alan",
+                "theirs": "Kaydedilen",
+                "mine": "Sizinki",
+                "actions": "İşlemler",
+                "both_changed": "İki taraf da değiştirdi",
+                "empty": "Boş",
+                "use_theirs": "Kaydedilen değeri kullan",
+                "use_theirs_label": ":field için kaydedilen değeri kullan"
+            },
+            "new_records": ":count yeni kayıt — göster"
+        },
+        "starter_kit": {
+            "choose_tenant": "Bir kiracı seçin"
+        },
+        "dev_tools": {
+            "open": "Şema denetçisini aç",
+            "title": "Şema denetçisi",
+            "server_time": "Sunucu süresi",
+            "not_measured": "Ölçülmedi",
+            "milliseconds": ":value ms",
+            "payload": "Veri boyutu",
+            "context": "Bağlam belirteci",
+            "panel": "Panel",
+            "page": "Sayfa",
+            "component": "Bileşen",
+            "tenant": "Kiracı",
+            "bound_to_user": "Kullanıcıya bağlı",
+            "yes": "Evet",
+            "no": "Hayır",
+            "issued_at": "Verildi",
+            "expires_at": "Sona erer",
+            "never": "Asla",
+            "classes": "Sınıflar",
+            "roles": {
+                "page": "Sayfa",
+                "resource": "Kaynak",
+                "model": "Model"
+            },
+            "open_in_editor": ":class sınıfını :editor içinde aç",
+            "no_editor": "Bu sınıfları düzenleyicinizde açmak için APP_EDITOR (app.editor yapılandırması) ayarlayın.",
+            "schema": "Şema",
+            "copy": "JSON'u kopyala",
+            "copied": "Kopyalandı",
+            "search": "Anahtarlarda ve değerlerde ara",
+            "no_matches": "“:query” ile eşleşen bir şey yok.",
+            "collapse": ":key daralt",
+            "expand": ":key genişlet"
+        },
+        "change_language": "Dili değiştir",
+        "powered_by": ":product · :company ile güçlendirilmiştir",
+        "close_notification": "Bildirimi kapat",
+        "pwa": {
+            "install": "Uygulamayı yükle",
+            "ios_hint": "Bu uygulamayı yüklemek için Paylaş düğmesine ve ardından “Ana Ekrana Ekle”ye dokunun.",
+            "update_available": "Yeni bir sürüm mevcut",
+            "reload": "Yeniden yükle",
+            "notifications": {
+                "enable": "Bildirimleri aç",
+                "disable": "Bildirimleri kapat",
+                "enabled": "Bu cihazda bildirimler açık",
+                "disabled": "Bu cihazda bildirimler kapalı",
+                "blocked": "Bildirimler tarayıcı ayarlarınızda engellenmiş",
+                "failed": "Bildirimler değiştirilemedi. Tekrar deneyin."
+            }
+        }
+    },
+    "users": {
+        "model_label": "kullanıcı",
+        "plural_model_label": "kullanıcılar",
+        "never": "Hiç",
+        "sections": {
+            "account": "Hesap",
+            "security": "Güvenlik"
+        },
+        "fields": {
+            "name": "Ad",
+            "email": "E-posta adresi",
+            "password": "Parola",
+            "password_help": "Mevcut parolayı korumak için boş bırakın.",
+            "password_confirmation": "Parolayı onaylayın",
+            "current_password": "Mevcut parola",
+            "new_password": "Yeni parola",
+            "password_change_required": "Yeni parola iste",
+            "password_change_required_help": "Kullanıcı bir sonraki girişinde yeni bir parola seçmelidir.",
+            "roles": "Roller",
+            "status": "Durum",
+            "ban_reason": "Neden",
+            "created_at": "Oluşturuldu",
+            "last_login_at": "Son giriş",
+            "last_login_ip": "Son giriş IP adresi",
+            "two_factor": "İki adımlı doğrulama"
+        },
+        "status": {
+            "active": "Aktif",
+            "invited": "Davet edildi",
+            "suspended": "Askıya alındı",
+            "banned": "Yasaklandı"
+        },
+        "actions": {
+            "invite": {
+                "label": "Kullanıcı davet et",
+                "heading": "Bir kullanıcı davet edin",
+                "description": "Parolasını belirlemesi için bağlantı içeren bir e-posta alır.",
+                "submit": "Davet gönder",
+                "done": "Davet gönderildi"
+            },
+            "resend_invitation": {
+                "label": "Daveti yeniden gönder",
+                "done": "Davet yeniden gönderildi"
+            },
+            "suspend": {
+                "label": "Askıya al",
+                "description": "Kullanıcının oturumu kapatılır ve askıyı kaldırana kadar giriş yapamaz.",
+                "done": "Kullanıcı askıya alındı"
+            },
+            "unsuspend": {
+                "label": "Askıyı kaldır",
+                "done": "Kullanıcı yeniden giriş yapabilir"
+            },
+            "ban": {
+                "label": "Yasakla",
+                "description": "Kullanıcının oturumu kapatılır ve panelden engellenir. Neden yalnızca yöneticilere gösterilir.",
+                "done": "Kullanıcı yasaklandı"
+            },
+            "unban": {
+                "label": "Yasağı kaldır",
+                "done": "Yasak kaldırıldı"
+            },
+            "require_password_change": {
+                "label": "Yeni parola iste",
+                "description": "Kullanıcı paneli yeniden kullanmadan önce yeni bir parola seçmelidir.",
+                "done": "Kullanıcıdan yeni bir parola istenecek"
+            },
+            "reset_two_factor": {
+                "label": "İki adımlı doğrulamayı sıfırla",
+                "description": "Tüm ikinci adımları ve kurtarma kodlarını kapatır. Kullanıcı parolasıyla giriş yapar ve yeniden kurabilir.",
+                "done": "İki adımlı doğrulama sıfırlandı"
+            },
+            "revoke_session": {
+                "label": "Bir oturumu kapat",
+                "session": "Oturum",
+                "done": "Oturum kapatıldı"
+            },
+            "revoke_sessions": {
+                "label": "Her yerden çıkış yap",
+                "description": "Bu kullanıcının tüm cihazlardaki oturumlarını sonlandırır.",
+                "done": "Her yerden çıkış yapıldı"
+            }
+        },
+        "blocked": {
+            "suspended": "Hesabınız askıya alındı. Bir yöneticiyle iletişime geçin.",
+            "banned": "Hesabınız yasaklandı."
+        },
+        "invitation": {
+            "title": "Daveti kabul et",
+            "heading": ":app uygulamasına hoş geldiniz",
+            "submit": "Parolayı belirle ve giriş yap",
+            "accepted": "Hoş geldiniz! Parolanız belirlendi.",
+            "invalid": "Bu davet bağlantısı geçersiz veya zaten kullanılmış.",
+            "mail": {
+                "subject": ":app uygulamasına davet edildiniz",
+                "greeting": "Merhaba!",
+                "intro": ":app uygulamasına davet edildiniz. Hesabınızı etkinleştirmek için bir parola seçin.",
+                "action": "Daveti kabul et",
+                "expiry": "Bu bağlantının süresi :days gün içinde dolar."
+            }
+        },
+        "change_password": {
+            "title": "Yeni bir parola seçin",
+            "heading": "Yeni bir parola seçin",
+            "description": "Bir yönetici devam etmeden önce parolanızı değiştirmenizi istedi.",
+            "submit": "Parolayı kaydet",
+            "done": "Parolanız değiştirildi."
+        },
+        "sessions": {
+            "heading": "Oturumlar",
+            "description": "Bu kullanıcının oturum açtığı tarayıcılar ve cihazlar.",
+            "empty": "Etkin oturum yok",
+            "device": "Cihaz",
+            "ip_address": "IP adresi",
+            "last_active": "Son etkinlik",
+            "unknown_device": "Bilinmeyen cihaz"
+        }
+    }
+}

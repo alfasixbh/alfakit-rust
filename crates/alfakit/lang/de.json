@@ -1,0 +1,1622 @@
+{
+    "actions": {
+        "modal": {
+            "confirmation": "Möchten Sie diese Aktion wirklich ausführen?",
+            "confirm": "Bestätigen",
+            "submit": "Absenden",
+            "cancel": "Abbrechen",
+            "close": "Schließen"
+        },
+        "create": {
+            "label": ":label erstellen",
+            "modal": {
+                "heading": ":label erstellen",
+                "submit": "Erstellen"
+            },
+            "notification": "Erstellt",
+            "create_another": "Erstellen & weiteres erstellen"
+        },
+        "edit": {
+            "label": "Bearbeiten",
+            "modal": {
+                "heading": ":label bearbeiten",
+                "submit": "Speichern"
+            },
+            "notification": "Gespeichert"
+        },
+        "view": {
+            "label": "Anzeigen",
+            "modal": {
+                "heading": ":label anzeigen"
+            }
+        },
+        "delete": {
+            "label": "Löschen",
+            "modal": {
+                "heading": ":label löschen",
+                "submit": "Löschen"
+            },
+            "notification": "Gelöscht",
+            "bulk": {
+                "heading": "Ausgewählte Einträge löschen",
+                "notification": "Gelöscht"
+            }
+        },
+        "restore": {
+            "label": "Wiederherstellen",
+            "modal": {
+                "heading": ":label wiederherstellen",
+                "submit": "Wiederherstellen"
+            },
+            "notification": "Wiederhergestellt",
+            "bulk": {
+                "heading": "Ausgewählte Einträge wiederherstellen",
+                "notification": "Wiederhergestellt"
+            }
+        },
+        "force_delete": {
+            "label": "Endgültig löschen",
+            "modal": {
+                "heading": ":label endgültig löschen",
+                "description": "Dies kann nicht rückgängig gemacht werden.",
+                "submit": "Löschen"
+            },
+            "notification": "Endgültig gelöscht",
+            "bulk": {
+                "heading": "Ausgewählte Einträge endgültig löschen",
+                "notification": "Endgültig gelöscht"
+            }
+        },
+        "replicate": {
+            "label": "Duplizieren",
+            "modal": {
+                "heading": ":label duplizieren",
+                "submit": "Duplizieren"
+            },
+            "notification": "Dupliziert"
+        },
+        "attach": {
+            "label": "Verknüpfen",
+            "modal": {
+                "heading": ":label verknüpfen",
+                "submit": "Verknüpfen"
+            },
+            "notification": "Verknüpft"
+        },
+        "detach": {
+            "label": "Trennen",
+            "modal": {
+                "heading": ":label trennen",
+                "submit": "Trennen"
+            },
+            "notification": "Getrennt"
+        },
+        "associate": {
+            "label": "Zuordnen",
+            "modal": {
+                "heading": ":label zuordnen",
+                "submit": "Zuordnen"
+            },
+            "notification": "Zugeordnet"
+        },
+        "dissociate": {
+            "label": "Zuordnung aufheben",
+            "modal": {
+                "heading": "Zuordnung von :label aufheben",
+                "submit": "Zuordnung aufheben"
+            },
+            "notification": "Zuordnung aufgehoben"
+        },
+        "detach_bulk": {
+            "heading": "Ausgewählte Datensätze trennen",
+            "notification": "Getrennt"
+        },
+        "dissociate_bulk": {
+            "heading": "Zuordnung der ausgewählten Datensätze aufheben",
+            "notification": "Zuordnung aufgehoben"
+        },
+        "rate_limited": {
+            "title": "Zu viele Versuche",
+            "body": "Bitte warte :seconds Sekunde, bevor du es erneut versuchst.|Bitte warte :seconds Sekunden, bevor du es erneut versuchst."
+        },
+        "password_confirmation": {
+            "incorrect": "Das Passwort ist falsch.",
+            "throttled": "Zu viele Versuche. Versuche es in :seconds Sekunden erneut."
+        },
+        "bulk": {
+            "unauthorized_records": ":count ausgewählter Datensatz wurde übersprungen, weil du ihn nicht ändern darfst.|:count ausgewählte Datensätze wurden übersprungen, weil du sie nicht ändern darfst.",
+            "all_failed": "Der Eintrag konnte nicht verarbeitet werden.|Keiner der :count Einträge konnte verarbeitet werden.",
+            "some_failed": ":failure von :total Einträgen konnte nicht verarbeitet werden.|:failure von :total Einträgen konnten nicht verarbeitet werden."
+        },
+        "history": {
+            "label": "Verlauf",
+            "modal": {
+                "heading": "Verlauf von :label",
+                "close": "Schließen"
+            },
+            "empty": "Noch keine Versionen.",
+            "events": {
+                "created": "Erstellt",
+                "updated": "Aktualisiert",
+                "deleted": "Gelöscht",
+                "restored": "Wiederhergestellt",
+                "reverted": "Frühere Version wiederhergestellt",
+                "baseline": "Vor Beginn des Verlaufs"
+            },
+            "restore": {
+                "label": "Diese Version wiederherstellen",
+                "modal": {
+                    "heading": "Diese Version wiederherstellen?",
+                    "description": "Die erfassten Felder erhalten wieder ihre Werte aus dieser Version. Die aktuellen Werte bleiben im Verlauf.",
+                    "submit": "Wiederherstellen"
+                },
+                "notification": "Version wiederhergestellt"
+            }
+        },
+        "undo": {
+            "done": "Erledigt",
+            "notification": "Rückgängig gemacht",
+            "expired": "Das kann nicht mehr rückgängig gemacht werden.",
+            "conflict": "Der Datensatz wurde inzwischen geändert und kann nicht zurückgesetzt werden.",
+            "unavailable": "Das kann nicht mehr rückgängig gemacht werden, weil der Datensatz fehlt."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Anmelden",
+            "heading": "Bei Ihrem Konto anmelden",
+            "email": "E-Mail-Adresse",
+            "password": "Passwort",
+            "remember": "Angemeldet bleiben",
+            "submit": "Anmelden",
+            "forgot_password": "Passwort vergessen?",
+            "register": "Noch kein Konto? Registrieren",
+            "failed": "Diese Zugangsdaten stimmen nicht mit unseren Daten überein.",
+            "throttled": "Zu viele Anmeldeversuche. Bitte versuchen Sie es in :seconds Sekunden erneut."
+        },
+        "register": {
+            "title": "Registrieren",
+            "heading": "Konto erstellen",
+            "name": "Name",
+            "email": "E-Mail-Adresse",
+            "password": "Passwort",
+            "password_confirmation": "Passwort bestätigen",
+            "submit": "Registrieren",
+            "login": "Bereits ein Konto? Anmelden"
+        },
+        "password_reset": {
+            "request": {
+                "title": "Passwort zurücksetzen",
+                "heading": "Passwort vergessen?",
+                "description": "Geben Sie Ihre E-Mail-Adresse ein, und wir senden Ihnen einen Link zum Zurücksetzen.",
+                "email": "E-Mail-Adresse",
+                "submit": "Link senden",
+                "back": "Zurück zur Anmeldung",
+                "sent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.",
+                "throttled": "Bitte warten Sie, bevor Sie es erneut versuchen."
+            },
+            "reset": {
+                "title": "Passwort zurücksetzen",
+                "heading": "Neues Passwort wählen",
+                "email": "E-Mail-Adresse",
+                "password": "Neues Passwort",
+                "password_confirmation": "Neues Passwort bestätigen",
+                "submit": "Passwort zurücksetzen",
+                "done": "Ihr Passwort wurde zurückgesetzt."
+            }
+        },
+        "email_verification": {
+            "title": "E-Mail bestätigen",
+            "heading": "E-Mail-Adresse bestätigen",
+            "description": "Wir haben einen Bestätigungslink an :email gesendet. Klicken Sie darauf, um fortzufahren.",
+            "resend": "Bestätigungs-E-Mail erneut senden",
+            "sent": "Ein neuer Bestätigungslink wurde gesendet.",
+            "verified": "Ihre E-Mail-Adresse wurde bestätigt."
+        },
+        "profile": {
+            "title": "Profil",
+            "name": "Name",
+            "email": "E-Mail-Adresse",
+            "password": "Neues Passwort",
+            "password_confirmation": "Neues Passwort bestätigen",
+            "password_hint": "Leer lassen, um Ihr aktuelles Passwort beizubehalten.",
+            "current_password": "Aktuelles Passwort",
+            "current_password_hint": "Erforderlich, um deine E-Mail-Adresse oder dein Passwort zu ändern.",
+            "save": "Änderungen speichern",
+            "saved": "Profil gespeichert.",
+            "back": "Zurück"
+        },
+        "invitation": {
+            "required": "Die Registrierung ist nur mit Einladung möglich.",
+            "invalid": "Diese Einladung gilt für eine andere E-Mail-Adresse oder ist abgelaufen.",
+            "mail": {
+                "subject": "Einladung zu :app",
+                "greeting": "Hallo!",
+                "intro": "Sie wurden eingeladen, ein Konto bei :app zu erstellen.",
+                "action": "Konto erstellen",
+                "expiry": "Dieser Link läuft in :days Tag ab.|Dieser Link läuft in :days Tagen ab."
+            }
+        },
+        "sessions": {
+            "device": ":browser unter :platform"
+        },
+        "account": {
+            "title": "Konto",
+            "logout": "Abmelden",
+            "profile": {
+                "heading": "Profilinformationen",
+                "description": "Ihr Name und Ihre E-Mail-Adresse.",
+                "current_password_hint": "Erforderlich, um Ihre E-Mail-Adresse zu ändern."
+            },
+            "password": {
+                "heading": "Passwort",
+                "description": "Verwenden Sie ein langes, einzigartiges Passwort, um Ihr Konto zu schützen.",
+                "submit": "Passwort ändern",
+                "saved": "Passwort geändert."
+            },
+            "two_factor": {
+                "heading": "Zwei-Schritt-Verifizierung",
+                "description": "Fügen Sie bei der Anmeldung einen zweiten Schritt hinzu, mit einer Authentifizierungs-App oder Codes per E-Mail."
+            },
+            "sessions": {
+                "heading": "Browsersitzungen",
+                "description": "Die Browser und Geräte, auf denen Sie angemeldet sind. Melden Sie unbekannte ab.",
+                "unavailable": "Ihre Sitzungen können hier nicht angezeigt werden, Sie können sich aber trotzdem von allen anderen Sitzungen abmelden.",
+                "this_device": "Dieses Gerät",
+                "logout_others": "Andere Sitzungen abmelden",
+                "logout_others_description": "Geben Sie Ihr Passwort ein, um sich auf allen anderen Browsern und Geräten abzumelden.",
+                "logged_out": "Andere Sitzungen wurden abgemeldet."
+            },
+            "delete": {
+                "heading": "Konto löschen",
+                "description": "Ihr Konto und alle zugehörigen Daten endgültig löschen.",
+                "submit": "Konto löschen",
+                "confirm_heading": "Konto löschen?",
+                "confirm_description": "Dies kann nicht rückgängig gemacht werden. Geben Sie zur Bestätigung Ihr Passwort ein.",
+                "done": "Ihr Konto wurde gelöscht."
+            }
+        }
+    },
+    "dashboard": {
+        "filters": {
+            "apply": "Filter anwenden",
+            "reset": "Zurücksetzen",
+            "label": "Filtern"
+        }
+    },
+    "email-change": {
+        "sent": "Wir haben einen Link an :email gesendet. Ihre E-Mail-Adresse ändert sich, sobald Sie ihn öffnen.",
+        "pending_heading": "E-Mail-Änderung ausstehend",
+        "pending": "Öffnen Sie den Link, den wir an :email gesendet haben, um Ihre neue Adresse zu bestätigen.",
+        "cancel": "Änderung abbrechen",
+        "cancelled": "E-Mail-Änderung abgebrochen.",
+        "verified": "Ihre E-Mail-Adresse wurde geändert.",
+        "blocked": "Die E-Mail-Änderung wurde abgebrochen.",
+        "invalid": "Dieser Link ist nicht mehr gültig.",
+        "verify_mail": {
+            "subject": "Bestätigen Sie Ihre neue E-Mail-Adresse",
+            "intro": "Klicken Sie auf die Schaltfläche, um diese Adresse für Ihr Konto zu verwenden.",
+            "action": "E-Mail-Adresse bestätigen",
+            "expiry": "{1} Der Link läuft in :minutes Minute ab.|[2,*] Der Link läuft in :minutes Minuten ab.",
+            "ignore": "Wenn Sie diese Änderung nicht angefordert haben, können Sie diese E-Mail ignorieren."
+        },
+        "notice_mail": {
+            "subject": "Änderung der E-Mail-Adresse angefordert",
+            "intro": "Jemand hat angefordert, die E-Mail-Adresse Ihres Kontos in :email zu ändern.",
+            "no_action": "Wenn Sie das waren, ist nichts weiter zu tun. Andernfalls brechen Sie die Änderung ab und ändern Sie Ihr Passwort.",
+            "action": "Änderung abbrechen"
+        }
+    },
+    "export": {
+        "label": ":label exportieren",
+        "bulk_label": "Auswahl exportieren",
+        "modal": {
+            "heading": ":label exportieren",
+            "submit": "Exportieren",
+            "columns": "Spalten",
+            "description": "Der Export läuft im Hintergrund. Sie werden benachrichtigt, sobald die Dateien bereitstehen.",
+            "column_labels": "Spaltenbezeichnungen"
+        },
+        "notifications": {
+            "started": {
+                "title": "Export gestartet",
+                "body": "{1} :count Zeile wird exportiert. Sie werden benachrichtigt, sobald die Dateien bereitstehen.|[2,*] :count Zeilen werden exportiert. Sie werden benachrichtigt, sobald die Dateien bereitstehen."
+            },
+            "completed": {
+                "title": "Export abgeschlossen",
+                "body": "{0} Es wurden keine Zeilen exportiert.|{1} :count Zeile wurde exportiert.|[2,*] :count Zeilen wurden exportiert.",
+                "failed": "{1} :count Zeile ist fehlgeschlagen.|[2,*] :count Zeilen sind fehlgeschlagen.",
+                "download_csv": ".csv herunterladen",
+                "download_xlsx": ".xlsx herunterladen"
+            },
+            "max_rows": {
+                "title": "Zu viele Zeilen",
+                "body": "{1} Sie können höchstens :count Zeile auf einmal exportieren.|[2,*] Sie können höchstens :count Zeilen auf einmal exportieren."
+            }
+        }
+    },
+    "forms": {
+        "select": {
+            "boolean": {
+                "true": "Ja",
+                "false": "Nein"
+            },
+            "placeholder": "Option auswählen",
+            "search_prompt": "Tippen Sie, um zu suchen…",
+            "no_search_results": "Keine Optionen entsprechen Ihrer Suche.",
+            "loading": "Wird geladen…"
+        },
+        "key_value": {
+            "locked": "Die Zeilen von :attribute können so nicht geändert werden.",
+            "key": "Schlüssel",
+            "value": "Wert",
+            "add": "Zeile hinzufügen",
+            "delete": "Zeile löschen",
+            "reorder": "Neu anordnen"
+        },
+        "repeater": {
+            "cannot_add": "Zu :attribute können keine Einträge hinzugefügt werden.",
+            "cannot_delete": "Aus :attribute können keine Einträge entfernt werden.",
+            "cannot_reorder": "Die Einträge in :attribute können nicht neu angeordnet werden.",
+            "add": "Zu :label hinzufügen",
+            "delete": "Löschen",
+            "clone": "Duplizieren",
+            "move_up": "Nach oben",
+            "move_down": "Nach unten",
+            "collapse": "Einklappen",
+            "expand": "Ausklappen",
+            "reorder": "Neu anordnen",
+            "collapse_all": "Alle einklappen",
+            "expand_all": "Alle ausklappen"
+        },
+        "wizard": {
+            "next": "Weiter",
+            "previous": "Zurück",
+            "submit": "Absenden"
+        },
+        "file_upload": {
+            "drop": "Dateien hierher ziehen oder",
+            "browse": "durchsuchen",
+            "uploading": "Wird hochgeladen…",
+            "remove": "Entfernen",
+            "download": "Herunterladen",
+            "too_large": "Diese Datei ist zu groß.",
+            "invalid_type": "Dieser Dateityp ist nicht erlaubt.",
+            "too_small": "Diese Datei ist zu klein.",
+            "unavailable": "Dieser Upload ist nicht mehr verfügbar. Lade die Datei erneut hoch.",
+            "invalid_dimensions": "Die Bildabmessungen sind nicht erlaubt.",
+            "invalid_aspect_ratio": "Das Seitenverhältnis des Bildes ist nicht erlaubt.",
+            "chunk_failed": "Der Upload ist unvollständig. Lade die Datei erneut hoch.",
+            "types": {
+                "images": "Bilder",
+                "videos": "Videos",
+                "audio": "Audiodateien",
+                "text": "Textdateien"
+            }
+        },
+        "tags_input": {
+            "placeholder": "Tag hinzufügen…"
+        },
+        "rich_editor": {
+            "link_prompt": "URL eingeben",
+            "insert_block": ":block einfügen",
+            "edit_block": ":block bearbeiten",
+            "save_block": "Speichern",
+            "insert": "Einfügen",
+            "text_colors": {
+                "red": "Rot",
+                "orange": "Orange",
+                "amber": "Bernstein",
+                "green": "Grün",
+                "teal": "Blaugrün",
+                "blue": "Blau",
+                "indigo": "Indigo",
+                "purple": "Violett",
+                "pink": "Pink",
+                "gray": "Grau"
+            }
+        },
+        "actions": {
+            "save": "Änderungen speichern",
+            "create": "Erstellen",
+            "create_another": "Erstellen & weiteres erstellen",
+            "cancel": "Abbrechen",
+            "saved": "Gespeichert",
+            "created": "Erstellt"
+        },
+        "builder": {
+            "add": "Zu :label hinzufügen",
+            "block_max_items": ":block kann nur einmal verwendet werden.|:block kann bis zu :count-mal verwendet werden."
+        },
+        "slider": {
+            "difference": "Die Werte müssen zwischen :min und :max auseinanderliegen."
+        },
+        "modal_table_select": {
+            "heading": ":label auswählen",
+            "select": "Auswählen"
+        },
+        "translatable": {
+            "attribute": ":attribute (:locale)",
+            "editing_language": "Bearbeitungssprache"
+        },
+        "morph_to_select": {
+            "type": "Typ"
+        },
+        "icon_picker": {
+            "invalid": "Das ausgewählte Symbol ist nicht verfügbar."
+        }
+    },
+    "impersonation": {
+        "action": "Als Benutzer anmelden",
+        "modal_heading": "Als :name anmelden?",
+        "modal_description": "Sie sehen das Panel als dieser Benutzer, bis Sie es verlassen.",
+        "banner": "Sie sind als :name angemeldet.",
+        "leave": "Verlassen"
+    },
+    "import": {
+        "label": ":label importieren",
+        "column_number": "Spalte :number",
+        "modal": {
+            "heading": ":label importieren",
+            "max_rows": "Dateien dürfen bis zu :count Zeilen enthalten.",
+            "submit": "Importieren",
+            "file": "CSV-Datei",
+            "columns": "Spalten",
+            "skip_column": "Nicht importieren",
+            "example": "Beispiel-CSV herunterladen"
+        },
+        "validation": {
+            "max_rows": "{1} Die Datei darf höchstens :count Zeile enthalten.|[2,*] Die Datei darf höchstens :count Zeilen enthalten."
+        },
+        "notifications": {
+            "started": {
+                "title": "Import gestartet",
+                "body": "{1} :count Zeile wird importiert. Sie werden benachrichtigt, sobald der Import fertig ist.|[2,*] :count Zeilen werden importiert. Sie werden benachrichtigt, sobald der Import fertig ist."
+            },
+            "completed": {
+                "title": "Import abgeschlossen",
+                "body": "{0} Es wurden keine Zeilen importiert.|{1} :count Zeile wurde importiert.|[2,*] :count Zeilen wurden importiert.",
+                "failed": "{1} :count Zeile ist fehlgeschlagen.|[2,*] :count Zeilen sind fehlgeschlagen.",
+                "download_failed_rows": "{1} Fehlgeschlagene Zeile herunterladen|[2,*] Fehlgeschlagene Zeilen herunterladen"
+            }
+        },
+        "failures": {
+            "record_not_found": "Der zu aktualisierende Datensatz wurde nicht gefunden.",
+            "relationship_not_found": "Kein Eintrag für :attribute entspricht „:value“.",
+            "unauthorized": "Sie dürfen diesen Datensatz nicht aktualisieren.",
+            "unexpected": "Die Zeile konnte nicht importiert werden."
+        },
+        "failed_rows": {
+            "error": "Fehler"
+        }
+    },
+    "mail": {
+        "footer": {
+            "rights": "Alle Rechte vorbehalten."
+        },
+        "notification": {
+            "greeting": "Hallo!",
+            "error_greeting": "Hoppla!",
+            "salutation": "Viele Grüße",
+            "trouble": "Falls die Schaltfläche „:actionText“ nicht funktioniert, kopieren Sie diese URL in Ihren Browser:"
+        },
+        "groups": {
+            "authentication": "Anmeldung",
+            "users": "Benutzer"
+        },
+        "templates": {
+            "multi_factor_code": "Anmeldecode",
+            "email_change_verify": "Neue E-Mail-Adresse bestätigen",
+            "email_change_notice": "E-Mail-Änderung angefordert",
+            "password_reset": "Passwort zurücksetzen",
+            "email_verification": "Bestätigung der E-Mail-Adresse",
+            "users_invitation": "Benutzereinladung",
+            "users_invitation_description": "Wird von der Benutzer-Ressource gesendet, die alfakit:users erzeugt."
+        },
+        "tags": {
+            "name": "Name des Empfängers",
+            "code": "Code",
+            "minutes": "Minuten bis zum Ablauf",
+            "app": "Name der Anwendung",
+            "url": "Link",
+            "button": "Schaltfläche",
+            "old_email": "Bisherige E-Mail-Adresse",
+            "new_email": "Neue E-Mail-Adresse",
+            "days": "Tage bis zum Ablauf",
+            "team": "Team",
+            "inviter": "Eingeladen von",
+            "role": "Rolle",
+            "expires": "Ablaufdatum",
+            "reference": "Ticketnummer",
+            "subject": "Betreff",
+            "author": "Verfasser",
+            "message": "Nachricht",
+            "rate_button": "Bewertungsschaltfläche",
+            "type": "Dokumenttyp",
+            "number": "Nummer",
+            "customer": "Kunde",
+            "total": "Gesamtbetrag",
+            "amount_due": "Offener Betrag",
+            "due_date": "Fälligkeitsdatum",
+            "seller": "Verkäufer",
+            "form": "Formular",
+            "answers": "Antworten",
+            "date": "Datum",
+            "title": "Titel",
+            "failures": "Fehlgeschlagene Zustellungen"
+        },
+        "preview": {
+            "navigation": "E-Mail-Vorschauen",
+            "title": "E-Mail-Vorschauen",
+            "description": "Alle E-Mails der Anwendung mit Beispieldaten, hell und dunkel, von links nach rechts und von rechts nach links.",
+            "columns": {
+                "mail": "E-Mail",
+                "group": "Gruppe",
+                "key": "Schlüssel",
+                "editable": "Bearbeitbar"
+            },
+            "actions": {
+                "preview": "Vorschau"
+            },
+            "empty": "Keine E-Mails zur Vorschau",
+            "variants": {
+                "light_ltr": "Hell · von links nach rechts",
+                "dark_ltr": "Dunkel · von links nach rechts",
+                "light_rtl": "Hell · von rechts nach links",
+                "dark_rtl": "Dunkel · von rechts nach links"
+            },
+            "error": "Diese Vorschau konnte nicht erstellt werden: :message",
+            "frame": "Vorschau von :mail (:variant)",
+            "subject": "Betreff:"
+        }
+    },
+    "multi-factor": {
+        "enabled": "Aktiviert",
+        "not_enabled": "Nicht eingerichtet",
+        "set_up": "Einrichten",
+        "confirm": "Bestätigen",
+        "code": "Code",
+        "remove": "Entfernen",
+        "remove_description": "Beim Anmelden wird dieser Code nicht mehr abgefragt.",
+        "current_password": "Aktuelles Passwort",
+        "invalid_code": "Dieser Code ist ungültig.",
+        "required": "Richten Sie die Mehr-Faktor-Authentifizierung ein, um Ihr Konto weiter zu nutzen.",
+        "app": {
+            "label": "Authenticator-App",
+            "description": "Verwenden Sie beim Anmelden Codes aus einer Authenticator-App.",
+            "challenge": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+            "set_up_heading": "Authenticator-App einrichten",
+            "set_up_description": "Scannen Sie den QR-Code mit Ihrer Authenticator-App und geben Sie dann den angezeigten Code ein.",
+            "qr_alt": "QR-Code zum Scannen mit Ihrer Authenticator-App",
+            "manual_entry": "Oder geben Sie diesen Schlüssel manuell ein:",
+            "remove_heading": "Authenticator-App entfernen?",
+            "enabled": "Authenticator-App eingerichtet.",
+            "disabled": "Authenticator-App entfernt."
+        },
+        "email": {
+            "label": "E-Mail-Codes",
+            "description": "Erhalten Sie beim Anmelden einen Code per E-Mail.",
+            "challenge": "Geben Sie den Code ein, den wir an :email gesendet haben.",
+            "set_up_heading": "E-Mail-Codes einrichten",
+            "set_up_description": "Geben Sie den Code ein, den wir an :email gesendet haben.",
+            "remove_heading": "E-Mail-Codes nicht mehr verwenden?",
+            "enabled": "E-Mail-Codes aktiviert.",
+            "disabled": "E-Mail-Codes deaktiviert.",
+            "resend": "Neuen Code senden",
+            "sent": "Ein neuer Code wurde gesendet.",
+            "throttled": "Bitte warten Sie eine Minute, bevor Sie einen weiteren Code anfordern.",
+            "mail": {
+                "subject": "Ihr Anmeldecode",
+                "greeting": "Hallo :name,",
+                "greeting_anonymous": "Hallo,",
+                "intro": "Verwenden Sie diesen Code, um die Anmeldung abzuschließen:",
+                "expiry": "{1} Der Code läuft in :minutes Minute ab.|[2,*] Der Code läuft in :minutes Minuten ab.",
+                "ignore": "Wenn Sie sich nicht anmelden wollten, ändern Sie Ihr Passwort."
+            }
+        },
+        "recovery": {
+            "heading": "Ihre Wiederherstellungscodes",
+            "description": "Bewahren Sie diese Codes sicher auf. Jeder meldet Sie einmal an, falls Sie Ihre Authenticator-App verlieren. Sie werden nur jetzt angezeigt.",
+            "download": "Herunterladen",
+            "dismiss": "Ich habe sie gespeichert",
+            "regenerate": "Neue Wiederherstellungscodes",
+            "regenerate_description": "Ihre bisherigen Wiederherstellungscodes funktionieren dann nicht mehr.",
+            "regenerated": "Neue Wiederherstellungscodes erstellt.",
+            "remaining": "{1} :count Wiederherstellungscode übrig.|[2,*] :count Wiederherstellungscodes übrig.",
+            "challenge": "Geben Sie einen Ihrer Wiederherstellungscodes ein.",
+            "code": "Wiederherstellungscode",
+            "use": "Wiederherstellungscode verwenden"
+        },
+        "challenge": {
+            "title": "Bestätigung in zwei Schritten",
+            "heading": "Bestätigen Sie Ihre Identität",
+            "remember_device": "{1} Diesem Gerät :days Tag vertrauen|[2,*] Diesem Gerät :days Tage vertrauen",
+            "submit": "Bestätigen",
+            "expired": "Ihre Anmeldung ist abgelaufen. Melden Sie sich erneut an.",
+            "throttled": "Zu viele Versuche. Bitte versuchen Sie es in :seconds Sekunden erneut.",
+            "use": "Stattdessen :method verwenden",
+            "back": "Zurück zur Anmeldung",
+            "method": "Bestätigungsmethode",
+            "unavailable": "Richten Sie zuerst die Zwei-Schritt-Bestätigung in Ihrem Profil ein."
+        }
+    },
+    "notifications": {
+        "title": "Benachrichtigungen",
+        "empty": "Keine Benachrichtigungen",
+        "mark_all_as_read": "Alle als gelesen markieren",
+        "clear": "Leeren",
+        "unread": "ungelesen"
+    },
+    "panel": {
+        "dashboard": {
+            "title": "Dashboard",
+            "customize": {
+                "span": "{1} :count Spalte|[2,*] :count Spalten",
+                "span_full": "Volle Breite",
+                "invalid": "Dieses Dashboard-Layout ist ungültig."
+            }
+        },
+        "global_search": {
+            "placeholder": "Suchen…",
+            "no_results": "Keine Ergebnisse gefunden."
+        },
+        "resources": {
+            "list": "Liste",
+            "create": {
+                "title": ":label erstellen",
+                "breadcrumb": "Erstellen"
+            },
+            "edit": {
+                "title": ":label bearbeiten",
+                "breadcrumb": "Bearbeiten"
+            },
+            "view": {
+                "title": ":label anzeigen",
+                "breadcrumb": "Anzeigen"
+            },
+            "api": {
+                "failed": "Die Anfrage ist fehlgeschlagen",
+                "unreachable": "Die Datenquelle ist nicht erreichbar. Bitte versuchen Sie es erneut.",
+                "error": "Die Datenquelle hat mit einem Fehler geantwortet (:status). Bitte versuchen Sie es erneut.",
+                "invalid": "Die Datenquelle hat die Daten abgelehnt."
+            }
+        },
+        "tenancy": {
+            "switch": "Team wechseln",
+            "register": "Neues Team",
+            "profile": "Team-Einstellungen"
+        },
+        "errors": {
+            "default": {
+                "title": "Etwas ist schiefgelaufen",
+                "body": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+            },
+            "403": {
+                "title": "Zugriff verweigert",
+                "body": "Dazu sind Sie nicht berechtigt."
+            },
+            "404": {
+                "title": "Nicht gefunden",
+                "body": "Die gesuchte Seite oder der gesuchte Datensatz existiert nicht."
+            }
+        },
+        "command_palette": {
+            "placeholder": "Befehl eingeben oder suchen…",
+            "create": ":label erstellen"
+        },
+        "realtime": {
+            "conflict": {
+                "refused_title": "Nicht gespeichert: Der Datensatz wurde geändert",
+                "refused_body": "Jemand anderes hat diesen Datensatz gespeichert, nachdem Sie ihn geöffnet haben. Prüfen Sie die Änderungen und speichern Sie erneut oder behalten Sie Ihre.",
+                "yes": "Ja",
+                "no": "Nein"
+            }
+        },
+        "themes": {
+            "neutral": {
+                "label": "Neutral",
+                "description": "Der Klassiker: eingerückter Inhalt neben einer Seitenleiste, schlichte Kopfzeilen und umrandete Karten."
+            },
+            "alfakit": {
+                "label": "AlfaKit",
+                "description": "Das charakteristische Design der Marke AlfaKit: Alfa Navy und Fox Orange auf warmem Creme, Titel in Montserrat und Text in Inter, eine schwebende Seitenleiste mit Pill-Navigation, ein Hero-Banner auf jeder Seite, erhöhte Karten, gefüllte Eingabefelder und Pill-Buttons."
+            },
+            "minimal": {
+                "label": "Minimal",
+                "description": "Keine Seitenleiste: Die Navigation verläuft oben als unterstrichene Tabs. Flache Flächen mit Haarlinien, unterstrichene Eingabefelder, eckige Buttons, kompakt."
+            },
+            "soft": {
+                "label": "Soft",
+                "description": "Eine schmale Symbolleiste, große Serifentitel, getönte randlose Karten, gefüllte abgerundete Eingabefelder und gestreifte Tabellen."
+            },
+            "corporate": {
+                "label": "Corporate",
+                "description": "Marineblaue Seitenleiste mit Akzentbalken-Navigation, ein Titelband über die volle Breite, eckige umrandete Flächen und dichte gestreifte Tabellen."
+            },
+            "filament": {
+                "label": "Filament-Stil",
+                "description": "Graue Fläche, transparente Seitenleiste, weiße umrandete Karten, bernsteinfarbene Akzente und Inter, wie FilamentPHP."
+            }
+        },
+        "pwa": {
+            "offline": {
+                "title": "Offline",
+                "heading": "Du bist offline",
+                "body": "Prüfe deine Verbindung. Die Seite lädt automatisch neu, sobald du wieder online bist.",
+                "retry": "Erneut versuchen"
+            }
+        }
+    },
+    "tables": {
+        "record": "Eintrag",
+        "records": "Einträge",
+        "search": {
+            "placeholder": "Suchen",
+            "label": "Suchen"
+        },
+        "filters": {
+            "label": "Filter",
+            "reset": "Filter zurücksetzen",
+            "apply": "Anwenden",
+            "indicator": "Aktive Filter",
+            "select": {
+                "placeholder": "Alle",
+                "empty": "Keine"
+            },
+            "ternary": {
+                "all": "Alle",
+                "true": "Ja",
+                "false": "Nein"
+            },
+            "trashed": {
+                "label": "Gelöschte Einträge",
+                "without": "Ohne gelöschte Einträge",
+                "with": "Mit gelöschten Einträgen",
+                "only": "Nur gelöschte Einträge"
+            },
+            "remove_all": "Alle Filter entfernen"
+        },
+        "columns": {
+            "toggle": "Spalten ein-/ausblenden",
+            "actions": "Aktionen",
+            "reset": "Zurücksetzen"
+        },
+        "selection": {
+            "selected": ":count ausgewählt",
+            "select_all": "Alle :count auswählen",
+            "select_page": "Seite auswählen",
+            "deselect_all": "Auswahl aufheben",
+            "bulk_actions": "Massenaktionen",
+            "max_exceeded": "Sie können höchstens :count Eintrag auswählen.|Sie können höchstens :count Einträge auswählen.",
+            "one_group_only": "Wählen Sie nur Einträge einer Gruppe aus."
+        },
+        "pagination": {
+            "showing": ":first bis :last von :total Ergebnissen",
+            "per_page": "Pro Seite",
+            "all": "Alle",
+            "previous": "Zurück",
+            "next": "Weiter"
+        },
+        "empty": {
+            "heading": "Keine Einträge (:label)",
+            "description": "Erstellen Sie einen Eintrag (:label), um zu beginnen."
+        },
+        "list": {
+            "more": "und :count weitere"
+        },
+        "reorder": {
+            "start": "Einträge neu anordnen",
+            "stop": "Neuanordnung beenden"
+        },
+        "sort": {
+            "ascending": "Aufsteigend sortieren",
+            "descending": "Absteigend sortieren"
+        },
+        "summaries": {
+            "sum": "Summe",
+            "average": "Durchschnitt",
+            "count": "Anzahl",
+            "range": "Bereich",
+            "range_value": ":from – :to",
+            "page": "Diese Seite",
+            "all": "Alle :label"
+        },
+        "grouping": {
+            "title": ":label: :title",
+            "empty": "Kein Wert",
+            "trigger": "Einträge gruppieren"
+        },
+        "query_builder": {
+            "label": "Abfrage-Builder",
+            "value": "„:value“",
+            "operators": {
+                "contains": "enthält",
+                "not_contains": "enthält nicht",
+                "starts_with": "beginnt mit",
+                "not_starts_with": "beginnt nicht mit",
+                "ends_with": "endet mit",
+                "not_ends_with": "endet nicht mit",
+                "equals": "ist gleich",
+                "not_equals": "ist nicht gleich",
+                "is_filled": "ist ausgefüllt",
+                "is_blank": "ist leer",
+                "gt": "ist größer als",
+                "gte": "ist mindestens",
+                "lt": "ist kleiner als",
+                "lte": "ist höchstens",
+                "is_after": "ist nach",
+                "is_before": "ist vor",
+                "is_date": "ist am",
+                "is_not_date": "ist nicht am",
+                "is_true": "ist wahr",
+                "is_false": "ist falsch",
+                "is": "ist",
+                "is_not": "ist nicht",
+                "has": "hat",
+                "has_min": "hat mindestens",
+                "has_max": "hat höchstens",
+                "is_empty": "hat keine",
+                "is_not_empty": "hat welche",
+                "is_month": "ist Monat",
+                "is_year": "ist Jahr"
+            }
+        },
+        "spreadsheet": {
+            "too_many_changes": "Ein Speichervorgang kann höchstens :max Zellen ändern.",
+            "not_editable": "Diese Zelle kann nicht bearbeitet werden.",
+            "record_missing": "Dieser Datensatz existiert nicht mehr.",
+            "forbidden": "Sie dürfen diesen Datensatz nicht bearbeiten.",
+            "conflict": "Jemand anderes hat diese Zelle inzwischen geändert."
+        },
+        "views": {
+            "too_many": "Sie können höchstens :max Ansichten für diese Tabelle behalten.",
+            "invalid_name": "Geben Sie der Ansicht einen Namen mit höchstens 120 Zeichen."
+        }
+    },
+    "tenancy": {
+        "billing": "Abrechnung"
+    },
+    "ui": {
+        "actions": "Aktionen",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "confirm": "Bestätigen",
+        "save": "Speichern",
+        "submit": "Absenden",
+        "search": "Suchen",
+        "loading": "Wird geladen…",
+        "no_results": "Keine Ergebnisse.",
+        "select_option": "Option auswählen",
+        "clear": "Leeren",
+        "remove": "Entfernen",
+        "add": "Hinzufügen",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "developed_by": "Entwickelt von :company",
+        "toggle_sidebar": "Seitenleiste umschalten",
+        "toggle_theme": "Design umschalten",
+        "light": "Hell",
+        "dark": "Dunkel",
+        "system": "System",
+        "logout": "Abmelden",
+        "sign_in": "Anmelden",
+        "profile": "Profil",
+        "notifications": "Benachrichtigungen",
+        "mark_all_read": "Alle als gelesen markieren",
+        "clear_notifications": "Benachrichtigungen löschen",
+        "no_notifications": "Sie haben keine Benachrichtigungen.",
+        "unsaved_changes": "Sie haben ungespeicherte Änderungen. Trotzdem verlassen?",
+        "language": "Sprache",
+        "navigation": "Navigation",
+        "more": "Mehr",
+        "sidebar": "Seitenleiste",
+        "open": "Öffnen",
+        "download": "Herunterladen",
+        "toggle": "Umschalten",
+        "toggle_section": "Abschnitt ein-/ausklappen",
+        "steps": "Schritte",
+        "pagination": "Seitennavigation",
+        "mark_as_read": "Als gelesen markieren",
+        "mobile_sidebar": "Zeigt die mobile Seitenleiste an.",
+        "chart": "Diagramm",
+        "command_palette": "Befehlspalette",
+        "command_palette_description": "Nach einem Befehl suchen…",
+        "load_more": "Mehr laden",
+        "retry": "Erneut versuchen",
+        "request_failed": "Die Anfrage ist fehlgeschlagen.",
+        "request_timeout": "Die Anfrage hat zu lange gedauert.",
+        "request_timeout_body": "Prüfe deine Verbindung und versuche es erneut.",
+        "page_expired": "Diese Seite ist abgelaufen.",
+        "page_expired_body": "Deine Änderungen sind nicht gespeichert. Kopiere, was du brauchst, und lade die Seite dann neu.",
+        "page_expired_reload": "Neu laden",
+        "exit_fullscreen": "Beenden",
+        "widget_not_registered": "Die Widget-Komponente :component ist nicht registriert.",
+        "widget_failed": "Dieses Widget konnte nicht geladen werden.",
+        "component_not_registered": "Die Komponente :component ist nicht registriert.",
+        "page_not_registered": "Die Seitenkomponente :component ist nicht in createAlfakit({ pages }) registriert.",
+        "breadcrumbs": "Brotkrümelnavigation",
+        "opens_in_new_tab": "(öffnet in einem neuen Tab)",
+        "chart_filter": "Diagrammfilter",
+        "table": {
+            "filters": "Filter",
+            "reset_filters": "Zurücksetzen",
+            "columns": "Spalten",
+            "per_page": "Pro Seite",
+            "showing": ":first–:last von :total",
+            "selected": ":count ausgewählt",
+            "select_all": "Alle auswählen",
+            "deselect_all": "Auswahl aufheben",
+            "bulk_actions": "Massenaktionen",
+            "empty": "Keine Einträge gefunden.",
+            "previous": "Zurück",
+            "next": "Weiter",
+            "all": "Alle",
+            "select_page": "Seite auswählen",
+            "select_row": "Zeile auswählen",
+            "remove_filter": "Filter entfernen",
+            "reorder_start": "Neu anordnen",
+            "reorder_stop": "Fertig",
+            "row_moved": "Zeile an Position :position von :total verschoben",
+            "reorder_failed": "Die neue Reihenfolge konnte nicht gespeichert werden",
+            "showing_range": "Zeige :first–:last",
+            "move_column_up": ":column nach oben verschieben",
+            "move_column_down": ":column nach unten verschieben",
+            "reset_column_order": "Spaltenreihenfolge zurücksetzen",
+            "column_order_failed": "Die Spaltenreihenfolge konnte nicht gespeichert werden",
+            "show_details": "Details anzeigen",
+            "hide_details": "Details ausblenden",
+            "sort_by": "Sortieren nach",
+            "sort_ascending": "Aufsteigend",
+            "sort_descending": "Absteigend",
+            "loading_more": "Weitere werden geladen…",
+            "load_more_failed": "Weitere Einträge konnten nicht geladen werden.",
+            "select_group": "Gruppe :group auswählen",
+            "max_selected": "Sie können höchstens :count Eintrag auswählen|Sie können höchstens :count Einträge auswählen",
+            "first_page": "Erste Seite",
+            "last_page": "Letzte Seite",
+            "reset_columns": "Zurücksetzen",
+            "remove_all_filters": "Alle Filter entfernen",
+            "column_manager": {
+                "position": "Position :position von :count.",
+                "position_in_group": "Position :position von :count in :group.",
+                "reordered": ":column an Position :position von :count verschoben.",
+                "reordered_deferred": ":column an Position :position von :count verschoben. Wende die Spalten an, um die Änderungen zu speichern.",
+                "reordered_in_group": ":column an Position :position von :count in :group verschoben.",
+                "reordered_in_group_deferred": ":column an Position :position von :count in :group verschoben. Wende die Spalten an, um die Änderungen zu speichern."
+            },
+            "views": {
+                "label": "Ansichten",
+                "all": "Alle",
+                "presets": "Ansichten",
+                "shared": "Team-Ansichten",
+                "personal": "Meine Ansichten",
+                "modified": "Geändert",
+                "actions": "Ansichtsoptionen",
+                "save_new": "Als neue Ansicht speichern",
+                "update": "Ansicht aktualisieren",
+                "reset": "Änderungen zurücksetzen",
+                "rename": "Ansicht umbenennen",
+                "delete": "Ansicht löschen",
+                "share": "Mit dem Team teilen",
+                "unshare": "Nicht mehr teilen",
+                "set_default": "Als meinen Standard festlegen",
+                "clear_default": "Meinen Standard entfernen",
+                "name": "Name",
+                "name_help": "Speichert Filter, Suche, Sortierung, Spalten und Gruppierung.",
+                "saved": "Ansicht gespeichert",
+                "deleted": "Ansicht gelöscht",
+                "failed": "Die Ansicht konnte nicht gespeichert werden",
+                "delete_confirm": "Die Ansicht „:name“ löschen?",
+                "shared_badge": "Geteilt",
+                "default_badge": "Standard"
+            },
+            "spreadsheet": {
+                "open": "Als Tabelle bearbeiten",
+                "label": "Tabelle",
+                "save": "Änderungen speichern",
+                "undo": "Rückgängig",
+                "undo_save": "Letztes Speichern rückgängig machen",
+                "discard": "Verwerfen",
+                "close": "Fertig",
+                "discard_confirm": "Nicht gespeicherte Änderungen verwerfen?",
+                "unsaved": ":count ungespeicherte Änderung|:count ungespeicherte Änderungen",
+                "errors": ":count Fehler|:count Fehler",
+                "help": "Pfeiltasten wechseln zwischen Zellen. Enter oder F2 bearbeitet eine Zelle, Escape bricht ab, Tab springt zur nächsten Zelle. Strg+C kopiert, Strg+V fügt ein, Strg+D füllt nach unten, Strg+Z macht rückgängig und Strg+S speichert.",
+                "empty": "Keine Datensätze zum Bearbeiten.",
+                "no_value": "—",
+                "yes": "Ja",
+                "no": "Nein",
+                "request_failed": "Die Änderungen konnten nicht gespeichert werden",
+                "cell_error": "Zeile :row, :column: :message",
+                "paste_title": "Zellen einfügen",
+                "paste_summary": ":count Zelle wird geändert|:count Zellen werden geändert",
+                "paste_skipped": ":count schreibgeschützte Zelle wird übersprungen|:count schreibgeschützte Zellen werden übersprungen",
+                "paste_validating": "Werte werden geprüft…",
+                "paste_apply": "Übernehmen",
+                "filled": ":count Zelle ausgefüllt|:count Zellen ausgefüllt",
+                "cleared": ":count Zelle geleert|:count Zellen geleert",
+                "undone": ":count Änderung rückgängig gemacht|:count Änderungen rückgängig gemacht",
+                "copied": ":count Zelle kopiert|:count Zellen kopiert",
+                "pasted": ":count Zelle eingefügt|:count Zellen eingefügt",
+                "saved": ":count Zelle gespeichert|:count Zellen gespeichert",
+                "save_failed": ":count Zelle konnte nicht gespeichert werden|:count Zellen konnten nicht gespeichert werden",
+                "invalid_option": "„:text“ ist keine Option von :column (Zeile :row)",
+                "invalid_boolean": "„:text“ ist weder Ja noch Nein für :column (Zeile :row)",
+                "invalid_number": "„:text“ ist keine Zahl für :column (Zeile :row)"
+            }
+        },
+        "form": {
+            "required": "Erforderlich",
+            "drop_files": "Dateien hier ablegen oder zum Durchsuchen klicken",
+            "uploading": "Wird hochgeladen…",
+            "add_row": "Zeile hinzufügen",
+            "add_item": "Element hinzufügen",
+            "remove_item": "Entfernen",
+            "move_up": "Nach oben",
+            "move_down": "Nach unten",
+            "search_placeholder": "Tippen, um zu suchen…",
+            "next_step": "Weiter",
+            "previous_step": "Zurück",
+            "file_too_large": "Diese Datei ist zu groß.",
+            "file_too_small": "Diese Datei ist zu klein.",
+            "upload_not_saved": "Eine Datei wurde nicht hochgeladen. Entfernen Sie sie oder laden Sie sie vor dem Speichern erneut hoch.",
+            "min_files": "Mindestens :count Datei|Mindestens :count Dateien",
+            "clone": "Duplizieren",
+            "remove_row": "Zeile entfernen",
+            "pick_color": "Farbe wählen",
+            "link_prompt": "Link-URL",
+            "pick_date": "Datum auswählen",
+            "previous_month": "Vorheriger Monat",
+            "next_month": "Nächster Monat",
+            "show_password": "Passwort anzeigen",
+            "hide_password": "Passwort verbergen",
+            "tag_moved": ":tag an Position :position von :total verschoben",
+            "reorder_tags_hint": "Drücke Alt und eine Pfeiltaste, um dieses Tag zu verschieben.",
+            "remove_tag": ":tag entfernen",
+            "file_invalid_type": "Dieser Dateityp ist nicht erlaubt.",
+            "no_options": "Keine Optionen verfügbar.",
+            "searching": "Suche…",
+            "reorder_item": "Neu anordnen",
+            "collapse_item": "Einklappen",
+            "expand_item": "Ausklappen",
+            "collapse_all": "Alle einklappen",
+            "expand_all": "Alle ausklappen",
+            "file_missing": "Diese Datei existiert nicht mehr.",
+            "option_moved": ":option an Position :position von :total verschoben",
+            "reorder_options_hint": "Drücken Sie Alt und eine Pfeiltaste, um diese Option zu verschieben.",
+            "color_opacity": "Deckkraft",
+            "item_moved": "Element an Position :position von :total verschoben",
+            "labelled_item_moved": ":item an Position :position von :total verschoben",
+            "icon_picker": {
+                "placeholder": "Symbol auswählen",
+                "search": "Symbole suchen…",
+                "search_label": "Symbole suchen",
+                "set": "Symbolsatz",
+                "all_sets": "Alle Sätze",
+                "icons": "Symbole",
+                "loading": "Symbole werden geladen…",
+                "error": "Die Symbole konnten nicht geladen werden.",
+                "no_results": "Keine Symbole gefunden.",
+                "results": ":count Symbol|:count Symbole",
+                "load_more": "Weitere Symbole laden",
+                "clear": "Symbol entfernen",
+                "custom_svg": "Eigenes SVG",
+                "custom_svg_label": "SVG-Markup einfügen",
+                "use_svg": "SVG verwenden"
+            },
+            "upload_failed": "Die Datei konnte nicht hochgeladen werden."
+        },
+        "editor": {
+            "bold": "Fett",
+            "italic": "Kursiv",
+            "underline": "Unterstrichen",
+            "strike": "Durchgestrichen",
+            "link": "Link",
+            "h2": "Überschrift 2",
+            "h3": "Überschrift 3",
+            "heading": "Überschrift",
+            "blockquote": "Zitat",
+            "code_block": "Codeblock",
+            "bullet_list": "Aufzählung",
+            "ordered_list": "Nummerierte Liste",
+            "divider": "Trennlinie",
+            "image": "Bild einfügen",
+            "undo": "Rückgängig",
+            "redo": "Wiederholen",
+            "custom_blocks": "Block einfügen",
+            "merge_tags": "Platzhalter einfügen",
+            "edit_block": "Block bearbeiten",
+            "remove_block": "Block entfernen",
+            "suggestions": "Vorschläge",
+            "subscript": "Tiefgestellt",
+            "superscript": "Hochgestellt",
+            "code": "Code",
+            "highlight": "Hervorheben",
+            "text_color": "Textfarbe",
+            "h1": "Überschrift 1",
+            "align_start": "Am Anfang ausrichten",
+            "align_center": "Zentrieren",
+            "align_end": "Am Ende ausrichten",
+            "align_justify": "Blocksatz",
+            "details": "Aufklappbarer Abschnitt",
+            "details_summary": "Zusammenfassung",
+            "table": "Tabelle einfügen",
+            "table_add_column_before": "Spalte davor einfügen",
+            "table_add_column_after": "Spalte danach einfügen",
+            "table_delete_column": "Spalte löschen",
+            "table_add_row_before": "Zeile darüber einfügen",
+            "table_add_row_after": "Zeile darunter einfügen",
+            "table_delete_row": "Zeile löschen",
+            "table_merge_cells": "Zellen verbinden",
+            "table_split_cell": "Zelle teilen",
+            "table_toggle_header_row": "Kopfzeile umschalten",
+            "table_toggle_header_cell": "Kopfzelle umschalten",
+            "table_delete": "Tabelle löschen",
+            "clear_formatting": "Formatierung entfernen",
+            "custom_color": "Eigene Farbe",
+            "remove_color": "Farbe entfernen",
+            "toolbar": "Formatierung",
+            "floating_toolbar": "Formatierung der Auswahl",
+            "custom_blocks_heading": "Eigene Blöcke",
+            "merge_tags_heading": "Platzhalter",
+            "close_panel": "Bereich schließen",
+            "search_blocks": "Blöcke durchsuchen",
+            "lead": "Einleitungsabsatz",
+            "small": "Kleiner Text",
+            "grid": "Spalten einfügen",
+            "grid_delete": "Spalten löschen",
+            "grid_columns": "Anzahl der Spalten (2–6)",
+            "h4": "Überschrift 4",
+            "h5": "Überschrift 5",
+            "h6": "Überschrift 6",
+            "paragraph": "Absatz",
+            "grid_add_column_before": "Spalte davor einfügen",
+            "grid_add_column_after": "Spalte danach einfügen",
+            "grid_delete_column": "Spalte löschen"
+        },
+        "tenancy": {
+            "switch": "Wechseln",
+            "register": "Neu",
+            "profile": "Einstellungen",
+            "search": "Suchen"
+        },
+        "builder": {
+            "pick_block": "Block auswählen",
+            "empty": "Noch keine Blöcke.",
+            "edit_block": "Block bearbeiten",
+            "search_blocks": "Blöcke durchsuchen…",
+            "empty_heading": "Fügen Sie Ihren ersten Block hinzu",
+            "empty_description": "Wählen Sie einen aus, um zu beginnen. Sie können jederzeit weitere hinzufügen, sie umsortieren und entfernen.",
+            "block_actions": "Aktionen für :block",
+            "duplicate_block": "Duplizieren"
+        },
+        "slider": {
+            "thumb": "Wert :number",
+            "minimum": "Minimum",
+            "maximum": "Maximum"
+        },
+        "code_editor": {
+            "tab_hint": "Tab rückt ein. Drücke Escape und dann Tab, um den Editor zu verlassen."
+        },
+        "table_select": {
+            "change": "Ändern",
+            "clear": "Auswahl aufheben",
+            "remove": ":label entfernen",
+            "confirm": "Auswählen",
+            "none": "Nichts ausgewählt",
+            "load_failed": "Die Datensätze konnten nicht geladen werden.",
+            "select_record": ":label auswählen",
+            "max_reached": "Du kannst bis zu :count Datensatz auswählen.|Du kannst bis zu :count Datensätze auswählen."
+        },
+        "confirm_password": "Bestätige dein Passwort, um fortzufahren",
+        "current_password": "Aktuelles Passwort",
+        "sub_navigation": "Seitennavigation",
+        "table_grouping": {
+            "group_by": "Gruppieren nach",
+            "none": "Keine Gruppierung",
+            "direction": "Gruppierungsrichtung",
+            "ascending": "Aufsteigend",
+            "descending": "Absteigend",
+            "collapse": "Gruppe einklappen",
+            "expand": "Gruppe ausklappen"
+        },
+        "table_filters": {
+            "apply": "Anwenden",
+            "cancel": "Abbrechen"
+        },
+        "query_builder": {
+            "add_rule": "Regel hinzufügen",
+            "add_group": "Gruppe hinzufügen",
+            "remove_rule": "Regel entfernen",
+            "remove_group": "Gruppe entfernen",
+            "and": "und",
+            "or": "oder",
+            "combinator": "Regeln verknüpfen mit",
+            "constraint": "Feld",
+            "operator": "Operator",
+            "value": "Wert",
+            "empty": "Noch keine Regeln.",
+            "select_placeholder": "Auswählen…",
+            "search_options": "Optionen durchsuchen"
+        },
+        "translatable": {
+            "languages": "Übersetzungen von :field",
+            "has_errors": "enthält Fehler"
+        },
+        "schema_contract": {
+            "title": "Diese Seite kann nicht angezeigt werden",
+            "body": "Der Server sendet den AlfaKit-Schemavertrag :server, dieses Frontend wurde jedoch für Vertrag :client gebaut. Aktualisiere alfasix/alfakit und die @alfakit-Pakete auf dieselbe Hauptversion und baue das Frontend neu."
+        },
+        "debug": {
+            "title": "Debug",
+            "open": "Debug-Panel öffnen",
+            "description": "Schema-Baum, Formularzustand, interne Anfragen und Zeiten dieser Seite. Nur sichtbar, solange app.debug aktiv ist.",
+            "schema": "Schema",
+            "form": "Formular",
+            "requests": "Anfragen",
+            "timings": "Zeiten",
+            "hidden": "verborgen",
+            "unauthorized": "nicht autorisiert",
+            "processing": "wird verarbeitet",
+            "refreshing": "wird aktualisiert",
+            "no_forms": "Keine Formulare auf dieser Seite.",
+            "no_requests": "Noch keine internen Anfragen.",
+            "clear": "Leeren",
+            "server_time": "Serverzeit",
+            "memory": "Spitzenspeicher",
+            "queries": "Abfragen",
+            "payload": "Seiten-Payload",
+            "closures": "Ausgewertete Closures",
+            "no_closures": "Es wurden keine Closures ausgewertet.",
+            "deprecations": "Veraltete Funktionen",
+            "times": "×:count",
+            "page": "Seite",
+            "values": "Werte",
+            "errors": "Fehler",
+            "dirty": "Geänderte Felder",
+            "status": "Status",
+            "duration": "Dauer",
+            "failed": "fehlgeschlagen",
+            "size": "Größe",
+            "no_tree": "Der Server hat keinen Schema-Baum für diese Seite gesendet."
+        },
+        "file_upload": {
+            "remove": ":name entfernen",
+            "move_up": ":name nach oben verschieben",
+            "move_down": ":name nach unten verschieben",
+            "edit": ":name bearbeiten",
+            "open": ":name öffnen",
+            "download": ":name herunterladen"
+        },
+        "image_editor": {
+            "title": "Bild bearbeiten",
+            "keyboard_hint": "Pfeiltasten verschieben den Zuschnitt. Umschalt und Pfeiltasten ändern seine Größe.",
+            "crop_area": "Zuschnittbereich",
+            "aspect_ratio": "Seitenverhältnis",
+            "free": "Frei",
+            "rotate_left": "Nach links drehen",
+            "rotate_right": "Nach rechts drehen",
+            "flip_horizontal": "Horizontal spiegeln",
+            "flip_vertical": "Vertikal spiegeln",
+            "reset": "Zurücksetzen",
+            "cancel": "Abbrechen",
+            "save": "Übernehmen",
+            "zoom_in": "Vergrößern",
+            "zoom_out": "Verkleinern",
+            "zoom_hint": "Mit den Plus- und Minustasten zoomen Sie das Bild.",
+            "inputs": "Position und Größe",
+            "x": "X",
+            "y": "Y",
+            "width": "Breite",
+            "height": "Höhe",
+            "rotation": "Drehung",
+            "scale_x": "X spiegeln",
+            "scale_y": "Y spiegeln",
+            "load_failed": "Das Bild konnte nicht geöffnet werden."
+        },
+        "unsaved_changes_close": "Es gibt ungespeicherte Änderungen. Trotzdem schließen?",
+        "chart_empty": "Keine Daten vorhanden",
+        "list": {
+            "show_more": "+:count weitere",
+            "show_less": "Weniger anzeigen"
+        },
+        "unread_notifications": "ungelesen",
+        "global_search": {
+            "results": ":count Ergebnis verfügbar.|:count Ergebnisse verfügbar."
+        },
+        "palette": {
+            "placeholder": "Befehl eingeben oder suchen…",
+            "groups": {
+                "recent": "Zuletzt geöffnet",
+                "actions": "Aktionen",
+                "commands": "Befehle",
+                "create": "Erstellen",
+                "navigation": "Gehe zu",
+                "search": "Suchergebnisse",
+                "theme": "Design",
+                "help": "Hilfe"
+            },
+            "theme": {
+                "light": "Helles Design",
+                "dark": "Dunkles Design",
+                "system": "System-Design"
+            },
+            "shortcuts": "Tastenkürzel"
+        },
+        "shortcuts": {
+            "then": "dann",
+            "open_palette": "Befehlspalette öffnen",
+            "show_overlay": "Tastenkürzel anzeigen",
+            "focus_search": "Tabelle durchsuchen",
+            "go_dashboard": "Zum Dashboard",
+            "title": "Tastenkürzel",
+            "description": "Auf dieser Seite verfügbare Tastenkürzel.",
+            "groups": {
+                "general": "Allgemein",
+                "navigation": "Navigation",
+                "commands": "Befehle",
+                "actions": "Aktionen auf dieser Seite"
+            },
+            "saved": "Tastenkürzel gespeichert.",
+            "save_failed": "Das Tastenkürzel konnte nicht gespeichert werden.",
+            "cancelled": "Änderung abgebrochen.",
+            "conflict": "Bereits von „:label“ belegt.",
+            "recording": "Neue Tasten für „:label“ drücken. Escape bricht ab.",
+            "press_keys": "Tasten drücken…",
+            "off": "Aus",
+            "change": "Ändern",
+            "change_label": "Tastenkürzel für :label ändern",
+            "turn_off": "Ausschalten",
+            "turn_off_label": "Tastenkürzel für :label ausschalten",
+            "reset": "Zurücksetzen",
+            "reset_label": "Tastenkürzel für :label zurücksetzen"
+        },
+        "versions": {
+            "list": "Versionen",
+            "current": "Aktuell",
+            "by": ":author · :time",
+            "restore_label": "Version vom :time wiederherstellen",
+            "no_changes": "Keine erfassten Felder geändert.",
+            "empty_value": "Leer",
+            "added": "Hinzugefügt:",
+            "removed": "Entfernt:",
+            "old_value": "Vorher:",
+            "new_value": "Nachher:"
+        },
+        "dashboard": {
+            "customize": {
+                "toolbar": "Dashboard-Layout",
+                "edit": "Dashboard bearbeiten",
+                "save": "Speichern",
+                "cancel": "Abbrechen",
+                "reset": "Auf Standard zurücksetzen",
+                "move_help": "Mit den Pfeiltasten verschieben Sie das Widget, mit Pos1 oder Ende an den Anfang oder das Ende.",
+                "empty": "Auf diesem Dashboard sind noch keine Widgets.",
+                "pending": ":widget erscheint nach dem Speichern.",
+                "move": ":widget verschieben",
+                "sortable": "sortierbar",
+                "size": "Größe von :widget",
+                "hide": ":widget ausblenden",
+                "library": "Widget-Bibliothek",
+                "add": "Widget hinzufügen",
+                "library_empty": "Alle Widgets sind auf dem Dashboard.",
+                "add_widget": ":widget hinzufügen",
+                "editing": "Dashboard wird bearbeitet",
+                "moved": ":widget an Position :position von :total verschoben",
+                "hidden": ":widget ausgeblendet",
+                "added": ":widget hinzugefügt",
+                "reset_done": "Standardlayout wiederhergestellt",
+                "saved": "Dashboard gespeichert",
+                "failed": "Das Dashboard konnte nicht gespeichert werden."
+            }
+        },
+        "undo": {
+            "label": "Rückgängig",
+            "aria": "Rückgängig (Strg+Z), noch :seconds Sekunden"
+        },
+        "realtime": {
+            "presence": {
+                "label": "Ebenfalls bei diesem Datensatz",
+                "editing": ":name bearbeitet",
+                "viewing": ":name sieht sich das an",
+                "more": "{1} und :count weitere Person|[2,*] und :count weitere Personen"
+            },
+            "conflict": {
+                "refused": "Ihre Änderungen wurden nicht gespeichert: Dieser Datensatz wurde geändert, nachdem Sie ihn geöffnet haben.",
+                "saved_by": ":name hat :time Änderungen gespeichert",
+                "saved_by_someone": "Jemand hat :time Änderungen gespeichert",
+                "deleted_by": ":name hat diesen Datensatz :time gelöscht",
+                "deleted_by_someone": "Jemand hat diesen Datensatz :time gelöscht",
+                "review": "Änderungen prüfen",
+                "reload": "Neu laden",
+                "keep_mine": "Meine behalten",
+                "dismiss": "Schließen",
+                "loading": "Änderungen werden geladen…",
+                "failed": "Die Änderungen konnten nicht geladen werden.",
+                "no_changes": "Kein Feld weicht vom geladenen Stand ab.",
+                "caption": "Seit dem Öffnen geänderte Felder",
+                "field": "Feld",
+                "theirs": "Gespeichert",
+                "mine": "Ihre",
+                "actions": "Aktionen",
+                "both_changed": "Von beiden geändert",
+                "empty": "Leer",
+                "use_theirs": "Gespeicherten Wert übernehmen",
+                "use_theirs_label": "Gespeicherten Wert von :field übernehmen"
+            },
+            "new_records": "{1} :count neuer Eintrag — anzeigen|[2,*] :count neue Einträge — anzeigen"
+        },
+        "starter_kit": {
+            "choose_tenant": "Mandanten auswählen"
+        },
+        "dev_tools": {
+            "open": "Schema-Inspektor öffnen",
+            "title": "Schema-Inspektor",
+            "server_time": "Serverzeit",
+            "not_measured": "Nicht gemessen",
+            "milliseconds": ":value ms",
+            "payload": "Payload-Größe",
+            "context": "Kontext-Token",
+            "panel": "Panel",
+            "page": "Seite",
+            "component": "Komponente",
+            "tenant": "Mandant",
+            "bound_to_user": "An den Benutzer gebunden",
+            "yes": "Ja",
+            "no": "Nein",
+            "issued_at": "Ausgestellt",
+            "expires_at": "Läuft ab",
+            "never": "Nie",
+            "classes": "Klassen",
+            "roles": {
+                "page": "Seite",
+                "resource": "Ressource",
+                "model": "Model"
+            },
+            "open_in_editor": ":class in :editor öffnen",
+            "no_editor": "Setze APP_EDITOR (Konfiguration app.editor), um diese Klassen im Editor zu öffnen.",
+            "schema": "Schema",
+            "copy": "JSON kopieren",
+            "copied": "Kopiert",
+            "search": "Schlüssel und Werte durchsuchen",
+            "no_matches": "Nichts passt zu „:query“.",
+            "collapse": ":key einklappen",
+            "expand": ":key ausklappen"
+        },
+        "change_language": "Sprache ändern",
+        "powered_by": "Bereitgestellt mit :product · :company",
+        "close_notification": "Benachrichtigung schließen",
+        "pwa": {
+            "install": "App installieren",
+            "ios_hint": "Um diese App zu installieren, tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
+            "update_available": "Eine neue Version ist verfügbar",
+            "reload": "Neu laden",
+            "notifications": {
+                "enable": "Benachrichtigungen aktivieren",
+                "disable": "Benachrichtigungen deaktivieren",
+                "enabled": "Benachrichtigungen sind auf diesem Gerät aktiviert",
+                "disabled": "Benachrichtigungen sind auf diesem Gerät deaktiviert",
+                "blocked": "Benachrichtigungen sind in deinen Browsereinstellungen blockiert",
+                "failed": "Benachrichtigungen konnten nicht geändert werden. Versuche es erneut."
+            }
+        }
+    },
+    "users": {
+        "model_label": "Benutzer",
+        "plural_model_label": "Benutzer",
+        "never": "Nie",
+        "sections": {
+            "account": "Konto",
+            "security": "Sicherheit"
+        },
+        "fields": {
+            "name": "Name",
+            "email": "E-Mail-Adresse",
+            "password": "Passwort",
+            "password_help": "Leer lassen, um das aktuelle Passwort zu behalten.",
+            "password_confirmation": "Passwort bestätigen",
+            "current_password": "Aktuelles Passwort",
+            "new_password": "Neues Passwort",
+            "password_change_required": "Neues Passwort verlangen",
+            "password_change_required_help": "Der Benutzer muss bei der nächsten Anmeldung ein neues Passwort wählen.",
+            "roles": "Rollen",
+            "status": "Status",
+            "ban_reason": "Grund",
+            "created_at": "Erstellt",
+            "last_login_at": "Letzte Anmeldung",
+            "last_login_ip": "IP der letzten Anmeldung",
+            "two_factor": "Zwei-Faktor-Authentifizierung"
+        },
+        "status": {
+            "active": "Aktiv",
+            "invited": "Eingeladen",
+            "suspended": "Gesperrt",
+            "banned": "Gebannt"
+        },
+        "actions": {
+            "invite": {
+                "label": "Benutzer einladen",
+                "heading": "Einen Benutzer einladen",
+                "description": "Sie erhalten eine E-Mail mit einem Link, um ihr Passwort festzulegen.",
+                "submit": "Einladung senden",
+                "done": "Einladung gesendet"
+            },
+            "resend_invitation": {
+                "label": "Einladung erneut senden",
+                "done": "Einladung erneut gesendet"
+            },
+            "suspend": {
+                "label": "Sperren",
+                "description": "Der Benutzer wird abgemeldet und kann sich erst nach der Entsperrung wieder anmelden.",
+                "done": "Benutzer gesperrt"
+            },
+            "unsuspend": {
+                "label": "Entsperren",
+                "done": "Der Benutzer kann sich wieder anmelden"
+            },
+            "ban": {
+                "label": "Bannen",
+                "description": "Der Benutzer wird abgemeldet und vom Panel ausgeschlossen. Der Grund ist nur für Admins sichtbar.",
+                "done": "Benutzer gebannt"
+            },
+            "unban": {
+                "label": "Bann aufheben",
+                "done": "Bann aufgehoben"
+            },
+            "require_password_change": {
+                "label": "Neues Passwort verlangen",
+                "description": "Der Benutzer muss ein neues Passwort wählen, bevor er das Panel wieder nutzen kann.",
+                "done": "Der Benutzer wird nach einem neuen Passwort gefragt"
+            },
+            "reset_two_factor": {
+                "label": "Zwei-Faktor-Authentifizierung zurücksetzen",
+                "description": "Schaltet alle zweiten Faktoren und Wiederherstellungscodes ab. Der Benutzer meldet sich mit seinem Passwort an und kann sie neu einrichten.",
+                "done": "Zwei-Faktor-Authentifizierung zurückgesetzt"
+            },
+            "revoke_session": {
+                "label": "Eine Sitzung abmelden",
+                "session": "Sitzung",
+                "done": "Sitzung abgemeldet"
+            },
+            "revoke_sessions": {
+                "label": "Überall abmelden",
+                "description": "Beendet alle Sitzungen dieses Benutzers auf allen Geräten.",
+                "done": "Überall abgemeldet"
+            }
+        },
+        "blocked": {
+            "suspended": "Dein Konto ist gesperrt. Wende dich an einen Administrator.",
+            "banned": "Dein Konto wurde gebannt."
+        },
+        "invitation": {
+            "title": "Einladung annehmen",
+            "heading": "Willkommen bei :app",
+            "submit": "Passwort festlegen und anmelden",
+            "accepted": "Willkommen! Dein Passwort ist festgelegt.",
+            "invalid": "Dieser Einladungslink ist ungültig oder wurde bereits verwendet.",
+            "mail": {
+                "subject": "Du bist zu :app eingeladen",
+                "greeting": "Hallo!",
+                "intro": "Du wurdest zu :app eingeladen. Wähle ein Passwort, um dein Konto zu aktivieren.",
+                "action": "Einladung annehmen",
+                "expiry": "Dieser Link läuft in :days Tagen ab."
+            }
+        },
+        "change_password": {
+            "title": "Neues Passwort wählen",
+            "heading": "Neues Passwort wählen",
+            "description": "Ein Administrator hat dich gebeten, dein Passwort zu ändern, bevor du fortfährst.",
+            "submit": "Passwort speichern",
+            "done": "Dein Passwort wurde geändert."
+        },
+        "sessions": {
+            "heading": "Sitzungen",
+            "description": "Browser und Geräte, auf denen dieser Benutzer angemeldet ist.",
+            "empty": "Keine aktiven Sitzungen",
+            "device": "Gerät",
+            "ip_address": "IP-Adresse",
+            "last_active": "Zuletzt aktiv",
+            "unknown_device": "Unbekanntes Gerät"
+        }
+    }
+}

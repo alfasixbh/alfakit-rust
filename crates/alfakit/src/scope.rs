@@ -8,6 +8,7 @@ use std::sync::Arc;
 use serde_json::{Map, Value};
 
 use crate::format::Formatting;
+use crate::i18n::Translator;
 use crate::record::Record;
 
 /// The operation of a form page or modal.
@@ -48,11 +49,29 @@ pub struct Scope {
     pub state: Map<String, Value>,
     /// The locale, currency and timezones values are shown in.
     pub formatting: Arc<Formatting>,
+    /// The request's language: translate server strings with [`Scope::t`].
+    pub translator: Translator,
 }
 
 impl Scope {
     pub fn new(panel: impl Into<Arc<str>>, user: PanelUser) -> Self {
-        Self { panel: panel.into(), user, operation: None, record: None, state: Map::new(), formatting: Arc::default() }
+        Self { panel: panel.into(), user, operation: None, record: None, state: Map::new(), formatting: Arc::default(), translator: Translator::default() }
+    }
+
+    #[must_use]
+    pub fn with_translator(mut self, translator: Translator) -> Self {
+        self.translator = translator;
+        self
+    }
+
+    /// A string in the request's language: `scope.t("auth.login.title")` (see [`crate::i18n`]).
+    pub fn t(&self, key: &str) -> String {
+        self.translator.t(key, &[])
+    }
+
+    /// A string with `:placeholders` replaced: `scope.t_with("panel.resources.create.title", &[("label", "post")])`.
+    pub fn t_with(&self, key: &str, replace: &[(&str, &str)]) -> String {
+        self.translator.t(key, replace)
     }
 
     #[must_use]

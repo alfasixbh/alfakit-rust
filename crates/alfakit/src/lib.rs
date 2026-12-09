@@ -14,6 +14,7 @@
 //! ```
 
 pub mod actions;
+pub mod auth;
 pub mod component;
 pub mod console;
 pub mod format;
@@ -22,8 +23,12 @@ pub mod html;
 mod http;
 pub mod icons;
 pub mod infolists;
+pub mod i18n;
 pub mod layout;
 pub mod notifications;
+pub mod localization;
+pub mod navigation;
+pub mod pages;
 pub mod panel;
 pub mod record;
 pub mod relations;
@@ -32,13 +37,18 @@ pub mod scope;
 pub mod source;
 pub mod support;
 pub mod tables;
+pub mod theme;
 pub mod token;
 pub mod validation;
 pub mod widgets;
 
 pub use component::{Component, Field};
 pub use console::AlfakitServiceProvider;
-pub use panel::{HasPanelUser, Panel};
+pub use auth::{ProfileUpdate, Registration};
+pub use localization::Locale;
+pub use navigation::{MenuItem, NavigationGroup, NavigationItem};
+pub use pages::{Dashboard, Page};
+pub use panel::{HasPanelUser, Panel, ToastPosition, Visit};
 pub use record::Record;
 pub use resource::{Ability, ParentResource, Resource};
 pub use scope::{Operation, PanelUser, Scope};
@@ -62,7 +72,13 @@ pub mod prelude {
         Average, CheckboxColumn, ColorColumn, Count, Filter, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn,
         TextInputColumn, ToggleColumn, TrashedFilter,
     };
-    pub use crate::widgets::{ChartWidget, CustomWidget, Dashboard, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetContext};
+    pub use crate::widgets::{ChartWidget, CustomWidget, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetContext};
     pub use crate::filters;
-    pub use crate::{Ability, Cast, Component, Constraint, DataSource, HasPanelUser, Operation, Panel, PanelUser, ParentResource, Record, Resource, Scope, TableSource, columns, schema};
+    pub use crate::{
+        Ability, Cast, Component, Constraint, Dashboard, DataSource, HasPanelUser, Locale, MenuItem, NavigationGroup, NavigationItem, Operation, Page, Panel, PanelUser, ParentResource,
+        ProfileUpdate, Record, Registration, Resource, Scope, TableSource, ToastPosition, columns, schema,
+    };
+    pub use crate::localization::SwitcherPosition;
+    pub use crate::source::BoxFuture;
+    pub use crate::theme::FontProvider;
 }

@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Json, Response, StatusCode};
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
 use super::{authorize, rejected, scope_for};
-use crate::panel::{HasPanelUser, Panel};
+use crate::panel::{HasPanelUser, Panel, Visit};
+use laravel::axum::Extension;
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
 use crate::scope::{PanelUser, Scope};
@@ -25,21 +25,21 @@ use crate::token::Context;
 /// Registers the table endpoints.
 pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>) {
     let p = panel.clone();
-    route.post("/_alfakit/table/cell", move |Authenticated(user): Authenticated<U>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
+    route.post("/_alfakit/table/cell", move |Extension(visit): Extension<Visit>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
         let p = p.clone();
-        async move { update_cell(&p, user.panel_user(), session, &headers, body).await }
+        async move { update_cell(&p, &visit, session, &headers, body).await }
     });
 
     let p = panel.clone();
-    route.post("/_alfakit/table/reorder", move |Authenticated(user): Authenticated<U>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
+    route.post("/_alfakit/table/reorder", move |Extension(visit): Extension<Visit>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
         let p = p.clone();
-        async move { reorder(&p, user.panel_user(), session, &headers, body).await }
+        async move { reorder(&p, &visit, session, &headers, body).await }
     });
 
     let p = panel.clone();
-    route.post("/_alfakit/table/columns", move |Authenticated(user): Authenticated<U>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
+    route.post("/_alfakit/table/columns", move |Extension(visit): Extension<Visit>, session: Session, headers: laravel::axum::http::HeaderMap, Json(body): Json<Value>| {
         let p = p.clone();
-        async move { reorder_columns(&p, user.panel_user(), session, &headers, body).await }
+        async move { reorder_columns(&p, &visit, session, &headers, body).await }
     });
 }
 
@@ -104,7 +104,7 @@ struct Resolved {
     slug: String,
 }
 
-fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, body: &Value) -> laravel::Result<Resolved> {
+fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, user: &PanelUser, body: &Value) -> laravel::Result<Resolved> {
     let context = Context::open(body.get("token").and_then(Value::as_str), panel.id(), &user.key).map_err(rejected)?;
     let slug = context.resource.clone().or_abort(404)?;
     let resource = super::top_level(panel, &slug)?;
@@ -117,7 +117,7 @@ fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, body: &Valu
         return Err(laravel::abort(404));
     }
 
-    Ok(Resolved { resource, scope: scope_for(panel, user.clone()), slug })
+    Ok(Resolved { resource, scope: scope_for(panel, visit), slug })
 }
 
 fn wants_inertia(headers: &laravel::axum::http::HeaderMap) -> bool {
@@ -130,8 +130,9 @@ fn validation_error(message: String) -> Response {
 
 /// `POST _alfakit/table/cell` `{token, component, record, column, state, tableQuery}`: an
 /// inline edit (toggle, checkbox, text input, select columns). Answers `{state}`.
-async fn update_cell<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
-    let Resolved { resource, scope, slug } = resolve(panel, &user, &body)?;
+async fn update_cell<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
+    let user = super::signed_in(visit);
+    let Resolved { resource, scope, slug } = resolve(panel, visit, &user, &body)?;
     let table = table_for(panel, &resource, &scope, &session, &user);
     let name = body.get("column").and_then(Value::as_str).unwrap_or_default();
     let column = table.column(name).filter(|column| !column.is_hidden(&scope)).or_abort(404)?;
@@ -198,8 +199,9 @@ async fn update_cell<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, se
 
 /// `POST _alfakit/table/reorder` `{token, component, order[], tableQuery}`: the new order of
 /// a `reorderable()` table's records.
-async fn reorder<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
-    let Resolved { resource, scope, .. } = resolve(panel, &user, &body)?;
+async fn reorder<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
+    let user = super::signed_in(visit);
+    let Resolved { resource, scope, .. } = resolve(panel, visit, &user, &body)?;
     let table = table_for(panel, &resource, &scope, &session, &user);
 
     authorize(resource.as_ref(), Ability::Update, &scope).await?;
@@ -216,8 +218,9 @@ async fn reorder<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, sessio
 
 /// `POST _alfakit/table/columns` `{token, component, columns[]}`: the user's column order,
 /// kept in the session.
-async fn reorder_columns<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: PanelUser, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
-    let Resolved { resource, scope, slug } = resolve(panel, &user, &body)?;
+async fn reorder_columns<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, headers: &laravel::axum::http::HeaderMap, body: Value) -> laravel::Result<Response> {
+    let user = super::signed_in(visit);
+    let Resolved { resource, scope, slug } = resolve(panel, visit, &user, &body)?;
     let table = table_for(panel, &resource, &scope, &session, &user);
 
     if !table.has_reorderable_columns() {

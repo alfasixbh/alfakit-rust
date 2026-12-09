@@ -1,11 +1,17 @@
-//! The application's panel at `/admin`, built with the `alfakit` crate.
+//! The application's panels, built with the `alfakit` crate: `/admin` (posts, English and
+//! Arabic, every authentication page) and `/team` (a second panel with its own routes, tokens,
+//! navigation and sign-in page).
 
 mod comments;
 mod dashboard;
 mod drafts;
 mod posts;
+mod reports;
 
 use alfakit::prelude::*;
+use laravel::db::{self, Values, col};
+use laravel::mail::Address;
+use laravel::model::create;
 use laravel::routing::Router;
 
 use crate::models::User;
@@ -16,14 +22,56 @@ impl HasPanelUser for User {
     }
 }
 
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email)
+    }
+}
+
+/// Stores a new account from the registration page.
+fn register(data: Registration) -> BoxFuture<'static, laravel::Result<User>> {
+    Box::pin(async move {
+        let hash = laravel::hash::make(&data.password).await?;
+
+        create!(User { name: data.name, email: data.email, password: hash }).await
+    })
+}
+
+/// Saves a new name and email from the profile page.
+fn update_profile(user: User, update: ProfileUpdate) -> BoxFuture<'static, laravel::Result<()>> {
+    Box::pin(async move {
+        db::table("users")
+            .filter(col("id").eq(user.id as i64))
+            .update(Values::new().set("name", update.name).set("email", update.email).set("updated_at", laravel::now()))
+            .await?;
+
+        Ok(())
+    })
+}
+
 pub fn routes(route: &mut Router) {
     Panel::<User>::new("admin")
         .brand("AlfaKit Rust")
-        .login_url("/admin/login")
+        .login()
+        .registration(register)
+        .password_reset()
+        .profile(update_profile)
+        .locales(["en", "ar"])
+        .navigation_groups(["Content"])
+        .user_menu_items([MenuItem::make("Team panel").icon("users").url("/team")])
         .dashboard(dashboard::dashboard())
         .database_notifications()
+        .page(reports::Reports)
         .resource(posts::PostResource)
         .resource(comments::CommentResource)
         .resource(drafts::DraftResource)
+        .routes(route);
+
+    Panel::<User>::new("team")
+        .brand("Team")
+        .theme("alfakit")
+        .login()
+        .colors([("primary", "#0f766e")])
+        .resource(posts::PostResource)
         .routes(route);
 }
