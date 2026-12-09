@@ -95,7 +95,37 @@ fn shared(panel: &Panel<User>, visit: &Visit) -> Value {
     shared
 }
 
+/// The endpoints PHP announces for features the crate doesn't port (see `Panel::endpoints`).
+const UNPORTED_ENDPOINTS: [&str; 10] = ["schemaDeferred", "tableTotals", "tableViews", "tableCells", "pageCall", "undo", "dashboardLayout", "conflicts", "uploadChunks", "shortcuts"];
+
+/// The PHP fixture as the crate sends it: without the endpoints of unported features, and with
+/// keyboard shortcuts that can't be changed (the `shortcuts` endpoint isn't served).
+fn without_unported(value: &Value) -> Value {
+    match value {
+        Value::Object(object) => Value::Object(
+            object
+                .iter()
+                .map(|(key, value)| {
+                    let mut value = without_unported(value);
+
+                    if let (Some(fields), true) = (value.as_object_mut(), key == "endpoints" || key == "keyboardShortcuts") {
+                        for unported in UNPORTED_ENDPOINTS.iter().chain(&["customizable", "overrides"]) {
+                            fields.remove(*unported);
+                        }
+                    }
+
+                    (key.clone(), value)
+                })
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(without_unported).collect()),
+        other => other.clone(),
+    }
+}
+
 fn assert_same(actual: &Value, expected: &Value, what: &str) {
+    let expected = &without_unported(expected);
+
     if actual != expected {
         let actual_keys: Vec<_> = actual.as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default();
         let expected_keys: Vec<_> = expected.as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default();

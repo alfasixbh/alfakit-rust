@@ -113,7 +113,6 @@ pub struct Panel<U: HasPanelUser> {
     pub(crate) command_palette: Option<bool>,
     pub(crate) recent_records: u32,
     pub(crate) keyboard_shortcuts: bool,
-    pub(crate) customizable_keyboard_shortcuts: bool,
     pub(crate) error_notifications: bool,
     pub(crate) credit: bool,
     pub(crate) credit_url: String,
@@ -204,7 +203,6 @@ impl<U: HasPanelUser> Panel<U> {
             command_palette: None,
             recent_records: 5,
             keyboard_shortcuts: true,
-            customizable_keyboard_shortcuts: true,
             error_notifications: true,
             credit: true,
             credit_url: "https://alfasixbh.com".into(),
@@ -639,10 +637,13 @@ impl<U: HasPanelUser> Panel<U> {
     }
 
     /// Keyboard shortcuts (on), and whether users may change them.
+    ///
+    /// Changing shortcuts (per-user overrides, PHP's `shortcuts` endpoint) is not ported yet:
+    /// `customizable` is kept for the API and the panel sends the shortcuts as not customizable.
     #[must_use]
     pub fn keyboard_shortcuts(mut self, condition: bool, customizable: bool) -> Self {
         self.keyboard_shortcuts = condition;
-        self.customizable_keyboard_shortcuts = customizable;
+        let _ = customizable;
         self
     }
 
@@ -920,13 +921,8 @@ impl<U: HasPanelUser> Panel<U> {
 
             schema.insert(
                 "keyboardShortcuts".into(),
-                if !self.keyboard_shortcuts {
-                    json!(false)
-                } else if self.customizable_keyboard_shortcuts {
-                    json!({ "customizable": true })
-                } else {
-                    json!({})
-                },
+                // `customizable` needs the `shortcuts` endpoint, which is not served yet.
+                if self.keyboard_shortcuts { json!({}) } else { json!(false) },
             );
         }
 
@@ -965,6 +961,10 @@ impl<U: HasPanelUser> Panel<U> {
     }
 
     /// The internal endpoints the renderers call (`PanelEndpoints`).
+    /// The internal endpoints the renderers call. PHP also announces `schemaDeferred`,
+    /// `tableTotals`, `tableViews`, `tableCells`, `pageCall`, `undo`, `dashboardLayout`,
+    /// `conflicts`, `uploadChunks` and `shortcuts`; their features are not ported, so they are
+    /// left out and the renderers keep them off (files are uploaded in one request).
     fn endpoints(&self) -> Value {
         let endpoint = |path: &str| json!(self.url(&format!("_alfakit/{path}")));
         let mut endpoints = json!({
@@ -973,21 +973,12 @@ impl<U: HasPanelUser> Panel<U> {
             "schemaRefresh": endpoint("schema/refresh"),
             "schemaOptions": endpoint("schema/options"),
             "schemaValidate": endpoint("schema/validate"),
-            "schemaDeferred": endpoint("schema/deferred"),
             "tableCell": endpoint("table/cell"),
             "tableReorder": endpoint("table/reorder"),
             "tableColumns": endpoint("table/columns"),
-            "tableTotals": endpoint("table/totals"),
-            "tableViews": endpoint("table/views"),
-            "tableCells": endpoint("table/cells"),
             "locale": endpoint("locale"),
-            "pageCall": endpoint("pages/call"),
-            "undo": endpoint("actions/undo"),
-            "dashboardLayout": endpoint("dashboard/layout"),
-            "conflicts": endpoint("conflicts"),
             "upload": endpoint("uploads"),
             "uploadDestroy": endpoint("uploads"),
-            "uploadChunks": endpoint("uploads/chunks"),
         });
 
         if self.global_search {
@@ -995,7 +986,6 @@ impl<U: HasPanelUser> Panel<U> {
             endpoints["commandPalette"] = endpoint("command-palette");
         }
 
-        endpoints["shortcuts"] = endpoint("shortcuts");
         endpoints["notifications"] = endpoint("notifications");
         endpoints["notificationsReadAll"] = endpoint("notifications/read-all");
         endpoints["notificationsDestroyAll"] = endpoint("notifications");
