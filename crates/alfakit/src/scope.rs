@@ -74,6 +74,11 @@ impl Scope {
         self.translator.t(key, replace)
     }
 
+    /// A plural line for `count` (`:count` is replaced too): `scope.choice("tables.records", 2, &[])`.
+    pub fn choice(&self, key: &str, count: i64, replace: &[(&str, &str)]) -> String {
+        self.translator.choice(key, count, replace)
+    }
+
     #[must_use]
     pub fn with_operation(mut self, operation: Operation) -> Self {
         self.operation = Some(operation);

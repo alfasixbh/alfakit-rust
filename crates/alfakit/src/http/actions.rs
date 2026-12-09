@@ -501,7 +501,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
             other => other.to_string(),
         };
 
-        notifications.send(crate::notifications::Notification::make().success().title(crate::actions::lang::prebuilt::CREATED));
+        notifications.send(crate::notifications::Notification::make().success().title(scope.t("forms.actions.created")));
         Some(edit_url(panel, resource.as_ref(), &key))
     } else {
         let key = context.record.clone().or_abort(400)?;
@@ -518,7 +518,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
         };
 
         resource.source().update(key, values).await?;
-        notifications.send(crate::notifications::Notification::make().success().title(crate::actions::lang::prebuilt::SAVED));
+        notifications.send(crate::notifications::Notification::make().success().title(scope.t("forms.actions.saved")));
         None
     };
 

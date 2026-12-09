@@ -139,7 +139,7 @@ pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
     let header_actions = if table.header_actions.is_empty() { vec![CreateAction::make().into()] } else { table.header_actions.clone() };
     let header_actions = schemas(&header_actions, &ActionContext::new(scope.clone()).with_owner(Some(owner)));
     let mut breadcrumbs = nested.breadcrumbs(panel);
-    breadcrumbs.push(json!({ "label": "List" }));
+    breadcrumbs.push(json!({ "label": scope.t("panel.resources.list") }));
 
     let title = headline(&plural);
     let page = json!({
@@ -251,7 +251,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
             let key = nested.source.create(values).await?;
             let record = Record::new(key, serde_json::Map::new());
 
-            ActionOutcome::notify("Created").redirect(nested.edit_url(&record))
+            ActionOutcome::notify(scope.t("forms.actions.created")).redirect(nested.edit_url(&record))
         }
         ("edit", "save") => {
             let key = context.record.clone().or_abort(400)?;
@@ -269,7 +269,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             nested.source.update(key, values).await?;
 
-            ActionOutcome::notify("Saved")
+            ActionOutcome::notify(scope.t("forms.actions.saved"))
         }
         _ => return Err(laravel::abort(404)),
     };

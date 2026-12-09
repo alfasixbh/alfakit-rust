@@ -17,8 +17,8 @@ pub const FILTERS_QUERY_KEY: &str = "chartFilters";
 /// The query-string key of a chart's filter select: `widgetFilters[{id}]`.
 pub const FILTER_QUERY_KEY: &str = "widgetFilters";
 
-const APPLY_LABEL: &str = "Apply";
-const RESET_LABEL: &str = "Reset filters";
+const APPLY_LABEL: &str = "tables.filters.apply";
+const RESET_LABEL: &str = "tables.filters.reset";
 
 type FormBuilder = Arc<dyn Fn(&Scope) -> Form + Send + Sync>;
 type Restyle = Arc<dyn Fn(Action) -> Action + Send + Sync>;
@@ -290,8 +290,8 @@ impl ChartWidget {
     fn trigger_actions(&self, scope: &Scope) -> Option<Value> {
         let mut triggers = Map::new();
         let buttons = [
-            ("filtersApply", &self.apply_action, Action::make("applyFilters").label(APPLY_LABEL).color("primary").button()),
-            ("filtersReset", &self.reset_action, Action::make("resetFilters").label(RESET_LABEL).color("gray")),
+            ("filtersApply", &self.apply_action, Action::make("applyFilters").label(scope.t(APPLY_LABEL)).color("primary").button()),
+            ("filtersReset", &self.reset_action, Action::make("resetFilters").label(scope.t(RESET_LABEL)).color("gray")),
         ];
 
         for (key, restyle, action) in buttons {

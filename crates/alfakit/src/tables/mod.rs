@@ -32,14 +32,14 @@ use crate::record::Record;
 use crate::scope::Scope;
 use crate::source::{Aggregate, Constraint, DataSource, ListQuery, Paginated};
 
-/// The UI strings of tables.
+/// Translation keys of the tables' UI strings.
 pub mod strings {
-    pub const RECORD: &str = "record";
-    pub const RECORDS: &str = "records";
-    pub const SEARCH_PLACEHOLDER: &str = "Search";
+    pub const RECORD: &str = "tables.record";
+    pub const RECORDS: &str = "tables.records";
+    pub const SEARCH_PLACEHOLDER: &str = "tables.search.placeholder";
     /// `No :label`.
-    pub const EMPTY_HEADING: &str = "No";
-    pub const GROUP_EMPTY: &str = "No value";
+    pub const EMPTY_HEADING: &str = "tables.empty.heading";
+    pub const GROUP_EMPTY: &str = "tables.grouping.empty";
 }
 
 type RecordFn<T> = Arc<dyn Fn(&Record) -> T + Send + Sync>;
@@ -933,15 +933,15 @@ impl Table {
     // ------------------------------------------------------------ resolution
 
     /// The model label (`post`, or `record` when nothing names it).
-    pub fn model_label_text(&self) -> String {
-        self.model_label.clone().unwrap_or_else(|| strings::RECORD.to_owned())
+    pub fn model_label_text(&self, scope: &Scope) -> String {
+        self.model_label.clone().unwrap_or_else(|| scope.t(strings::RECORD))
     }
 
-    pub fn plural_model_label_text(&self) -> String {
+    pub fn plural_model_label_text(&self, scope: &Scope) -> String {
         match (&self.plural_model_label, &self.model_label) {
             (Some(plural), _) => plural.clone(),
             (None, Some(model)) => pluralize(model),
-            (None, None) => strings::RECORDS.to_owned(),
+            (None, None) => scope.t(strings::RECORDS),
         }
     }
 
@@ -1167,7 +1167,7 @@ impl Table {
 
     /// Loads the options of the relationships columns and filters show.
     pub async fn context(&self, scope: &Scope, source: &dyn DataSource) -> laravel::Result<ColumnContext> {
-        let mut context = ColumnContext::default();
+        let mut context = ColumnContext { translator: scope.translator.clone(), ..ColumnContext::default() };
         let relations: HashSet<String> = self
             .columns
             .iter()
@@ -1276,7 +1276,7 @@ impl Table {
                 .collect()
         };
 
-        let plural = self.plural_model_label_text();
+        let plural = self.plural_model_label_text(scope);
         let sort = self.effective_sort(scope, state);
         let mut indicators = Vec::new();
 
@@ -1311,7 +1311,7 @@ impl Table {
         set("identifier", json!(self.query_string_identifier));
         set("heading", json!(self.heading));
         set("description", json!(self.description));
-        set("modelLabel", json!(self.model_label_text()));
+        set("modelLabel", json!(self.model_label_text(scope)));
         set("pluralModelLabel", json!(plural));
         let shown: Vec<&dyn Column> = self.columns.iter().filter(|column| !column.is_hidden(scope)).map(AsRef::as_ref).collect();
         set("columns", Value::Array(self.ordered(shown).iter().map(|column| column.schema(scope, &context)).collect()));
@@ -1346,7 +1346,7 @@ impl Table {
         set("columnSearches", if state.column_searches.is_empty() { Value::Null } else { Value::Object(state.column_searches.clone()) });
         set("searchable", json!(self.is_searchable(scope).then_some(true)));
         set("stackedOnMobile", json!(self.stacked_on_mobile.then_some(true)));
-        set("searchPlaceholder", json!(self.search_placeholder.clone().unwrap_or_else(|| strings::SEARCH_PLACEHOLDER.to_owned())));
+        set("searchPlaceholder", json!(self.search_placeholder.clone().unwrap_or_else(|| scope.t(strings::SEARCH_PLACEHOLDER))));
         set("searchDebounce", json!(self.search_debounce));
         set("searchOnBlur", json!(self.search_on_blur.then_some(true)));
         set("striped", json!(self.striped.then_some(true)));
@@ -1366,7 +1366,7 @@ impl Table {
         set(
             "emptyState",
             json!({
-                "heading": self.empty_state_heading.clone().unwrap_or_else(|| format!("{} {plural}", strings::EMPTY_HEADING)),
+                "heading": self.empty_state_heading.clone().unwrap_or_else(|| scope.t_with(strings::EMPTY_HEADING, &[("label", &plural)])),
                 "description": self.empty_state_description,
                 "icon": self.empty_state_icon.clone().unwrap_or_else(|| "inbox".into()),
                 "actions": if empty_actions.is_empty() { Value::Null } else { Value::Array(empty_actions) },
@@ -1393,7 +1393,7 @@ impl Table {
                 set("grouping", Value::Object(grouping));
 
                 if !defer {
-                    set("recordGroups", self.record_groups(state, source, &query, &page, group, &visible_columns).await?);
+                    set("recordGroups", self.record_groups(scope, state, source, &query, &page, group, &visible_columns).await?);
                 }
             }
         }
@@ -1456,24 +1456,25 @@ impl Table {
         }
 
         let _ = (scope, state);
-        let plural = self.plural_model_label_text();
+        let plural = self.plural_model_label_text(scope);
         let mut summaries = Map::new();
 
         if self.page_summary && !unpaginated && !page.records.is_empty() && page.total > page.records.len() as u64 {
             let mut page_query = query.clone();
             page_query.constraints.push(Constraint::Keys(page.records.iter().map(|record| record.key.clone()).collect()));
 
-            summaries.insert("page".into(), json!({ "label": summarizers::strings::PAGE, "values": summarize(source, &page_query, &summarized, None).await?.remove("").unwrap_or_default() }));
+            summaries.insert("page".into(), json!({ "label": scope.t(summarizers::strings::PAGE), "values": summarize(scope, source, &page_query, &summarized, None).await?.remove("").unwrap_or_default() }));
         }
 
         if self.all_table_summary {
-            summaries.insert("all".into(), json!({ "label": format!("{} {plural}", summarizers::strings::ALL), "values": summarize(source, query, &summarized, None).await?.remove("").unwrap_or_default() }));
+            summaries.insert("all".into(), json!({ "label": scope.t_with(summarizers::strings::ALL, &[("label", &plural)]), "values": summarize(scope, source, query, &summarized, None).await?.remove("").unwrap_or_default() }));
         }
 
         Ok(if summaries.is_empty() { Value::Null } else { Value::Object(summaries) })
     }
 
-    async fn record_groups(&self, state: &TableState, source: &dyn DataSource, query: &ListQuery, page: &Paginated, group: &Group, columns: &[&dyn Column]) -> laravel::Result<Value> {
+    #[allow(clippy::too_many_arguments)]
+    async fn record_groups(&self, scope: &Scope, state: &TableState, source: &dyn DataSource, query: &ListQuery, page: &Paginated, group: &Group, columns: &[&dyn Column]) -> laravel::Result<Value> {
         let _ = state;
         let mut keys: Vec<String> = Vec::new();
 
@@ -1486,7 +1487,7 @@ impl Table {
         }
 
         let summarized: Vec<&&dyn Column> = columns.iter().filter(|column| !column.base().summarizers.is_empty()).collect();
-        let mut group_summaries = if summarized.is_empty() || group.column.contains('.') { HashMap::new() } else { summarize(source, query, &summarized, Some(group.column.clone())).await? };
+        let mut group_summaries = if summarized.is_empty() || group.column.contains('.') { HashMap::new() } else { summarize(scope, source, query, &summarized, Some(group.column.clone())).await? };
         let label = group.label_text();
 
         Ok(Value::Array(
@@ -1494,7 +1495,7 @@ impl Table {
                 .map(|key| {
                     let mut object = Map::new();
                     object.insert("key".into(), json!(key));
-                    object.insert("title".into(), json!(format!("{label}: {}", if key.is_empty() { strings::GROUP_EMPTY } else { key.as_str() })));
+                    object.insert("title".into(), json!(format!("{label}: {}", if key.is_empty() { scope.t(strings::GROUP_EMPTY) } else { key.clone() })));
                     put(&mut object, "summary", group_summaries.remove(&key).filter(|summary| !summary.is_empty()).map(Value::Object));
                     put(&mut object, "collapsible", group.collapsible.then_some(true));
                     Value::Object(object)
@@ -1561,7 +1562,7 @@ impl Table {
 
 /// The aggregates of the summarized columns, per group key (`""` without grouping):
 /// `{column: [{label, value}]}`.
-async fn summarize(source: &dyn DataSource, query: &ListQuery, columns: &[&&dyn Column], group_by: Option<String>) -> laravel::Result<HashMap<String, Map<String, Value>>> {
+async fn summarize(scope: &Scope, source: &dyn DataSource, query: &ListQuery, columns: &[&&dyn Column], group_by: Option<String>) -> laravel::Result<HashMap<String, Map<String, Value>>> {
     let mut groups: HashMap<String, Map<String, Value>> = HashMap::new();
     let mut base = query.clone();
     base.sort = None;
@@ -1591,7 +1592,7 @@ async fn summarize(source: &dyn DataSource, query: &ListQuery, columns: &[&&dyn 
             }
 
             for (group, values) in per_group {
-                groups.entry(group).or_default().entry(base_column.name.clone()).or_insert_with(|| json!([])).as_array_mut().map(|entries| entries.push(summarizer.entry(&values)));
+                groups.entry(group).or_default().entry(base_column.name.clone()).or_insert_with(|| json!([])).as_array_mut().map(|entries| entries.push(summarizer.entry(&values, scope)));
             }
         }
     }

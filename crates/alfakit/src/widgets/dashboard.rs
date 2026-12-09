@@ -11,12 +11,12 @@ use crate::forms::Form;
 use crate::scope::Scope;
 use crate::source::BoxFuture;
 
-/// English UI strings of the dashboard (translatable later).
+/// Translation keys of the dashboard's filter actions.
 pub(crate) mod text {
-    pub const APPLY: &str = "Apply filters";
-    pub const RESET: &str = "Reset";
-    pub const FILTER: &str = "Filter";
-    pub const CANCEL: &str = "Cancel";
+    pub const APPLY: &str = "dashboard.filters.apply";
+    pub const RESET: &str = "dashboard.filters.reset";
+    pub const FILTER: &str = "dashboard.filters.label";
+    pub const CANCEL: &str = "actions.modal.cancel";
 }
 
 /// Where a dashboard's filters are edited.

@@ -106,16 +106,16 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
                     }
                 }
 
-                let mut actions = vec![json!({ "type": "Action", "name": "applyFilters", "label": text::APPLY, "icon": "filter", "iconPosition": "before", "color": "primary", "variant": "button", "hasModal": true, "hasAction": true })];
+                let mut actions = vec![json!({ "type": "Action", "name": "applyFilters", "label": scope.t(text::APPLY), "icon": "filter", "iconPosition": "before", "color": "primary", "variant": "button", "hasModal": true, "hasAction": true })];
 
                 if !stored.is_empty() {
-                    actions.push(json!({ "type": "Action", "name": "resetFilters", "label": text::RESET, "color": "gray", "variant": "ghost", "hasAction": true }));
+                    actions.push(json!({ "type": "Action", "name": "resetFilters", "label": scope.t(text::RESET), "color": "gray", "variant": "ghost", "hasAction": true }));
                 }
 
                 content.push(form.block(&form_scope, "create", state, actions));
             }
             Some((FiltersLayout::Action, _)) => {
-                let mut action = json!({ "type": "Action", "name": "filter", "label": text::FILTER, "icon": "filter", "iconPosition": "before", "color": "gray", "variant": "button" });
+                let mut action = json!({ "type": "Action", "name": "filter", "label": scope.t(text::FILTER), "icon": "filter", "iconPosition": "before", "color": "gray", "variant": "button" });
                 let count = applied(&stored).len();
 
                 if count > 0 {
@@ -316,7 +316,7 @@ pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, sessi
     let block = form.block(&scope, "create", state, Vec::new());
     let mut modal = json!({
         "name": "filter",
-        "heading": text::FILTER,
+        "heading": scope.t(text::FILTER),
         "iconColor": "gray",
         "width": "md",
         "slideOver": true,
@@ -324,14 +324,14 @@ pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, sessi
         "closeByClickingAway": true,
         "closeByEscaping": true,
         "closeButton": true,
-        "submitLabel": text::APPLY,
-        "cancelLabel": text::CANCEL,
+        "submitLabel": scope.t(text::APPLY),
+        "cancelLabel": scope.t(text::CANCEL),
         "submitColor": "gray",
         "form": { "components": block["components"], "state": block["state"], "columns": block["columns"] },
     });
 
     if !applied(&stored).is_empty() {
-        modal["extraFooterActions"] = json!([{ "type": "Action", "name": "resetFilters", "label": text::RESET, "color": "gray", "variant": "link", "hasAction": true, "cancelParentActions": true }]);
+        modal["extraFooterActions"] = json!([{ "type": "Action", "name": "resetFilters", "label": scope.t(text::RESET), "color": "gray", "variant": "link", "hasAction": true, "cancelParentActions": true }]);
     }
 
     Ok(Json(modal).into_response())

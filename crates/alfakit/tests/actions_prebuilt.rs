@@ -193,3 +193,13 @@ async fn relation_actions() {
     check("actions/DetachAction.json", DETACH, &[]).await;
     check("actions/DetachBulkAction.json", DETACH_BULK, &[]).await;
 }
+
+#[test]
+fn prebuilt_labels_follow_the_request_language() {
+    let arabic = Scope::new("admin", PanelUser::default()).with_translator(alfakit::i18n::Translator::new("ar"));
+    let english = Scope::new("admin", PanelUser::default());
+    let label = |scope: &Scope| EditAction::make().label_for(&alfakit::actions::ActionContext::new(scope.clone()));
+
+    assert_eq!(label(&english), "Edit");
+    assert_eq!(label(&arabic), "تعديل");
+}

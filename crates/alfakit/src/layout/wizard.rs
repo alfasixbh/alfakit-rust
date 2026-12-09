@@ -39,8 +39,8 @@ pub struct Wizard {
 layout_methods!(Wizard);
 
 /// The English labels of the navigation buttons (`alfakit::forms.wizard.*`).
-const NEXT: &str = "Next";
-const PREVIOUS: &str = "Back";
+const NEXT: &str = "forms.wizard.next";
+const PREVIOUS: &str = "forms.wizard.previous";
 
 impl Wizard {
     /// A new component (PHP's `make()`).
@@ -171,8 +171,8 @@ impl Wizard {
             .map(|(index, step)| step.render(scope, &Container { index, ..inner.clone() }))
             .collect();
 
-        let next = Self::navigation_action("next", self.next_action_label.as_deref().unwrap_or(NEXT), self.modify_next_action.as_ref());
-        let previous = Self::navigation_action("previous", self.previous_action_label.as_deref().unwrap_or(PREVIOUS), self.modify_previous_action.as_ref());
+        let next = Self::navigation_action("next", &scope.t(self.next_action_label.as_deref().unwrap_or(NEXT)), self.modify_next_action.as_ref());
+        let previous = Self::navigation_action("previous", &scope.t(self.previous_action_label.as_deref().unwrap_or(PREVIOUS)), self.modify_previous_action.as_ref());
         let navigation = |action: &Action, customised: bool, outlined: bool| -> Value {
             if !customised {
                 return Value::Null;

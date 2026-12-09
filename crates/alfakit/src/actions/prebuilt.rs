@@ -45,10 +45,10 @@ impl CreateAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("create")
-            .label(|context: &ActionContext| with_label(CREATE_LABEL, &owner_label(context)))
+            .label(|context: &ActionContext| with_label(context, CREATE_LABEL, &owner_label(context)))
             .color("primary")
             .button()
-            .modal_heading(|context: &ActionContext| Some(with_label(CREATE_HEADING, &owner_label(context))))
+            .modal_heading(|context: &ActionContext| Some(with_label(context, CREATE_HEADING, &owner_label(context))))
             .modal_submit_action_label(CREATE_SUBMIT)
             .success_notification_title(CREATED)
             .authorize_ability(Ability::Create)
@@ -101,10 +101,10 @@ impl EditAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("edit")
-            .label(EDIT_LABEL)
+            .label(t(EDIT_LABEL))
             .icon("alfakit::actions.edit")
             .color("primary")
-            .modal_heading(|context: &ActionContext| Some(with_label(EDIT_HEADING, &title_of(context))))
+            .modal_heading(|context: &ActionContext| Some(with_label(context, EDIT_HEADING, &title_of(context))))
             .modal_submit_action_label(EDIT_SUBMIT)
             .success_notification_title(SAVED)
             .authorize_ability(Ability::Update)
@@ -130,10 +130,10 @@ impl ViewAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("view")
-            .label(VIEW_LABEL)
+            .label(t(VIEW_LABEL))
             .icon("alfakit::actions.view")
             .color("gray")
-            .modal_heading(|context: &ActionContext| Some(with_label(VIEW_HEADING, &title_of(context))))
+            .modal_heading(|context: &ActionContext| Some(with_label(context, VIEW_HEADING, &title_of(context))))
             .modal_submit_action(false)
             .modal_cancel_action_label(super::lang::CLOSE)
             .authorize_ability(Ability::View)
@@ -152,11 +152,11 @@ impl DeleteAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("delete")
-            .label(DELETE_LABEL)
+            .label(t(DELETE_LABEL))
             .icon("alfakit::actions.delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(DELETE_HEADING, &title_of(context))))
+            .modal_heading(|context: &ActionContext| Some(with_label(context, DELETE_HEADING, &title_of(context))))
             .modal_submit_action_label(DELETE_SUBMIT)
             .success_notification_title(DELETED)
             .authorize_ability(Ability::Delete)
@@ -183,13 +183,13 @@ impl ForceDeleteAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("forceDelete")
-            .label(FORCE_DELETE_LABEL)
+            .label(t(FORCE_DELETE_LABEL))
             .icon("alfakit::actions.force-delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(FORCE_DELETE_HEADING, &title_of(context))))
-            .modal_description(FORCE_DELETE_DESCRIPTION)
-            .modal_submit_action_label(DELETE_SUBMIT)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, FORCE_DELETE_HEADING, &title_of(context))))
+            .modal_description(t_some(FORCE_DELETE_DESCRIPTION))
+            .modal_submit_action_label(FORCE_DELETE_SUBMIT)
             .success_notification_title(FORCE_DELETED)
             .authorize_ability(Ability::ForceDelete)
             .success_redirect_url(leave_deleted_page)
@@ -215,12 +215,12 @@ impl RestoreAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         let mut action = Action::make("restore")
-            .label(RESTORE_LABEL)
+            .label(t(RESTORE_LABEL))
             .icon("alfakit::actions.restore")
             .color("gray")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(RESTORE_HEADING, &title_of(context))))
-            .modal_submit_action_label(RESTORE_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, RESTORE_HEADING, &title_of(context))))
+            .modal_submit_action_label(RESTORE_SUBMIT)
             .success_notification_title(RESTORED)
             .authorize_ability(Ability::Restore)
             .action(|call| {
@@ -253,12 +253,12 @@ impl ReplicateAction {
         let excluded: Arc<Vec<String>> = Arc::new(attributes.into_iter().map(Into::into).collect());
 
         Action::make("replicate")
-            .label(REPLICATE_LABEL)
+            .label(t(REPLICATE_LABEL))
             .icon("alfakit::actions.replicate")
             .color("gray")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(REPLICATE_HEADING, &title_of(context))))
-            .modal_submit_action_label(REPLICATE_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, REPLICATE_HEADING, &title_of(context))))
+            .modal_submit_action_label(REPLICATE_SUBMIT)
             .success_notification_title(REPLICATED)
             .authorize_ability(Ability::Replicate)
             .action(move |call| {
@@ -300,13 +300,13 @@ impl DeleteBulkAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("delete", |source, key| Box::pin(async move { source.delete(key).await }))
-            .label(DELETE_LABEL)
+            .label(t(DELETE_LABEL))
             .icon("alfakit::actions.delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(DELETE_BULK_HEADING)
+            .modal_heading(t_some(DELETE_BULK_HEADING))
             .modal_submit_action_label(DELETE_SUBMIT)
-            .success_notification_title(DELETED)
+            .success_notification_title("actions.delete.bulk.notification")
             .authorize_ability(Ability::Delete)
     }
 }
@@ -319,14 +319,14 @@ impl ForceDeleteBulkAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("forceDelete", |source, key| Box::pin(async move { source.force_delete(key).await }))
-            .label(FORCE_DELETE_LABEL)
+            .label(t(FORCE_DELETE_LABEL))
             .icon("alfakit::actions.force-delete")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(FORCE_DELETE_BULK_HEADING)
-            .modal_description(FORCE_DELETE_DESCRIPTION)
-            .modal_submit_action_label(DELETE_SUBMIT)
-            .success_notification_title(FORCE_DELETED)
+            .modal_heading(t_some(FORCE_DELETE_BULK_HEADING))
+            .modal_description(t_some(FORCE_DELETE_DESCRIPTION))
+            .modal_submit_action_label(FORCE_DELETE_SUBMIT)
+            .success_notification_title("actions.force_delete.bulk.notification")
             .authorize_ability(Ability::ForceDelete)
     }
 }
@@ -339,13 +339,13 @@ impl RestoreBulkAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         bulk_each("restore", |source, key| Box::pin(async move { source.restore(key).await }))
-            .label(RESTORE_LABEL)
+            .label(t(RESTORE_LABEL))
             .icon("alfakit::actions.restore")
             .color("gray")
             .requires_confirmation()
-            .modal_heading(RESTORE_BULK_HEADING)
-            .modal_submit_action_label(RESTORE_LABEL)
-            .success_notification_title(RESTORED)
+            .modal_heading(t_some(RESTORE_BULK_HEADING))
+            .modal_submit_action_label(RESTORE_SUBMIT)
+            .success_notification_title("actions.restore.bulk.notification")
             .authorize_ability(Ability::Restore)
     }
 }
@@ -420,12 +420,12 @@ impl AssociateAction {
 
     fn configured(multiple: bool) -> Action {
         Action::make("associate")
-            .label(ASSOCIATE_LABEL)
+            .label(t(ASSOCIATE_LABEL))
             .color("gray")
             .icon("alfakit::actions.associate")
             .button()
-            .modal_heading(|context: &ActionContext| Some(with_label(ASSOCIATE_HEADING, &owner_label(context))))
-            .modal_submit_action_label(ASSOCIATE_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, ASSOCIATE_HEADING, &owner_label(context))))
+            .modal_submit_action_label(ASSOCIATE_SUBMIT)
             .success_notification_title(ASSOCIATED)
             .form_using(move |context| Form::new().schema(crate::schema![record_select(context, multiple)]))
             .action(|call| {
@@ -449,12 +449,12 @@ impl DissociateAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("dissociate")
-            .label(DISSOCIATE_LABEL)
+            .label(t(DISSOCIATE_LABEL))
             .icon("alfakit::actions.dissociate")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(DISSOCIATE_HEADING, &title_of(context))))
-            .modal_submit_action_label(DISSOCIATE_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, DISSOCIATE_HEADING, &title_of(context))))
+            .modal_submit_action_label(DISSOCIATE_SUBMIT)
             .success_notification_title(DISSOCIATED)
             .action(|call| {
                 Box::pin(async move {
@@ -477,13 +477,13 @@ impl DissociateBulkAction {
     pub fn make() -> Action {
         Action::make("dissociate")
             .bulk()
-            .label(DISSOCIATE_LABEL)
+            .label(t(DISSOCIATE_LABEL))
             .icon("alfakit::actions.dissociate")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(DISSOCIATE_BULK_HEADING)
-            .modal_submit_action_label(DISSOCIATE_LABEL)
-            .success_notification_title(DISSOCIATED)
+            .modal_heading(t_some(DISSOCIATE_BULK_HEADING))
+            .modal_submit_action_label(DISSOCIATE_SUBMIT)
+            .success_notification_title("actions.dissociate_bulk.notification")
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::HasMany)?;
@@ -515,12 +515,12 @@ impl AttachAction {
     /// The record select followed by pivot fields: `with_pivot_form(false, || schema![TextInput::make("note")])`.
     pub fn with_pivot_form(multiple: bool, pivot: impl Fn() -> Vec<Box<dyn crate::Component>> + Send + Sync + 'static) -> Action {
         Action::make("attach")
-            .label(ATTACH_LABEL)
+            .label(t(ATTACH_LABEL))
             .color("gray")
             .icon("alfakit::actions.attach")
             .button()
-            .modal_heading(|context: &ActionContext| Some(with_label(ATTACH_HEADING, &owner_label(context))))
-            .modal_submit_action_label(ATTACH_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, ATTACH_HEADING, &owner_label(context))))
+            .modal_submit_action_label(ATTACH_SUBMIT)
             .success_notification_title(ATTACHED)
             .form_using(move |context| {
                 let mut components: Vec<Box<dyn crate::Component>> = crate::schema![record_select(context, multiple)];
@@ -550,12 +550,12 @@ impl DetachAction {
     /// The prebuilt action, configured like the PHP package's.
     pub fn make() -> Action {
         Action::make("detach")
-            .label(DETACH_LABEL)
+            .label(t(DETACH_LABEL))
             .icon("alfakit::actions.detach")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(|context: &ActionContext| Some(with_label(DETACH_HEADING, &title_of(context))))
-            .modal_submit_action_label(DETACH_LABEL)
+            .modal_heading(|context: &ActionContext| Some(with_label(context, DETACH_HEADING, &title_of(context))))
+            .modal_submit_action_label(DETACH_SUBMIT)
             .success_notification_title(DETACHED)
             .action(|call| {
                 Box::pin(async move {
@@ -578,13 +578,13 @@ impl DetachBulkAction {
     pub fn make() -> Action {
         Action::make("detach")
             .bulk()
-            .label(DETACH_LABEL)
+            .label(t(DETACH_LABEL))
             .icon("unlink")
             .color("danger")
             .requires_confirmation()
-            .modal_heading(DETACH_BULK_HEADING)
-            .modal_submit_action_label(DETACH_LABEL)
-            .success_notification_title(DETACHED)
+            .modal_heading(t_some(DETACH_BULK_HEADING))
+            .modal_submit_action_label(DETACH_SUBMIT)
+            .success_notification_title("actions.detach_bulk.notification")
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::BelongsToMany)?;

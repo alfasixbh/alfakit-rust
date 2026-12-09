@@ -185,7 +185,7 @@ impl ActionGroup {
         let mut object = Map::new();
 
         object.insert("type".into(), json!("ActionGroup"));
-        put(&mut object, "label", self.label.clone());
+        put(&mut object, "label", self.label.as_deref().map(|label| context.scope.t(label)));
         put(&mut object, "icon", self.icon.as_deref().map(resolve_icon));
         put(&mut object, "color", self.color.clone());
         put(&mut object, "variant", self.variant.clone());

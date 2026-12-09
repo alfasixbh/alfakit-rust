@@ -14,17 +14,17 @@ use crate::component::Component;
 use crate::scope::Scope;
 use crate::source::{Constraint, ListQuery, Trashed};
 
-/// The UI strings of filters.
+/// Translation keys of the filters' UI strings.
 pub mod strings {
-    pub const SELECT_PLACEHOLDER: &str = "All";
-    pub const SELECT_EMPTY: &str = "None";
-    pub const TERNARY_ALL: &str = "All";
-    pub const TERNARY_TRUE: &str = "Yes";
-    pub const TERNARY_FALSE: &str = "No";
-    pub const TRASHED_LABEL: &str = "Deleted records";
-    pub const TRASHED_WITHOUT: &str = "Without deleted records";
-    pub const TRASHED_WITH: &str = "With deleted records";
-    pub const TRASHED_ONLY: &str = "Only deleted records";
+    pub const SELECT_PLACEHOLDER: &str = "tables.filters.select.placeholder";
+    pub const SELECT_EMPTY: &str = "tables.filters.select.empty";
+    pub const TERNARY_ALL: &str = "tables.filters.ternary.all";
+    pub const TERNARY_TRUE: &str = "tables.filters.ternary.true";
+    pub const TERNARY_FALSE: &str = "tables.filters.ternary.false";
+    pub const TRASHED_LABEL: &str = "tables.filters.trashed.label";
+    pub const TRASHED_WITHOUT: &str = "tables.filters.trashed.without";
+    pub const TRASHED_WITH: &str = "tables.filters.trashed.with";
+    pub const TRASHED_ONLY: &str = "tables.filters.trashed.only";
 }
 
 /// The value of the "None" option of a relationship select filter (`hasEmptyOption()`).
@@ -101,8 +101,8 @@ pub trait TableFilter: Send + Sync + 'static {
 
     /// The indicator of the active filter (`Label: value`).
     fn default_indicator(&self, state: &FilterState, context: &ColumnContext) -> Option<String> {
-        let _ = (state, context);
-        Some(self.base().label())
+        let _ = state;
+        Some(context.t(&self.base().label()))
     }
 
     /// Type-specific schema keys.
@@ -164,7 +164,7 @@ pub trait TableFilter: Send + Sync + 'static {
 
         object.insert("type".into(), json!(self.kind()));
         object.insert("name".into(), json!(base.name));
-        object.insert("label".into(), json!(base.label()));
+        object.insert("label".into(), json!(scope.t(&base.label())));
         put(&mut object, "columnSpan", base.column_span.clone().map(|span| if span.is_object() { span } else { json!({ "default": span }) }));
         put(&mut object, "default", base.default.clone().map(Value::Object));
         object.insert("schema".into(), Value::Array(self.form(scope, context)));
@@ -417,7 +417,7 @@ impl SelectFilter {
         };
 
         if self.relationship.is_some() && self.has_empty_option {
-            options.insert(0, (EMPTY_VALUE.to_owned(), self.empty_option_label.clone().unwrap_or_else(|| strings::SELECT_EMPTY.to_owned())));
+            options.insert(0, (EMPTY_VALUE.to_owned(), self.empty_option_label.clone().unwrap_or_else(|| context.t(strings::SELECT_EMPTY))));
         }
 
         options
@@ -433,7 +433,7 @@ impl TableFilter for SelectFilter {
         "SelectFilter"
     }
 
-    fn form(&self, _scope: &Scope, context: &ColumnContext) -> Vec<Value> {
+    fn form(&self, scope: &Scope, context: &ColumnContext) -> Vec<Value> {
         let mut extra = Map::new();
 
         put(&mut extra, "multiple", self.multiple.then_some(true));
@@ -448,9 +448,9 @@ impl TableFilter for SelectFilter {
         extra.insert("selectablePlaceholder".into(), json!(self.selectable_placeholder));
 
         let options = self.all_options(context).into_iter().map(|(value, label)| option(value, label)).collect();
-        let placeholder = self.placeholder.clone().unwrap_or_else(|| strings::SELECT_PLACEHOLDER.to_owned());
+        let placeholder = scope.t(self.placeholder.as_deref().unwrap_or(strings::SELECT_PLACEHOLDER));
 
-        vec![select_field(&self.base.name, self.field(), &self.base.label(), options, &placeholder, extra)]
+        vec![select_field(&self.base.name, self.field(), &scope.t(&self.base.label()), options, &placeholder, extra)]
     }
 
     fn is_active(&self, state: &FilterState) -> bool {
@@ -495,7 +495,7 @@ impl TableFilter for SelectFilter {
             })
             .collect();
 
-        Some(format!("{}: {}", self.base.label(), labels.join(", ")))
+        Some(format!("{}: {}", context.t(&self.base.label()), labels.join(", ")))
     }
 
     fn schema_props(&self) -> Map<String, Value> {
@@ -600,12 +600,12 @@ impl TernaryFilter {
         self
     }
 
-    fn true_text(&self) -> String {
-        self.true_label.clone().unwrap_or_else(|| strings::TERNARY_TRUE.to_owned())
+    fn true_text(&self, context: &ColumnContext) -> String {
+        context.t(self.true_label.as_deref().unwrap_or(strings::TERNARY_TRUE))
     }
 
-    fn false_text(&self) -> String {
-        self.false_label.clone().unwrap_or_else(|| strings::TERNARY_FALSE.to_owned())
+    fn false_text(&self, context: &ColumnContext) -> String {
+        context.t(self.false_label.as_deref().unwrap_or(strings::TERNARY_FALSE))
     }
 
     /// Applies "All" (the blank query) when the filter is not active.
@@ -625,12 +625,12 @@ impl TableFilter for TernaryFilter {
         self.kind
     }
 
-    fn form(&self, _scope: &Scope, _context: &ColumnContext) -> Vec<Value> {
+    fn form(&self, scope: &Scope, context: &ColumnContext) -> Vec<Value> {
         let mut extra = Map::new();
         put(&mut extra, "native", self.native.then_some(true));
-        let placeholder = self.placeholder.clone().unwrap_or_else(|| strings::TERNARY_ALL.to_owned());
+        let placeholder = scope.t(self.placeholder.as_deref().unwrap_or(strings::TERNARY_ALL));
 
-        vec![select_field(&self.base.name, "value", &self.base.label(), vec![option("1", self.true_text()), option("0", self.false_text())], &placeholder, extra)]
+        vec![select_field(&self.base.name, "value", &scope.t(&self.base.label()), vec![option("1", self.true_text(context)), option("0", self.false_text(context))], &placeholder, extra)]
     }
 
     fn is_active(&self, state: &FilterState) -> bool {
@@ -658,10 +658,10 @@ impl TableFilter for TernaryFilter {
         });
     }
 
-    fn default_indicator(&self, state: &FilterState, _context: &ColumnContext) -> Option<String> {
+    fn default_indicator(&self, state: &FilterState, context: &ColumnContext) -> Option<String> {
         let on = state.get("value").is_some_and(validate_bool);
 
-        Some(format!("{}: {}", self.base.label(), if on { self.true_text() } else { self.false_text() }))
+        Some(format!("{}: {}", context.t(&self.base.label()), if on { self.true_text(context) } else { self.false_text(context) }))
     }
 }
 
@@ -771,7 +771,7 @@ impl TableFilter for Filter {
                 vec![json!({
                     "type": if self.toggle { "Toggle" } else { "Checkbox" },
                     "key": path,
-                    "label": self.base.label(),
+                    "label": scope.t(&self.base.label()),
                     "inline": true,
                     "name": "isActive",
                     "statePath": path,

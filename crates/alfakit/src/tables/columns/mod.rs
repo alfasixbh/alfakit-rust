@@ -25,6 +25,15 @@ use crate::scope::Scope;
 pub struct ColumnContext {
     /// `relation → (value, label)` options loaded from the data source.
     pub relation_options: std::collections::HashMap<String, Vec<(Value, String)>>,
+    /// The request's language, for default labels.
+    pub translator: crate::i18n::Translator,
+}
+
+impl ColumnContext {
+    /// A translation key's line, or the text itself when it is not a key.
+    pub fn t(&self, key: &str) -> String {
+        self.translator.t(key, &[])
+    }
 }
 
 /// A table column.

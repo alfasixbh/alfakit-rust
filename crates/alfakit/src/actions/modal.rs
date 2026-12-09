@@ -42,17 +42,18 @@ fn footer_button(action: Action, configuration: &FooterButton) -> Option<Action>
 
 /// The submit button (label, colour, icon), or `None` when removed.
 pub(crate) fn submit_button(action: &Action, context: &ActionContext, has_form: bool) -> Option<Action> {
-    let label = action.modal_submit_label.clone().unwrap_or_else(|| {
-        if action.requires_confirmation_for(context) && !has_form { lang::CONFIRM.into() } else { lang::SUBMIT.into() }
-    });
+    // Labels may be translation keys (the prebuilt actions' are); other text comes back as is.
+    let label = context.scope.t(action.modal_submit_label.as_deref().unwrap_or_else(|| {
+        if action.requires_confirmation_for(context) && !has_form { lang::CONFIRM } else { lang::SUBMIT }
+    }));
     let mut button = Action::make("submit").label(label);
     button.color = action.color.clone();
 
     footer_button(button, &action.submit_action)
 }
 
-fn cancel_button(action: &Action) -> Option<Action> {
-    let button = Action::make("cancel").label(action.modal_cancel_label.clone().unwrap_or_else(|| lang::CANCEL.into()));
+fn cancel_button(action: &Action, context: &ActionContext) -> Option<Action> {
+    let button = Action::make("cancel").label(context.scope.t(action.modal_cancel_label.as_deref().unwrap_or(lang::CANCEL)));
 
     footer_button(button, &action.cancel_action)
 }
@@ -147,7 +148,7 @@ pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Op
 
     let confirms = action.requires_confirmation_for(context);
     let submit = submit_button(&action, context, has_form);
-    let cancel = cancel_button(&action);
+    let cancel = cancel_button(&action, context);
     let label = action.label_for(context);
     let heading = action.modal_heading.as_ref().and_then(|heading| heading.get(context)).unwrap_or(label);
     let description = action
@@ -155,7 +156,7 @@ pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Op
         .as_ref()
         .and_then(|description| description.get(context))
         .map(|description| escape_html(&description))
-        .or_else(|| (confirms && !has_form).then(|| lang::CONFIRMATION.to_owned()));
+        .or_else(|| (confirms && !has_form).then(|| context.scope.t(lang::CONFIRMATION)));
     let icon = action.modal_icon.as_deref().map(resolve_icon).or_else(|| if confirms && !has_form { action.get_icon() } else { None });
     let width = action.modal_width.clone().unwrap_or_else(|| {
         if action.slide_over {
@@ -221,7 +222,7 @@ pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Op
         && has_form
         && let Some(create_another) = action.create_another.as_ref().filter(|create_another| create_another.enabled)
     {
-        let mut button = Action::make("createAnother").label(lang::CREATE_ANOTHER).arguments(json!({ "another": true }));
+        let mut button = Action::make("createAnother").label(context.scope.t(lang::CREATE_ANOTHER)).arguments(json!({ "another": true }));
 
         if let Some(modify) = &create_another.modify {
             button = modify(button);

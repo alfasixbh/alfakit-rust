@@ -7,15 +7,15 @@ use serde_json::{Value, json};
 use super::format;
 use crate::source::Aggregate;
 
-/// The UI strings of summaries.
+/// Translation keys of the summaries' UI strings.
 pub mod strings {
-    pub const SUM: &str = "Sum";
-    pub const AVERAGE: &str = "Average";
-    pub const COUNT: &str = "Count";
-    pub const RANGE: &str = "Range";
-    pub const PAGE: &str = "This page";
+    pub const SUM: &str = "tables.summaries.sum";
+    pub const AVERAGE: &str = "tables.summaries.average";
+    pub const COUNT: &str = "tables.summaries.count";
+    pub const RANGE: &str = "tables.summaries.range";
+    pub const PAGE: &str = "tables.summaries.page";
     /// `All :label`.
-    pub const ALL: &str = "All";
+    pub const ALL: &str = "tables.summaries.all";
 }
 
 /// What a summarizer computes.
@@ -54,15 +54,16 @@ impl Summarizer {
         self
     }
 
-    pub fn label_text(&self) -> String {
+    pub fn label_text(&self, scope: &crate::Scope) -> String {
         self.label.clone().unwrap_or_else(|| {
-            match self.kind {
+            let key = match self.kind {
                 SummaryKind::Sum => strings::SUM,
                 SummaryKind::Average => strings::AVERAGE,
                 SummaryKind::Count => strings::COUNT,
                 SummaryKind::Range => strings::RANGE,
-            }
-            .to_owned()
+            };
+
+            scope.t(key)
         })
     }
 
@@ -78,7 +79,7 @@ impl Summarizer {
 
     /// The summary entry (`{label, value}`) from the computed aggregates (in the order of
     /// [`aggregates`](Self::aggregates)).
-    pub fn entry(&self, values: &[Value]) -> Value {
+    pub fn entry(&self, values: &[Value], scope: &crate::Scope) -> Value {
         let value = match self.kind {
             SummaryKind::Range => {
                 let from = values.first().and_then(format_summary);
@@ -94,7 +95,7 @@ impl Summarizer {
             _ => values.first().and_then(format_summary),
         };
 
-        json!({ "label": self.label_text(), "value": value })
+        json!({ "label": self.label_text(scope), "value": value })
     }
 }
 

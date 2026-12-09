@@ -176,7 +176,7 @@ impl ActionCall {
 
     /// Sends the action's success notification.
     pub fn send_success_notification(&self) {
-        if let Some(notification) = success_notification(&self.action) {
+        if let Some(notification) = success_notification(&self.action, &self.scope) {
             self.notify(notification);
         }
     }
@@ -187,7 +187,7 @@ impl ActionCall {
             .action
             .failure_notification
             .clone()
-            .or_else(|| self.action.failure_notification_title.clone().map(|title| Notification::make().danger().title(title)));
+            .or_else(|| self.action.failure_notification_title.as_deref().map(|title| Notification::make().danger().title(self.scope.t(title))));
 
         if let Some(notification) = notification {
             self.notify(notification);
@@ -232,11 +232,11 @@ impl DataSource for NoSource {
 }
 
 /// The action's success toast: its notification, or one with its title.
-pub(crate) fn success_notification(action: &Action) -> Option<Notification> {
+pub(crate) fn success_notification(action: &Action, scope: &Scope) -> Option<Notification> {
     action
         .success_notification
         .clone()
-        .or_else(|| action.success_notification_title.clone().map(|title| Notification::make().success().title(title)))
+        .or_else(|| action.success_notification_title.as_deref().map(|title| Notification::make().success().title(scope.t(title))))
 }
 
 /// What the request asks: the modal form's data, the arguments, the password, the parents'
@@ -396,7 +396,7 @@ fn password_error(message: &str) -> Map<String, Value> {
 }
 
 /// Checks the password of `requires_password_confirmation()`: errors, or `None` when fine.
-async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv) -> laravel::Result<Option<Map<String, Value>>> {
+async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv, scope: &Scope) -> laravel::Result<Option<Map<String, Value>>> {
     if !is_password_confirmation_required(action, env.session.as_ref()) {
         return Ok(None);
     }
@@ -407,7 +407,7 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv) -
     if let Err(too_many) = laravel::rate_limit::check(&key, limit).await? {
         let seconds = too_many.retry_after().as_secs_f64().ceil() as u64;
 
-        return Ok(Some(password_error(&lang::password_throttled(seconds))));
+        return Ok(Some(password_error(&lang::password_throttled(scope, seconds))));
     }
 
     let matches = match (request.password.as_deref().filter(|password| !password.is_empty()), env.password_hash.as_deref()) {
@@ -418,7 +418,7 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv) -
     if !matches {
         laravel::rate_limit::hit(&key, limit).await?;
 
-        return Ok(Some(password_error(lang::PASSWORD_INCORRECT)));
+        return Ok(Some(password_error(&scope.t(lang::PASSWORD_INCORRECT))));
     }
 
     laravel::rate_limit::clear(&key).await?;
@@ -534,7 +534,7 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         request.records = allowed;
     }
 
-    if let Some(errors) = confirm_password(&action, &request, env).await? {
+    if let Some(errors) = confirm_password(&action, &request, env, &context.scope).await? {
         return Ok(RunOutcome::invalid(&name, errors));
     }
 
@@ -545,8 +545,8 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         && let Err(too_many) = laravel::rate_limit::check(&limit_key, limit).await?
     {
         let seconds = (too_many.retry_after().as_secs_f64().ceil() as u64).max(1);
-        let title = action.rate_limited_notification_title.clone().unwrap_or_else(|| lang::RATE_LIMITED.into());
-        let body = lang::rate_limited_body(seconds);
+        let title = context.scope.t(action.rate_limited_notification_title.as_deref().unwrap_or(lang::RATE_LIMITED));
+        let body = lang::rate_limited_body(&context.scope, seconds);
         env.notifications.send(Notification::make().danger().title(title).body(body));
 
         return Ok(RunOutcome::stopped(&name, RunStatus::Halted));
@@ -618,13 +618,13 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     let failures = call.with_state(|state| std::mem::take(&mut state.failures)).unwrap_or_default();
 
     if skipped_records > 0 {
-        env.notifications.send(Notification::make().warning().title(lang::unauthorized_records(skipped_records)));
+        env.notifications.send(Notification::make().warning().title(lang::unauthorized_records(&call.scope, skipped_records)));
     }
 
     if !failures.is_empty() {
         let total = call.records.len().max(failures.len());
         let failed = failures.len();
-        let title = lang::bulk_failed(failed, total);
+        let title = lang::bulk_failed(&call.scope, failed, total);
         let mut notification = Notification::make().warning().title(title);
 
         if let Some(message) = failures.first() {
@@ -637,7 +637,7 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     if env.notifications.count() == sent_before {
         if let Some(title) = outcome.notification.take() {
             env.notifications.send(Notification::make().success().title(title));
-        } else if let Some(notification) = success_notification(&action) {
+        } else if let Some(notification) = success_notification(&action, &call.scope) {
             env.notifications.send(notification);
         }
     }
