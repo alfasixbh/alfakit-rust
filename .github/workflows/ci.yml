@@ -35,6 +35,12 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --features alfakit/sqlite -- -D warnings
 
+      # The playground's tests read its .env (SQLite) like a local run.
+      - name: Prepare the playground
+        run: |
+          cp playground/.env.example playground/.env
+          (cd playground && cargo run -q -p alfakit-playground -- key:generate)
+
       - name: Tests
         run: cargo test --workspace --all-targets --features alfakit/sqlite
 
@@ -104,7 +110,7 @@ jobs:
         run: |
           mkdir -p "$PLAYWRIGHT_FROM"
           cd "$PLAYWRIGHT_FROM"
-          npm init -y > /dev/null
+          echo '{"name":"alfakit-browser-tests","private":true}' > package.json
           npm install @playwright/test@1
           npx playwright install --with-deps chromium
 
