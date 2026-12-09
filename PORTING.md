@@ -1,9 +1,10 @@
 # Porting AlfaKit to Laravel Rust: working notes for contributors and agents
 
 AlfaKit's server side (PHP, `~/Herd/alfakit/packages/alfakit`, read its `CLAUDE.md`) is
-ported to this crate, area by area; what is left is listed under "Not ported yet" below. The browser side is shared: `@alfakit/react` (and Vue, Svelte) from npm
-render whatever JSON the server sends; all three are tested with the crate (see "Renderers"). **The PHP package is the reference**: same JSON keys,
-same endpoints, same behaviour. The schema contract's TypeScript types are in
+ported to this crate, area by area; what is left is listed under "Not ported yet" below. The
+browser side is shared: `@alfakit/react`, `@alfakit/vue` and `@alfakit/svelte` from npm render
+whatever JSON the server sends; all three are tested with the crate (see "Renderers"). **The
+PHP package is the reference**: same JSON keys, same endpoints, same behaviour. The schema contract's TypeScript types are in
 `~/Herd/alfakit/packages/core/src/schema`.
 
 ## Layout

@@ -23,9 +23,10 @@ shadcn components through Inertia.
 
 This crate is the same server side for Laravel Rust. You describe the panel in Rust; the crate
 sends the same JSON as the PHP package, checked against golden fixtures exported from it, so the
-unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` draws it. Validation, authorisation and queries stay in Rust on the
-server. The PHP package is the reference: method names are its names in snake_case
-(`max_length`, `searchable`, `record_actions`), so the PHP docs map one to one.
+unchanged `@alfakit/react`, `@alfakit/vue` or `@alfakit/svelte` draws it. Validation,
+authorisation and queries stay in Rust on the server. The PHP package is the reference: method
+names are its names in snake_case (`max_length`, `searchable`, `record_actions`), so the PHP docs
+map one to one.
 
 ## Requirements
 
