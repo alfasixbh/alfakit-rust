@@ -34,7 +34,8 @@ const visit = async (query) => {
 }
 const toast = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first().waitFor({ timeout: 5000 })
 // The bulk actions bar's button (row actions are icon buttons without text).
-const bulkButton = (name) => page.locator('button').filter({ hasText: new RegExp(`^${name}$`) }).first()
+// Svelte leaves spaces around a button's label in its text.
+const bulkButton = (name) => page.locator('button').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) }).first()
 const expect = (condition, message) => {
   if (!condition) throw new Error(message)
 }
@@ -100,6 +101,8 @@ await check('editable toggle column saves through the cell endpoint', async () =
   const toggle = row.getByRole('switch')
   const before = await toggle.getAttribute('aria-checked')
   const response = page.waitForResponse((response) => response.url().includes('/_alfakit/table/cell'))
+  // Awaited below; a click that fails first must not leave it rejecting unhandled.
+  response.catch(() => {})
   await toggle.click()
   const answered = await response
   expect(answered.status() === 200, `cell endpoint ${answered.status()}`)
@@ -116,6 +119,8 @@ await check('bulk delete, then the trashed filter lists them', async () => {
   await rows.nth(1).getByRole('checkbox').click()
   const selected = (await column('Title')).slice(0, 2)
   const request = page.waitForRequest((request) => request.url().includes('/_alfakit/actions') && request.method() === 'POST')
+  // Awaited below; a click that fails first must not leave it rejecting unhandled.
+  request.catch(() => {})
   await bulkButton('Delete').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   const body = (await request).postDataJSON()
@@ -135,6 +140,8 @@ await check('bulk delete of all records matching the search (allRecords)', async
   await page.locator('thead').getByRole('checkbox').click()
   await page.getByText(/^Select all/).first().click()
   const request = page.waitForRequest((request) => request.url().includes('/_alfakit/actions') && request.method() === 'POST')
+  // Awaited below; a click that fails first must not leave it rejecting unhandled.
+  request.catch(() => {})
   await bulkButton('Delete').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   const body = (await request).postDataJSON()

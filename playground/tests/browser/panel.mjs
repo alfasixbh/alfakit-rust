@@ -99,11 +99,21 @@ await check('global search', async () => {
   await page.getByRole('option', { name: /Post 10/ }).first().waitFor({ timeout: 5000 })
   await page.keyboard.press('Escape')
 })
+// The user menu's language submenu, opened by hovering its trigger as in the PHP e2e suite.
+// The pointer then moves to the option the way a hand does: a jump across the menu leaves a
+// submenu that opened to the left (right to left) before the click lands in Vue (reka-ui).
+const pickLanguage = async (name) => {
+  await page.getByRole('button', { name: /Ada Admin/ }).click()
+  await page.locator('[role="menuitem"][aria-haspopup="menu"]').first().hover()
+  const option = page.getByRole('menuitemradio', { name })
+  await option.waitFor()
+  const box = await option.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 })
+  await option.click()
+}
 await check('switch to Arabic: right to left, translated', async () => {
   await page.goto(`${base}/admin/posts`)
-  await page.getByRole('button', { name: /Ada Admin/ }).click()
-  await page.getByRole('menuitem', { name: /language|English/i }).first().click()
-  await page.getByRole('menuitemradio', { name: 'العربية' }).click()
+  await pickLanguage('العربية')
   await page.waitForFunction(() => document.documentElement.dir === 'rtl', null, { timeout: 5000 })
   const p = await props()
   if (p.alfakit.localization.code !== 'ar') throw new Error(p.alfakit.localization.code)
@@ -111,9 +121,7 @@ await check('switch to Arabic: right to left, translated', async () => {
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/arabic.png` })
 })
 await check('switch back to English', async () => {
-  await page.getByRole('button', { name: /Ada Admin/ }).click()
-  await page.getByRole('menuitem').filter({ hasText: /العربية|اللغة/ }).first().click()
-  await page.getByRole('menuitemradio', { name: 'English' }).click()
+  await pickLanguage('English')
   await page.waitForFunction(() => document.documentElement.dir === 'ltr', null, { timeout: 5000 })
 })
 await check('profile: save name', async () => {
