@@ -127,6 +127,8 @@ grep -q '.page(reports::ReportsPage)' src/admin/mod.rs || fail "the custom page 
 grep -q '.login()' src/team/mod.rs || fail "the second panel should have its own sign-in page"
 grep -q 'impl HasPanelUser for' src/team/mod.rs && fail "the second panel should not implement HasPanelUser again"
 # A resource without --generate, on a panel without `mod` lines yet, nested, with a view page.
+# Its parent must be on the same panel (`Panel::validate()`).
+laravel make:alfakit-resource Article --panel=team
 laravel make:alfakit-resource Post --panel=team --table=articles --soft-deletes --view --nested=Article
 grep -q '.resource(post::PostResource)' src/team/mod.rs || fail "the plain resource was not registered on the team panel"
 grep -q 'TableSource::new("articles").soft_deletes()' src/team/post.rs || fail "--table / --soft-deletes not applied"
