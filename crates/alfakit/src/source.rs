@@ -10,7 +10,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use laravel::db::{self, AnyRow, Values, col, expr};
+use laravel::db::{self, Row, Values, col, expr};
 use serde_json::{Map, Number, Value};
 
 use crate::record::Record;
@@ -848,7 +848,7 @@ impl DataSource for TableSource {
     }
 }
 
-fn option_of(relation: &BelongsTo, row: &AnyRow) -> laravel::Result<(Value, String)> {
+fn option_of(relation: &BelongsTo, row: &Row) -> laravel::Result<(Value, String)> {
     let map = row_to_map(row)?;
     let label = match map.get(&relation.title_column) {
         Some(Value::String(text)) => text.clone(),
@@ -860,7 +860,7 @@ fn option_of(relation: &BelongsTo, row: &AnyRow) -> laravel::Result<(Value, Stri
 }
 
 /// A row as JSON: each column decoded by trying the types a database returns.
-pub fn row_to_map(row: &AnyRow) -> laravel::Result<Map<String, Value>> {
+pub fn row_to_map(row: &Row) -> laravel::Result<Map<String, Value>> {
     let mut map = Map::new();
 
     for name in row.column_names() {

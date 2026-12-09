@@ -1,8 +1,8 @@
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 /// Posts get an author (a user) and soft deletes, for the table's relationship column, filters
 /// and the trashed filter.
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("posts", |table| {
             table.big_integer("author_id").nullable().index();

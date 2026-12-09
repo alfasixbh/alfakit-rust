@@ -1,9 +1,11 @@
-//! The panel's own middleware: who and in which language ([`PanelVisit`]), and the sign-in
-//! check of pages for users ([`PanelAuthenticate`]), which sends guests to this panel's login.
+//! The panel's own middleware: who and in which language ([`PanelVisit`]), the sign-in check
+//! of pages for users ([`PanelAuthenticate`]), which sends guests to this panel's login, and the
+//! CSRF check with the status the renderers expect for an expired page ([`PanelForgery`]).
 
 use std::sync::Arc;
 
 use laravel::http::Next;
+use laravel::http::middleware::{PreventRequestForgery, TokenMismatch};
 use laravel::http::{IntoResponse, Json, Redirect, Request, Response, StatusCode};
 use serde_json::json;
 
@@ -67,3 +69,27 @@ impl laravel::http::Middleware for PanelAuthenticate {
         Ok(Redirect::to(login.as_str()).into_response())
     }
 }
+
+/// The status the renderers reload an expired page on (`PAGE_EXPIRED_STATUS` in
+/// `@alfakit/core`), as Laravel answers a CSRF token mismatch.
+const PAGE_EXPIRED: u16 = 419;
+
+/// Laravel Rust's CSRF check ([`PreventRequestForgery`]) for the panel's routes, answering a
+/// token mismatch with `419` like Laravel instead of Laravel Rust's `403`: the renderers reload
+/// the page on a `419` (a fresh token), while a `403` would show "not allowed". The panel's
+/// routes opt out of the `web` group's own check and run this one in its place.
+pub struct PanelForgery;
+
+impl laravel::http::Middleware for PanelForgery {
+    async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
+        match PreventRequestForgery::new().handle(request, next).await {
+            Err(error) if error.is::<TokenMismatch>() => {
+                let status = StatusCode::from_u16(PAGE_EXPIRED).unwrap_or(StatusCode::FORBIDDEN);
+
+                Ok((status, [("x-csrf-error", "token-mismatch")], Json(json!({ "message": "CSRF token mismatch." }))).into_response())
+            }
+            other => other,
+        }
+    }
+}
+

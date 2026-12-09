@@ -66,7 +66,13 @@ impl<U: HasPanelUser> Panel<U> {
         let inertia = inertia::PanelInertia { root_view: panel.root_view.clone() };
         let visit = middleware::PanelVisit { panel: panel.clone() };
 
-        route.prefix(&prefix).middleware(laravel::inertia::middleware(inertia)).middleware(visit).group(|route| {
+        route
+            .prefix(&prefix)
+            .without_middleware::<laravel::http::middleware::PreventRequestForgery>()
+            .middleware(middleware::PanelForgery)
+            .middleware(laravel::inertia::middleware(inertia))
+            .middleware(visit)
+            .group(|route| {
             // Guests and users: authentication pages, the action endpoint (it authorises from
             // the context token), the language switch and logout.
             auth::routes(route, &panel);

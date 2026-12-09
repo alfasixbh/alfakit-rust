@@ -6,7 +6,7 @@
 //! [`Panel::database_notifications`](crate::Panel::database_notifications), and send with
 //! [`Notification::send_to_database`].
 
-use laravel::db::{self, AnyTransaction, Values, col};
+use laravel::db::{self, Transaction, Values, col};
 use serde_json::{Value, json};
 
 use super::Notification;
@@ -28,7 +28,7 @@ const PER_PAGE: u64 = 20;
 
 /// Creates Laravel's `notifications` table (as `php artisan make:notifications-table` does,
 /// with a numeric `notifiable_id`): call it from a migration.
-pub async fn create_table(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn create_table(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create(TABLE, |table| {
             table.uuid("id").primary();
