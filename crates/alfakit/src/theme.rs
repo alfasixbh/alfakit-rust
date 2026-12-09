@@ -18,12 +18,60 @@ struct BuiltIn {
 }
 
 const THEMES: &[BuiltIn] = &[
-    BuiltIn { name: "neutral", sidebar: "inset", density: "comfortable", radius: "0.625rem", font: "Instrument Sans", heading_font: None, design: ["sidebar", "soft", "plain", "bordered", "outline", "rounded", "lined"] },
-    BuiltIn { name: "alfakit", sidebar: "floating", density: "comfortable", radius: "0.875rem", font: "Inter", heading_font: Some("Montserrat"), design: ["sidebar", "pill", "banner", "elevated", "filled", "pill", "minimal"] },
-    BuiltIn { name: "minimal", sidebar: "flush", density: "compact", radius: "0.25rem", font: "system-ui", heading_font: None, design: ["topbar", "underline", "compact", "flat", "underline", "square", "minimal"] },
-    BuiltIn { name: "soft", sidebar: "inset", density: "comfortable", radius: "1rem", font: "Nunito", heading_font: Some("Fraunces"), design: ["rail", "pill", "plain", "flat", "filled", "pill", "striped"] },
-    BuiltIn { name: "corporate", sidebar: "flush", density: "compact", radius: "0.375rem", font: "IBM Plex Sans", heading_font: None, design: ["sidebar", "bar", "band", "bordered", "outline", "square", "striped"] },
-    BuiltIn { name: "filament", sidebar: "flush", density: "comfortable", radius: "0.75rem", font: "Inter", heading_font: None, design: ["sidebar", "soft", "plain", "ring", "outline", "rounded", "lined"] },
+    BuiltIn {
+        name: "neutral",
+        sidebar: "inset",
+        density: "comfortable",
+        radius: "0.625rem",
+        font: "Instrument Sans",
+        heading_font: None,
+        design: ["sidebar", "soft", "plain", "bordered", "outline", "rounded", "lined"],
+    },
+    BuiltIn {
+        name: "alfakit",
+        sidebar: "floating",
+        density: "comfortable",
+        radius: "0.875rem",
+        font: "Inter",
+        heading_font: Some("Montserrat"),
+        design: ["sidebar", "pill", "banner", "elevated", "filled", "pill", "minimal"],
+    },
+    BuiltIn {
+        name: "minimal",
+        sidebar: "flush",
+        density: "compact",
+        radius: "0.25rem",
+        font: "system-ui",
+        heading_font: None,
+        design: ["topbar", "underline", "compact", "flat", "underline", "square", "minimal"],
+    },
+    BuiltIn {
+        name: "soft",
+        sidebar: "inset",
+        density: "comfortable",
+        radius: "1rem",
+        font: "Nunito",
+        heading_font: Some("Fraunces"),
+        design: ["rail", "pill", "plain", "flat", "filled", "pill", "striped"],
+    },
+    BuiltIn {
+        name: "corporate",
+        sidebar: "flush",
+        density: "compact",
+        radius: "0.375rem",
+        font: "IBM Plex Sans",
+        heading_font: None,
+        design: ["sidebar", "bar", "band", "bordered", "outline", "square", "striped"],
+    },
+    BuiltIn {
+        name: "filament",
+        sidebar: "flush",
+        density: "comfortable",
+        radius: "0.75rem",
+        font: "Inter",
+        heading_font: None,
+        design: ["sidebar", "soft", "plain", "ring", "outline", "rounded", "lined"],
+    },
 ];
 
 const DIMENSIONS: [&str; 7] = ["layout", "nav", "header", "surfaces", "inputs", "buttons", "tables"];

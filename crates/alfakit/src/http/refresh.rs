@@ -45,13 +45,10 @@ pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>)
     });
 
     let p = panel.clone();
-    route.get(
-        "/_alfakit/schema/options",
-        move |Extension(visit): Extension<Visit>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>, QueryString(raw): QueryString| {
-            let p = p.clone();
-            async move { options(&p, &visit, &session, query, super::query::parse(raw.as_deref().unwrap_or_default())).await }
-        },
-    );
+    route.get("/_alfakit/schema/options", move |Extension(visit): Extension<Visit>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>, QueryString(raw): QueryString| {
+        let p = p.clone();
+        async move { options(&p, &visit, &session, query, super::query::parse(raw.as_deref().unwrap_or_default())).await }
+    });
 }
 
 type BuildForm = Box<dyn Fn(&Scope) -> Arc<Form> + Send + Sync>;

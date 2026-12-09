@@ -28,7 +28,27 @@ pub struct LocaleData {
     pub value_label: &'static str,
 }
 
-const EN_SYMBOLS: &[(&str, &str)] = &[("USD", "$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "¥"), ("INR", "₹"), ("CNY", "CN¥"), ("CAD", "CA$"), ("AUD", "A$"), ("ILS", "₪"), ("KRW", "₩"), ("MXN", "MX$"), ("NZD", "NZ$"), ("BRL", "R$"), ("HKD", "HK$"), ("TWD", "NT$"), ("VND", "₫"), ("XAF", "FCFA"), ("XOF", "F\u{202f}CFA"), ("PHP", "₱")];
+const EN_SYMBOLS: &[(&str, &str)] = &[
+    ("USD", "$"),
+    ("EUR", "€"),
+    ("GBP", "£"),
+    ("JPY", "¥"),
+    ("INR", "₹"),
+    ("CNY", "CN¥"),
+    ("CAD", "CA$"),
+    ("AUD", "A$"),
+    ("ILS", "₪"),
+    ("KRW", "₩"),
+    ("MXN", "MX$"),
+    ("NZD", "NZ$"),
+    ("BRL", "R$"),
+    ("HKD", "HK$"),
+    ("TWD", "NT$"),
+    ("VND", "₫"),
+    ("XAF", "FCFA"),
+    ("XOF", "F\u{202f}CFA"),
+    ("PHP", "₱"),
+];
 
 const EN: LocaleData = LocaleData {
     name: "en",

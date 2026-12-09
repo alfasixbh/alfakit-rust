@@ -88,8 +88,7 @@ impl From<String> for SlotItem {
 }
 
 /// The content slots of a field, in the order the PHP package lists them.
-pub const SLOT_NAMES: [&str; 10] =
-    ["aboveLabel", "beforeLabel", "afterLabel", "belowLabel", "aboveContent", "beforeContent", "afterContent", "belowContent", "aboveErrorMessage", "belowErrorMessage"];
+pub const SLOT_NAMES: [&str; 10] = ["aboveLabel", "beforeLabel", "afterLabel", "belowLabel", "aboveContent", "beforeContent", "afterContent", "belowContent", "aboveErrorMessage", "belowErrorMessage"];
 
 /// The options every field has.
 #[derive(Clone, Default)]

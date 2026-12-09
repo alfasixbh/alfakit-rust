@@ -35,12 +35,7 @@ pub const FALLBACK: &str = "en";
 fn bundles() -> &'static HashMap<&'static str, Map<String, Value>> {
     static PARSED: OnceLock<HashMap<&'static str, Map<String, Value>>> = OnceLock::new();
 
-    PARSED.get_or_init(|| {
-        BUNDLES
-            .iter()
-            .map(|(code, json)| (*code, serde_json::from_str::<Map<String, Value>>(json).unwrap_or_default()))
-            .collect()
-    })
+    PARSED.get_or_init(|| BUNDLES.iter().map(|(code, json)| (*code, serde_json::from_str::<Map<String, Value>>(json).unwrap_or_default())).collect())
 }
 
 /// The language codes AlfaKit has strings for.
@@ -91,9 +86,7 @@ impl Translator {
 
     /// The raw value of a key (a line or a group), in this language or English.
     pub fn get(&self, key: &str) -> Option<&'static Value> {
-        bundle(&self.locale)
-            .and_then(|bundle| lookup(bundle, key))
-            .or_else(|| bundle(FALLBACK).and_then(|bundle| lookup(bundle, key)))
+        bundle(&self.locale).and_then(|bundle| lookup(bundle, key)).or_else(|| bundle(FALLBACK).and_then(|bundle| lookup(bundle, key)))
     }
 
     /// A line with its `:placeholders` replaced; the key itself when no language has it.

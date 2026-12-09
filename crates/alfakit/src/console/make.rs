@@ -130,7 +130,8 @@ pub async fn make_resource(
         (fields, table_columns, columns::source_chain(&info, info.soft_deletes()), info.title_attribute().map(str::to_owned), filters, columns::bulk_actions(info.soft_deletes()), entries)
     } else {
         let source = if soft_deletes { ".soft_deletes()".to_owned() } else { String::new() };
-        let filters = if soft_deletes { columns::lines(["TrashedFilter::make()".to_owned()], 16) } else { "                // SelectFilter::make(\"status\").options([(\"draft\", \"Draft\")]),".to_owned() };
+        let filters =
+            if soft_deletes { columns::lines(["TrashedFilter::make()".to_owned()], 16) } else { "                // SelectFilter::make(\"status\").options([(\"draft\", \"Draft\")]),".to_owned() };
 
         (
             "            // TextInput::make(\"name\").required(),".to_owned(),
@@ -142,15 +143,10 @@ pub async fn make_resource(
             "            // TextEntry::make(\"name\"),".to_owned(),
         )
     };
-    let infolist = if view {
-        format!("\n    fn infolist(&self, _scope: &Scope) -> Option<Infolist> {{\n        Some(Infolist::new().schema(schema![\n{entries}\n        ]))\n    }}\n")
-    } else {
-        String::new()
-    };
+    let infolist =
+        if view { format!("\n    fn infolist(&self, _scope: &Scope) -> Option<Infolist> {{\n        Some(Infolist::new().schema(schema![\n{entries}\n        ]))\n    }}\n") } else { String::new() };
 
-    let title_attribute = title_attribute
-        .map(|attribute| format!("\n    fn record_title_attribute(&self) -> Option<&str> {{\n        Some({attribute:?})\n    }}\n"))
-        .unwrap_or_default();
+    let title_attribute = title_attribute.map(|attribute| format!("\n    fn record_title_attribute(&self) -> Option<&str> {{\n        Some({attribute:?})\n    }}\n")).unwrap_or_default();
     // A nested resource's records are the parent's has-many relationship named like its table.
     let parent_fn = parent
         .as_ref()
@@ -260,10 +256,7 @@ pub async fn make_page(
     let Some(module_file) = panel_module(console, &panel) else { return Ok(1) };
     let path = read(&module_file).and_then(|source| quoted_after(&source, ".path(\"")).unwrap_or_else(|| panel.clone());
     let struct_name = format!("{}Page", names.studly);
-    let contents = render(
-        stubs::PAGE,
-        &[("title", &headline(&names.label)), ("path", &path), ("slug", &names.module.replace('_', "-")), ("module", &names.module), ("struct", &struct_name)],
-    );
+    let contents = render(stubs::PAGE, &[("title", &headline(&names.label)), ("path", &path), ("slug", &names.module.replace('_', "-")), ("module", &names.module), ("struct", &struct_name)]);
 
     write(console, &format!("src/{panel}/{}.rs", names.module), &contents, force)?;
     register(console, &module_file, &names.module, &format!(".page({}::{struct_name})", names.module))?;

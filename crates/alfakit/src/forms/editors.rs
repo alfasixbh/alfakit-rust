@@ -20,10 +20,8 @@ use crate::scope::Scope;
 use crate::validation::FieldRules;
 use crate::{field_common, field_component, field_methods};
 
-const RICH_TOOLBAR: &[&str] =
-    &["bold", "italic", "underline", "strike", "link", "|", "h2", "h3", "blockquote", "codeBlock", "|", "bulletList", "orderedList", "|", "attachFiles", "undo", "redo"];
-const MARKDOWN_TOOLBAR: &[&str] =
-    &["bold", "italic", "strike", "link", "|", "heading", "blockquote", "codeBlock", "|", "bulletList", "orderedList", "table", "|", "attachFiles", "undo", "redo"];
+const RICH_TOOLBAR: &[&str] = &["bold", "italic", "underline", "strike", "link", "|", "h2", "h3", "blockquote", "codeBlock", "|", "bulletList", "orderedList", "|", "attachFiles", "undo", "redo"];
+const MARKDOWN_TOOLBAR: &[&str] = &["bold", "italic", "strike", "link", "|", "heading", "blockquote", "codeBlock", "|", "bulletList", "orderedList", "table", "|", "attachFiles", "undo", "redo"];
 const GRID_FLOATING_TOOLBAR: &[&str] = &["gridAddColumnBefore", "gridAddColumnAfter", "gridDeleteColumn", "gridDelete"];
 const ATTACHMENT_TYPES: &[&str] = &["image/png", "image/jpeg", "image/gif", "image/webp"];
 
@@ -40,7 +38,6 @@ const TEXT_COLORS: &[(&str, &str)] = &[
     ("#db2777", "Pink"),
     ("#4b5563", "Gray"),
 ];
-
 
 /// A toolbar entry: a button, a separated group of buttons, or a dropdown group.
 #[derive(Clone, Debug)]
@@ -245,12 +242,8 @@ impl EditorOptions {
             }
         }
 
-        let all: HashSet<String> = buttons
-            .iter()
-            .cloned()
-            .chain(floating.values().flat_map(|list| list.as_array().cloned().unwrap_or_default()).filter_map(|b| b.as_str().map(str::to_owned)))
-            .chain(group_buttons)
-            .collect();
+        let all: HashSet<String> =
+            buttons.iter().cloned().chain(floating.values().flat_map(|list| list.as_array().cloned().unwrap_or_default()).filter_map(|b| b.as_str().map(str::to_owned))).chain(group_buttons).collect();
         let has_text_color = all.contains("textColor");
         let colors: Vec<Value> = match &self.text_colors {
             Some(colors) => colors.iter().filter(|(value, _)| is_safe_color(value)).map(|(value, label)| json!({ "value": value, "label": label })).collect(),
@@ -284,10 +277,7 @@ impl EditorOptions {
         props.insert("maxHeight".into(), json!(self.max_height));
         props.insert("stickyToolbar".into(), truthy(self.sticky_toolbar));
         props.insert("stickyPanels".into(), truthy(self.sticky_panels));
-        props.insert(
-            "stickyOffset".into(),
-            if self.sticky_toolbar || self.sticky_panels { json!(self.sticky_offset) } else { Value::Null },
-        );
+        props.insert("stickyOffset".into(), if self.sticky_toolbar || self.sticky_panels { json!(self.sticky_offset) } else { Value::Null });
         props.insert("resizableImages".into(), truthy(self.resizable_images));
         props.insert("minimalCustomBlockControls".into(), truthy(self.minimal_custom_block_controls));
         props.insert("customBlocksGrid".into(), truthy(self.custom_blocks_grid));

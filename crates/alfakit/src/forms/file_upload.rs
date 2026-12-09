@@ -638,8 +638,7 @@ impl FileUpload {
 
     fn accepted_types_label(&self) -> Option<String> {
         let types = self.accepted_types()?;
-        let extensions: HashMap<String, String> =
-            self.mime_type_map.iter().rev().filter_map(|(extension, mime)| mime.as_str().map(|mime| (mime.to_lowercase(), extension.clone()))).collect();
+        let extensions: HashMap<String, String> = self.mime_type_map.iter().rev().filter_map(|(extension, mime)| mime.as_str().map(|mime| (mime.to_lowercase(), extension.clone()))).collect();
         let mut labels: Vec<String> = Vec::new();
 
         for kind in types {
@@ -664,9 +663,7 @@ impl FileUpload {
         let ratios: Vec<Option<String>> = if self.circle_cropper {
             vec![Some("1:1".into())]
         } else {
-            self.image_editor_aspect_ratios.clone().unwrap_or_else(|| {
-                if self.image_aspect_ratios.is_empty() { vec![None] } else { self.image_aspect_ratios.iter().cloned().map(Some).collect() }
-            })
+            self.image_editor_aspect_ratios.clone().unwrap_or_else(|| if self.image_aspect_ratios.is_empty() { vec![None] } else { self.image_aspect_ratios.iter().cloned().map(Some).collect() })
         };
         let mut editor = Map::new();
 
@@ -726,11 +723,7 @@ impl FileUpload {
         .into_iter()
         .filter_map(|(key, value)| value.map(|value| (key.to_owned(), json!(value))))
         .collect();
-        let policy = UploadPolicy::token(
-            self.max_size,
-            if self.mime_type_map.is_empty() { self.accepted_types() } else { None },
-            owner_of(&scope.user.key),
-        );
+        let policy = UploadPolicy::token(self.max_size, if self.mime_type_map.is_empty() { self.accepted_types() } else { None }, owner_of(&scope.user.key));
 
         let mut props = Map::new();
         props.insert("multiple".into(), truthy(self.multiple));

@@ -14,7 +14,9 @@ pub mod summarizers;
 pub mod support;
 
 pub use crate::actions::{BulkAction, BulkActionGroup};
-pub use columns::{CheckboxColumn, ColorColumn, Column, ColumnBase, ColumnContext, ColumnOption, Editable, StateCast, IconColumn, ImageColumn, SelectColumn, TextColumn, TextInputColumn, ToggleColumn, record_state};
+pub use columns::{
+    CheckboxColumn, ColorColumn, Column, ColumnBase, ColumnContext, ColumnOption, Editable, IconColumn, ImageColumn, SelectColumn, StateCast, TextColumn, TextInputColumn, ToggleColumn, record_state,
+};
 pub use filters::{Filter, FilterState, Indicator, SelectFilter, TableFilter, TernaryFilter, TrashedFilter};
 pub use state::TableState;
 pub use summarizers::{Average, Count, Range, Sum, Summarizer};
@@ -899,7 +901,10 @@ impl Table {
 
             let Some(value) = stored.get(*key) else { continue };
             let pair = |value: &Value| match value {
-                Value::Array(items) => items.first().and_then(Value::as_str).map(|first| (first.to_owned(), items.get(1).and_then(Value::as_str).filter(|direction| *direction == "asc" || *direction == "desc").map(str::to_owned))),
+                Value::Array(items) => items
+                    .first()
+                    .and_then(Value::as_str)
+                    .map(|first| (first.to_owned(), items.get(1).and_then(Value::as_str).filter(|direction| *direction == "asc" || *direction == "desc").map(str::to_owned))),
                 _ => None,
             };
 
@@ -909,7 +914,10 @@ impl Table {
                     state.filters_restored = true;
                 }
                 "search" => state.search = value.as_str().filter(|search| !search.is_empty()).map(str::to_owned),
-                "columnSearch" => state.column_searches = value.as_object().map(|searches| searches.iter().filter(|(_, term)| term.is_string()).map(|(name, term)| (name.clone(), term.clone())).collect()).unwrap_or_default(),
+                "columnSearch" => {
+                    state.column_searches =
+                        value.as_object().map(|searches| searches.iter().filter(|(_, term)| term.is_string()).map(|(name, term)| (name.clone(), term.clone())).collect()).unwrap_or_default()
+                }
                 "sort" => (state.sort, state.direction) = pair(value).map_or((None, None), |(sort, direction)| (Some(sort), direction)),
                 "perPage" => state.per_page = Some(value_text(value)).filter(|size| !size.is_empty()),
                 "columns" => state.toggled_columns = value.as_array().map(|columns| columns.iter().filter_map(Value::as_str).map(str::to_owned).collect()),
@@ -949,7 +957,6 @@ impl Table {
     pub fn column(&self, name: &str) -> Option<&dyn Column> {
         self.columns.iter().find(|column| column.name() == name).map(AsRef::as_ref)
     }
-
 
     /// The filters shown for this scope.
     pub fn visible_filters(&self, scope: &Scope) -> Vec<&dyn TableFilter> {
@@ -1155,7 +1162,9 @@ impl Table {
         }
 
         let mut with: Vec<String> = Vec::new();
-        for relation in self.columns.iter().flat_map(|column| column.relationships()).chain(self.groups.iter().filter_map(|group| group.column.rsplit_once('.').map(|(relation, _)| relation.to_owned()))) {
+        for relation in
+            self.columns.iter().flat_map(|column| column.relationships()).chain(self.groups.iter().filter_map(|group| group.column.rsplit_once('.').map(|(relation, _)| relation.to_owned())))
+        {
             if !with.contains(&relation) {
                 with.push(relation);
             }
@@ -1168,12 +1177,8 @@ impl Table {
     /// Loads the options of the relationships columns and filters show.
     pub async fn context(&self, scope: &Scope, source: &dyn DataSource) -> laravel::Result<ColumnContext> {
         let mut context = ColumnContext { translator: scope.translator.clone(), ..ColumnContext::default() };
-        let relations: HashSet<String> = self
-            .columns
-            .iter()
-            .flat_map(|column| column.relations_to_preload())
-            .chain(self.visible_filters(scope).into_iter().flat_map(|filter| filter.relations_to_preload()))
-            .collect();
+        let relations: HashSet<String> =
+            self.columns.iter().flat_map(|column| column.relations_to_preload()).chain(self.visible_filters(scope).into_iter().flat_map(|filter| filter.relations_to_preload())).collect();
 
         for relation in relations {
             let options = source.options(&relation, None, 0).await?;
@@ -1214,7 +1219,8 @@ impl Table {
             return Ok(Vec::new());
         }
 
-        let query = ListQuery { constraints: [self.constraints.clone(), vec![Constraint::Keys(keys)]].concat(), with_trashed: crate::source::Trashed::With, page: 1, per_page: 0, ..ListQuery::default() };
+        let query =
+            ListQuery { constraints: [self.constraints.clone(), vec![Constraint::Keys(keys)]].concat(), with_trashed: crate::source::Trashed::With, page: 1, per_page: 0, ..ListQuery::default() };
         let _ = scope;
 
         Ok(source.list(query).await?.records)
@@ -1269,11 +1275,7 @@ impl Table {
         } else {
             let count = page.records.len();
 
-            page.records
-                .iter()
-                .enumerate()
-                .map(|(index, record)| self.record(scope, record, RowLoop { index, count }, &visible_columns, grouping.map(|(group, _)| group), &context))
-                .collect()
+            page.records.iter().enumerate().map(|(index, record)| self.record(scope, record, RowLoop { index, count }, &visible_columns, grouping.map(|(group, _)| group), &context)).collect()
         };
 
         let plural = self.plural_model_label_text(scope);
@@ -1448,7 +1450,16 @@ impl Table {
 
     /// The columns' summaries: `{page?, all?}`.
     #[allow(clippy::too_many_arguments)]
-    async fn compute_summaries(&self, scope: &Scope, state: &TableState, source: &dyn DataSource, query: &ListQuery, page: &Paginated, columns: &[&dyn Column], unpaginated: bool) -> laravel::Result<Value> {
+    async fn compute_summaries(
+        &self,
+        scope: &Scope,
+        state: &TableState,
+        source: &dyn DataSource,
+        query: &ListQuery,
+        page: &Paginated,
+        columns: &[&dyn Column],
+        unpaginated: bool,
+    ) -> laravel::Result<Value> {
         let summarized: Vec<&&dyn Column> = columns.iter().filter(|column| !column.base().summarizers.is_empty()).collect();
 
         if summarized.is_empty() || (!self.page_summary && !self.all_table_summary) {
@@ -1463,11 +1474,17 @@ impl Table {
             let mut page_query = query.clone();
             page_query.constraints.push(Constraint::Keys(page.records.iter().map(|record| record.key.clone()).collect()));
 
-            summaries.insert("page".into(), json!({ "label": scope.t(summarizers::strings::PAGE), "values": summarize(scope, source, &page_query, &summarized, None).await?.remove("").unwrap_or_default() }));
+            summaries.insert(
+                "page".into(),
+                json!({ "label": scope.t(summarizers::strings::PAGE), "values": summarize(scope, source, &page_query, &summarized, None).await?.remove("").unwrap_or_default() }),
+            );
         }
 
         if self.all_table_summary {
-            summaries.insert("all".into(), json!({ "label": scope.t_with(summarizers::strings::ALL, &[("label", &plural)]), "values": summarize(scope, source, query, &summarized, None).await?.remove("").unwrap_or_default() }));
+            summaries.insert(
+                "all".into(),
+                json!({ "label": scope.t_with(summarizers::strings::ALL, &[("label", &plural)]), "values": summarize(scope, source, query, &summarized, None).await?.remove("").unwrap_or_default() }),
+            );
         }
 
         Ok(if summaries.is_empty() { Value::Null } else { Value::Object(summaries) })
@@ -1602,11 +1619,7 @@ async fn summarize(scope: &Scope, source: &dyn DataSource, query: &ListQuery, co
 
 /// The search split into words, or the trimmed phrase.
 fn split(search: &str, words: bool) -> Vec<String> {
-    if words {
-        search.split_whitespace().map(str::to_owned).collect()
-    } else {
-        Some(search.trim().to_owned()).filter(|search| !search.is_empty()).into_iter().collect()
-    }
+    if words { search.split_whitespace().map(str::to_owned).collect() } else { Some(search.trim().to_owned()).filter(|search| !search.is_empty()).into_iter().collect() }
 }
 
 /// `filters![SelectFilter::make("status"), …]`

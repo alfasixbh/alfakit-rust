@@ -92,7 +92,11 @@ fn builders() -> BTreeMap<&'static str, Build> {
     });
     cases.insert("_Component/expose_context", || {
         edit(|scope| {
-            let words = scope.record.as_ref().and_then(|record| record.text("content")).map_or(0, |content| content.split(|character: char| !character.is_alphabetic()).filter(|word| !word.is_empty()).count());
+            let words = scope
+                .record
+                .as_ref()
+                .and_then(|record| record.text("content"))
+                .map_or(0, |content| content.split(|character: char| !character.is_alphabetic()).filter(|word| !word.is_empty()).count());
 
             schema![Text::make("Context").expose_context(&["title", "status", "author.name"], Some(json!({ "words": words })))]
         })
@@ -150,7 +154,11 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("Fieldset/relationship", || edit(|_| schema![Fieldset::make("Category").relationship("category").schema(schema![TextInput::make("name")])]));
     cases.insert("FusedGroup/bare", || create(schema![FusedGroup::make(schema![Select::make("code").options([("+973", "+973")]), TextInput::make("number")])]));
     cases.insert("FusedGroup/columns_label", || {
-        create(schema![FusedGroup::make(schema![Select::make("code").options([("+973", "+973")]).column_span(json!({ "lg": 1 })), TextInput::make("number").column_span(json!({ "lg": 3 }))]).label("Phone").columns(4)])
+        create(schema![
+            FusedGroup::make(schema![Select::make("code").options([("+973", "+973")]).column_span(json!({ "lg": 1 })), TextInput::make("number").column_span(json!({ "lg": 3 }))])
+                .label("Phone")
+                .columns(4)
+        ])
     });
 
     // ------------------------------------------------ Tabs
@@ -213,7 +221,12 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("Step/all_options", || {
         edit(|_| {
             schema![Wizard::make(vec![
-                Step::make("Account").description("Your login").icon("heroicon-o-user").completed_icon("heroicon-o-check").columns(2).schema(schema![TextInput::make("email"), TextInput::make("password")]),
+                Step::make("Account")
+                    .description("Your login")
+                    .icon("heroicon-o-user")
+                    .completed_icon("heroicon-o-check")
+                    .columns(2)
+                    .schema(schema![TextInput::make("email"), TextInput::make("password")]),
                 Step::make("Author").relationship("author").schema(schema![TextInput::make("name")]),
             ])]
         })
@@ -345,8 +358,31 @@ fn builders() -> BTreeMap<&'static str, Build> {
 }
 
 const FIXTURES: &[&str] = &[
-    "_Component", "Section", "Grid", "Group", "Fieldset", "FusedGroup", "Tabs", "Tab", "Wizard", "Step", "Flex", "Split", "Callout", "Text", "Html", "EmptyState", "Image", "Icon", "UnorderedList",
-    "Placeholder", "Actions", "View", "EmbeddedSchema", "EmbeddedTable", "EmbeddedRelationManagers",
+    "_Component",
+    "Section",
+    "Grid",
+    "Group",
+    "Fieldset",
+    "FusedGroup",
+    "Tabs",
+    "Tab",
+    "Wizard",
+    "Step",
+    "Flex",
+    "Split",
+    "Callout",
+    "Text",
+    "Html",
+    "EmptyState",
+    "Image",
+    "Icon",
+    "UnorderedList",
+    "Placeholder",
+    "Actions",
+    "View",
+    "EmbeddedSchema",
+    "EmbeddedTable",
+    "EmbeddedRelationManagers",
 ];
 
 /// `_Component` cases about fields only (their JSON is the forms port's).

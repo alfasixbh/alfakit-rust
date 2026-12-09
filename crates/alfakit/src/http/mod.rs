@@ -74,128 +74,152 @@ impl<U: HasPanelUser> Panel<U> {
             .middleware(laravel::inertia::middleware(inertia))
             .middleware(visit)
             .group(|route| {
-            // Guests and users: authentication pages, the action endpoint (it authorises from
-            // the context token), the language switch and logout.
-            auth::routes(route, &panel);
-
-            let p = panel.clone();
-            route.post("/_alfakit/actions", move |auth: Auth<U>, Extension(visit): Extension<Visit>, session: Session, inertia: Inertia, headers: HeaderMap, passwords: Result<Passwords<U>, laravel::Error>, Json(body): Json<Value>| {
-                let p = p.clone();
-                async move { action(&p, auth, visit, session, inertia, headers, passwords, body).await }
-            });
-
-            endpoints::guest_routes(route, &panel);
-
-            // Signed-in users only.
-            let authenticate = middleware::PanelAuthenticate { login: panel.login_page_url() };
-
-            route.middleware(authenticate).group(|route| {
-                endpoints::routes(route, &panel);
-                tables::routes(route, &panel);
-
-                refresh::routes(route, &panel);
-                uploads::routes(route, &panel);
+                // Guests and users: authentication pages, the action endpoint (it authorises from
+                // the context token), the language switch and logout.
+                auth::routes(route, &panel);
 
                 let p = panel.clone();
-                route.get("/", move |Extension(visit): Extension<Visit>, session: Session, headers: HeaderMap, RawQuery(query): RawQuery<HashMap<String, String>>| {
-                    let p = p.clone();
-                    async move {
-                        match p.dashboard.clone() {
-                            Some(board) => dashboard::show(&p, &board, session, &visit, &headers, query).await,
-                            None => Ok(first_resource(&p)),
+                route.post(
+                    "/_alfakit/actions",
+                    move |auth: Auth<U>,
+                          Extension(visit): Extension<Visit>,
+                          session: Session,
+                          inertia: Inertia,
+                          headers: HeaderMap,
+                          passwords: Result<Passwords<U>, laravel::Error>,
+                          Json(body): Json<Value>| {
+                        let p = p.clone();
+                        async move { action(&p, auth, visit, session, inertia, headers, passwords, body).await }
+                    },
+                );
+
+                endpoints::guest_routes(route, &panel);
+
+                // Signed-in users only.
+                let authenticate = middleware::PanelAuthenticate { login: panel.login_page_url() };
+
+                route.middleware(authenticate).group(|route| {
+                    endpoints::routes(route, &panel);
+                    tables::routes(route, &panel);
+
+                    refresh::routes(route, &panel);
+                    uploads::routes(route, &panel);
+
+                    let p = panel.clone();
+                    route.get("/", move |Extension(visit): Extension<Visit>, session: Session, headers: HeaderMap, RawQuery(query): RawQuery<HashMap<String, String>>| {
+                        let p = p.clone();
+                        async move {
+                            match p.dashboard.clone() {
+                                Some(board) => dashboard::show(&p, &board, session, &visit, &headers, query).await,
+                                None => Ok(first_resource(&p)),
+                            }
                         }
-                    }
-                });
+                    });
 
-                let p = panel.clone();
-                route.get("/_alfakit/actions/modal", move |Extension(visit): Extension<Visit>, session: Session, QueryString(raw): QueryString| {
-                    let p = p.clone();
-                    async move { modal(&p, &visit, session, query::parse(raw.as_deref().unwrap_or_default())).await }
-                });
+                    let p = panel.clone();
+                    route.get("/_alfakit/actions/modal", move |Extension(visit): Extension<Visit>, session: Session, QueryString(raw): QueryString| {
+                        let p = p.clone();
+                        async move { modal(&p, &visit, session, query::parse(raw.as_deref().unwrap_or_default())).await }
+                    });
 
-                let p = panel.clone();
-                route.post("/_alfakit/actions/modal", move |Extension(visit): Extension<Visit>, session: Session, Json(body): Json<Value>| {
-                    let p = p.clone();
-                    async move { modal(&p, &visit, session, body).await }
-                });
+                    let p = panel.clone();
+                    route.post("/_alfakit/actions/modal", move |Extension(visit): Extension<Visit>, session: Session, Json(body): Json<Value>| {
+                        let p = p.clone();
+                        async move { modal(&p, &visit, session, body).await }
+                    });
 
-                route.get("/_alfakit/actions/download/{id}", move |Extension(visit): Extension<Visit>, Params(id): Params<String>| async move {
-                    actions::download(signed_in(&visit), id).await
-                });
+                    route.get("/_alfakit/actions/download/{id}", move |Extension(visit): Extension<Visit>, Params(id): Params<String>| async move { actions::download(signed_in(&visit), id).await });
 
-                route.get("/_alfakit/notifications", move |Extension(visit): Extension<Visit>, QueryString(raw): QueryString| async move {
-                    let page = raw.as_deref().map(query::parse).and_then(|query| query.get("page").and_then(Value::as_str).map(str::to_owned));
-                    notifications::index::<U>(signed_in(&visit), page).await
-                });
+                    route.get("/_alfakit/notifications", move |Extension(visit): Extension<Visit>, QueryString(raw): QueryString| async move {
+                        let page = raw.as_deref().map(query::parse).and_then(|query| query.get("page").and_then(Value::as_str).map(str::to_owned));
+                        notifications::index::<U>(signed_in(&visit), page).await
+                    });
 
-                route.post("/_alfakit/notifications/read-all", move |Extension(visit): Extension<Visit>| async move {
-                    notifications::read_all::<U>(signed_in(&visit)).await
-                });
+                    route.post("/_alfakit/notifications/read-all", move |Extension(visit): Extension<Visit>| async move { notifications::read_all::<U>(signed_in(&visit)).await });
 
-                route.post("/_alfakit/notifications/{notification}/read", move |Extension(visit): Extension<Visit>, Params(id): Params<String>, body: laravel::axum::body::Bytes| async move {
-                    notifications::mark::<U>(signed_in(&visit), id, serde_json::from_slice(&body).unwrap_or(Value::Null)).await
-                });
+                    route.post("/_alfakit/notifications/{notification}/read", move |Extension(visit): Extension<Visit>, Params(id): Params<String>, body: laravel::axum::body::Bytes| async move {
+                        notifications::mark::<U>(signed_in(&visit), id, serde_json::from_slice(&body).unwrap_or(Value::Null)).await
+                    });
 
-                route.delete("/_alfakit/notifications", move |Extension(visit): Extension<Visit>| async move {
-                    notifications::destroy_all::<U>(signed_in(&visit)).await
-                });
+                    route.delete("/_alfakit/notifications", move |Extension(visit): Extension<Visit>| async move { notifications::destroy_all::<U>(signed_in(&visit)).await });
 
-                let p = panel.clone();
-                route.post("/_alfakit/schema/validate", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| {
-                    let p = p.clone();
-                    async move { validate_step(&p, &visit, body).await }
-                });
+                    let p = panel.clone();
+                    route.post("/_alfakit/schema/validate", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| {
+                        let p = p.clone();
+                        async move { validate_step(&p, &visit, body).await }
+                    });
 
-                // A custom page, or a resource's list.
-                let p = panel.clone();
-                route.get("/{resource}", move |Extension(visit): Extension<Visit>, session: Session, headers: HeaderMap, Params(slug): Params<String>, RawQuery(query): RawQuery<HashMap<String, String>>, QueryString(raw): QueryString| {
-                    let p = p.clone();
-                    async move {
-                        match p.find_page(&slug) {
-                            Some(page) => custom_page(&p, page.clone(), &visit, session).await,
-                            None => list(&p, session, &visit, &headers, &slug, query, raw.unwrap_or_default()).await,
-                        }
-                    }
-                });
+                    // A custom page, or a resource's list.
+                    let p = panel.clone();
+                    route.get(
+                        "/{resource}",
+                        move |Extension(visit): Extension<Visit>,
+                              session: Session,
+                              headers: HeaderMap,
+                              Params(slug): Params<String>,
+                              RawQuery(query): RawQuery<HashMap<String, String>>,
+                              QueryString(raw): QueryString| {
+                            let p = p.clone();
+                            async move {
+                                match p.find_page(&slug) {
+                                    Some(page) => custom_page(&p, page.clone(), &visit, session).await,
+                                    None => list(&p, session, &visit, &headers, &slug, query, raw.unwrap_or_default()).await,
+                                }
+                            }
+                        },
+                    );
 
-                let p = panel.clone();
-                route.get("/{resource}/create", move |Extension(visit): Extension<Visit>, session: Session, Params(slug): Params<String>| {
-                    let p = p.clone();
-                    async move { create(&p, session, &visit, &slug).await }
-                });
+                    let p = panel.clone();
+                    route.get("/{resource}/create", move |Extension(visit): Extension<Visit>, session: Session, Params(slug): Params<String>| {
+                        let p = p.clone();
+                        async move { create(&p, session, &visit, &slug).await }
+                    });
 
-                let p = panel.clone();
-                route.get("/{resource}/{record}", move |Extension(visit): Extension<Visit>, session: Session, Params((slug, record)): Params<(String, String)>| {
-                    let p = p.clone();
-                    async move { view(&p, session, &visit, &slug, record).await }
-                });
+                    let p = panel.clone();
+                    route.get("/{resource}/{record}", move |Extension(visit): Extension<Visit>, session: Session, Params((slug, record)): Params<(String, String)>| {
+                        let p = p.clone();
+                        async move { view(&p, session, &visit, &slug, record).await }
+                    });
 
-                // Nested resources: `/posts/{post}/comments`, `…/create`, `…/{child_record}/edit`.
-                let p = panel.clone();
-                route.get("/{resource}/{record}/{child}", move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
-                    let p = p.clone();
-                    async move { nested::list(&p, session, &visit, path, query).await }
-                });
+                    // Nested resources: `/posts/{post}/comments`, `…/create`, `…/{child_record}/edit`.
+                    let p = panel.clone();
+                    route.get(
+                        "/{resource}/{record}/{child}",
+                        move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
+                            let p = p.clone();
+                            async move { nested::list(&p, session, &visit, path, query).await }
+                        },
+                    );
 
-                let p = panel.clone();
-                route.get("/{resource}/{record}/{child}/create", move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String)>| {
-                    let p = p.clone();
-                    async move { nested::create(&p, session, &visit, path).await }
-                });
+                    let p = panel.clone();
+                    route.get("/{resource}/{record}/{child}/create", move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String)>| {
+                        let p = p.clone();
+                        async move { nested::create(&p, session, &visit, path).await }
+                    });
 
-                let p = panel.clone();
-                route.get("/{resource}/{record}/{child}/{child_record}/edit", move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String, String)>| {
-                    let p = p.clone();
-                    async move { nested::edit(&p, session, &visit, path).await }
-                });
+                    let p = panel.clone();
+                    route.get(
+                        "/{resource}/{record}/{child}/{child_record}/edit",
+                        move |Extension(visit): Extension<Visit>, session: Session, Params(path): Params<(String, String, String, String)>| {
+                            let p = p.clone();
+                            async move { nested::edit(&p, session, &visit, path).await }
+                        },
+                    );
 
-                let p = panel.clone();
-                route.get("/{resource}/{record}/edit", move |Extension(visit): Extension<Visit>, session: Session, headers: HeaderMap, Params((slug, record)): Params<(String, String)>, RawQuery(query): RawQuery<HashMap<String, String>>| {
-                    let p = p.clone();
-                    async move { edit(&p, session, &visit, &headers, &slug, record, query).await }
+                    let p = panel.clone();
+                    route.get(
+                        "/{resource}/{record}/edit",
+                        move |Extension(visit): Extension<Visit>,
+                              session: Session,
+                              headers: HeaderMap,
+                              Params((slug, record)): Params<(String, String)>,
+                              RawQuery(query): RawQuery<HashMap<String, String>>| {
+                            let p = p.clone();
+                            async move { edit(&p, session, &visit, &headers, &slug, record, query).await }
+                        },
+                    );
                 });
             });
-        });
     }
 }
 
@@ -263,10 +287,7 @@ async fn authorize(resource: &dyn Resource, ability: Ability, scope: &Scope) -> 
 }
 
 fn record_title(resource: &dyn Resource, record: &Record) -> String {
-    resource
-        .record_title_attribute()
-        .and_then(|attribute| record.text(attribute))
-        .unwrap_or_else(|| record.key_string())
+    resource.record_title_attribute().and_then(|attribute| record.text(attribute)).unwrap_or_else(|| record.key_string())
 }
 
 fn edit_url<U: HasPanelUser>(panel: &Panel<U>, resource: &dyn Resource, key: &str) -> String {
@@ -460,11 +481,8 @@ pub(crate) async fn render<U: HasPanelUser>(panel: &Panel<U>, session: &Session,
 
 /// Renders a page with more props: deferred (`alfakitLazy`) or optional (`alfakitPoll`) ones.
 async fn render_with<U: HasPanelUser>(panel: &Panel<U>, session: &Session, visit: &Visit, page: Value, extra: Vec<(&'static str, laravel::inertia::Prop)>) -> laravel::Result<Response> {
-    let unread = if let (Some(_), Some(user)) = (&panel.database_notifications, &visit.user) {
-        Some(crate::notifications::database::unread_count(&notifications::notifiable::<U>(user)).await?)
-    } else {
-        None
-    };
+    let unread =
+        if let (Some(_), Some(user)) = (&panel.database_notifications, &visit.user) { Some(crate::notifications::database::unread_count(&notifications::notifiable::<U>(user)).await?) } else { None };
     let errors = session.get::<Value>(actions::ERRORS_KEY).filter(Value::is_object).unwrap_or_else(|| json!({}));
     let mut rendered = laravel::inertia::render(
         COMPONENT,
@@ -582,10 +600,7 @@ fn notify(inertia: &Inertia, action: &str, outcome: &ActionOutcome) {
     if let Some(title) = &outcome.notification {
         let id = format!("{:x}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos()).unwrap_or_default());
 
-        inertia.flash(
-            "alfakitNotifications",
-            json!([{ "id": id, "title": title, "status": "success", "icon": "circle-check", "iconColor": "success", "duration": 6000, "format": "alfakit" }]),
-        );
+        inertia.flash("alfakitNotifications", json!([{ "id": id, "title": title, "status": "success", "icon": "circle-check", "iconColor": "success", "duration": 6000, "format": "alfakit" }]));
     }
 
     inertia.flash("alfakitAction", json!({ "name": action, "status": "success", "closeModal": true }));
@@ -618,12 +633,7 @@ async fn validate_step<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, bo
     let form = resource.form(&scope);
     let schemas = crate::component::schemas(&form.components, &scope);
     let paths = step_state_paths(&schemas, &step).or_abort(404)?;
-    let rules = form
-        .fields_at(&scope)
-        .into_iter()
-        .filter(|(at, _)| paths.iter().any(|path| path == at))
-        .map(|(at, field)| (at, field.rules(&scope)))
-        .collect();
+    let rules = form.fields_at(&scope).into_iter().filter(|(at, _)| paths.iter().any(|path| path == at)).map(|(at, field)| (at, field.rules(&scope))).collect();
 
     match crate::validation::validate(&state, rules).await? {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),

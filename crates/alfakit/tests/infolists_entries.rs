@@ -76,13 +76,7 @@ fn empty_order() -> Record {
 }
 
 fn formatting(locale: &str) -> Formatting {
-    Formatting {
-        locale: locale.into(),
-        currency: "USD".into(),
-        timezone: "Asia/Dubai".into(),
-        app_timezone: "UTC".into(),
-        now: "2026-12-08T12:00:00Z".parse().ok(),
-    }
+    Formatting { locale: locale.into(), currency: "USD".into(), timezone: "Asia/Dubai".into(), app_timezone: "UTC".into(), now: "2026-12-08T12:00:00Z".parse().ok() }
 }
 
 fn view(record: Record, components: Vec<Box<dyn Component>>) -> (Scope, Vec<Box<dyn Component>>) {
@@ -176,13 +170,13 @@ fn builders() -> BTreeMap<&'static str, Build> {
             json!(format!("{}/{items}", record.and_then(|record| record.text("number")).unwrap_or_default()))
         })])
     });
-    cases.insert("entry/getStateUsing_closure", || full(schema![TextEntry::make("computed").state_using(|scope| json!(scope.record.as_ref().and_then(|record| record.text("number")).unwrap_or_default().to_uppercase()))]));
+    cases.insert("entry/getStateUsing_closure", || {
+        full(schema![TextEntry::make("computed").state_using(|scope| json!(scope.record.as_ref().and_then(|record| record.text("number")).unwrap_or_default().to_uppercase()))])
+    });
     cases.insert("entry/default_applies_on_null", || empty(schema![TextEntry::make("title").default("Untitled")]));
     cases.insert("entry/default_ignored_when_filled", || full(schema![TextEntry::make("number").default("Untitled")]));
     cases.insert("entry/default_on_empty_array", || empty(schema![TextEntry::make("tags_list").default(json!(["none"]))]));
-    cases.insert("entry/raw_state_injection", || {
-        full(schema![TextEntry::make("status").enum_cases(status()).format_state_using(|item| format!("{} / {}", text(item), text(item)))])
-    });
+    cases.insert("entry/raw_state_injection", || full(schema![TextEntry::make("status").enum_cases(status()).format_state_using(|item| format!("{} / {}", text(item), text(item)))]));
     cases.insert("entry/placeholder_on_null", || empty(schema![TextEntry::make("title").placeholder("—")]));
     cases.insert("entry/placeholder_when_filled", || full(schema![TextEntry::make("number").placeholder("—")]));
     cases.insert("entry/url_string", || full(schema![TextEntry::make("number").url("https://example.com/orders/1")]));
@@ -407,7 +401,9 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("text-entry/enum_case_state_format_using", || full(schema![TextEntry::make("status").enum_cases(status()).format_state_using(|item| alfakit::support::headline(&text(item)))]));
     cases.insert("text-entry/badge_color_string", || full(schema![TextEntry::make("number").badge().color("success")]));
     cases.insert("text-entry/color_enum", || full(schema![TextEntry::make("number").color("danger")]));
-    cases.insert("text-entry/color_closure_state", || full(schema![TextEntry::make("is_paid").color(Dynamic::using(|item| Some(if item.state.as_bool() == Some(true) { "success" } else { "danger" }.into())))]));
+    cases.insert("text-entry/color_closure_state", || {
+        full(schema![TextEntry::make("is_paid").color(Dynamic::using(|item| Some(if item.state.as_bool() == Some(true) { "success" } else { "danger" }.into())))])
+    });
     cases.insert("text-entry/icon_and_position", || full(schema![TextEntry::make("number").icon("hash").icon_after().icon_color("primary")]));
     cases.insert("text-entry/icon_default_position", || full(schema![TextEntry::make("number").icon("hash")]));
     cases.insert("text-entry/size_weight_font_clamp", || full(schema![TextEntry::make("title").size("lg").weight("bold").font_family("mono").line_clamp(2).wrap()]));
@@ -422,11 +418,14 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("icon-entry/boolean_false", || empty(schema![IconEntry::make("is_paid").boolean()]));
     cases.insert("icon-entry/boolean_null_state", || empty(schema![IconEntry::make("title").boolean()]));
     cases.insert("icon-entry/boolean_truthy_string", || full(schema![IconEntry::make("number").boolean()]));
-    cases.insert("icon-entry/boolean_custom_icons_colors", || full(schema![IconEntry::make("is_paid").boolean().true_icon("thumbs-up").true_color("info").false_icon("thumbs-down").false_color("gray")]));
+    cases.insert("icon-entry/boolean_custom_icons_colors", || {
+        full(schema![IconEntry::make("is_paid").boolean().true_icon("thumbs-up").true_color("info").false_icon("thumbs-down").false_color("gray")])
+    });
     cases.insert("icon-entry/boolean_custom_false", || empty(schema![IconEntry::make("is_paid").boolean().false_icon("thumbs-down").false_color("gray")]));
     cases.insert("icon-entry/state_names_icon", || full(schema![IconEntry::make("x").state("mail")]));
     cases.insert("icon-entry/explicit_icon_and_color", || full(schema![IconEntry::make("number").icon("hash").color("primary")]));
-    cases.insert("icon-entry/icon_closure_state", || full(schema![IconEntry::make("is_paid").icon(Dynamic::using(|item| Some(if item.state.as_bool() == Some(true) { "check" } else { "x" }.into())))]));
+    cases
+        .insert("icon-entry/icon_closure_state", || full(schema![IconEntry::make("is_paid").icon(Dynamic::using(|item| Some(if item.state.as_bool() == Some(true) { "check" } else { "x" }.into())))]));
     cases.insert("icon-entry/enum_cast_icon_color", || full(schema![IconEntry::make("status").enum_cases(status())]));
     cases.insert("icon-entry/enum_option_on_string", || full(schema![IconEntry::make("x").state("draft").enum_cases(status())]));
     cases.insert("icon-entry/enum_without_icon_contract", || full(schema![IconEntry::make("priority").enum_cases(vec![EnumCase::new(1, "Low"), EnumCase::new(3, "Very High")])]));
@@ -510,7 +509,9 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("image-entry/alt_closure_per_image", || full(schema![image("images").alt_using(|path| Some(format!("Photo {}", path.unwrap_or_default().rsplit('/').next().unwrap_or_default())))]));
     cases.insert("image-entry/alt_closure_same_for_all", || full(schema![image("images").alt_using(|_| Some("Same".into()))]));
     cases.insert("image-entry/alt_closure_default_image", || empty(schema![image("images").default_image_url("/p.png").alt_using(|path| Some(path.unwrap_or("placeholder").to_owned()))]));
-    cases.insert("image-entry/extra_img_attributes", || full(schema![image("images").extra_img_attributes(json!({ "loading": "lazy" }), false).extra_img_attributes(json!({ "class": "rounded" }), true)]));
+    cases.insert("image-entry/extra_img_attributes", || {
+        full(schema![image("images").extra_img_attributes(json!({ "loading": "lazy" }), false).extra_img_attributes(json!({ "class": "rounded" }), true)])
+    });
     cases.insert("image-entry/collection_state", || full(schema![image("x").state(json!(["a.png", "", null, "b.png"]))]));
 
     // ------------------------------------------------ repeatable-entry
@@ -529,29 +530,39 @@ fn builders() -> BTreeMap<&'static str, Build> {
     });
     cases.insert("repeatable-entry/not_contained_grid_int", || full(schema![RepeatableEntry::make("items").schema(schema![TextEntry::make("name")]).contained(false).grid(3)]));
     cases.insert("repeatable-entry/grid_array", || full(schema![RepeatableEntry::make("items").schema(schema![TextEntry::make("name")]).grid(json!({ "default": 1, "md": 2 }))]));
-    cases.insert("repeatable-entry/columns_explicit", || full(schema![RepeatableEntry::make("items").schema(schema![TextEntry::make("name"), TextEntry::make("qty")]).columns(json!({ "default": 1, "lg": 3 }))]));
+    cases.insert("repeatable-entry/columns_explicit", || {
+        full(schema![RepeatableEntry::make("items").schema(schema![TextEntry::make("name"), TextEntry::make("qty")]).columns(json!({ "default": 1, "lg": 3 }))])
+    });
     cases.insert("repeatable-entry/table_layout", || {
-        full(schema![RepeatableEntry::make("items")
-            .schema(schema![TextEntry::make("name"), TextEntry::make("qty").align_end()])
-            .table(vec![TableColumn::make("Product"), TableColumn::make("Qty").alignment("end").width("6rem")])])
+        full(schema![
+            RepeatableEntry::make("items")
+                .schema(schema![TextEntry::make("name"), TextEntry::make("qty").align_end()])
+                .table(vec![TableColumn::make("Product"), TableColumn::make("Qty").alignment("end").width("6rem")])
+        ])
     });
     cases.insert("repeatable-entry/json_list_of_scalars", || full(schema![RepeatableEntry::make("tags_list").schema(schema![TextEntry::make("value").badge()])]));
     cases.insert("repeatable-entry/json_list_of_objects", || {
-        full(schema![RepeatableEntry::make("lines").state(json!([{ "sku": "A", "qty": 1 }, { "sku": "B", "qty": 2 }])).schema(schema![TextEntry::make("sku"), TextEntry::make("qty").numeric(Some(2))])])
+        full(schema![
+            RepeatableEntry::make("lines").state(json!([{ "sku": "A", "qty": 1 }, { "sku": "B", "qty": 2 }])).schema(schema![TextEntry::make("sku"), TextEntry::make("qty").numeric(Some(2))])
+        ])
     });
     cases.insert("repeatable-entry/belongs_to_many", || full(schema![RepeatableEntry::make("tags").schema(schema![TextEntry::make("name"), TextEntry::make("id")])]));
     cases.insert("repeatable-entry/empty_relationship", || empty(schema![RepeatableEntry::make("items").schema(schema![TextEntry::make("name")])]));
     cases.insert("repeatable-entry/null_json", || empty(schema![RepeatableEntry::make("tags_list").schema(schema![TextEntry::make("value")])]));
     cases.insert("repeatable-entry/nested_repeatable", || {
-        full(schema![RepeatableEntry::make("lines")
-            .state(json!([{ "sku": "A", "parts": [{ "n": "x" }, { "n": "y" }] }]))
-            .schema(schema![TextEntry::make("sku"), RepeatableEntry::make("parts").schema(schema![TextEntry::make("n")])])])
+        full(schema![
+            RepeatableEntry::make("lines")
+                .state(json!([{ "sku": "A", "parts": [{ "n": "x" }, { "n": "y" }] }]))
+                .schema(schema![TextEntry::make("sku"), RepeatableEntry::make("parts").schema(schema![TextEntry::make("n")])])
+        ])
     });
     cases.insert("repeatable-entry/hidden_child", || {
-        full(schema![RepeatableEntry::make("items").schema(schema![
-            TextEntry::make("name"),
-            TextEntry::make("qty").hidden_when(|scope| scope.record.as_ref().and_then(|record| record.get("qty")).and_then(Value::as_i64).unwrap_or(0) > 5),
-        ])])
+        full(schema![
+            RepeatableEntry::make("items").schema(schema![
+                TextEntry::make("name"),
+                TextEntry::make("qty").hidden_when(|scope| scope.record.as_ref().and_then(|record| record.get("qty")).and_then(Value::as_i64).unwrap_or(0) > 5),
+            ])
+        ])
     });
     cases.insert("repeatable-entry/label_and_placeholder", || empty(schema![RepeatableEntry::make("items").label("Lines").schema(schema![TextEntry::make("name")]).placeholder("No lines")]));
 

@@ -1,0 +1,3 @@
+# Lines are long in this codebase: builder chains and schema JSON read best on one line.
+max_width = 200
+use_small_heuristics = "Max"

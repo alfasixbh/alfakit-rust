@@ -143,11 +143,8 @@ fn panels(report: &mut Report) -> Vec<String> {
 
         // The tables of the resources the panel declares (`mod post;`), not of files it doesn't.
         let directory = path.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
-        let declared: Vec<std::path::PathBuf> = contents
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix("mod ").and_then(|rest| rest.strip_suffix(';')))
-            .map(|module| directory.join(format!("{module}.rs")))
-            .collect();
+        let declared: Vec<std::path::PathBuf> =
+            contents.lines().filter_map(|line| line.trim().strip_prefix("mod ").and_then(|rest| rest.strip_suffix(';'))).map(|module| directory.join(format!("{module}.rs"))).collect();
 
         for (file, resource) in &sources {
             if !declared.contains(file) {

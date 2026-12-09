@@ -58,8 +58,30 @@ fn formatting_matches_php() {
                 }
                 "url_sanitize" => {
                     let inputs = [
-                        "https://e.com", "http://e.com", "/rel", "rel/path", "#frag", "?q=1", "mailto:a@b.c", "tel:+1", "ftp://e.com", "javascript:alert(1)", "JaVaScRiPt:x", " java\tscript:x",
-                        "\u{200b}javascript:x", "javascript&colon;x", "javascript&amp;colon;x", "//e.com", "/\\e.com", "data:text/html,x", "vbscript:x", "", "   ", "a:b/c", "https:", "x?y:z",
+                        "https://e.com",
+                        "http://e.com",
+                        "/rel",
+                        "rel/path",
+                        "#frag",
+                        "?q=1",
+                        "mailto:a@b.c",
+                        "tel:+1",
+                        "ftp://e.com",
+                        "javascript:alert(1)",
+                        "JaVaScRiPt:x",
+                        " java\tscript:x",
+                        "\u{200b}javascript:x",
+                        "javascript&colon;x",
+                        "javascript&amp;colon;x",
+                        "//e.com",
+                        "/\\e.com",
+                        "data:text/html,x",
+                        "vbscript:x",
+                        "",
+                        "   ",
+                        "a:b/c",
+                        "https:",
+                        "x?y:z",
                     ];
                     Some(json!(inputs.map(html::sanitize_url)))
                 }
@@ -72,16 +94,54 @@ fn formatting_matches_php() {
                 ])),
                 "css_color_sanitize" => {
                     let inputs = json!([
-                        "#abc", "#abcd", "#aabbcc", "#aabbccdd", "#abcde", "rgb(1,2,3)", "rgba(1, 2, 3, 0.5)", "rgb(1 2 3 / 50%)", "hsl(120deg 50% 50%)", "hwb(1 2% 3%)", "lab(50% 40 59.5)",
-                        "oklch(0.7 0.1 none)", "color(srgb 1 0 0)", "red", "transparent", "currentColor", "a", "verylongcolornamethatexceeds", "rgb(calc(1),2,3)", "rgb(1,2,3);x", "var(--a)", 12,
-                        null, " blue "
+                        "#abc",
+                        "#abcd",
+                        "#aabbcc",
+                        "#aabbccdd",
+                        "#abcde",
+                        "rgb(1,2,3)",
+                        "rgba(1, 2, 3, 0.5)",
+                        "rgb(1 2 3 / 50%)",
+                        "hsl(120deg 50% 50%)",
+                        "hwb(1 2% 3%)",
+                        "lab(50% 40 59.5)",
+                        "oklch(0.7 0.1 none)",
+                        "color(srgb 1 0 0)",
+                        "red",
+                        "transparent",
+                        "currentColor",
+                        "a",
+                        "verylongcolornamethatexceeds",
+                        "rgb(calc(1),2,3)",
+                        "rgb(1,2,3);x",
+                        "var(--a)",
+                        12,
+                        null,
+                        " blue "
                     ]);
                     Some(json!(inputs.as_array().into_iter().flatten().map(sanitize_css_color).collect::<Vec<_>>()))
                 }
                 "labels_from_name" => {
                     let names = [
-                        "name", "first_name", "firstName", "author.name", "author.title", "category_id", "author_uuid", "userId", "api_key", "html_url", "meta.seo_title", "iban", "is_vat_registered",
-                        "created_at", "kebab-case-name", "a__b", "_id", "address.street.line_1", "x.label",
+                        "name",
+                        "first_name",
+                        "firstName",
+                        "author.name",
+                        "author.title",
+                        "category_id",
+                        "author_uuid",
+                        "userId",
+                        "api_key",
+                        "html_url",
+                        "meta.seo_title",
+                        "iban",
+                        "is_vat_registered",
+                        "created_at",
+                        "kebab-case-name",
+                        "a__b",
+                        "_id",
+                        "address.street.line_1",
+                        "x.label",
                     ];
                     Some(json!(names.map(|name| alfakit::support::label_from_name(name, true))))
                 }

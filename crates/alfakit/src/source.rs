@@ -252,13 +252,7 @@ impl TableSource {
     /// `author` → `users` by `author_id`, named by `name`.
     #[must_use]
     pub fn belongs_to(mut self, name: &str, table: &str, foreign_key: &str, title_column: &str) -> Self {
-        self.belongs_to.push(BelongsTo {
-            name: name.into(),
-            table: table.into(),
-            foreign_key: foreign_key.into(),
-            owner_key: "id".into(),
-            title_column: title_column.into(),
-        });
+        self.belongs_to.push(BelongsTo { name: name.into(), table: table.into(), foreign_key: foreign_key.into(), owner_key: "id".into(), title_column: title_column.into() });
         self
     }
 
@@ -409,8 +403,7 @@ impl TableSource {
 
     /// `exists (select * from users where users.id = posts.author_id and …)`.
     fn has(&self, relation: &BelongsTo, constraints: &[Constraint]) -> db::Condition {
-        let mut related = db::table(relation.table.as_str())
-            .filter(col(format!("{}.{}", relation.table, relation.owner_key)).eq(col(format!("{}.{}", self.table, relation.foreign_key))));
+        let mut related = db::table(relation.table.as_str()).filter(col(format!("{}.{}", relation.table, relation.owner_key)).eq(col(format!("{}.{}", self.table, relation.foreign_key))));
 
         for constraint in constraints {
             related = related.filter(related_condition(&relation.table, constraint));
@@ -500,20 +493,12 @@ impl TableSource {
                 continue;
             };
 
-            let keys: Vec<Value> = records
-                .iter()
-                .filter_map(|record| record.attributes.get(&relation.foreign_key).cloned())
-                .filter(|key| !key.is_null())
-                .collect();
+            let keys: Vec<Value> = records.iter().filter_map(|record| record.attributes.get(&relation.foreign_key).cloned()).filter(|key| !key.is_null()).collect();
 
             let related: Vec<Map<String, Value>> = if keys.is_empty() {
                 Vec::new()
             } else {
-                let rows = db::table(relation.table.as_str())
-                    .filter(col(relation.owner_key.as_str()).is_in(keys.iter().map(to_db).collect::<Vec<_>>()))
-                    .into_query()
-                    .select()
-                    .await?;
+                let rows = db::table(relation.table.as_str()).filter(col(relation.owner_key.as_str()).is_in(keys.iter().map(to_db).collect::<Vec<_>>())).into_query().select().await?;
 
                 rows.iter().map(row_to_map).collect::<laravel::Result<_>>()?
             };
@@ -694,12 +679,7 @@ impl DataSource for TableSource {
 
     fn find(&self, key: Value, with: Vec<String>) -> BoxFuture<'_, laravel::Result<Option<Record>>> {
         Box::pin(async move {
-            let row = self
-                .base(Trashed::With)
-                .filter(col(format!("{}.{}", self.table, self.key)).eq(to_db(&key)))
-                .into_query()
-                .select_one()
-                .await?;
+            let row = self.base(Trashed::With).filter(col(format!("{}.{}", self.table, self.key)).eq(to_db(&key))).into_query().select_one().await?;
 
             let Some(row) = row else { return Ok(None) };
             let mut records = vec![self.record(row_to_map(&row)?)];
@@ -759,10 +739,7 @@ impl DataSource for TableSource {
 
     fn restore(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
         Box::pin(async move {
-            db::table(self.table.as_str())
-                .filter(col(self.key.as_str()).eq(to_db(&key)))
-                .update(Values::new().set("deleted_at", db::Value::Text(None)))
-                .await?;
+            db::table(self.table.as_str()).filter(col(self.key.as_str()).eq(to_db(&key))).update(Values::new().set("deleted_at", db::Value::Text(None))).await?;
 
             Ok(())
         })
@@ -804,11 +781,7 @@ impl DataSource for TableSource {
 
         Box::pin(async move {
             let Some(relation) = relation.filter(|_| !keys.is_empty()) else { return Ok(Vec::new()) };
-            let rows = db::table(relation.table.as_str())
-                .filter(col(relation.owner_key.as_str()).is_in(keys.iter().map(to_db).collect::<Vec<_>>()))
-                .into_query()
-                .select()
-                .await?;
+            let rows = db::table(relation.table.as_str()).filter(col(relation.owner_key.as_str()).is_in(keys.iter().map(to_db).collect::<Vec<_>>())).into_query().select().await?;
 
             rows.iter().map(|row| option_of(&relation, row)).collect()
         })
@@ -826,14 +799,7 @@ impl DataSource for TableSource {
             };
 
             let rows = match &group_by {
-                Some(group) => {
-                    builder
-                        .select([col(self.column(group)).alias("alfakit_group"), target.alias("aggregate")])
-                        .group_by([self.column(group)])
-                        .into_query()
-                        .select()
-                        .await?
-                }
+                Some(group) => builder.select([col(self.column(group)).alias("alfakit_group"), target.alias("aggregate")]).group_by([self.column(group)]).into_query().select().await?,
                 None => builder.select([target.alias("aggregate")]).into_query().select().await?,
             };
 

@@ -42,8 +42,8 @@ pub fn resolve_option(icon: Option<&str>) -> Option<String> {
 /// `app::info` → `alfakit::app.info`; `alfakit::…` stays.
 fn normalize_alias(alias: &str) -> String {
     if let Some((prefix, rest)) = alias.split_once("::") {
-        let valid = prefix.chars().next().is_some_and(|first| first.is_ascii_lowercase())
-            && prefix.chars().all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-');
+        let valid =
+            prefix.chars().next().is_some_and(|first| first.is_ascii_lowercase()) && prefix.chars().all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-');
 
         if valid && !rest.is_empty() && prefix != "alfakit" {
             return format!("alfakit::{prefix}.{rest}");

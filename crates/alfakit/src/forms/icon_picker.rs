@@ -298,12 +298,7 @@ impl Field for IconPicker {
         let icons = self.icons(query.set.as_deref());
         let values = search(&icons, if self.searchable { &query.search } else { "" }, query.set.as_deref());
         let page = query.page.max(1);
-        let slice: Vec<Value> = values
-            .iter()
-            .skip((page - 1) * self.per_page)
-            .take(self.per_page)
-            .map(|value| json!({ "value": value, "icon": crate::icons::resolve(value) }))
-            .collect();
+        let slice: Vec<Value> = values.iter().skip((page - 1) * self.per_page).take(self.per_page).map(|value| json!({ "value": value, "icon": crate::icons::resolve(value) })).collect();
 
         OptionsSearch::Json(json!({ "icons": slice, "page": page, "hasMore": values.len() > page * self.per_page, "total": values.len() }))
     }

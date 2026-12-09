@@ -2,15 +2,14 @@
 //! (`tests/fixtures/actions`, or `ALFAKIT_FIXTURES` pointing at another `fixtures` folder),
 //! the fixture app's records and owners, and a table-driven check of every case.
 
-
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use alfakit::actions::{self, ActionContext, ActionItem, ActionOwner, Relationship, RelationshipKind, RunEnv, RunRequest, RunStatus};
 use alfakit::notifications::Notifications;
-use alfakit::source::{BoxFuture, Constraint, ListQuery, Paginated};
 use alfakit::prelude::*;
+use alfakit::source::{BoxFuture, Constraint, ListQuery, Paginated};
 use serde_json::{Map, Value, json};
 
 /// The folder of the golden fixtures.
@@ -220,13 +219,8 @@ impl App {
         let mut owner = ActionOwner::new(label, format!("{label}s"), Arc::new(source.clone()));
         owner.record_title_attribute = Some(title.into());
         owner.form = Some(Arc::new(move |_scope: &Scope| Form::new().schema(schema![TextInput::make(field.clone()).required()])));
-        owner.relationship = Some(Relationship {
-            name: name.into(),
-            parent: json!(1),
-            parent_source: Arc::new(if name == "comments" { self.comments.clone() } else { self.pivot.clone() }),
-            kind,
-            options,
-        });
+        owner.relationship =
+            Some(Relationship { name: name.into(), parent: json!(1), parent_source: Arc::new(if name == "comments" { self.comments.clone() } else { self.pivot.clone() }), kind, options });
 
         Arc::new(owner)
     }
@@ -275,13 +269,7 @@ pub fn context_for(app: &App, slot: &str) -> ActionContext {
 /// ids and undo tokens are left out of comparisons.
 pub fn normalise(value: &Value) -> Value {
     match value {
-        Value::Object(object) => Value::Object(
-            object
-                .iter()
-                .filter(|(key, _)| key.as_str() != "id" || !object.contains_key("format"))
-                .map(|(key, value)| (key.clone(), normalise(value)))
-                .collect(),
-        ),
+        Value::Object(object) => Value::Object(object.iter().filter(|(key, _)| key.as_str() != "id" || !object.contains_key("format")).map(|(key, value)| (key.clone(), normalise(value))).collect()),
         Value::Array(items) => Value::Array(items.iter().map(normalise).collect()),
         other => other.clone(),
     }
@@ -349,11 +337,7 @@ async fn check_part(app: &App, items: &[ActionItem], context: &ActionContext, sl
 
     // The button.
     let expected = &part["schema"];
-    let actual = if target == "*" {
-        Value::Array(list.clone())
-    } else {
-        find_schema(&list, target).unwrap_or_else(|| json!({ "<not rendered>": list }))
-    };
+    let actual = if target == "*" { Value::Array(list.clone()) } else { find_schema(&list, target).unwrap_or_else(|| json!({ "<not rendered>": list })) };
 
     if expected != &actual {
         return Err(format!("schema\n  expected {expected}\n  actual   {actual}"));
@@ -384,7 +368,13 @@ async fn check_part(app: &App, items: &[ActionItem], context: &ActionContext, sl
 
     let body = &part["runRequest"]["body"];
     let records = if bulk {
-        let source: &MemorySource = if slot.starts_with("comments") { &app.comments } else if slot.starts_with("tags") { &app.tags } else { &app.posts };
+        let source: &MemorySource = if slot.starts_with("comments") {
+            &app.comments
+        } else if slot.starts_with("tags") {
+            &app.tags
+        } else {
+            &app.posts
+        };
         source.snapshot().into_iter().filter(|record| run_records.iter().any(|key| key.to_string().trim_matches('"') == record.key_string()) || body["allRecords"] == json!(1)).collect()
     } else {
         Vec::new()

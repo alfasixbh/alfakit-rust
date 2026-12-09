@@ -21,7 +21,10 @@ pub async fn database() -> laravel::Result<()> {
         .title("Welcome to the panel")
         .body("Notifications sent with send_to_database() show up here.")
         .info()
-        .actions([alfakit::notifications::NotificationAction::make("posts").label("Open posts").url("/admin/posts").mark_as_read()])
+        .actions([alfakit::notifications::NotificationAction::make("posts")
+            .label("Open posts")
+            .url("/admin/posts")
+            .mark_as_read()])
         .send_to_database(admin.id)
         .await?;
 
@@ -43,20 +46,51 @@ pub async fn database() -> laravel::Result<()> {
     }
 
     // Comments (has-many) and tags (belongs-to-many) for the posts' relation managers.
-    for (post, body) in [(1_i64, "First!"), (1, "Thanks for writing this."), (2, "Looking forward to the review.")] {
+    for (post, body) in [
+        (1_i64, "First!"),
+        (1, "Thanks for writing this."),
+        (2, "Looking forward to the review."),
+    ] {
         db::table("comments")
-            .insert(Values::new().set("post_id", post).set("body", body).set("created_at", laravel::now()).set("updated_at", laravel::now()))
+            .insert(
+                Values::new()
+                    .set("post_id", post)
+                    .set("body", body)
+                    .set("created_at", laravel::now())
+                    .set("updated_at", laravel::now()),
+            )
             .await?;
     }
 
     for name in ["php", "rust", "laravel"] {
-        db::table("tags").insert(Values::new().set("name", name).set("created_at", laravel::now()).set("updated_at", laravel::now())).await?;
+        db::table("tags")
+            .insert(
+                Values::new()
+                    .set("name", name)
+                    .set("created_at", laravel::now())
+                    .set("updated_at", laravel::now()),
+            )
+            .await?;
     }
 
-    db::table("post_tag").insert(Values::new().set("post_id", 1_i64).set("tag_id", 2_i64).set("note", "main")).await?;
+    db::table("post_tag")
+        .insert(
+            Values::new()
+                .set("post_id", 1_i64)
+                .set("tag_id", 2_i64)
+                .set("note", "main"),
+        )
+        .await?;
 
     for name in ["News", "Guides", "Releases"] {
-        db::table("categories").insert(Values::new().set("name", name).set("created_at", laravel::now()).set("updated_at", laravel::now())).await?;
+        db::table("categories")
+            .insert(
+                Values::new()
+                    .set("name", name)
+                    .set("created_at", laravel::now())
+                    .set("updated_at", laravel::now()),
+            )
+            .await?;
     }
 
     db::table("showcase_items")

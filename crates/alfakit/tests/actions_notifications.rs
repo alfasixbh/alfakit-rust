@@ -64,16 +64,16 @@ const ACTIONS: &[(&str, BuildAction)] = &[
     ("unsafe url", || vec![("toArray", NotificationAction::make("v").url("javascript:alert(1)"))]),
     ("markAsRead/markAsUnread/close", || vec![("toArray", NotificationAction::make("v").mark_as_read().mark_as_unread().close())]),
     ("iconPosition", || vec![("toArray", NotificationAction::make("v").icon("eye"))]),
-    ("button / link / size / color / icon", || {
-        vec![("button", NotificationAction::make("a").button().size("lg").color("primary").icon("eye")), ("link", NotificationAction::make("b").link())]
-    }),
+    ("button / link / size / color / icon", || vec![("button", NotificationAction::make("a").button().size("lg").color("primary").icon("eye")), ("link", NotificationAction::make("b").link())]),
     ("label + closures", || vec![("toArray", NotificationAction::make("v").label("Closure").url("/fx"))]),
     ("dispatch", || vec![("toArray", NotificationAction::make("v").dispatch("refresh", json!({ "x": 1 })))]),
     ("fromAction", || vec![("toArray", NotificationAction::from_action(&Action::make("go").label("Go").url("/fx").color("success").icon("rocket")))]),
     ("fromArray round trip", || {
         vec![(
             "toArray",
-            NotificationAction::from_array(&json!({ "name": "x", "label": "X", "url": "/a", "openUrlInNewTab": true, "markAsRead": true, "size": "sm", "variant": "button", "dispatch": { "event": "e", "data": [] } })),
+            NotificationAction::from_array(
+                &json!({ "name": "x", "label": "X", "url": "/a", "openUrlInNewTab": true, "markAsRead": true, "size": "sm", "variant": "button", "dispatch": { "event": "e", "data": [] } }),
+            ),
         )]
     }),
 ];

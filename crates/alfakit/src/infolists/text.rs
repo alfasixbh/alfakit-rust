@@ -759,8 +759,7 @@ impl TextEntry {
             Some(Dynamic::Fixed(value)) => (Some(value.clone()), None),
             Some(Dynamic::Using(callback)) => match related {
                 Some(items) => {
-                    let values: Vec<Option<String>> =
-                        items.iter().map(|(value, owner)| callback(&Item { state: value, record: scope.record.as_ref(), related: owner.as_ref(), scope })).collect();
+                    let values: Vec<Option<String>> = items.iter().map(|(value, owner)| callback(&Item { state: value, record: scope.record.as_ref(), related: owner.as_ref(), scope })).collect();
 
                     distinct(values)
                 }

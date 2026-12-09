@@ -19,7 +19,12 @@ use crate::models::User;
 
 impl HasPanelUser for User {
     fn panel_user(&self) -> PanelUser {
-        PanelUser { key: self.id.into(), name: self.name.clone(), email: self.email.clone(), avatar: None }
+        PanelUser {
+            key: self.id.into(),
+            name: self.name.clone(),
+            email: self.email.clone(),
+            avatar: None,
+        }
     }
 }
 
@@ -34,7 +39,12 @@ fn register(data: Registration) -> BoxFuture<'static, laravel::Result<User>> {
     Box::pin(async move {
         let hash = laravel::hash::make(&data.password).await?;
 
-        create!(User { name: data.name, email: data.email, password: hash }).await
+        create!(User {
+            name: data.name,
+            email: data.email,
+            password: hash
+        })
+        .await
     })
 }
 
@@ -43,7 +53,12 @@ fn update_profile(user: User, update: ProfileUpdate) -> BoxFuture<'static, larav
     Box::pin(async move {
         db::table("users")
             .filter(col("id").eq(user.id as i64))
-            .update(Values::new().set("name", update.name).set("email", update.email).set("updated_at", laravel::now()))
+            .update(
+                Values::new()
+                    .set("name", update.name)
+                    .set("email", update.email)
+                    .set("updated_at", laravel::now()),
+            )
             .await?;
 
         Ok(())

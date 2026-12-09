@@ -65,11 +65,8 @@ const EDIT: &[(&str, Builder)] = &[
     ("without offeredBeforeRecord: hidden without record", |_| vec![EditAction::make().into(), Action::make("other").into()]),
 ];
 
-const VIEW: &[(&str, Builder)] = &[
-    ("table row: link to view page", |_| one(ViewAction::make())),
-    ("edit page header", |_| one(ViewAction::make())),
-    ("row with infolist modal (relation manager)", |_| one(ViewAction::make())),
-];
+const VIEW: &[(&str, Builder)] =
+    &[("table row: link to view page", |_| one(ViewAction::make())), ("edit page header", |_| one(ViewAction::make())), ("row with infolist modal (relation manager)", |_| one(ViewAction::make()))];
 
 const DELETE: &[(&str, Builder)] = &[
     ("edit page header", |_| one(DeleteAction::make())),
@@ -99,21 +96,14 @@ const REPLICATE: &[(&str, Builder)] = &[
     ("with form + hooks", |_| one(ReplicateAction::make().form(schema![TextInput::make("title")]))),
 ];
 
-const DELETE_BULK: &[(&str, Builder)] = &[
-    ("default", |_| one(DeleteBulkAction::make())),
-    ("run", |_| one(DeleteBulkAction::make())),
-    ("relation manager (comments)", |_| one(DeleteBulkAction::make())),
-];
+const DELETE_BULK: &[(&str, Builder)] =
+    &[("default", |_| one(DeleteBulkAction::make())), ("run", |_| one(DeleteBulkAction::make())), ("relation manager (comments)", |_| one(DeleteBulkAction::make()))];
 
 const FORCE_DELETE_BULK: &[(&str, Builder)] = &[("default", |_| one(ForceDeleteBulkAction::make())), ("run", |_| one(ForceDeleteBulkAction::make()))];
 
 const RESTORE_BULK: &[(&str, Builder)] = &[("default", |_| one(RestoreBulkAction::make())), ("run", |_| one(RestoreBulkAction::make()))];
 
-const ASSOCIATE: &[(&str, Builder)] = &[
-    ("comments header", |_| one(AssociateAction::make())),
-    ("options", |_| one(AssociateAction::multiple())),
-    ("run", |_| one(AssociateAction::make())),
-];
+const ASSOCIATE: &[(&str, Builder)] = &[("comments header", |_| one(AssociateAction::make())), ("options", |_| one(AssociateAction::multiple())), ("run", |_| one(AssociateAction::make()))];
 
 const DISSOCIATE: &[(&str, Builder)] = &[("comments row", |_| one(DissociateAction::make())), ("run", |_| one(DissociateAction::make()))];
 
@@ -134,12 +124,7 @@ const BEFORE_RECORD: (&str, &str) = ("offeredBeforeRecord", "offeredBeforeRecord
 
 #[tokio::test]
 async fn create_action() {
-    check(
-        "actions/CreateAction.json",
-        CREATE,
-        &[("custom page: model()", "custom pages are the pages agent's; on a page, an owner gives CreateAction its model")],
-    )
-    .await;
+    check("actions/CreateAction.json", CREATE, &[("custom page: model()", "custom pages are the pages agent's; on a page, an owner gives CreateAction its model")]).await;
 }
 
 #[tokio::test]
@@ -181,14 +166,18 @@ async fn relation_actions() {
     check("actions/AssociateAction.json", ASSOCIATE, &[("comments header", SELECT), ("options", SELECT), ("run", SELECT)]).await;
     check("actions/DissociateAction.json", DISSOCIATE, &[]).await;
     check("actions/DissociateBulkAction.json", DISSOCIATE_BULK, &[]).await;
-    check("actions/AttachAction.json", ATTACH, &[
-        ("tags header", SELECT),
-        ("options: preloadRecordSelect, multiple, recordSelectSearchColumns", SELECT),
-        ("run: attaches", SELECT),
-        ("with pivot form + recordSelect customised", "recordSelect()/recordSelectOptionsQuery(): AttachAction::with_pivot_form builds the select"),
-        ("tableSelect", "ModalTableSelect is not ported"),
-        ("allowDuplicates", "allowDuplicates() is not ported"),
-    ])
+    check(
+        "actions/AttachAction.json",
+        ATTACH,
+        &[
+            ("tags header", SELECT),
+            ("options: preloadRecordSelect, multiple, recordSelectSearchColumns", SELECT),
+            ("run: attaches", SELECT),
+            ("with pivot form + recordSelect customised", "recordSelect()/recordSelectOptionsQuery(): AttachAction::with_pivot_form builds the select"),
+            ("tableSelect", "ModalTableSelect is not ported"),
+            ("allowDuplicates", "allowDuplicates() is not ported"),
+        ],
+    )
     .await;
     check("actions/DetachAction.json", DETACH, &[]).await;
     check("actions/DetachBulkAction.json", DETACH_BULK, &[]).await;

@@ -41,9 +41,7 @@ const BUILDERS: &[(&str, Builder)] = &[
     ("size xl", |_| one(Action::make("go").size("xl"))),
     ("badge", |_| one(Action::make("go").badge(5))),
     ("badge trigger (no value)", |_| one(Action::make("go").badge_trigger())),
-    ("badge + badgeColor closure", |_| {
-        one(Action::make("go").badge(12).badge_color_using(|badge| if badge.as_i64().unwrap_or_default() > 10 { "danger".into() } else { "gray".into() }))
-    }),
+    ("badge + badgeColor closure", |_| one(Action::make("go").badge(12).badge_color_using(|badge| if badge.as_i64().unwrap_or_default() > 10 { "danger".into() } else { "gray".into() }))),
     ("tooltip", |_| one(Action::make("go").tooltip("Does the thing"))),
     ("keyBindings", |_| one(Action::make("go").key_bindings(["mod+g", "shift+g"]))),
     ("extraAttributes", |_| one(Action::make("go").extra_attributes(json!({ "class": "x", "data-test": "go" })))),
@@ -75,9 +73,7 @@ const BUILDERS: &[(&str, Builder)] = &[
     ("modalFooterActionsAlignment end", |_| one(noop().requires_confirmation().modal_footer_actions_alignment("end"))),
     ("sticky header/footer", |_| one(noop().form(name_form()).sticky_modal_header().sticky_modal_footer())),
     ("modalClickThrough", |_| one(noop().requires_confirmation().modal_click_through())),
-    ("window/overlay attributes", |_| {
-        one(noop().requires_confirmation().extra_modal_window_attributes(json!({ "class": "w" })).extra_modal_overlay_attributes(json!({ "class": "o" })))
-    }),
+    ("window/overlay attributes", |_| one(noop().requires_confirmation().extra_modal_window_attributes(json!({ "class": "w" })).extra_modal_overlay_attributes(json!({ "class": "o" })))),
     ("modalAutofocus false, closeModalByClickingAway false, closeModalByEscaping false, modalCloseButton false", |_| {
         one(noop().requires_confirmation().modal_autofocus(false).close_modal_by_clicking_away(false).close_modal_by_escaping(false).modal_close_button(false))
     }),
@@ -126,9 +122,7 @@ const BUILDERS: &[(&str, Builder)] = &[
         let child = Action::make("child").cancel_parent_actions().action(|_| Box::pin(async { Ok(ActionOutcome::default()) }));
         one(noop().requires_confirmation().register_modal_actions([child]))
     }),
-    ("submitsModal arguments in footer", |_| {
-        one(noop().requires_confirmation().extra_modal_footer_actions([Action::make("publish").submits_modal().arguments(json!({ "publish": true }))]))
-    }),
+    ("submitsModal arguments in footer", |_| one(noop().requires_confirmation().extra_modal_footer_actions([Action::make("publish").submits_modal().arguments(json!({ "publish": true }))]))),
     ("openDatabaseNotifications", |_| one(Action::make("go").open_database_notifications())),
     ("formId (submits a page form)", |_| one(Action::make("go").form_id("form"))),
     ("authorize false (hidden)", |_| vec![Action::make("go").authorize(false).into(), Action::make("other").into()]),
@@ -222,7 +216,10 @@ const BUILDERS: &[(&str, Builder)] = &[
     ("record action (table row) with record key", |_| one(noop().requires_confirmation())),
     ("recordKey only", |_| one(Action::make("go"))),
     ("record + recordKey on a custom page", |app| {
-        one(noop().record(app.post(2)).requires_confirmation().modal_heading(|context: &ActionContext| context.record.as_ref().and_then(|record| record.text("title")).map(|title| format!("About {title}"))))
+        one(noop()
+            .record(app.post(2))
+            .requires_confirmation()
+            .modal_heading(|context: &ActionContext| context.record.as_ref().and_then(|record| record.text("title")).map(|title| format!("About {title}"))))
     }),
     ("accessSelectedRecords on a header action", |_| one(noop().access_selected_records())),
     ("combined", |_| {

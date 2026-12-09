@@ -25,21 +25,18 @@ const GROUPS: &[(&str, Builder)] = &[
     ("button variant + size", |_| one(ActionGroup::make([Action::make("a")]).label("More").button().size("sm"))),
     ("iconButton", |_| one(ActionGroup::make([Action::make("a")]).icon_button())),
     ("variant enum + iconPosition", |_| one(ActionGroup::make([Action::make("a")]).label("X").icon("chevron-down").variant("outline"))),
-    ("dropdown options", |_| {
-        one(ActionGroup::make([Action::make("a")]).dropdown_placement("bottom-end").dropdown_width("xs").dropdown_offset(8).max_height("200px"))
-    }),
+    ("dropdown options", |_| one(ActionGroup::make([Action::make("a")]).dropdown_placement("bottom-end").dropdown_width("xs").dropdown_offset(8).max_height("200px"))),
     ("dropdownWidth string", |_| one(ActionGroup::make([Action::make("a")]).dropdown_width("16rem"))),
     ("dropdown(false): inline", |_| one(ActionGroup::make([Action::make("a"), Action::make("b")]).dropdown(false))),
     ("buttonGroup", |_| one(ActionGroup::make([Action::make("a"), Action::make("b")]).button_group())),
     ("hidden group", |_| vec![ActionGroup::make([Action::make("a")]).hidden(true).into(), Action::make("other").into()]),
     ("all children hidden", |_| vec![ActionGroup::make([Action::make("a").hidden(true)]).into(), Action::make("other").into()]),
-    ("nested groups", |_| {
-        one(ActionGroup::make(vec![ActionItem::from(Action::make("a")), ActionGroup::make([Action::make("b"), Action::make("c")]).dropdown(false).into()]))
-    }),
+    ("nested groups", |_| one(ActionGroup::make(vec![ActionItem::from(Action::make("a")), ActionGroup::make([Action::make("b"), Action::make("c")]).dropdown(false).into()]))),
     ("modal of grouped action", |_| one(ActionGroup::make([noop("go").requires_confirmation()]))),
     ("closure label", |_| one(ActionGroup::make([Action::make("a")]).label("Closure"))),
     ("record + recordKey propagate to children", |app| {
-        one(ActionGroup::make([Action::make("a").label(|context: &ActionContext| format!("For {}", context.record.as_ref().and_then(|record| record.text("title")).unwrap_or_default()))]).record(app.post(2)))
+        one(ActionGroup::make([Action::make("a").label(|context: &ActionContext| format!("For {}", context.record.as_ref().and_then(|record| record.text("title")).unwrap_or_default()))])
+            .record(app.post(2)))
     }),
     ("record group in table row", |_| one(ActionGroup::make([EditAction::make(), DeleteAction::make()]))),
 ];
@@ -79,10 +76,8 @@ const BULK: &[(&str, Builder)] = &[
     ("label/icon/color", |_| one(bulk("mark").label("Mark read").icon("check").color("success"))),
 ];
 
-const BULK_GROUPS: &[(&str, Builder)] = &[
-    ("default", |_| one(BulkActionGroup::make([DeleteBulkAction::make(), bulk("mark")]))),
-    ("label/icon", |_| one(BulkActionGroup::make([DeleteBulkAction::make()]).label("Bulk").icon("list"))),
-];
+const BULK_GROUPS: &[(&str, Builder)] =
+    &[("default", |_| one(BulkActionGroup::make([DeleteBulkAction::make(), bulk("mark")]))), ("label/icon", |_| one(BulkActionGroup::make([DeleteBulkAction::make()]).label("Bulk").icon("list")))];
 
 #[tokio::test]
 async fn action_groups_match_the_php_fixtures() {
@@ -104,18 +99,12 @@ async fn bulk_actions_match_the_php_fixtures() {
 
 #[tokio::test]
 async fn bulk_action_groups_match_the_php_fixtures() {
-    check(
-        "actions/BulkActionGroup.json",
-        BULK_GROUPS,
-        &[("toolbarActions split into header and bulk", "toolbarActions() is the tables agent's (Table::header_actions + bulk_actions here)")],
-    )
-    .await;
+    check("actions/BulkActionGroup.json", BULK_GROUPS, &[("toolbarActions split into header and bulk", "toolbarActions() is the tables agent's (Table::header_actions + bulk_actions here)")]).await;
 }
 
 #[test]
 fn nested_paths_resolve_through_groups() {
-    let items: Vec<alfakit::actions::ActionItem> =
-        vec![ActionGroup::make([Action::make("go").register_modal_actions([Action::make("child")])]).into()];
+    let items: Vec<alfakit::actions::ActionItem> = vec![ActionGroup::make([Action::make("go").register_modal_actions([Action::make("child")])]).into()];
     let chain = alfakit::actions::find(&items, "go>child").unwrap();
 
     assert_eq!(chain.iter().map(Action::name).collect::<Vec<_>>(), ["go", "child"]);

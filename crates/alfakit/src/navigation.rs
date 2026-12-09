@@ -255,9 +255,11 @@ pub(crate) fn build(items: Vec<NavigationItem>, groups: &[NavigationGroup], coll
     for label in order {
         let Some(position) = grouped.iter().position(|(name, _)| *name == label) else { continue };
         let (_, mut items) = grouped.remove(position);
-        let definition = groups.iter().find(|group| group.label.as_deref() == Some(label.as_str())).cloned().unwrap_or_else(|| {
-            if label.is_empty() { NavigationGroup::ungrouped() } else { NavigationGroup::make(label.clone()) }
-        });
+        let definition = groups
+            .iter()
+            .find(|group| group.label.as_deref() == Some(label.as_str()))
+            .cloned()
+            .unwrap_or_else(|| if label.is_empty() { NavigationGroup::ungrouped() } else { NavigationGroup::make(label.clone()) });
 
         items.sort_by_key(|item| item.sort);
 

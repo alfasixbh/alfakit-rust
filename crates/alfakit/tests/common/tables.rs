@@ -1,9 +1,11 @@
 //! What the table tests share: an application on a fresh SQLite file, the PHP fixtures' seed
 //! data, the posts source, and comparisons against the golden JSON in `fixtures/tables`.
 
-
 use alfakit::prelude::*;
-use alfakit::tables::{TableState, support::{is_list, parse_query}};
+use alfakit::tables::{
+    TableState,
+    support::{is_list, parse_query},
+};
 use laravel::Application;
 use laravel::config::database::{ConnectionConfig, Database};
 use laravel::db::{self, Values};
@@ -94,7 +96,19 @@ pub async fn seed() {
     }
 
     let rows: [(&str, Option<i64>, Option<i64>, bool, Option<i64>, &str, Option<&str>, Option<&str>, Option<&str>, Option<&str>, Option<&str>); 6] = [
-        ("Alpha", Some(1), Some(1), true, Some(5), "published", Some("2026-01-05 10:00:00"), Some("First **post**"), Some(r#"{"color":"red","priority":2}"#), Some(r#"["php","laravel"]"#), Some(r#"["posts/a.jpg","https://cdn.example.com/b.png"]"#)),
+        (
+            "Alpha",
+            Some(1),
+            Some(1),
+            true,
+            Some(5),
+            "published",
+            Some("2026-01-05 10:00:00"),
+            Some("First **post**"),
+            Some(r#"{"color":"red","priority":2}"#),
+            Some(r#"["php","laravel"]"#),
+            Some(r#"["posts/a.jpg","https://cdn.example.com/b.png"]"#),
+        ),
         ("Beta", Some(2), Some(2), false, Some(3), "draft", None, None, None, Some(r#"["rust"]"#), None),
         ("Gamma", Some(1), Some(2), true, Some(1), "draft", Some("2026-02-01 09:00:00"), Some("Third"), Some(r#"{"color":"blue"}"#), Some("[]"), Some("[]")),
         ("Delta", None, None, false, None, "archived", None, None, None, None, None),
@@ -238,7 +252,8 @@ pub fn pick(table: &Value, keys: &[&str]) -> Value {
 
 /// A column case's view: the column's schema and each record's cell.
 pub fn column_view(table: &Value, name: &str) -> Value {
-    let cells: Vec<Value> = table["records"].as_array().cloned().unwrap_or_default().iter().map(|record| json!({ "key": record["key"], "cell": record["cells"].get(name).cloned().unwrap_or(Value::Null) })).collect();
+    let cells: Vec<Value> =
+        table["records"].as_array().cloned().unwrap_or_default().iter().map(|record| json!({ "key": record["key"], "cell": record["cells"].get(name).cloned().unwrap_or(Value::Null) })).collect();
 
     json!({ "column": table["columns"][0], "cells": cells })
 }

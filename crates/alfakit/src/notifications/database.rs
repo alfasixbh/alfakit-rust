@@ -62,9 +62,7 @@ impl Notifiable {
     }
 
     fn query(&self) -> db::Builder {
-        db::table(TABLE)
-            .filter(col("notifiable_type").eq(self.notifiable_type.clone()))
-            .filter(col("notifiable_id").eq(to_db(&self.key)))
+        db::table(TABLE).filter(col("notifiable_type").eq(self.notifiable_type.clone())).filter(col("notifiable_id").eq(to_db(&self.key)))
     }
 }
 
@@ -113,14 +111,7 @@ impl Notification {
 /// One page of the bell: `{notifications, unreadCount, hasMore, page}`, latest first.
 pub async fn list(notifiable: &Notifiable, page: u64) -> laravel::Result<Value> {
     let page = page.max(1);
-    let rows = notifiable
-        .query()
-        .order_by(col("created_at").desc())
-        .limit(PER_PAGE + 1)
-        .offset((page - 1) * PER_PAGE)
-        .into_query()
-        .select()
-        .await?;
+    let rows = notifiable.query().order_by(col("created_at").desc()).limit(PER_PAGE + 1).offset((page - 1) * PER_PAGE).into_query().select().await?;
     let has_more = rows.len() as u64 > PER_PAGE;
     let mut notifications = Vec::new();
 

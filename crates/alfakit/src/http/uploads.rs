@@ -34,13 +34,9 @@ struct UploadForm {
 pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>) {
     let _ = panel;
 
-    route.post("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Valid(form): Valid<UploadForm>| async move {
-        store(&owner_of(&super::user_key(&visit)), form).await
-    });
+    route.post("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Valid(form): Valid<UploadForm>| async move { store(&owner_of(&super::user_key(&visit)), form).await });
 
-    route.delete("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| async move {
-        destroy(&owner_of(&super::user_key(&visit)), body).await
-    });
+    route.delete("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| async move { destroy(&owner_of(&super::user_key(&visit)), body).await });
 }
 
 /// Plain text formats accepted by extension when their contents have no signature.
@@ -68,7 +64,9 @@ async fn store(owner: &str, form: UploadForm) -> laravel::Result<Response> {
     let (mime, extension) = match (file.content_type(), file.extension()) {
         (Some(mime), Some(extension)) => (mime.to_owned(), Some(extension.to_lowercase())),
         _ => match file.client_extension().map(str::to_lowercase).as_deref() {
-            Some(extension @ ("txt" | "csv" | "md" | "json")) => (TEXT_TYPES.iter().find(|(known, _)| *known == extension).map_or("text/plain", |(_, mime)| mime).to_owned(), Some(extension.to_owned())),
+            Some(extension @ ("txt" | "csv" | "md" | "json")) => {
+                (TEXT_TYPES.iter().find(|(known, _)| *known == extension).map_or("text/plain", |(_, mime)| mime).to_owned(), Some(extension.to_owned()))
+            }
             _ => ("application/octet-stream".to_owned(), None),
         },
     };
@@ -86,11 +84,7 @@ async fn store(owner: &str, form: UploadForm) -> laravel::Result<Response> {
     let size = file.size();
 
     disk.put(&format!("{TEMPORARY_DIRECTORY}/{name}"), file.bytes().await?).await?;
-    disk.put(
-        &format!("{TEMPORARY_DIRECTORY}/{name}.json"),
-        serde_json::to_vec(&TemporaryUpload { name: original.clone(), size, mime: mime.clone(), owner: owner.to_owned() })?,
-    )
-    .await?;
+    disk.put(&format!("{TEMPORARY_DIRECTORY}/{name}.json"), serde_json::to_vec(&TemporaryUpload { name: original.clone(), size, mime: mime.clone(), owner: owner.to_owned() })?).await?;
 
     Ok(Json(json!({ "key": format!("tmp:{name}"), "name": original, "size": size, "mime": mime })).into_response())
 }

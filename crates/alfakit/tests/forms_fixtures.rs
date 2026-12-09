@@ -13,7 +13,35 @@ use serde_json::{Value, json};
 use support::Case;
 
 /// The fixtures this file covers.
-const FIXTURES: &[&str] = &["_Field", "TextInput", "Textarea", "Checkbox", "Toggle", "Hidden", "Select", "Radio", "CheckboxList", "ToggleButtons", "DatePicker", "DateTimePicker", "TimePicker", "ColorPicker", "OneTimeCodeInput", "CodeEditor", "MoneyInput", "TagsInput", "KeyValue", "Slider", "IconPicker", "Repeater", "Builder", "Block", "FileUpload", "RichEditor", "MarkdownEditor"];
+const FIXTURES: &[&str] = &[
+    "_Field",
+    "TextInput",
+    "Textarea",
+    "Checkbox",
+    "Toggle",
+    "Hidden",
+    "Select",
+    "Radio",
+    "CheckboxList",
+    "ToggleButtons",
+    "DatePicker",
+    "DateTimePicker",
+    "TimePicker",
+    "ColorPicker",
+    "OneTimeCodeInput",
+    "CodeEditor",
+    "MoneyInput",
+    "TagsInput",
+    "KeyValue",
+    "Slider",
+    "IconPicker",
+    "Repeater",
+    "Builder",
+    "Block",
+    "FileUpload",
+    "RichEditor",
+    "MarkdownEditor",
+];
 
 /// Cases not ported, and why.
 const SKIPPED: &[(&str, &str)] = &[
@@ -113,9 +141,7 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
 
         // ------------------------------------------------------------ Textarea
         ("Textarea", "bare") => c(schema![Textarea::make("content")]),
-        ("Textarea", "all_options") => c(schema![
-            Textarea::make("content").rows(6).cols(40).min_length(10).max_length(500).autosize().disable_grammarly().placeholder("Write...")
-        ]),
+        ("Textarea", "all_options") => c(schema![Textarea::make("content").rows(6).cols(40).min_length(10).max_length(500).autosize().disable_grammarly().placeholder("Write...")]),
         ("Textarea", "length") => c(schema![Textarea::make("content").length(20)]),
         ("Textarea", "translatable") => c(schema![Textarea::make("content").translatable(["en", "ar"])]),
         ("Textarea", "with_record") => c(schema![Textarea::make("content").rows(10)]),
@@ -127,9 +153,9 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("Checkbox", "fix_indistinct_state") => c(schema![Checkbox::make("is_published").fix_indistinct_state()]),
         ("Checkbox", "with_record") => c(schema![Checkbox::make("is_published").label("Published")]),
         ("Toggle", "bare") => c(schema![Toggle::make("is_published")]),
-        ("Toggle", "all_options") => c(schema![
-            Toggle::make("is_published").inline(false).on_icon("heroicon-o-check").off_icon("heroicon-o-x-mark").on_color("success").off_color("danger").declined()
-        ]),
+        ("Toggle", "all_options") => {
+            c(schema![Toggle::make("is_published").inline(false).on_icon("heroicon-o-check").off_icon("heroicon-o-x-mark").on_color("success").off_color("danger").declined()])
+        }
         ("Toggle", "with_record") => c(schema![Toggle::make("is_published").on_color("success")]),
         ("Hidden", "bare") => c(schema![Hidden::make("token")]),
         ("Hidden", "default") => c(schema![Hidden::make("token").default("abc")]),
@@ -137,10 +163,7 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         // ------------------------------------------------------------ Select
         ("Select", "bare") => c(schema![Select::make("status")]),
         ("Select", "options") => c(schema![Select::make("status").options([("draft", "Draft"), ("published", "Published")])]),
-        ("Select", "grouped_options") => c(schema![Select::make("status").option_groups([
-            ("Open", vec![("draft", "Draft"), ("review", "In review")]),
-            ("Closed", vec![("published", "Published")]),
-        ])]),
+        ("Select", "grouped_options") => c(schema![Select::make("status").option_groups([("Open", vec![("draft", "Draft"), ("review", "In review")]), ("Closed", vec![("published", "Published")]),])]),
         ("Select", "all_options") => c(schema![
             Select::make("status")
                 .options([("draft", "Draft"), ("published", "Published"), ("archived", "Archived")])
@@ -166,30 +189,18 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("Select", "multiple") => c(schema![Select::make("tags_list").multiple().options([("php", "PHP"), ("rust", "Rust")]).min_items(1).max_items(2).reorderable()]),
         ("Select", "native") => c(schema![Select::make("status").native(true).options([("a", "A")])]),
         ("Select", "boolean") => c(schema![Select::make("is_published").boolean()]),
-        ("Select", "relationship_preload") => c(schema![
-            Select::make("category_id").relationship("category").preload().with_options(vec![(json!(2), "News".into()), (json!(1), "Tech".into())])
-        ])
-        .state(json!({"category_id": 2}))
-        .ignore_rules(),
-        ("Select", "relationship_searchable_remote") => {
-            c(schema![Select::make("author_id").relationship("author").searchable().with_options(vec![(json!(1), "Ada Lovelace".into())])]).ignore_rules()
+        ("Select", "relationship_preload") => c(schema![Select::make("category_id").relationship("category").preload().with_options(vec![(json!(2), "News".into()), (json!(1), "Tech".into())])])
+            .state(json!({"category_id": 2}))
+            .ignore_rules(),
+        ("Select", "relationship_searchable_remote") => c(schema![Select::make("author_id").relationship("author").searchable().with_options(vec![(json!(1), "Ada Lovelace".into())])]).ignore_rules(),
+        ("Select", "relationship_searchable_preload") => {
+            c(schema![Select::make("category_id").relationship("category").searchable().preload().with_options(vec![(json!(1), "NEWS".into())])]).ignore_rules()
         }
-        ("Select", "relationship_searchable_preload") => c(schema![
-            Select::make("category_id").relationship("category").searchable().preload().with_options(vec![(json!(1), "NEWS".into())])
-        ])
-        .ignore_rules(),
-        ("Select", "multiple_searchable_labels") => c(schema![
-            Select::make("tags_list")
-                .multiple()
-                .searchable()
-                .search_results_using(|_| Vec::new())
-                .option_label_using(|value| value.as_str().map(str::to_uppercase))
-        ]),
+        ("Select", "multiple_searchable_labels") => {
+            c(schema![Select::make("tags_list").multiple().searchable().search_results_using(|_| Vec::new()).option_label_using(|value| value.as_str().map(str::to_uppercase))])
+        }
         ("Select", "get_search_results_using") => c(schema![
-            Select::make("author_id")
-                .searchable()
-                .search_results_using(|search| vec![(json!("1"), format!("Result for {search}"))])
-                .option_label_using(|value| Some(format!("User #{value}")))
+            Select::make("author_id").searchable().search_results_using(|search| vec![(json!("1"), format!("Result for {search}"))]).option_label_using(|value| Some(format!("User #{value}")))
         ]),
         ("Select", "options_closure_dependent_on_get") => {
             // The options depend on `$get('kind')`: the form is built for the request's state.
@@ -234,9 +245,9 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ]),
         ("CheckboxList", "inline") => c(schema![CheckboxList::make("tags").options([("a", "A"), ("b", "B")]).inline()]),
         ("CheckboxList", "grid_columns") => c(schema![CheckboxList::make("tags").options([("a", "A")]).grid_columns(3)]),
-        ("CheckboxList", "custom_bulk_actions") => c(schema![
-            CheckboxList::make("tags").options([("a", "A"), ("b", "B")]).bulk_toggleable().select_all_label("Everything").deselect_all_label("Nothing")
-        ]),
+        ("CheckboxList", "custom_bulk_actions") => {
+            c(schema![CheckboxList::make("tags").options([("a", "A"), ("b", "B")]).bulk_toggleable().select_all_label("Everything").deselect_all_label("Nothing")])
+        }
         ("CheckboxList", "enum_like_options_closure") => c(schema![CheckboxList::make("tags").options([("x", "For Hello world")])]),
 
         // ------------------------------------------------------------ ToggleButtons
@@ -280,12 +291,8 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("DatePicker", "week_starts_on_sunday") => c(schema![DatePicker::make("d").week_starts_on_sunday()]),
         ("DatePicker", "with_record") => c(schema![DatePicker::make("published_at").min_date("2026-01-10")]),
         ("DateTimePicker", "bare") => c(schema![DateTimePicker::make("published_at")]),
-        ("DateTimePicker", "seconds_and_steps") => {
-            c(schema![DateTimePicker::make("published_at").seconds(true).hours_step(2).minutes_step(15).seconds_step(10).native(false)])
-        }
-        ("DateTimePicker", "without_seconds_with_timezone") => {
-            c(schema![DateTimePicker::make("published_at").seconds(false).timezone("America/New_York").display_format("M j, Y H:i")])
-        }
+        ("DateTimePicker", "seconds_and_steps") => c(schema![DateTimePicker::make("published_at").seconds(true).hours_step(2).minutes_step(15).seconds_step(10).native(false)]),
+        ("DateTimePicker", "without_seconds_with_timezone") => c(schema![DateTimePicker::make("published_at").seconds(false).timezone("America/New_York").display_format("M j, Y H:i")]),
         ("DateTimePicker", "with_record") => c(schema![DateTimePicker::make("published_at")]),
         ("DateTimePicker", "bounds_and_locale") => c(schema![
             DateTimePicker::make("published_at")
@@ -322,16 +329,12 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("OneTimeCodeInput", "bare") => c(schema![OneTimeCodeInput::make("code")]),
         ("OneTimeCodeInput", "length_submit") => c(schema![OneTimeCodeInput::make("code").length(4).submit_on_completion()]),
         ("CodeEditor", "bare") => c(schema![CodeEditor::make("code")]),
-        ("CodeEditor", "all_options") => {
-            c(schema![CodeEditor::make("code").language("javascript").line_numbers(false).wrap().tab_size(2).min_height(100).max_height(400).max_length(5000)])
-        }
+        ("CodeEditor", "all_options") => c(schema![CodeEditor::make("code").language("javascript").line_numbers(false).wrap().tab_size(2).min_height(100).max_height(400).max_length(5000)]),
         ("CodeEditor", "language_string") => c(schema![CodeEditor::make("code").language("php")]),
 
         // ------------------------------------------------------------ MoneyInput
         ("MoneyInput", "bare") => c(schema![MoneyInput::make("price")]),
-        ("MoneyInput", "all_options") => c(schema![
-            MoneyInput::make("price").currency("BHD").min_value(0).max_value(999.999).minor_units().prefix_icon("heroicon-o-banknotes").suffix("per unit")
-        ]),
+        ("MoneyInput", "all_options") => c(schema![MoneyInput::make("price").currency("BHD").min_value(0).max_value(999.999).minor_units().prefix_icon("heroicon-o-banknotes").suffix("per unit")]),
         ("MoneyInput", "zero_decimal_currency") => c(schema![MoneyInput::make("price").currency("JPY")]),
         ("MoneyInput", "currency_closure") => c(schema![MoneyInput::make("price").currency("EUR"), Select::make("currency").options([("EUR", "EUR")])]),
 
@@ -382,38 +385,29 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
                 .behavior(["tap", "drag"])
                 .vertical(true)
         ]),
-        ("Slider", "multiple_range") => c(schema![
-            Slider::make("price_range").multiple().min_value(0).max_value(100).min_difference(10).max_difference(50).tooltips([true, false]).fill_track([false, true, false])
-        ]),
+        ("Slider", "multiple_range") => {
+            c(schema![Slider::make("price_range").multiple().min_value(0).max_value(100).min_difference(10).max_difference(50).tooltips([true, false]).fill_track([false, true, false])])
+        }
         ("Slider", "pips_values") => c(schema![Slider::make("r").range(0, 100).pips_mode(PipsMode::Values).pips_values([0, 25, 50, 75, 100]).pips_density(4)]),
         ("Slider", "pips_count_stepped") => c(schema![Slider::make("r").range(0, 100).step(10).pips_mode(PipsMode::Count).pips_count(5).stepped_pips()]),
-        ("Slider", "pips_positions_filter") => c(schema![
-            Slider::make("r").range(0, 100).pips_mode(PipsMode::Positions).pips_values([0, 50, 100]).pips_filter(|value, _| if value == 50.0 { 2 } else { 1 })
-        ]),
+        ("Slider", "pips_positions_filter") => {
+            c(schema![Slider::make("r").range(0, 100).pips_mode(PipsMode::Positions).pips_values([0, 50, 100]).pips_filter(|value, _| if value == 50.0 { 2 } else { 1 })])
+        }
         ("Slider", "non_linear") => c(schema![Slider::make("r").range(0, 1000).non_linear_point(50.0, 100.0, None).behavior(["snap"]).rtl(false)]),
 
         // ------------------------------------------------------------ IconPicker
         ("IconPicker", "bare") => c(schema![IconPicker::make("icon")]),
         ("IconPicker", "all_options") => c(schema![
-            IconPicker::make("icon")
-                .sets(["heroicons"])
-                .searchable(false)
-                .grid_columns(6)
-                .preview_size("lg")
-                .allow_custom_svg()
-                .per_page(48)
-                .allowed_icons(["heroicon-o-star", "heroicon-o-heart"])
+            IconPicker::make("icon").sets(["heroicons"]).searchable(false).grid_columns(6).preview_size("lg").allow_custom_svg().per_page(48).allowed_icons(["heroicon-o-star", "heroicon-o-heart"])
         ]),
         ("IconPicker", "with_selected_state") => c(schema![IconPicker::make("icon")]),
 
         // ------------------------------------------------------------ Repeater
         ("Repeater", "bare_no_items") | ("Repeater", "defer_loading") => c(schema![Repeater::make("items").schema(schema![TextInput::make("name")])]),
-        ("Repeater", "default_items") => {
-            c(schema![Repeater::make("items").schema(schema![TextInput::make("name").required(), TextInput::make("qty").numeric()]).default_items(2)])
+        ("Repeater", "default_items") => c(schema![Repeater::make("items").schema(schema![TextInput::make("name").required(), TextInput::make("qty").numeric()]).default_items(2)]),
+        ("Repeater", "with_state") => {
+            c(schema![Repeater::make("items").schema(schema![TextInput::make("name")]).item_label(|state, _| state.get("name").and_then(|name| name.as_str()).map(str::to_owned))])
         }
-        ("Repeater", "with_state") => c(schema![
-            Repeater::make("items").schema(schema![TextInput::make("name")]).item_label(|state, _| state.get("name").and_then(|name| name.as_str()).map(str::to_owned))
-        ]),
         ("Repeater", "all_options") => c(schema![
             Repeater::make("items")
                 .schema(schema![TextInput::make("name")])
@@ -467,12 +461,10 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
                 .min_items(1)
                 .max_items(10)
         ]),
-        ("Builder", "default_items_and_search") => c(schema![
-            Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")])]).searchable().search_debounce(400)
-        ]),
-        ("Builder", "block_previews") => c(schema![
-            Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")]).preview_component("HeadingPreview")]).block_previews(true)
-        ]),
+        ("Builder", "default_items_and_search") => c(schema![Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")])]).searchable().search_debounce(400)]),
+        ("Builder", "block_previews") => {
+            c(schema![Builder::make("content").blocks(vec![Block::make("heading").schema(schema![TextInput::make("text")]).preview_component("HeadingPreview")]).block_previews(true)])
+        }
         ("Block", "bare") => c(schema![Builder::make("content").blocks(vec![Block::make("heading")])]),
         ("Block", "all_options") => c(schema![Builder::make("content").blocks(vec![
             Block::make("heading")
@@ -486,13 +478,11 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
                 .schema(schema![TextInput::make("text"), Select::make("level").options([("h2", "H2"), ("h3", "H3")]).default("h2")]),
         ])]),
         ("Block", "preview_html") => c(schema![Builder::make("content").block_previews(false).blocks(vec![
-            Block::make("heading")
-                .schema(schema![TextInput::make("text")])
-                .preview(|data, _| Some(format!("<h2>{}</h2>", data.get("text").and_then(|text| text.as_str()).unwrap_or_default())))
+            Block::make("heading").schema(schema![TextInput::make("text")]).preview(|data, _| Some(format!("<h2>{}</h2>", data.get("text").and_then(|text| text.as_str()).unwrap_or_default())))
         ])]),
-        ("Block", "preview_component") => c(schema![
-            Builder::make("content").block_previews(false).blocks(vec![Block::make("quote").schema(schema![TextInput::make("text")]).preview_component("QuotePreview")])
-        ]),
+        ("Block", "preview_component") => {
+            c(schema![Builder::make("content").block_previews(false).blocks(vec![Block::make("quote").schema(schema![TextInput::make("text")]).preview_component("QuotePreview")])])
+        }
 
         // ------------------------------------------------------------ FileUpload
         ("FileUpload", "bare") => c(schema![FileUpload::make("attachment")]),
@@ -542,12 +532,19 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ("FileUpload", "avatar") => c(schema![FileUpload::make("avatar_url").avatar()]),
         ("FileUpload", "mime_type_map") => c(schema![FileUpload::make("doc").accepted_file_types(["application/x-custom"]).mime_type_map([("cst", "application/x-custom")])]),
         ("FileUpload", "image_editor_options") => c(schema![
-            FileUpload::make("photo").image().image_editor().image_editor_mode(2).image_editor_empty_fill_color("#000000").image_editor_viewport(1920, 1080).circle_cropper().image_editor_aspect_ratios(vec![Some("1:1")])
+            FileUpload::make("photo")
+                .image()
+                .image_editor()
+                .image_editor_mode(2)
+                .image_editor_empty_fill_color("#000000")
+                .image_editor_viewport(1920, 1080)
+                .circle_cropper()
+                .image_editor_aspect_ratios(vec![Some("1:1")])
         ]),
         ("FileUpload", "temporary_upload_key") => c(schema![FileUpload::make("attachment")]).ignore_dehydrated(),
-        ("FileUpload", "positions") => c(schema![
-            FileUpload::make("attachment").upload_progress_indicator_position("right").remove_uploaded_file_button_position("left").upload_button_position("center")
-        ]),
+        ("FileUpload", "positions") => {
+            c(schema![FileUpload::make("attachment").upload_progress_indicator_position("right").remove_uploaded_file_button_position("left").upload_button_position("center")])
+        }
 
         // ------------------------------------------------------------ RichEditor / MarkdownEditor
         ("RichEditor", "bare") | ("RichEditor", "with_record") => c(schema![RichEditor::make("content")]),
@@ -578,9 +575,9 @@ fn build(fixture: &str, case: &str) -> Option<Case> {
         ]),
         ("RichEditor", "disable_all_toolbar_buttons") => c(schema![RichEditor::make("content").disable_all_toolbar_buttons()]),
         ("RichEditor", "merge_tags") => c(schema![RichEditor::make("content").merge_tags(["name", "email"]).merge_tag_labels([("name", "Full name")]).active_panel("mergeTags")]),
-        ("RichEditor", "editor_layout") => c(schema![
-            RichEditor::make("content").custom_blocks_grid().minimal_custom_block_controls().searchable_custom_blocks().sticky_panels().sticky_offset("4rem")
-        ]),
+        ("RichEditor", "editor_layout") => {
+            c(schema![RichEditor::make("content").custom_blocks_grid().minimal_custom_block_controls().searchable_custom_blocks().sticky_panels().sticky_offset("4rem")])
+        }
         ("RichEditor", "translatable") => c(schema![RichEditor::make("content").translatable(["en", "ar"])]),
         ("MarkdownEditor", "bare") | ("MarkdownEditor", "with_record_html") => c(schema![MarkdownEditor::make("content")]),
         ("MarkdownEditor", "disabled_buttons_colors_merge_tags") => c(schema![

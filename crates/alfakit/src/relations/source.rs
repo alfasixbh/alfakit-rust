@@ -18,15 +18,7 @@ pub enum Relation {
     HasMany { name: String, related: TableSource, foreign_key: String },
     /// `tags` of a post: rows of `related` linked through `pivot_table`.
     #[allow(missing_docs)]
-    BelongsToMany {
-        name: String,
-        related: TableSource,
-        pivot_table: String,
-        foreign_pivot_key: String,
-        related_pivot_key: String,
-        title_column: String,
-        pivot_columns: Vec<String>,
-    },
+    BelongsToMany { name: String, related: TableSource, pivot_table: String, foreign_pivot_key: String, related_pivot_key: String, title_column: String, pivot_columns: Vec<String> },
 }
 
 impl Relation {
@@ -98,12 +90,7 @@ impl RelatedSource {
         Ok(match &self.relation {
             Relation::HasMany { foreign_key, .. } => record.get(foreign_key).is_some_and(|key| same_key(key, &self.parent)),
             Relation::BelongsToMany { pivot_table, foreign_pivot_key, related_pivot_key, .. } => {
-                db::table(pivot_table.as_str())
-                    .filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent)))
-                    .filter(col(related_pivot_key.as_str()).eq(to_db(&record.key)))
-                    .count()
-                    .await?
-                    > 0
+                db::table(pivot_table.as_str()).filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent))).filter(col(related_pivot_key.as_str()).eq(to_db(&record.key))).count().await? > 0
             }
         })
     }
@@ -119,12 +106,7 @@ impl RelatedSource {
         }
 
         let keys: Vec<_> = records.iter().map(|record| to_db(&record.key)).collect();
-        let rows = db::table(pivot_table.as_str())
-            .filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent)))
-            .filter(col(related_pivot_key.as_str()).is_in(keys))
-            .into_query()
-            .select()
-            .await?;
+        let rows = db::table(pivot_table.as_str()).filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent))).filter(col(related_pivot_key.as_str()).is_in(keys)).into_query().select().await?;
         let rows: Vec<Map<String, Value>> = rows.iter().map(row_to_map).collect::<laravel::Result<_>>()?;
 
         for record in records.iter_mut() {
@@ -302,11 +284,7 @@ impl DataSource for RelatedSource {
                 return Err(laravel::abort(405));
             };
 
-            db::table(pivot_table.as_str())
-                .filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent)))
-                .filter(col(related_pivot_key.as_str()).eq(to_db(&key)))
-                .delete()
-                .await?;
+            db::table(pivot_table.as_str()).filter(col(foreign_pivot_key.as_str()).eq(to_db(&self.parent))).filter(col(related_pivot_key.as_str()).eq(to_db(&key))).delete().await?;
 
             Ok(())
         })
@@ -321,10 +299,7 @@ impl DataSource for RelatedSource {
             // Only an existing record of the related table.
             related.find(key.clone(), Vec::new()).await?.ok_or_else(|| laravel::abort(404))?;
 
-            db::table(related.table.as_str())
-                .filter(col(format!("{}.{}", related.table, related.key)).eq(to_db(&key)))
-                .update(Values::new().set(foreign_key.as_str(), to_db(&self.parent)))
-                .await?;
+            db::table(related.table.as_str()).filter(col(format!("{}.{}", related.table, related.key)).eq(to_db(&key))).update(Values::new().set(foreign_key.as_str(), to_db(&self.parent))).await?;
 
             Ok(())
         })

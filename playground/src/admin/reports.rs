@@ -35,7 +35,12 @@ impl Page for Reports {
     }
 
     fn header_actions(&self, _scope: &Scope) -> Vec<Action> {
-        vec![Action::make("refresh").label("Refresh").icon("refresh-cw").action(|_call| Box::pin(async { Ok(ActionOutcome::notify("Refreshed")) }))]
+        vec![
+            Action::make("refresh")
+                .label("Refresh")
+                .icon("refresh-cw")
+                .action(|_call| Box::pin(async { Ok(ActionOutcome::notify("Refreshed")) })),
+        ]
     }
 
     fn content(&self, _scope: &Scope) -> BoxFuture<'_, laravel::Result<Vec<Value>>> {

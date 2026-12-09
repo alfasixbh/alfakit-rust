@@ -283,11 +283,7 @@ pub async fn grid(key: &str, columns: &Value, widgets: &[Arc<dyn Widget>], ctx: 
     let mut schemas = Vec::with_capacity(shown.len());
 
     for widget in shown {
-        schemas.push(if render == Render::Placeholders && widget.is_lazy() {
-            lazy_schema(widget.as_ref())
-        } else {
-            schema(widget.as_ref(), ctx.clone()).await?
-        });
+        schemas.push(if render == Render::Placeholders && widget.is_lazy() { lazy_schema(widget.as_ref()) } else { schema(widget.as_ref(), ctx.clone()).await? });
     }
 
     Ok(Some(json!({ "type": "Widgets", "key": key, "columns": grid_columns(columns), "widgets": schemas })))
@@ -368,7 +364,14 @@ pub(crate) fn safe_url(url: &str) -> Option<String> {
 
     // Browsers ignore whitespace and control characters inside a scheme (`java\tscript:`), and
     // decode entities first (`javascript&colon;`).
-    let probe: String = url.replace("&colon;", ":").replace("&#58;", ":").replace("&#x3a;", ":").replace("&#x3A;", ":").chars().filter(|character| !character.is_control() && !character.is_whitespace() && *character != '\u{200b}' && *character != '\u{feff}').collect();
+    let probe: String = url
+        .replace("&colon;", ":")
+        .replace("&#58;", ":")
+        .replace("&#x3a;", ":")
+        .replace("&#x3A;", ":")
+        .chars()
+        .filter(|character| !character.is_control() && !character.is_whitespace() && *character != '\u{200b}' && *character != '\u{feff}')
+        .collect();
     let before_path = probe.split(['/', '?', '#']).next().unwrap_or_default();
 
     match before_path.split_once(':') {

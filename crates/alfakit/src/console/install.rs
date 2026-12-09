@@ -172,10 +172,7 @@ fn add_packages(source: &str) -> Result<Option<String>, String> {
     let mut json: Value = serde_json::from_str(source).map_err(|_| hint.clone())?;
     let object = json.as_object_mut().ok_or_else(|| hint.clone())?;
     let has = |object: &serde_json::Map<String, Value>, name: &str| ["dependencies", "devDependencies"].iter().any(|group| object.get(*group).and_then(|deps| deps.get(name)).is_some());
-    let missing: Vec<(&str, &str)> = [("@alfakit/react", stubs::ALFAKIT_REACT_VERSION), ("tw-animate-css", stubs::TW_ANIMATE_VERSION)]
-        .into_iter()
-        .filter(|(name, _)| !has(object, name))
-        .collect();
+    let missing: Vec<(&str, &str)> = [("@alfakit/react", stubs::ALFAKIT_REACT_VERSION), ("tw-animate-css", stubs::TW_ANIMATE_VERSION)].into_iter().filter(|(name, _)| !has(object, name)).collect();
 
     if missing.is_empty() {
         return Ok(None);

@@ -35,6 +35,9 @@ impl Resource for CommentResource {
     }
 
     fn table(&self, _scope: &Scope) -> Table {
-        Table::new().columns(columns![TextColumn::make("body").searchable(), TextColumn::make("created_at").sortable()])
+        Table::new().columns(columns![
+            TextColumn::make("body").searchable(),
+            TextColumn::make("created_at").sortable()
+        ])
     }
 }

@@ -163,10 +163,7 @@ fn item_state_updated(components: &[Box<dyn Component>], update: &mut StateUpdat
     let item = super::state::get_path(update.state, &container).cloned().unwrap_or(Value::Null);
     let scope = item_scope(update.scope, &item);
     let fields = component::fields(components, &scope);
-    let field = fields
-        .iter()
-        .find(|field| field.state_path() == relative)
-        .or_else(|| fields.iter().find(|field| relative.starts_with(&format!("{}.", field.state_path()))));
+    let field = fields.iter().find(|field| field.state_path() == relative).or_else(|| fields.iter().find(|field| relative.starts_with(&format!("{}.", field.state_path()))));
 
     if let Some(field) = field {
         let previous = std::mem::replace(&mut update.container, container);
@@ -475,17 +472,7 @@ list_methods!(Repeater);
 impl Repeater {
     /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
-        Self {
-            base: FieldBase::choice(name),
-            components: Vec::new(),
-            list: ListOptions::new(1),
-            columns: None,
-            simple: false,
-            grid: None,
-            table: Vec::new(),
-            compact: false,
-            item_label: None,
-        }
+        Self { base: FieldBase::choice(name), components: Vec::new(), list: ListOptions::new(1), columns: None, simple: false, grid: None, table: Vec::new(), compact: false, item_label: None }
     }
 
     /// The fields of each item, with paths relative to the item.
@@ -1171,8 +1158,7 @@ impl Field for Builder {
         self.base.rules_with(scope, |rules| {
             self.list.rules(rules);
 
-            let limits: Vec<(String, usize, String)> =
-                self.blocks.iter().filter_map(|block| block.max_items.map(|max| (block.name.clone(), max, block.label_text().to_lowercase()))).collect();
+            let limits: Vec<(String, usize, String)> = self.blocks.iter().filter_map(|block| block.max_items.map(|max| (block.name.clone(), max, block.label_text().to_lowercase()))).collect();
 
             if !limits.is_empty() {
                 rules.push(Rule::custom(BlockLimits(limits)));

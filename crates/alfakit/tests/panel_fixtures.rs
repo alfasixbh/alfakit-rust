@@ -240,10 +240,13 @@ fn arabic_visit_is_translated_and_right_to_left() {
 
     assert_eq!(shared["localization"]["direction"], "rtl");
     assert_eq!(shared["localization"]["switcher"], true);
-    assert_eq!(shared["localization"]["locales"], json!([
-        { "code": "en", "tag": "en", "label": "English", "direction": "ltr" },
-        { "code": "ar", "tag": "ar", "label": "العربية", "direction": "rtl" },
-    ]));
+    assert_eq!(
+        shared["localization"]["locales"],
+        json!([
+            { "code": "en", "tag": "en", "label": "English", "direction": "ltr" },
+            { "code": "ar", "tag": "ar", "label": "العربية", "direction": "rtl" },
+        ])
+    );
     assert_ne!(shared["translations"]["search"], "Search");
     assert_ne!(shared["navigation"][0]["items"][0]["label"], "Dashboard");
     assert_ne!(panel.login_page(&arabic.translator())["title"], "Sign in");

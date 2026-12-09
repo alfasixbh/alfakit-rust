@@ -21,7 +21,6 @@
 //! # }
 //! ```
 
-
 use serde_json::{Value, json};
 
 use crate::actions::Action;

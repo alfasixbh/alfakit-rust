@@ -55,11 +55,7 @@ pub(super) async fn blocks(resource: &Arc<dyn Resource>, scope: &Scope, record: 
         // A partial reload that does not ask for the page (the lazy load itself) skips the tables.
         let in_place = (render == Render::InPlace || !manager.is_lazy()) && super::dashboard::wants(headers, "page");
 
-        schemas.push(if in_place {
-            manager_schema(resource, manager, scope, record, &query).await?
-        } else {
-            manager.lazy_schema()
-        });
+        schemas.push(if in_place { manager_schema(resource, manager, scope, record, &query).await? } else { manager.lazy_schema() });
     }
 
     content.push(relations::block(&schemas));

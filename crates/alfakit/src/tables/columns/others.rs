@@ -360,10 +360,13 @@ impl Column for ImageColumn {
     }
 
     fn format(&self, cell: &Cell) -> Value {
-        let mut urls: Vec<Value> = list_items(cell.state).iter().filter_map(|path| match path {
-            Value::String(text) if !text.trim().is_empty() => Some(Value::String(self.url_of(text.trim()))),
-            _ => None,
-        }).collect();
+        let mut urls: Vec<Value> = list_items(cell.state)
+            .iter()
+            .filter_map(|path| match path {
+                Value::String(text) if !text.trim().is_empty() => Some(Value::String(self.url_of(text.trim()))),
+                _ => None,
+            })
+            .collect();
 
         if urls.is_empty()
             && let Some(default) = &self.default_image_url

@@ -274,10 +274,7 @@ impl ReplicateAction {
 }
 
 /// A bulk action over every selected record.
-fn bulk_each(
-    name: &str,
-    operation: impl Fn(Arc<dyn crate::DataSource>, Value) -> crate::source::BoxFuture<'static, laravel::Result<()>> + Send + Sync + 'static,
-) -> Action {
+fn bulk_each(name: &str, operation: impl Fn(Arc<dyn crate::DataSource>, Value) -> crate::source::BoxFuture<'static, laravel::Result<()>> + Send + Sync + 'static) -> Action {
     let operation = Arc::new(operation);
 
     Action::make(name).bulk().action(move |call| {
@@ -352,11 +349,7 @@ impl RestoreBulkAction {
 
 /// The relationship a relation manager action works on, or a 400.
 fn relationship_of(call: &ActionCall, kind: RelationshipKind) -> Result<super::Relationship, Interrupt> {
-    call.owner
-        .as_ref()
-        .and_then(|owner| owner.relationship.clone())
-        .filter(|relationship| relationship.kind == kind)
-        .ok_or_else(|| Interrupt::Error(laravel::abort(400)))
+    call.owner.as_ref().and_then(|owner| owner.relationship.clone()).filter(|relationship| relationship.kind == kind).ok_or_else(|| Interrupt::Error(laravel::abort(400)))
 }
 
 /// The keys chosen in a record select (`recordId`: one, or several).
@@ -393,12 +386,8 @@ const RECORD_SELECT_LIMIT: usize = 50;
 
 /// Only options the select offered may be chosen.
 fn check_offered(call: &ActionCall, keys: &[Value]) -> Result<(), Interrupt> {
-    let offered: Vec<String> = call
-        .owner
-        .as_ref()
-        .and_then(|owner| owner.relationship.as_ref())
-        .map(|relationship| relationship.options.iter().map(|(key, _)| key_text(key)).collect())
-        .unwrap_or_default();
+    let offered: Vec<String> =
+        call.owner.as_ref().and_then(|owner| owner.relationship.as_ref()).map(|relationship| relationship.options.iter().map(|(key, _)| key_text(key)).collect()).unwrap_or_default();
 
     if keys.is_empty() || keys.iter().any(|key| !offered.contains(&key_text(key))) {
         return Err(Interrupt::Error(laravel::abort(422)));
@@ -615,11 +604,7 @@ pub fn create_action(model_label: &str, url: impl Into<String>) -> Action {
 
 /// Opens a record's edit page (the first port's helper; prefer [`EditAction`]).
 pub fn edit_action(url: impl Fn(&Record) -> String + Send + Sync + 'static) -> Action {
-    Action::make("edit")
-        .label("Edit")
-        .icon("pencil")
-        .color("primary")
-        .record_url(move |record| record.map(&url))
+    Action::make("edit").label("Edit").icon("pencil").color("primary").record_url(move |record| record.map(&url))
 }
 
 /// Deletes a record after a confirmation (the first port's helper; prefer [`DeleteAction`]).

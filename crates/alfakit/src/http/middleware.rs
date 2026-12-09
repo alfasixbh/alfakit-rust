@@ -28,12 +28,7 @@ impl<U: HasPanelUser> laravel::http::Middleware for PanelVisit<U> {
         let session = request.session().ok().cloned();
         let picked = session.as_ref().and_then(|session| session.get::<String>(SESSION_KEY));
         let locale = self.panel.localization.resolve(picked.as_deref(), request.header("accept-language"));
-        let visit = Visit {
-            user,
-            locale,
-            path: request.path().to_owned(),
-            csrf: session.map(|session| session.token()).unwrap_or_default(),
-        };
+        let visit = Visit { user, locale, path: request.path().to_owned(), csrf: session.map(|session| session.token()).unwrap_or_default() };
 
         request.extensions_mut().insert(visit);
 

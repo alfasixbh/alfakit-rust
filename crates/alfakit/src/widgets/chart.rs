@@ -252,10 +252,7 @@ impl ChartWidget {
         let filters = self.filters.as_ref()?;
         let requested = ctx.query(&format!("{FILTER_QUERY_KEY}[{}]", self.base.id));
 
-        requested
-            .filter(|requested| filters.iter().any(|(value, _)| value == requested))
-            .map(str::to_owned)
-            .or_else(|| filters.first().map(|(value, _)| value.clone()))
+        requested.filter(|requested| filters.iter().any(|(value, _)| value == requested)).map(str::to_owned).or_else(|| filters.first().map(|(value, _)| value.clone()))
     }
 
     /// The filters form's values for a request: the defaults, overridden by the query's values

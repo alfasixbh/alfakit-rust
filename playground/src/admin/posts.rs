@@ -32,18 +32,31 @@ impl Resource for PostResource {
                 .belongs_to("author", "users", "author_id", "name")
                 .cast("is_featured", Cast::Boolean)
                 .has_many("comments", TableSource::new("comments"), "post_id")
-                .belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"]),
+                .belongs_to_many(
+                    "tags",
+                    TableSource::new("tags"),
+                    "post_tag",
+                    "post_id",
+                    "tag_id",
+                    "name",
+                    &["note"],
+                ),
         )
     }
 
     fn form(&self, _scope: &Scope) -> Form {
         Form::new().schema(schema![
-            Section::make("Post").description("What readers see.").icon("heroicon-o-document-text").schema(schema![
-                TextInput::make("title").required().max_length(120),
-                Textarea::make("body"),
-            ]),
+            Section::make("Post")
+                .description("What readers see.")
+                .icon("heroicon-o-document-text")
+                .schema(schema![
+                    TextInput::make("title").required().max_length(120),
+                    Textarea::make("body"),
+                ]),
             Section::make("Publishing").aside().schema(schema![
-                Select::make("status").options([("draft", "Draft"), ("review", "Review"), ("published", "Published")]).required(),
+                Select::make("status")
+                    .options([("draft", "Draft"), ("review", "Review"), ("published", "Published")])
+                    .required(),
                 Toggle::make("is_featured"),
             ]),
         ])
@@ -53,22 +66,27 @@ impl Resource for PostResource {
         let statuses = vec![
             EnumCase::new("draft", "Draft").color("gray").icon("pencil"),
             EnumCase::new("review", "In review").color("warning").icon("eye"),
-            EnumCase::new("published", "Published").color("success").icon("circle-check"),
+            EnumCase::new("published", "Published")
+                .color("success")
+                .icon("circle-check"),
         ];
 
-        Some(Infolist::new().schema(schema![
-            Tabs::make("Post").tabs(vec![
-                Tab::make("Content").schema(schema![
-                    Section::make("Post").schema(schema![TextEntry::make("title").weight("bold"), TextEntry::make("body").column_span_full().placeholder("No body")]),
-                ]),
-                Tab::make("Details").icon("heroicon-o-information-circle").schema(schema![
+        let tabs = Tabs::make("Post").tabs(vec![
+            Tab::make("Content").schema(schema![Section::make("Post").schema(schema![
+                TextEntry::make("title").weight("bold"),
+                TextEntry::make("body").column_span_full().placeholder("No body")
+            ])]),
+            Tab::make("Details")
+                .icon("heroicon-o-information-circle")
+                .schema(schema![
                     TextEntry::make("status").badge().enum_cases(statuses),
                     IconEntry::make("is_featured").boolean(),
                     TextEntry::make("created_at").date_time(None),
                     TextEntry::make("updated_at").since().date_time_tooltip(None),
                 ]),
-            ]),
-        ]))
+        ]);
+
+        Some(Infolist::new().schema(schema![tabs]))
     }
 
     fn header_actions(&self, page: &str, _scope: &Scope) -> Vec<ActionItem> {
@@ -106,11 +124,22 @@ impl Resource for PostResource {
                 .color("gray")
                 .action(|call| {
                     Box::pin(async move {
-                        let posts = call.source.list(alfakit::source::ListQuery { page: 1, per_page: 1000, ..Default::default() }).await?;
+                        let posts = call
+                            .source
+                            .list(alfakit::source::ListQuery {
+                                page: 1,
+                                per_page: 1000,
+                                ..Default::default()
+                            })
+                            .await?;
                         let mut csv = String::from("id,title\n");
 
                         for post in posts.records {
-                            csv.push_str(&format!("{},{}\n", post.key_string(), post.text("title").unwrap_or_default().replace(',', " ")));
+                            csv.push_str(&format!(
+                                "{},{}\n",
+                                post.key_string(),
+                                post.text("title").unwrap_or_default().replace(',', " ")
+                            ));
                         }
 
                         call.download("posts.csv", "text/csv", csv.into_bytes());
@@ -157,12 +186,19 @@ impl Resource for PostResource {
         Table::new()
             .columns(columns![
                 TextColumn::make("title").sortable().searchable(),
-                TextColumn::make("author.name").label("Author").sortable().searchable().placeholder("No author"),
-                TextColumn::make("status").badge().sortable().color_using(|cell| match cell.text().as_str() {
-                    "published" => Some("success".into()),
-                    "review" => Some("warning".into()),
-                    _ => Some("gray".into()),
-                }),
+                TextColumn::make("author.name")
+                    .label("Author")
+                    .sortable()
+                    .searchable()
+                    .placeholder("No author"),
+                TextColumn::make("status")
+                    .badge()
+                    .sortable()
+                    .color_using(|cell| match cell.text().as_str() {
+                        "published" => Some("success".into()),
+                        "review" => Some("warning".into()),
+                        _ => Some("gray".into()),
+                    }),
                 ToggleColumn::make("is_featured").label("Featured"),
                 TextColumn::make("updated_at").date_time().sortable().toggleable(),
             ])
@@ -178,7 +214,9 @@ impl Resource for PostResource {
                     Action::make("comments")
                         .label("Comments")
                         .icon("message-square")
-                        .record_url(|record| record.map(|record| format!("/admin/posts/{}/comments", record.key_string()))),
+                        .record_url(|record| {
+                            record.map(|record| format!("/admin/posts/{}/comments", record.key_string()))
+                        }),
                 ),
                 ActionItem::from(ViewAction::make()),
                 ActionItem::from(EditAction::make()),
@@ -186,7 +224,12 @@ impl Resource for PostResource {
                 ActionGroup::make([
                     Action::make("feature")
                         .label(|context: &ActionContext| {
-                            if context.record.as_ref().and_then(|record| record.get("is_featured")).is_some_and(|featured| featured == &json!(1) || featured == &json!(true)) {
+                            if context
+                                .record
+                                .as_ref()
+                                .and_then(|record| record.get("is_featured"))
+                                .is_some_and(|featured| featured == &json!(1) || featured == &json!(true))
+                            {
                                 "Unfeature".to_owned()
                             } else {
                                 "Feature".to_owned()
@@ -196,7 +239,9 @@ impl Resource for PostResource {
                         .action(|call| {
                             Box::pin(async move {
                                 let record = call.record.clone().ok_or_else(|| laravel::abort(404))?;
-                                let featured = record.get("is_featured").is_some_and(|featured| featured == &json!(1) || featured == &json!(true));
+                                let featured = record
+                                    .get("is_featured")
+                                    .is_some_and(|featured| featured == &json!(1) || featured == &json!(true));
                                 let mut values = serde_json::Map::new();
                                 values.insert("is_featured".into(), json!(!featured));
                                 call.source.update(record.key, values).await?;
@@ -225,7 +270,11 @@ impl Resource for PostResource {
                                     call.source.update(record.key.clone(), values).await?;
                                 }
 
-                                call.notify(Notification::make().title(format!("Published {} posts", call.records.len())).success());
+                                call.notify(
+                                    Notification::make()
+                                        .title(format!("Published {} posts", call.records.len()))
+                                        .success(),
+                                );
 
                                 Ok(ActionOutcome::default())
                             })
@@ -242,8 +291,15 @@ impl Resource for PostResource {
             Box::pin(async move {
                 let mut stats = Vec::new();
 
-                for (status, label, color) in [("draft", "Drafts", "gray"), ("review", "In review", "warning"), ("published", "Published", "success")] {
-                    let count = laravel::db::table("posts").filter(laravel::db::col("status").eq(status)).count().await?;
+                for (status, label, color) in [
+                    ("draft", "Drafts", "gray"),
+                    ("review", "In review", "warning"),
+                    ("published", "Published", "success"),
+                ] {
+                    let count = laravel::db::table("posts")
+                        .filter(laravel::db::col("status").eq(status))
+                        .count()
+                        .await?;
 
                     stats.push(Stat::make(label, count).color(color));
                 }
@@ -263,7 +319,10 @@ impl Resource for PostResource {
                 .form(|_| Form::new().schema(schema![Textarea::make("body").required().max_length(500)]))
                 .table(|_| {
                     Table::new()
-                        .columns(columns![TextColumn::make("body").searchable(), TextColumn::make("created_at").sortable()])
+                        .columns(columns![
+                            TextColumn::make("body").searchable(),
+                            TextColumn::make("created_at").sortable()
+                        ])
                         .header_actions(vec![relations::create_action("comment")])
                         .record_actions(vec![relations::edit_action(), relations::delete_action()])
                         .paginated([5, 10])

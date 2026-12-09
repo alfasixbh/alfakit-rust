@@ -84,9 +84,7 @@ async fn seed() {
 }
 
 fn posts() -> TableSource {
-    TableSource::new("posts")
-        .has_many("comments", TableSource::new("comments"), "post_id")
-        .belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"])
+    TableSource::new("posts").has_many("comments", TableSource::new("comments"), "post_id").belongs_to_many("tags", TableSource::new("tags"), "post_tag", "post_id", "tag_id", "name", &["note"])
 }
 
 fn related(relation: &str, parent: i64) -> Arc<dyn DataSource> {
@@ -207,12 +205,14 @@ fn fixture_manager(component: &str) -> Value {
 
 fn comments_manager() -> RelationManager {
     // The PHP fixture's manager has this form, so Create opens a modal.
-    RelationManager::make("comments").model_labels("comment", "comments").form(|_| Form::new().schema(schema![TextInput::make("author_name").required(), Textarea::make("body").required()])).table(|_| {
-        Table::new()
-            .columns(columns![TextColumn::make("body").searchable()])
-            .header_actions(vec![alfakit::relations::create_action("comment")])
-            .record_actions(vec![alfakit::relations::edit_action(), alfakit::relations::delete_action()])
-    })
+    RelationManager::make("comments").model_labels("comment", "comments").form(|_| Form::new().schema(schema![TextInput::make("author_name").required(), Textarea::make("body").required()])).table(
+        |_| {
+            Table::new()
+                .columns(columns![TextColumn::make("body").searchable()])
+                .header_actions(vec![alfakit::relations::create_action("comment")])
+                .record_actions(vec![alfakit::relations::edit_action(), alfakit::relations::delete_action()])
+        },
+    )
 }
 
 #[laravel::test(app = create)]

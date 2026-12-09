@@ -470,12 +470,7 @@ impl ColorEntry {
             other => json!(sanitize_css_color(other)),
         };
 
-        let props = vec![
-            ("size", json!(self.size)),
-            ("copyable", flag(self.copyable)),
-            ("copyMessage", json!(self.copy_message)),
-            ("copyMessageDuration", json!(self.copy_message_duration)),
-        ];
+        let props = vec![("size", json!(self.size)), ("copyable", flag(self.copyable)), ("copyMessage", json!(self.copy_message)), ("copyMessageDuration", json!(self.copy_message_duration))];
 
         let item = Item { state: &state, record: scope.record.as_ref(), related: None, scope };
         let url = json!(self.entry.url(&item));

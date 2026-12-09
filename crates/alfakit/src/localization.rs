@@ -187,11 +187,7 @@ impl Default for Localization {
 impl Localization {
     /// The panel's languages; English alone when none are set.
     pub fn locales(&self) -> Vec<Locale> {
-        if self.locales.is_empty() {
-            vec![Locale::new(self.default_locale.as_deref().unwrap_or(crate::i18n::FALLBACK))]
-        } else {
-            self.locales.clone()
-        }
+        if self.locales.is_empty() { vec![Locale::new(self.default_locale.as_deref().unwrap_or(crate::i18n::FALLBACK))] } else { self.locales.clone() }
     }
 
     /// The language used when nothing else picks one.
@@ -274,9 +270,7 @@ fn browser_languages(header: &str) -> Vec<String> {
         .filter_map(|(index, part)| {
             let mut pieces = part.trim().split(';');
             let code = pieces.next()?.trim();
-            let quality = pieces
-                .find_map(|piece| piece.trim().strip_prefix("q=").and_then(|q| q.parse::<f32>().ok()))
-                .unwrap_or(1.0);
+            let quality = pieces.find_map(|piece| piece.trim().strip_prefix("q=").and_then(|q| q.parse::<f32>().ok())).unwrap_or(1.0);
 
             (!code.is_empty() && code != "*").then(|| (quality, index, normalize(code)))
         })

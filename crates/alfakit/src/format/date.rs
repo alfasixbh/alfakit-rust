@@ -214,8 +214,8 @@ fn long_format(token: &str) -> Option<&'static str> {
 }
 
 const ISO_TOKENS: &[&str] = &[
-    "LLLL", "llll", "LLL", "lll", "LTS", "LL", "ll", "LT", "L", "l", "YYYY", "YY", "MMMM", "MMM", "MM", "Mo", "M", "DDDD", "DDD", "DD", "Do", "D", "dddd", "ddd", "dd", "d", "HH", "H", "hh",
-    "h", "mm", "m", "ss", "s", "A", "a", "ZZ", "Z", "X", "x",
+    "LLLL", "llll", "LLL", "lll", "LTS", "LL", "ll", "LT", "L", "l", "YYYY", "YY", "MMMM", "MMM", "MM", "Mo", "M", "DDDD", "DDD", "DD", "Do", "D", "dddd", "ddd", "dd", "d", "HH", "H", "hh", "h",
+    "mm", "m", "ss", "s", "A", "a", "ZZ", "Z", "X", "x",
 ];
 
 /// Carbon's `isoFormat()` (moment-style tokens, `[escaped]` text).

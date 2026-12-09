@@ -67,11 +67,9 @@ impl TableState {
 
         // `?filters[0][value]=x` and `?filters[status]=draft` are not filter state.
         let filters = match query.get(&key("filters")) {
-            Some(Value::Object(filters)) => filters
-                .iter()
-                .filter(|(name, value)| !name.chars().all(|character| character.is_ascii_digit()) && value.is_object())
-                .map(|(name, value)| (name.clone(), value.clone()))
-                .collect(),
+            Some(Value::Object(filters)) => {
+                filters.iter().filter(|(name, value)| !name.chars().all(|character| character.is_ascii_digit()) && value.is_object()).map(|(name, value)| (name.clone(), value.clone())).collect()
+            }
             _ => Map::new(),
         };
 
@@ -86,9 +84,8 @@ impl TableState {
             _ => Map::new(),
         };
 
-        let toggled_columns = query
-            .get(&key("columns"))
-            .map(|columns| list_items(columns).iter().filter(|value| !value.is_object() && !value.is_array()).map(value_text).filter(|text| !text.is_empty()).collect());
+        let toggled_columns =
+            query.get(&key("columns")).map(|columns| list_items(columns).iter().filter(|value| !value.is_object() && !value.is_array()).map(value_text).filter(|text| !text.is_empty()).collect());
 
         Self {
             search: scalar("search").map(|search| search.trim().to_owned()).filter(|search| !search.is_empty()),

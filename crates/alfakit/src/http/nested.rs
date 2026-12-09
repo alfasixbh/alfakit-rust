@@ -110,7 +110,13 @@ fn token<U: HasPanelUser>(panel: &Panel<U>, nested: &Nested, page: &str, record:
 }
 
 /// `GET /{parent}/{key}/{child}`: the parent record's child records.
-pub(super) async fn list<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &Visit, (parent, key, child): (String, String, String), query: HashMap<String, String>) -> laravel::Result<Response> {
+pub(super) async fn list<U: HasPanelUser>(
+    panel: &Arc<Panel<U>>,
+    session: Session,
+    visit: &Visit,
+    (parent, key, child): (String, String, String),
+    query: HashMap<String, String>,
+) -> laravel::Result<Response> {
     let nested = resolve(panel, visit, &parent, json!(key), &child).await?;
     let scope = super::scope_for(panel, visit);
 

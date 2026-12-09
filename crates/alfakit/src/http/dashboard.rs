@@ -85,7 +85,14 @@ fn current_filters(panel_id: &str, board: &Dashboard, form: &Form, scope: &Scope
 }
 
 /// `GET /admin`: the dashboard.
-pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Dashboard>, session: Session, visit: &Visit, headers: &HeaderMap, query: HashMap<String, String>) -> laravel::Result<Response> {
+pub(super) async fn show<U: HasPanelUser>(
+    panel: &Arc<Panel<U>>,
+    board: &Arc<Dashboard>,
+    session: Session,
+    visit: &Visit,
+    headers: &HeaderMap,
+    query: HashMap<String, String>,
+) -> laravel::Result<Response> {
     let scope = super::scope_for(panel, visit);
     let form_scope = scope.clone().with_operation(Operation::Create);
     let filters = board.filters_form_for(&form_scope);
@@ -106,7 +113,9 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
                     }
                 }
 
-                let mut actions = vec![json!({ "type": "Action", "name": "applyFilters", "label": scope.t(text::APPLY), "icon": "filter", "iconPosition": "before", "color": "primary", "variant": "button", "hasModal": true, "hasAction": true })];
+                let mut actions = vec![
+                    json!({ "type": "Action", "name": "applyFilters", "label": scope.t(text::APPLY), "icon": "filter", "iconPosition": "before", "color": "primary", "variant": "button", "hasModal": true, "hasAction": true }),
+                ];
 
                 if !stored.is_empty() {
                     actions.push(json!({ "type": "Action", "name": "resetFilters", "label": scope.t(text::RESET), "color": "gray", "variant": "ghost", "hasAction": true }));
@@ -129,7 +138,9 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
             None => {}
         }
 
-        for (key, list, columns) in [("headerWidgets", &board.header_widgets, &board.header_columns), ("widgets", &board.widgets, &board.columns), ("footerWidgets", &board.footer_widgets, &board.footer_columns)] {
+        for (key, list, columns) in
+            [("headerWidgets", &board.header_widgets, &board.header_columns), ("widgets", &board.widgets, &board.columns), ("footerWidgets", &board.footer_widgets, &board.footer_columns)]
+        {
             if let Some(grid) = widgets::grid(key, columns, list, &ctx, render).await? {
                 content.push(grid);
             }
@@ -162,7 +173,14 @@ pub(super) async fn show<U: HasPanelUser>(panel: &Arc<Panel<U>>, board: &Arc<Das
 }
 
 /// The list page's content with its header and footer widgets, and their props.
-pub(super) async fn list_widgets(scope: &Scope, headers: &HeaderMap, query: HashMap<String, String>, header: Vec<Arc<dyn Widget>>, footer: Vec<Arc<dyn Widget>>, table: Value) -> laravel::Result<(Vec<Value>, Extra)> {
+pub(super) async fn list_widgets(
+    scope: &Scope,
+    headers: &HeaderMap,
+    query: HashMap<String, String>,
+    header: Vec<Arc<dyn Widget>>,
+    footer: Vec<Arc<dyn Widget>>,
+    table: Value,
+) -> laravel::Result<(Vec<Value>, Extra)> {
     if header.is_empty() && footer.is_empty() {
         return Ok((vec![table], Extra::new()));
     }
@@ -331,7 +349,8 @@ pub(super) fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, sessi
     });
 
     if !applied(&stored).is_empty() {
-        modal["extraFooterActions"] = json!([{ "type": "Action", "name": "resetFilters", "label": scope.t(text::RESET), "color": "gray", "variant": "link", "hasAction": true, "cancelParentActions": true }]);
+        modal["extraFooterActions"] =
+            json!([{ "type": "Action", "name": "resetFilters", "label": scope.t(text::RESET), "color": "gray", "variant": "link", "hasAction": true, "cancelParentActions": true }]);
     }
 
     Ok(Json(modal).into_response())

@@ -66,11 +66,7 @@ impl FieldRules {
     /// The rules in Laravel's notation, keyed by path: `{"title": ["required", "string"]}`, the
     /// PHP package's `getValidationRules()`.
     pub fn laravel(&self, path: &str) -> Vec<(String, Vec<String>)> {
-        let mut first = if self.omit_presence && !self.required {
-            Vec::new()
-        } else {
-            vec![if self.required { "required".to_owned() } else { "nullable".to_owned() }]
-        };
+        let mut first = if self.omit_presence && !self.required { Vec::new() } else { vec![if self.required { "required".to_owned() } else { "nullable".to_owned() }] };
         first.extend(self.names.iter().cloned());
 
         let mut all = vec![(path.to_owned(), first)];

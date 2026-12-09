@@ -32,17 +32,27 @@ impl Resource for DraftResource {
     }
 
     fn form(&self, scope: &Scope) -> Form {
-        let content = || schema![TextInput::make("title").required().max_length(120), Textarea::make("body")];
+        let content = || {
+            schema![
+                TextInput::make("title").required().max_length(120),
+                Textarea::make("body")
+            ]
+        };
         let publishing = || {
             schema![
-                Select::make("status").options([("draft", "Draft"), ("review", "Review"), ("published", "Published")]).required(),
+                Select::make("status")
+                    .options([("draft", "Draft"), ("review", "Review"), ("published", "Published")])
+                    .required(),
                 Toggle::make("is_featured"),
             ]
         };
 
         if scope.operation == Some(Operation::Create) {
             return Form::new().schema(schema![Wizard::make(vec![
-                Step::make("Content").description("Title and text").icon("heroicon-o-pencil-square").schema(content()),
+                Step::make("Content")
+                    .description("Title and text")
+                    .icon("heroicon-o-pencil-square")
+                    .schema(content()),
                 Step::make("Publishing").description("Status").schema(publishing()),
             ])]);
         }
@@ -54,6 +64,11 @@ impl Resource for DraftResource {
     }
 
     fn table(&self, _scope: &Scope) -> Table {
-        Table::new().columns(columns![TextColumn::make("title").sortable().searchable(), TextColumn::make("status")]).paginated([10])
+        Table::new()
+            .columns(columns![
+                TextColumn::make("title").sortable().searchable(),
+                TextColumn::make("status")
+            ])
+            .paginated([10])
     }
 }

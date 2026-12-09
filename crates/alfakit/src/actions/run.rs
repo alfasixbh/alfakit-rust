@@ -183,11 +183,7 @@ impl ActionCall {
 
     /// Sends the action's failure notification.
     pub fn send_failure_notification(&self) {
-        let notification = self
-            .action
-            .failure_notification
-            .clone()
-            .or_else(|| self.action.failure_notification_title.as_deref().map(|title| Notification::make().danger().title(self.scope.t(title))));
+        let notification = self.action.failure_notification.clone().or_else(|| self.action.failure_notification_title.as_deref().map(|title| Notification::make().danger().title(self.scope.t(title))));
 
         if let Some(notification) = notification {
             self.notify(notification);
@@ -233,10 +229,7 @@ impl DataSource for NoSource {
 
 /// The action's success toast: its notification, or one with its title.
 pub(crate) fn success_notification(action: &Action, scope: &Scope) -> Option<Notification> {
-    action
-        .success_notification
-        .clone()
-        .or_else(|| action.success_notification_title.as_deref().map(|title| Notification::make().success().title(scope.t(title))))
+    action.success_notification.clone().or_else(|| action.success_notification_title.as_deref().map(|title| Notification::make().success().title(scope.t(title))))
 }
 
 /// What the request asks: the modal form's data, the arguments, the password, the parents'
@@ -642,20 +635,14 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         }
     }
 
-    let (own_redirect, download, replace) = call
-        .with_state(|state| (state.redirect.take(), state.download.take(), state.replace.take()))
-        .unwrap_or_default();
+    let (own_redirect, download, replace) = call.with_state(|state| (state.redirect.take(), state.download.take(), state.replace.take())).unwrap_or_default();
     let redirects_itself = own_redirect.is_some() && download.is_none();
     let creating_another = action.prebuilt == Some(Prebuilt::Create)
         && context.arguments.get("another").is_some_and(|another| another.as_bool().unwrap_or(false) || another == &json!(1))
         && form.is_some()
         && action.create_another.as_ref().is_some_and(|create_another| create_another.enabled);
 
-    let redirect = if creating_another {
-        None
-    } else {
-        own_redirect.or_else(|| action.success_redirect_url.as_ref().and_then(|url| url.get(&context))).or(outcome.redirect)
-    };
+    let redirect = if creating_another { None } else { own_redirect.or_else(|| action.success_redirect_url.as_ref().and_then(|url| url.get(&context))).or(outcome.redirect) };
 
     Ok(RunOutcome {
         name,

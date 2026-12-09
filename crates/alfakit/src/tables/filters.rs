@@ -588,12 +588,7 @@ impl TernaryFilter {
 
     /// What "Yes", "No" and "All" do to the query instead of the column check.
     #[must_use]
-    pub fn queries(
-        mut self,
-        true_query: impl Fn(&mut ListQuery) + Send + Sync + 'static,
-        false_query: impl Fn(&mut ListQuery) + Send + Sync + 'static,
-        blank_query: Option<TernaryQuery>,
-    ) -> Self {
+    pub fn queries(mut self, true_query: impl Fn(&mut ListQuery) + Send + Sync + 'static, false_query: impl Fn(&mut ListQuery) + Send + Sync + 'static, blank_query: Option<TernaryQuery>) -> Self {
         self.true_query = Some(Arc::new(true_query));
         self.false_query = Some(Arc::new(false_query));
         self.blank_query = blank_query;
@@ -677,12 +672,11 @@ impl TrashedFilter {
 
     /// The same, under another name.
     pub fn named(name: impl Into<String>) -> TernaryFilter {
-        let mut filter = TernaryFilter::make(name)
-            .label(strings::TRASHED_LABEL)
-            .placeholder(strings::TRASHED_WITHOUT)
-            .true_label(strings::TRASHED_WITH)
-            .false_label(strings::TRASHED_ONLY)
-            .queries(|query| query.with_trashed = Trashed::With, |query| query.with_trashed = Trashed::Only, Some(Arc::new(|query: &mut ListQuery| query.with_trashed = Trashed::Without)));
+        let mut filter = TernaryFilter::make(name).label(strings::TRASHED_LABEL).placeholder(strings::TRASHED_WITHOUT).true_label(strings::TRASHED_WITH).false_label(strings::TRASHED_ONLY).queries(
+            |query| query.with_trashed = Trashed::With,
+            |query| query.with_trashed = Trashed::Only,
+            Some(Arc::new(|query: &mut ListQuery| query.with_trashed = Trashed::Without)),
+        );
 
         filter.kind = "TrashedFilter";
         filter
@@ -728,7 +722,10 @@ impl Filter {
     }
 
     fn field_names(&self, scope: &Scope) -> Vec<String> {
-        self.form.as_ref().map(|components| crate::component::fields(components, scope).iter().map(|field| field.state_path().split('.').next().unwrap_or_default().to_owned()).collect()).unwrap_or_default()
+        self.form
+            .as_ref()
+            .map(|components| crate::component::fields(components, scope).iter().map(|field| field.state_path().split('.').next().unwrap_or_default().to_owned()).collect())
+            .unwrap_or_default()
     }
 }
 

@@ -6,8 +6,8 @@ use serde_json::{Map, Value, json};
 
 use super::action::{Action, FooterButton, ModalContent, Prebuilt};
 use super::context::ActionContext;
-use super::lang;
 use super::group::schemas;
+use super::lang;
 use super::run::{Interrupt, is_password_confirmation_required, mounted_state};
 use super::text::{escape_html, resolve_icon};
 use crate::component::{self, put};
@@ -43,9 +43,7 @@ fn footer_button(action: Action, configuration: &FooterButton) -> Option<Action>
 /// The submit button (label, colour, icon), or `None` when removed.
 pub(crate) fn submit_button(action: &Action, context: &ActionContext, has_form: bool) -> Option<Action> {
     // Labels may be translation keys (the prebuilt actions' are); other text comes back as is.
-    let label = context.scope.t(action.modal_submit_label.as_deref().unwrap_or_else(|| {
-        if action.requires_confirmation_for(context) && !has_form { lang::CONFIRM } else { lang::SUBMIT }
-    }));
+    let label = context.scope.t(action.modal_submit_label.as_deref().unwrap_or_else(|| if action.requires_confirmation_for(context) && !has_form { lang::CONFIRM } else { lang::SUBMIT }));
     let mut button = Action::make("submit").label(label);
     button.color = action.color.clone();
 

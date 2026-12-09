@@ -158,12 +158,7 @@ pub fn compare(id: &str, case: &Value, built: Case) -> Vec<String> {
     }
 
     if let Some(expected) = case.get("validationRules").filter(|_| !built.ignore_rules) {
-        let actual: Map<String, Value> = form
-            .rules(&scope)
-            .into_iter()
-            .flat_map(|(path, rules)| rules.laravel(&path))
-            .map(|(path, rules)| (path, json!(rules)))
-            .collect();
+        let actual: Map<String, Value> = form.rules(&scope).into_iter().flat_map(|(path, rules)| rules.laravel(&path)).map(|(path, rules)| (path, json!(rules))).collect();
         let expected = fixture_rules(expected);
 
         if Value::Object(actual.clone()) != Value::Object(expected.clone()) {

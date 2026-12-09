@@ -156,7 +156,11 @@ impl Field for TagsInput {
     fn hydrate(&self, record: &Record) -> Value {
         let value = match (record.get(self.base.path()), &self.separator) {
             (Some(Value::String(text)), Some(separator)) if !text.trim_start().starts_with('[') => {
-                if text.is_empty() { json!([]) } else { json!(text.split(separator.as_str()).collect::<Vec<_>>()) }
+                if text.is_empty() {
+                    json!([])
+                } else {
+                    json!(text.split(separator.as_str()).collect::<Vec<_>>())
+                }
             }
             (value, _) => Value::Array(to_list(value)),
         };
@@ -385,13 +389,7 @@ impl Field for KeyValue {
 
             if self.locked() {
                 if let Some(server) = server {
-                    rules.push(Rule::custom(Locks {
-                        server,
-                        addable: self.addable,
-                        deletable: self.deletable,
-                        editable_keys: self.editable_keys,
-                        editable_values: self.editable_values,
-                    }));
+                    rules.push(Rule::custom(Locks { server, addable: self.addable, deletable: self.deletable, editable_keys: self.editable_keys, editable_values: self.editable_values }));
                 }
             }
         })
@@ -415,9 +413,7 @@ fn input_to_json(value: &InputValue) -> Value {
         InputValue::Number(number) => serde_json::from_str(number.as_str()).unwrap_or(Value::Null),
         InputValue::String(text) => json!(text),
         InputValue::Array(items) => Value::Array(items.iter().map(input_to_json).collect()),
-        InputValue::Object(object) => {
-            Value::Object(object.iter().map(|(key, value)| (key.to_string(), input_to_json(value))).collect())
-        }
+        InputValue::Object(object) => Value::Object(object.iter().map(|(key, value)| (key.to_string(), input_to_json(value))).collect()),
         _ => Value::Null,
     }
 }

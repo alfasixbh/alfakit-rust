@@ -290,11 +290,8 @@ impl Notification {
         notification.date = data.get("date").and_then(Value::as_str).map(str::to_owned);
         notification.view = text("view");
         notification.view_data = data.get("viewData").and_then(Value::as_object).cloned().unwrap_or_default();
-        notification.actions = data
-            .get("actions")
-            .and_then(Value::as_array)
-            .map(|actions| actions.iter().filter(|action| action.is_object()).map(NotificationAction::from_array).collect())
-            .unwrap_or_default();
+        notification.actions =
+            data.get("actions").and_then(Value::as_array).map(|actions| actions.iter().filter(|action| action.is_object()).map(NotificationAction::from_array).collect()).unwrap_or_default();
 
         notification
     }

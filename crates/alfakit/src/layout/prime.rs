@@ -217,12 +217,7 @@ impl Icon {
     }
 
     fn render(&self, scope: &Scope, container: &Container) -> Value {
-        let props = vec![
-            ("icon", json!(crate::icons::resolve(&self.icon))),
-            ("color", json!(self.color)),
-            ("size", json!(self.size)),
-            ("tooltip", json!(self.tooltip)),
-        ];
+        let props = vec![("icon", json!(crate::icons::resolve(&self.icon))), ("color", json!(self.color)), ("size", json!(self.size)), ("tooltip", json!(self.tooltip))];
 
         self.base.render(&spec("Icon", "icon"), scope, container, props)
     }
@@ -824,12 +819,7 @@ impl Actions {
             })
             .collect();
 
-        let props = vec![
-            ("actions", Value::Array(actions)),
-            ("alignment", json!(self.alignment)),
-            ("verticalAlignment", json!(self.vertical_alignment)),
-            ("fullWidth", flag(self.full_width)),
-        ];
+        let props = vec![("actions", Value::Array(actions)), ("alignment", json!(self.alignment)), ("verticalAlignment", json!(self.vertical_alignment)), ("fullWidth", flag(self.full_width))];
 
         self.base.render(&spec("Actions", "actions"), scope, container, props)
     }

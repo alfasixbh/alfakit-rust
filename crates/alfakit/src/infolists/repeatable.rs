@@ -157,7 +157,8 @@ impl RepeatableEntry {
             ("table", if table.is_empty() { Value::Null } else { Value::Array(table) }),
         ];
 
-        let mut schema = self.entry.render(&Spec { kind: "RepeatableEntry", kebab: "repeatable-entry", default_columns: json!({ "default": 1, "lg": 2 }) }, scope, container, props, Value::Null, Value::Null);
+        let mut schema =
+            self.entry.render(&Spec { kind: "RepeatableEntry", kebab: "repeatable-entry", default_columns: json!({ "default": 1, "lg": 2 }) }, scope, container, props, Value::Null, Value::Null);
 
         if let Value::Object(object) = &mut schema {
             object.shift_remove("dense");

@@ -536,10 +536,7 @@ impl Slider {
         props.insert("pipList".into(), self.pip_list().unwrap_or(Value::Null));
         props.insert("rangePadding".into(), if padding == (0.0, 0.0) { Value::Null } else { json!([number(padding.0), number(padding.1)]) });
         props.insert("rtl".into(), json!(self.rtl));
-        props.insert(
-            "behavior".into(),
-            if self.behavior.is_empty() || self.behavior == ["tap"] { Value::Null } else { json!(self.behavior) },
-        );
+        props.insert("behavior".into(), if self.behavior.is_empty() || self.behavior == ["tap"] { Value::Null } else { json!(self.behavior) });
         props.insert(
             "nonLinearPoints".into(),
             if self.non_linear_points.is_empty() {

@@ -20,7 +20,11 @@ pub const DEFAULT_TEL_REGEX: &str = r"/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.\/0-
 pub(crate) fn php_pattern(pattern: &str) -> String {
     match pattern.strip_prefix('/').and_then(|rest| rest.rsplit_once('/')) {
         Some((body, flags)) if flags.chars().all(|c| c.is_ascii_alphabetic()) => {
-            if flags.contains('i') { format!("(?i){body}") } else { body.to_owned() }
+            if flags.contains('i') {
+                format!("(?i){body}")
+            } else {
+                body.to_owned()
+            }
         }
         _ => pattern.to_owned(),
     }
@@ -387,9 +391,7 @@ impl TextInput {
             Value::Null => Value::Null,
             Value::String(text) if text.is_empty() => Value::Null,
             Value::String(text) if self.integer => text.trim().parse::<i64>().map_or(value.clone(), |integer| json!(integer)),
-            Value::String(text) if self.numeric => numeric_text(text).map_or(value.clone(), |parsed| {
-                text.trim().parse::<i64>().map_or_else(|_| number(parsed), |integer| json!(integer))
-            }),
+            Value::String(text) if self.numeric => numeric_text(text).map_or(value.clone(), |parsed| text.trim().parse::<i64>().map_or_else(|_| number(parsed), |integer| json!(integer))),
             _ => value,
         }
     }
@@ -563,13 +565,7 @@ impl Textarea {
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
-        let props = crate::props![
-            ("rows", self.rows),
-            ("cols", self.cols),
-            ("minLength", self.min_length),
-            ("maxLength", self.max_length),
-            ("autosize", truthy(self.autosize)),
-        ];
+        let props = crate::props![("rows", self.rows), ("cols", self.cols), ("minLength", self.min_length), ("maxLength", self.max_length), ("autosize", truthy(self.autosize)),];
         let mut schema = self.base.to_schema("Textarea", scope, props);
 
         if let Some(translatable) = &self.translatable {

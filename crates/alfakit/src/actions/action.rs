@@ -1214,9 +1214,7 @@ impl Action {
             _ if self.url.is_some() => self.url.as_ref().and_then(|url| url.get(context)),
             Some(Prebuilt::Create) if !self.has_own_form() => context.owner.as_ref().and_then(|owner| owner.page_url("create", None)),
             Some(Prebuilt::Edit) if !self.has_own_form() => context.record.as_ref().and_then(|record| context.owner.as_ref()?.page_url("edit", Some(record))),
-            Some(Prebuilt::View) if !self.has_own_form() && self.modal_content.is_empty() => {
-                context.record.as_ref().and_then(|record| context.owner.as_ref()?.page_url("view", Some(record)))
-            }
+            Some(Prebuilt::View) if !self.has_own_form() && self.modal_content.is_empty() => context.record.as_ref().and_then(|record| context.owner.as_ref()?.page_url("view", Some(record))),
             _ => None,
         };
 
@@ -1239,11 +1237,7 @@ impl Action {
             return self.has_password_confirmation();
         }
 
-        self.requires_confirmation_for(context)
-            || self.has_form(context)
-            || !self.modal_content.is_empty()
-            || !self.modal_content_footer.is_empty()
-            || self.has_password_confirmation()
+        self.requires_confirmation_for(context) || self.has_form(context) || !self.modal_content.is_empty() || !self.modal_content_footer.is_empty() || self.has_password_confirmation()
     }
 
     /// Whether the user may use the action, as known when the page is built.

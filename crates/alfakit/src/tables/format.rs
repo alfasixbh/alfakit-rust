@@ -33,7 +33,6 @@ pub fn in_timezone(moment: Timestamp, timezone: &str) -> ZonedDateTime {
     moment.to_zoned_datetime(zone)
 }
 
-
 /// Formats with a PHP `date()` pattern ([`crate::format::date::php_format`]).
 pub fn php_date(date: &ZonedDateTime, format: &str) -> String {
     crate::format::date::php_format(date, format)

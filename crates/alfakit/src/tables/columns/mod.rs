@@ -189,11 +189,7 @@ pub trait Column: Send + Sync + 'static {
     fn relationships(&self) -> Vec<String> {
         let base = self.base();
 
-        std::iter::once(&base.name)
-            .chain(base.sort_columns.iter())
-            .chain(base.search_columns.iter())
-            .filter_map(|path| path.rsplit_once('.').map(|(relation, _)| relation.to_owned()))
-            .collect()
+        std::iter::once(&base.name).chain(base.sort_columns.iter()).chain(base.search_columns.iter()).filter_map(|path| path.rsplit_once('.').map(|(relation, _)| relation.to_owned())).collect()
     }
 }
 

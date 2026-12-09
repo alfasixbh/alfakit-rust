@@ -154,10 +154,7 @@ macro_rules! option_methods {
                 self.options.entries = groups
                     .into_iter()
                     .map(|(group, items)| {
-                        $crate::forms::OptionEntry::Group(
-                            group.into(),
-                            items.into_iter().map(|(value, label)| ($crate::forms::options::value_key(&value.into()), label.into())).collect(),
-                        )
+                        $crate::forms::OptionEntry::Group(group.into(), items.into_iter().map(|(value, label)| ($crate::forms::options::value_key(&value.into()), label.into())).collect())
                     })
                     .collect();
                 self

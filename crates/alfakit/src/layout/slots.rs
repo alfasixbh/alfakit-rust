@@ -140,8 +140,7 @@ impl From<Action> for SlotItem {
 
 /// Serialises a list of actions (`serializePreparedActions()`): the visible ones.
 pub(crate) fn actions_schema(actions: &[Action], scope: &Scope) -> Value {
-    let schemas: Vec<Value> =
-        actions.iter().filter(|action| action.is_visible_for(scope.record.as_ref(), scope)).map(|action| action.schema_for(scope.record.as_ref(), scope)).collect();
+    let schemas: Vec<Value> = actions.iter().filter(|action| action.is_visible_for(scope.record.as_ref(), scope)).map(|action| action.schema_for(scope.record.as_ref(), scope)).collect();
 
     if schemas.is_empty() { Value::Null } else { Value::Array(schemas) }
 }

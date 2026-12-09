@@ -53,10 +53,7 @@ async fn options_refuse_unknown_and_disabled_values() {
     ]);
 
     let errors = form.validated(&object(json!({ "status": "archived", "tags": ["php", "go"], "kind": "b" })), &create()).await.unwrap().unwrap_err();
-    assert_eq!(
-        errors,
-        object(json!({ "status": "The selected status is invalid.", "tags": "The selected tags is invalid.", "kind": "The selected kind is invalid." }))
-    );
+    assert_eq!(errors, object(json!({ "status": "The selected status is invalid.", "tags": "The selected tags is invalid.", "kind": "The selected kind is invalid." })));
 
     let saved = form.validated(&object(json!({ "status": "draft", "tags": ["rust"], "kind": null })), &create()).await.unwrap().unwrap();
     assert_eq!(saved, object(json!({ "status": "draft", "tags": ["rust"], "kind": null })));
@@ -168,10 +165,10 @@ async fn repeater_items_are_validated_by_path_and_saved_as_a_list() {
 
 #[tokio::test]
 async fn builder_blocks_are_typed_and_checked() {
-    let form = Form::new().schema(schema![Builder::make("content").blocks(vec![
-        Block::make("heading").schema(schema![TextInput::make("text").required()]).max_items(1),
-        Block::make("paragraph").schema(schema![Textarea::make("body")]),
-    ])]);
+    let form = Form::new().schema(schema![
+        Builder::make("content")
+            .blocks(vec![Block::make("heading").schema(schema![TextInput::make("text").required()]).max_items(1), Block::make("paragraph").schema(schema![Textarea::make("body")]),])
+    ]);
     let scope = create();
 
     let data = object(json!({ "content": [{ "type": "heading", "data": { "text": "" } }, { "type": "video", "data": {} }] }));
@@ -259,10 +256,7 @@ impl alfakit::DataSource for Categories {
 
 #[tokio::test]
 async fn relationship_selects_load_their_options_at_the_top_and_in_repeater_items() {
-    let form = Form::new().schema(schema![
-        Select::make("category_id").relationship("category"),
-        Repeater::make("links").schema(schema![Select::make("category_id").relationship("category")]),
-    ]);
+    let form = Form::new().schema(schema![Select::make("category_id").relationship("category"), Repeater::make("links").schema(schema![Select::make("category_id").relationship("category")]),]);
     let data = object(json!({ "category_id": 2, "links": [{ "category_id": "1" }, { "category_id": 9 }] }));
     let scope = create().with_state(data.clone());
 

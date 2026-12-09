@@ -11,8 +11,8 @@ pub fn headline(text: &str) -> String {
 }
 
 const ACRONYMS: &[&str] = &[
-    "api", "cc", "css", "csv", "ean", "faq", "gps", "html", "iban", "id", "ip", "isbn", "json", "otp", "pdf", "pin", "seo", "sku", "sms", "ssn", "swift", "uri", "url", "utc", "uuid", "ulid",
-    "upc", "vat", "vin", "xml",
+    "api", "cc", "css", "csv", "ean", "faq", "gps", "html", "iban", "id", "ip", "isbn", "json", "otp", "pdf", "pin", "seo", "sku", "sms", "ssn", "swift", "uri", "url", "utc", "uuid", "ulid", "upc",
+    "vat", "vin", "xml",
 ];
 
 /// A label made from a name, like the PHP package's `Labels::fromName()`: `first_name` →

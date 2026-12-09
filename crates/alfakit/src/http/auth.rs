@@ -180,12 +180,9 @@ pub(super) async fn action<U: HasPanelUser>(
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
-            let user = create(Registration {
-                name: text(&data, "name"),
-                email: text(&data, "email"),
-                password: Password::from(data.get("password").and_then(Value::as_str).unwrap_or_default().to_owned()),
-            })
-            .await?;
+            let user =
+                create(Registration { name: text(&data, "name"), email: text(&data, "email"), password: Password::from(data.get("password").and_then(Value::as_str).unwrap_or_default().to_owned()) })
+                    .await?;
 
             auth.login(&user).await?;
 
@@ -238,7 +235,10 @@ pub(super) async fn action<U: HasPanelUser>(
             let new_password = data.get("password").and_then(Value::as_str).filter(|password| !password.is_empty()).map(str::to_owned);
             let mut rules = vec![
                 ("name", vec![Rule::required(), Rule::string(), Rule::max_length(255)]),
-                ("email", vec![Rule::required(), Rule::email(), Rule::max_length(255), Rule::unique_in::<String>(panel.auth.users_table.clone(), "email").ignore(crate::source::to_db(&current.key)).into()]),
+                (
+                    "email",
+                    vec![Rule::required(), Rule::email(), Rule::max_length(255), Rule::unique_in::<String>(panel.auth.users_table.clone(), "email").ignore(crate::source::to_db(&current.key)).into()],
+                ),
             ];
             if new_password.is_some() {
                 rules.push(("password", vec![Rule::min_length(8), Rule::confirmed()]));

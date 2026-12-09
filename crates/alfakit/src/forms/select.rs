@@ -369,15 +369,20 @@ impl Select {
     fn selected(&self, scope: &Scope) -> Vec<Value> {
         let value = scope.get(self.base.path()).cloned().unwrap_or(Value::Null);
 
-        if self.multiple { to_list(Some(&value)) } else if value.is_null() { Vec::new() } else { vec![value] }
+        if self.multiple {
+            to_list(Some(&value))
+        } else if value.is_null() {
+            Vec::new()
+        } else {
+            vec![value]
+        }
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
         let options = self.effective_options();
         let remote = self.searchable && ((self.relationship.is_some() && !self.preload) || self.search_results.is_some());
         let selected_labels = self.searchable.then(|| {
-            let labels: Map<String, Value> =
-                self.selected(scope).iter().filter_map(|value| self.label_for(&options, value).map(|label| (value_key(value), json!(label)))).collect();
+            let labels: Map<String, Value> = self.selected(scope).iter().filter_map(|value| self.label_for(&options, value).map(|label| (value_key(value), json!(label)))).collect();
 
             if labels.is_empty() { json!([]) } else { Value::Object(labels) }
         });
@@ -511,9 +516,7 @@ impl Field for Select {
 
         let search = search.to_lowercase();
 
-        OptionsSearch::Ready(
-            self.options.flat().into_iter().filter(|(_, label)| label.to_lowercase().contains(&search)).take(self.options_limit as usize).collect(),
-        )
+        OptionsSearch::Ready(self.options.flat().into_iter().filter(|(_, label)| label.to_lowercase().contains(&search)).take(self.options_limit as usize).collect())
     }
 
     fn option_labels(&self, values: &[Value]) -> Map<String, Value> {

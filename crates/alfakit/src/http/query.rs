@@ -11,15 +11,13 @@ fn decode(text: &str) -> String {
     while index < bytes.len() {
         match bytes[index] {
             b'+' => decoded.push(b' '),
-            b'%' if index + 2 < bytes.len() => {
-                match u8::from_str_radix(std::str::from_utf8(&bytes[index + 1..index + 3]).unwrap_or("zz"), 16) {
-                    Ok(byte) => {
-                        decoded.push(byte);
-                        index += 2;
-                    }
-                    Err(_) => decoded.push(b'%'),
+            b'%' if index + 2 < bytes.len() => match u8::from_str_radix(std::str::from_utf8(&bytes[index + 1..index + 3]).unwrap_or("zz"), 16) {
+                Ok(byte) => {
+                    decoded.push(byte);
+                    index += 2;
                 }
-            }
+                Err(_) => decoded.push(b'%'),
+            },
             byte => decoded.push(byte),
         }
         index += 1;

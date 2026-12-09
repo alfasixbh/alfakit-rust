@@ -163,13 +163,7 @@ impl Wizard {
         let spec = Spec { kind: "Wizard", kebab: "wizard", default_columns: json!({ "default": 1 }) };
         let key = self.base.key(spec.kebab, container);
         let inner = self.base.child_container(&key, scope, container);
-        let steps: Vec<Value> = self
-            .steps
-            .iter()
-            .enumerate()
-            .filter(|(_, step)| step.base.is_visible(scope))
-            .map(|(index, step)| step.render(scope, &Container { index, ..inner.clone() }))
-            .collect();
+        let steps: Vec<Value> = self.steps.iter().enumerate().filter(|(_, step)| step.base.is_visible(scope)).map(|(index, step)| step.render(scope, &Container { index, ..inner.clone() })).collect();
 
         let next = Self::navigation_action("next", &scope.t(self.next_action_label.as_deref().unwrap_or(NEXT)), self.modify_next_action.as_ref());
         let previous = Self::navigation_action("previous", &scope.t(self.previous_action_label.as_deref().unwrap_or(PREVIOUS)), self.modify_previous_action.as_ref());
@@ -203,10 +197,13 @@ impl Wizard {
                     _ => Value::Null,
                 },
             ),
-            ("submitActionHtml", match &self.submit_action {
-                Some(SubmitAction::Html(html)) => json!(html.0),
-                _ => Value::Null,
-            }),
+            (
+                "submitActionHtml",
+                match &self.submit_action {
+                    Some(SubmitAction::Html(html)) => json!(html.0),
+                    _ => Value::Null,
+                },
+            ),
             ("nextActionLabel", json!(next.label_text())),
             ("previousActionLabel", json!(previous.label_text())),
             ("nextAction", navigation(&next, self.modify_next_action.is_some(), false)),
@@ -264,12 +261,7 @@ state_path_methods!(Step);
 impl Step {
     /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
-        Self {
-            base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), ..LayoutBase::default() },
-            description: None,
-            icon: None,
-            completed_icon: None,
-        }
+        Self { base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), ..LayoutBase::default() }, description: None, icon: None, completed_icon: None }
     }
 
     /// The step's components.

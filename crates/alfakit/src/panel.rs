@@ -782,11 +782,7 @@ impl<U: HasPanelUser> Panel<U> {
 
         for resource in &self.resources {
             let url = self.url(resource.slug());
-            let mut item = NavigationItem::make(resource.navigation_label())
-                .icon(resource.navigation_icon())
-                .url(url.clone())
-                .active_prefix(url)
-                .sort(resource.navigation_sort());
+            let mut item = NavigationItem::make(resource.navigation_label()).icon(resource.navigation_icon()).url(url.clone()).active_prefix(url).sort(resource.navigation_sort());
 
             if let Some(group) = resource.navigation_group() {
                 item = item.group(group);
@@ -822,10 +818,7 @@ impl<U: HasPanelUser> Panel<U> {
 
         if self.credit {
             let label = translator.t("ui.developed_by", &[("company", "<strong>Alfa Six</strong>")]);
-            let html = format!(
-                r#"<footer data-slot="credit"><a href="{}" target="_blank" rel="noopener noreferrer">{CREDIT_LOGO}<span>{label}</span></a></footer>"#,
-                escape_html(&self.credit_url)
-            );
+            let html = format!(r#"<footer data-slot="credit"><a href="{}" target="_blank" rel="noopener noreferrer">{CREDIT_LOGO}<span>{label}</span></a></footer>"#, escape_html(&self.credit_url));
             schema.insert("slots".into(), json!({ "footer": [{ "type": "html", "html": html }] }));
         }
 

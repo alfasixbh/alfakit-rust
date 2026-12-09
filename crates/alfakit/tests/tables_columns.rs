@@ -78,10 +78,9 @@ async fn columns_match_the_php_fixtures(app: Application) {
     check_table(
         "TextColumn",
         "description below / above",
-        posts_table().paginated([2]).columns(columns![
-            TextColumn::make("title").description_using(|cell: &Cell| cell.record.text("slug")),
-            TextColumn::make("status").description("Status").description_above(),
-        ]),
+        posts_table()
+            .paginated([2])
+            .columns(columns![TextColumn::make("title").description_using(|cell: &Cell| cell.record.text("slug")), TextColumn::make("status").description("Status").description_above(),]),
     )
     .await;
     check("TextColumn", "date()", TextColumn::make("published_at").date()).await;
@@ -121,7 +120,12 @@ async fn columns_match_the_php_fixtures(app: Application) {
     check("TextColumn", "money(inMinorUnits)", TextColumn::make("rating").money("JPY").in_minor_units()).await;
     let scaled = |cell: &Cell| cell.record.get("rating").and_then(Value::as_f64).map_or(Value::Null, |rating| json!(rating * 1234.5678));
     check("TextColumn", "numeric()", TextColumn::make("rating").get_state_using(scaled).numeric()).await;
-    check("TextColumn", "numeric(decimals, separators, max, locale)", TextColumn::make("rating").get_state_using(scaled).numeric().decimal_places(2).separators(",", ".").max_decimal_places(3).locale("de")).await;
+    check(
+        "TextColumn",
+        "numeric(decimals, separators, max, locale)",
+        TextColumn::make("rating").get_state_using(scaled).numeric().decimal_places(2).separators(",", ".").max_decimal_places(3).locale("de"),
+    )
+    .await;
     check_table(
         "TextColumn",
         "limit / words",
@@ -138,10 +142,9 @@ async fn columns_match_the_php_fixtures(app: Application) {
     check_table(
         "TextColumn",
         "html (sanitised) and html(sanitize: false)",
-        posts_table().paginated([1]).columns(columns![
-            TextColumn::make("a").state("<b>bold</b><script>x()</script>").html(),
-            TextColumn::make("b").state("<b>raw</b><script>x()</script>").html_unsanitized(),
-        ]),
+        posts_table()
+            .paginated([1])
+            .columns(columns![TextColumn::make("a").state("<b>bold</b><script>x()</script>").html(), TextColumn::make("b").state("<b>raw</b><script>x()</script>").html_unsanitized(),]),
     )
     .await;
     check("TextColumn", "list state with separator", TextColumn::make("tags_list").separator(" | ")).await;
@@ -170,7 +173,12 @@ async fn columns_match_the_php_fixtures(app: Application) {
     check_table(
         "Column",
         "hidden / visible / hidden closure",
-        posts_table().columns(columns![TextColumn::make("title"), TextColumn::make("slug").hidden(), TextColumn::make("status").visible_when(|_| false), TextColumn::make("rating").hidden_when(|_| false)]),
+        posts_table().columns(columns![
+            TextColumn::make("title"),
+            TextColumn::make("slug").hidden(),
+            TextColumn::make("status").visible_when(|_| false),
+            TextColumn::make("rating").hidden_when(|_| false)
+        ]),
     )
     .await;
     check_table("Column", "toggleable(false) and toggled hidden by default", posts_table().columns(columns![TextColumn::make("title"), TextColumn::make("status").toggled_hidden_by_default()])).await;
@@ -205,17 +213,21 @@ async fn columns_match_the_php_fixtures(app: Application) {
     check(
         "Column",
         "url + openUrlInNewTab, unsafe urls dropped",
-        TextColumn::make("title").url_using(|cell: &Cell| Some(if cell.record.key == json!(2) { "javascript:alert(1)".into() } else { format!("/posts/{}", cell.record.key_string()) })).open_url_in_new_tab(),
+        TextColumn::make("title")
+            .url_using(|cell: &Cell| Some(if cell.record.key == json!(2) { "javascript:alert(1)".into() } else { format!("/posts/{}", cell.record.key_string()) }))
+            .open_url_in_new_tab(),
     )
     .await;
     check("Column", "url(string, newTab: true)", TextColumn::make("title").url("https://example.com/x").open_url_in_new_tab()).await;
-    check_table("Column", "action name / Action instance", posts_table().paginated([2]).columns(columns![TextColumn::make("title").action("edit"), TextColumn::make("status").action("preview")])).await;
+    check_table("Column", "action name / Action instance", posts_table().paginated([2]).columns(columns![TextColumn::make("title").action("edit"), TextColumn::make("status").action("preview")]))
+        .await;
     check("Column", "tooltip closure", TextColumn::make("title").tooltip_using(|cell: &Cell| cell.record.text("status"))).await;
     check("Column", "disabledClick drops url and action", TextColumn::make("title").url("/x").action("edit").disabled_click_when(|cell: &Cell| cell.record.key == json!(1))).await;
     check(
         "Column",
         "rowLoop and index in closures",
-        TextColumn::make("title").format_state_using(|cell: &Cell| json!(format!("{}/{} {} #{}{}", cell.row.iteration(), cell.row.count, cell.text(), cell.row.index, if cell.row.last() { " (last)" } else { "" }))),
+        TextColumn::make("title")
+            .format_state_using(|cell: &Cell| json!(format!("{}/{} {} #{}{}", cell.row.iteration(), cell.row.count, cell.text(), cell.row.index, if cell.row.last() { " (last)" } else { "" }))),
     )
     .await;
     check("Column", "summarize() (see Summarizer fixtures)", TextColumn::make("rating").summarize([Sum::make()])).await;
@@ -223,7 +235,12 @@ async fn columns_match_the_php_fixtures(app: Application) {
     // ------------------------------------------------------------ IconColumn
     check("IconColumn", "boolean defaults", IconColumn::make("is_published").boolean()).await;
     check("IconColumn", "boolean with custom icons/colors", IconColumn::make("is_published").boolean().true_icon("thumbs-up").false_icon("thumbs-down").true_color("info").false_color("gray")).await;
-    check("IconColumn", "state is the icon name", IconColumn::make("icon").get_state_using(|cell: &Cell| json!(if cell.record.get("is_published") == Some(&json!(true)) { "heroicon-o-check" } else { "x" }))).await;
+    check(
+        "IconColumn",
+        "state is the icon name",
+        IconColumn::make("icon").get_state_using(|cell: &Cell| json!(if cell.record.get("is_published") == Some(&json!(true)) { "heroicon-o-check" } else { "x" })),
+    )
+    .await;
     check(
         "IconColumn",
         "icon and color closures, size, wrap",
@@ -255,9 +272,19 @@ async fn columns_match_the_php_fixtures(app: Application) {
     )
     .await;
     check("ImageColumn", "square", ImageColumn::make("images").disk_url("http://localhost/storage").square().size("2rem")).await;
-    check("ImageColumn", "stacked, limit, remaining text, ring, overlap, wrap", ImageColumn::make("images").disk_url("http://localhost/storage").stacked().limit(1).limited_remaining_text(Some("sm")).ring(2).overlap(3).wrap()).await;
+    check(
+        "ImageColumn",
+        "stacked, limit, remaining text, ring, overlap, wrap",
+        ImageColumn::make("images").disk_url("http://localhost/storage").stacked().limit(1).limited_remaining_text(Some("sm")).ring(2).overlap(3).wrap(),
+    )
+    .await;
     check("ImageColumn", "defaultImageUrl", ImageColumn::make("images").disk_url("http://localhost/storage").default_image_url("/img/placeholder.png")).await;
-    check("ImageColumn", "single path state", ImageColumn::make("avatar").disk_url("http://localhost/storage").get_state_using(|cell: &Cell| if cell.record.key == json!(1) { json!("avatars/1.png") } else { Value::Null })).await;
+    check(
+        "ImageColumn",
+        "single path state",
+        ImageColumn::make("avatar").disk_url("http://localhost/storage").get_state_using(|cell: &Cell| if cell.record.key == json!(1) { json!("avatars/1.png") } else { Value::Null }),
+    )
+    .await;
 
     // ------------------------------------------------------------ ColorColumn
     check("ColorColumn", "colour from a json path", ColorColumn::make("meta.color")).await;
@@ -291,7 +318,12 @@ async fn columns_match_the_php_fixtures(app: Application) {
     let statuses = [("draft", "Draft"), ("published", "Published"), ("archived", "Archived")];
     check("SelectColumn", "static options (native by default)", SelectColumn::make("status").options(statuses)).await;
     check("SelectColumn", "placeholder, selectablePlaceholder(false)", SelectColumn::make("status").options(statuses).placeholder("Pick one").selectable_placeholder(false)).await;
-    check("SelectColumn", "searchableOptions, optionsLimit, allowOptionsHtml (local options)", SelectColumn::make("status").options(statuses).native(false).searchable_options().options_limit(2).allow_options_html()).await;
+    check(
+        "SelectColumn",
+        "searchableOptions, optionsLimit, allowOptionsHtml (local options)",
+        SelectColumn::make("status").options(statuses).native(false).searchable_options().options_limit(2).allow_options_html(),
+    )
+    .await;
     check(
         "SelectColumn",
         "enum options + disableOptionWhen + descriptions/icons/colors",

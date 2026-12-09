@@ -181,16 +181,8 @@ pub async fn inspect(table: &str) -> laravel::Result<Option<TableInfo>> {
     let indexes = connection.schema().indexes(table).await?;
     let foreign_keys = connection.schema().foreign_keys(table).await?;
 
-    let key = indexes
-        .iter()
-        .find(|index| index.primary && index.columns.len() == 1)
-        .map(|index| index.columns[0].clone())
-        .unwrap_or_else(|| "id".to_owned());
-    let unique: Vec<&str> = indexes
-        .iter()
-        .filter(|index| index.unique && !index.primary && index.columns.len() == 1)
-        .map(|index| index.columns[0].as_str())
-        .collect();
+    let key = indexes.iter().find(|index| index.primary && index.columns.len() == 1).map(|index| index.columns[0].clone()).unwrap_or_else(|| "id".to_owned());
+    let unique: Vec<&str> = indexes.iter().filter(|index| index.unique && !index.primary && index.columns.len() == 1).map(|index| index.columns[0].as_str()).collect();
 
     let mut infos = Vec::new();
 
@@ -232,10 +224,7 @@ pub async fn inspect(table: &str) -> laravel::Result<Option<TableInfo>> {
 
 async fn relation_for(column: &str, table: &str, owner_key: String) -> laravel::Result<Relation> {
     let related = db::default_connection()?.schema().columns(table).await?;
-    let title = TITLE_ATTRIBUTES
-        .into_iter()
-        .find(|attribute| related.iter().any(|candidate| candidate.name == *attribute))
-        .map_or_else(|| owner_key.clone(), str::to_owned);
+    let title = TITLE_ATTRIBUTES.into_iter().find(|attribute| related.iter().any(|candidate| candidate.name == *attribute)).map_or_else(|| owner_key.clone(), str::to_owned);
     let name = column.strip_suffix("_id").unwrap_or(column).to_owned();
 
     Ok(Relation { name, table: table.to_owned(), owner_key, title })
@@ -377,10 +366,7 @@ pub fn default_value(raw: &str, kind: Kind) -> Option<Literal> {
 }
 
 fn is_expression(value: &str) -> bool {
-    matches!(
-        value.to_lowercase().as_str(),
-        "current_timestamp" | "current_date" | "current_time" | "current_user" | "localtime" | "localtimestamp" | "now" | "sysdate" | "uuid"
-    )
+    matches!(value.to_lowercase().as_str(), "current_timestamp" | "current_date" | "current_time" | "current_user" | "localtime" | "localtimestamp" | "now" | "sysdate" | "uuid")
 }
 
 // ---------------------------------------------------------------- code
@@ -527,11 +513,7 @@ pub fn filters(info: &TableInfo, soft_deletes: bool) -> Vec<String> {
 
 /// The bulk actions of a generated table: delete, and restore and force delete with soft deletes.
 pub fn bulk_actions(soft_deletes: bool) -> String {
-    if soft_deletes {
-        "vec![DeleteBulkAction::make(), RestoreBulkAction::make(), ForceDeleteBulkAction::make()]".into()
-    } else {
-        "vec![DeleteBulkAction::make()]".into()
-    }
+    if soft_deletes { "vec![DeleteBulkAction::make(), RestoreBulkAction::make(), ForceDeleteBulkAction::make()]".into() } else { "vec![DeleteBulkAction::make()]".into() }
 }
 
 /// The `TableSource` builder calls after `TableSource::new("…")`: key, relationships, soft

@@ -199,9 +199,7 @@ pub fn safe_url(url: &str) -> Option<String> {
     let probe: String = decoded.chars().filter(|character| !character.is_whitespace() && !character.is_control()).collect::<String>().to_ascii_lowercase();
 
     match probe.split_once(':') {
-        Some((scheme, _)) if !scheme.contains('/') && !scheme.contains('?') && !scheme.contains('#') => {
-            matches!(scheme, "http" | "https" | "mailto" | "tel").then(|| trimmed.to_owned())
-        }
+        Some((scheme, _)) if !scheme.contains('/') && !scheme.contains('?') && !scheme.contains('#') => matches!(scheme, "http" | "https" | "mailto" | "tel").then(|| trimmed.to_owned()),
         _ => Some(trimmed.to_owned()),
     }
 }

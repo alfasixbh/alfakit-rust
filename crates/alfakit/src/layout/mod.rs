@@ -133,10 +133,7 @@ layout_component!(Fieldset);
 impl Fieldset {
     /// A new component (PHP's `make()`).
     pub fn make(label: impl Into<String>) -> Self {
-        Self {
-            base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), column_span: Some(json!("full")), ..LayoutBase::default() },
-            contained: true,
-        }
+        Self { base: LayoutBase { label: Some(label.into()), columns: Some(json!({ "default": 1, "lg": 2 })), column_span: Some(json!("full")), ..LayoutBase::default() }, contained: true }
     }
 
     /// `contained(false)`: no border.

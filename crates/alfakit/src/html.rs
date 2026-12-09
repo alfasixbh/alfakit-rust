@@ -358,9 +358,8 @@ fn allowed_attributes(element: &str) -> Option<&'static [&'static str]> {
 
     Some(match element {
         "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => ALIGNED,
-        "br" | "hr" | "pre" | "code" | "kbd" | "samp" | "var" | "strong" | "b" | "em" | "i" | "u" | "s" | "strike" | "sub" | "sup" | "small" | "abbr" | "cite"
-        | "dfn" | "bdi" | "bdo" | "wbr" | "ul" | "dl" | "dt" | "dd" | "figure" | "figcaption" | "table" | "caption" | "thead" | "tbody" | "tfoot" | "tr"
-        | "summary" => &[],
+        "br" | "hr" | "pre" | "code" | "kbd" | "samp" | "var" | "strong" | "b" | "em" | "i" | "u" | "s" | "strike" | "sub" | "sup" | "small" | "abbr" | "cite" | "dfn" | "bdi" | "bdo" | "wbr"
+        | "ul" | "dl" | "dt" | "dd" | "figure" | "figcaption" | "table" | "caption" | "thead" | "tbody" | "tfoot" | "tr" | "summary" => &[],
         "div" => &["data-type", "data-id", "data-config"],
         "span" => &["data-type", "data-id", "data-label", "style", "data-color"],
         "blockquote" | "q" => &["cite"],
@@ -694,9 +693,9 @@ fn sanitize_attribute(element: &str, attribute: &str, value: &str, schemes: &[&s
             let lower = value.trim_start().to_ascii_lowercase();
 
             if lower.starts_with("data:") {
-                let image = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg+xml"].iter().any(|kind| {
-                    lower.strip_prefix("data:image/").and_then(|rest| rest.strip_prefix(kind)).is_some_and(|rest| rest.starts_with([';', ',']))
-                });
+                let image = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg+xml"]
+                    .iter()
+                    .any(|kind| lower.strip_prefix("data:image/").and_then(|rest| rest.strip_prefix(kind)).is_some_and(|rest| rest.starts_with([';', ','])));
 
                 return image.then_some(value);
             }
@@ -707,7 +706,9 @@ fn sanitize_attribute(element: &str, attribute: &str, value: &str, schemes: &[&s
             let tokens: Vec<&str> = value
                 .split_whitespace()
                 .filter(|token| {
-                    token.strip_prefix("alfakit-").is_some_and(|rest| !rest.is_empty() && rest.chars().all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'))
+                    token
+                        .strip_prefix("alfakit-")
+                        .is_some_and(|rest| !rest.is_empty() && rest.chars().all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'))
                         || token.strip_prefix("language-").is_some_and(|rest| !rest.is_empty() && rest.chars().all(|character| character.is_alphanumeric() || matches!(character, '_' | '+' | '-')))
                 })
                 .collect();
@@ -742,7 +743,11 @@ fn sanitize_attribute(element: &str, attribute: &str, value: &str, schemes: &[&s
             let number = value.strip_suffix("px").unwrap_or(&value);
             let integer = number.split('.').next().unwrap_or_default();
 
-            if !integer.is_empty() && integer.len() <= 5 && integer.chars().all(|character| character.is_ascii_digit()) && number[integer.len()..].strip_prefix('.').is_none_or(|fraction| !fraction.is_empty() && fraction.chars().all(|character| character.is_ascii_digit())) {
+            if !integer.is_empty()
+                && integer.len() <= 5
+                && integer.chars().all(|character| character.is_ascii_digit())
+                && number[integer.len()..].strip_prefix('.').is_none_or(|fraction| !fraction.is_empty() && fraction.chars().all(|character| character.is_ascii_digit()))
+            {
                 let pixels: u32 = integer.parse().ok()?;
                 return (pixels > 0 && pixels <= 10_000).then(|| pixels.to_string());
             }

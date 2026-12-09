@@ -18,7 +18,7 @@ use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
 use super::{authorize, edit_url, row_actions, scope_for};
-use crate::actions::{self, Action, ActionContext, ActionItem, ActionOwner, Download, RunEnv, RunOutcome, RunRequest, RunStatus, EditAction, ViewAction, text::sanitize_url};
+use crate::actions::{self, Action, ActionContext, ActionItem, ActionOwner, Download, EditAction, RunEnv, RunOutcome, RunRequest, RunStatus, ViewAction, text::sanitize_url};
 use crate::notifications::Notifications;
 use crate::panel::{HasPanelUser, Panel, Visit};
 use crate::record::Record;
@@ -88,11 +88,7 @@ impl Params {
             all_records: truthy(body.get("allRecords")),
             data: object(body.get("data")),
             arguments: object(body.get("arguments")),
-            mounted_data: body
-                .get("mountedData")
-                .and_then(Value::as_array)
-                .map(|parents| parents.iter().map(|state| object(Some(state))).collect())
-                .unwrap_or_default(),
+            mounted_data: body.get("mountedData").and_then(Value::as_array).map(|parents| parents.iter().map(|state| object(Some(state))).collect()).unwrap_or_default(),
             password: body.get(actions::PASSWORD_CONFIRMATION_INPUT).and_then(Value::as_str).map(str::to_owned),
             table_query: body.get("tableQuery").and_then(Value::as_str).map(str::to_owned),
         }
@@ -393,13 +389,8 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &U, vis
         rate_limit_key: format!("{}|{}|{}|user:{}", panel.id, context.resource.clone().unwrap_or_default(), context.page, panel_user.key),
         notifications: notifications.clone(),
     };
-    let request = RunRequest {
-        data: params.data.clone(),
-        arguments: params.arguments.clone(),
-        password: params.password.clone(),
-        mounted_data: params.mounted_data.clone(),
-        records: located.records.clone(),
-    };
+    let request =
+        RunRequest { data: params.data.clone(), arguments: params.arguments.clone(), password: params.password.clone(), mounted_data: params.mounted_data.clone(), records: located.records.clone() };
     let outcome = actions::execute(&located.chain, located.context.clone(), request, &env).await?;
     let json = wants_json(&headers);
 
@@ -488,11 +479,7 @@ pub(super) async fn download(user: PanelUser, id: String) -> laravel::Result<Res
 
     let bytes: Vec<u8> = serde_json::from_value(stored["bytes"].clone()).unwrap_or_default();
 
-    Ok(file_response(Download {
-        name: stored["name"].as_str().unwrap_or("download").to_owned(),
-        content_type: stored["type"].as_str().unwrap_or("application/octet-stream").to_owned(),
-        bytes,
-    }))
+    Ok(file_response(Download { name: stored["name"].as_str().unwrap_or("download").to_owned(), content_type: stored["type"].as_str().unwrap_or("application/octet-stream").to_owned(), bytes }))
 }
 
 /// The create and edit pages' form submit (`create`, `save`).

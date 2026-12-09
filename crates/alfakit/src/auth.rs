@@ -69,15 +69,7 @@ pub struct AuthOptions<U: HasPanelUser> {
 
 impl<U: HasPanelUser> Default for AuthOptions<U> {
     fn default() -> Self {
-        Self {
-            login: false,
-            login_slug: "login".into(),
-            registration: None,
-            password_reset: None,
-            profile: None,
-            revealable_passwords: true,
-            users_table: "users".into(),
-        }
+        Self { login: false, login_slug: "login".into(), registration: None, password_reset: None, profile: None, revealable_passwords: true, users_table: "users".into() }
     }
 }
 
@@ -240,12 +232,11 @@ impl<U: HasPanelUser> Panel<U> {
     /// The sign-in page's `page` prop (without its context token).
     pub fn login_page(&self, t: &Translator) -> Value {
         let revealable = self.auth.revealable_passwords;
-        let email = finish(text_input("email", t.t("auth.login.email", &[]), "email"), "email", &[
-            ("autocomplete", json!("email")),
-            ("required", json!(true)),
-            ("autofocus", json!(true)),
-            ("extraInputAttributes", json!({ "tabindex": 1 })),
-        ]);
+        let email = finish(
+            text_input("email", t.t("auth.login.email", &[]), "email"),
+            "email",
+            &[("autocomplete", json!("email")), ("required", json!(true)), ("autofocus", json!(true)), ("extraInputAttributes", json!({ "tabindex": 1 }))],
+        );
 
         let mut password_input = password("password", t.t("auth.login.password", &[]), false);
         if self.auth.password_reset.is_some() {
@@ -264,12 +255,8 @@ impl<U: HasPanelUser> Panel<U> {
 
         let remember = json!({ "type": "Checkbox", "key": "remember", "label": t.t("auth.login.remember", &[]), "inline": true, "name": "remember", "statePath": "remember" });
 
-        let mut content = vec![form(
-            vec![email, password_field, remember],
-            json!({ "email": null, "password": null, "remember": false }),
-            vec![submit("authenticate", t.t("auth.login.submit", &[]))],
-            "create",
-        )];
+        let mut content =
+            vec![form(vec![email, password_field, remember], json!({ "email": null, "password": null, "remember": false }), vec![submit("authenticate", t.t("auth.login.submit", &[]))], "create")];
 
         if self.auth.registration.is_some() {
             content.push(links(vec![(t.t("auth.login.register", &[]), self.url("register"))]));
@@ -297,23 +284,14 @@ impl<U: HasPanelUser> Panel<U> {
 
     /// The "forgot your password" page's `page` prop (without its context token).
     pub fn request_password_reset_page(&self, t: &Translator) -> Value {
-        let email = finish(text_input("email", t.t("auth.password_reset.request.email", &[]), "email"), "email", &[
-            ("autocomplete", json!("email")),
-            ("required", json!(true)),
-            ("autofocus", json!(true)),
-        ]);
+        let email =
+            finish(text_input("email", t.t("auth.password_reset.request.email", &[]), "email"), "email", &[("autocomplete", json!("email")), ("required", json!(true)), ("autofocus", json!(true))]);
         let content = vec![
             form(vec![email], json!({ "email": null }), vec![submit("request", t.t("auth.password_reset.request.submit", &[]))], "create"),
             links(vec![(t.t("auth.password_reset.request.back", &[]), self.login_page_url().unwrap_or_else(|| self.url("login")))]),
         ];
 
-        page(
-            REQUEST_PASSWORD_RESET,
-            t.t("auth.password_reset.request.title", &[]),
-            t.t("auth.password_reset.request.heading", &[]),
-            Some(t.t("auth.password_reset.request.description", &[])),
-            content,
-        )
+        page(REQUEST_PASSWORD_RESET, t.t("auth.password_reset.request.title", &[]), t.t("auth.password_reset.request.heading", &[]), Some(t.t("auth.password_reset.request.description", &[])), content)
     }
 
     /// The new password page's `page` prop for a reset link's token and email.
@@ -348,10 +326,7 @@ impl<U: HasPanelUser> Panel<U> {
             finish(text_input("email", t.t("auth.profile.email", &[]), "email"), "email", &[("maxLength", json!(255)), ("required", json!(true))]),
             finish(password("password", t.t("auth.profile.password", &[]), revealable), "password", &[("helperText", json!(t.t("auth.profile.password_hint", &[])))]),
             finish(password("password_confirmation", t.t("auth.profile.password_confirmation", &[]), revealable), "password_confirmation", &[]),
-            finish(password("current_password", t.t("auth.profile.current_password", &[]), revealable), "current_password", &[(
-                "helperText",
-                json!(t.t("auth.profile.current_password_hint", &[])),
-            )]),
+            finish(password("current_password", t.t("auth.profile.current_password", &[]), revealable), "current_password", &[("helperText", json!(t.t("auth.profile.current_password_hint", &[])))]),
         ];
         let actions = vec![
             json!({ "type": "Action", "name": "save", "label": t.t("auth.profile.save", &[]), "color": "primary", "variant": "button", "hasModal": true, "hasAction": true, "keyBindings": ["mod+s"], "record": user.key }),

@@ -87,21 +87,15 @@ fn unsafe_urls_are_dropped() {
 // ---------------------------------------------------------------- StatsOverviewWidget
 
 fn kpi_stats() -> StatsOverviewWidget {
-    StatsOverviewWidget::make("fx-widgets-kpi-stats")
-        .sort(2)
-        .heading("Key figures")
-        .description("Last 30 days")
-        .polling_interval("10s")
-        .columns(3)
-        .stats(|_| {
-            Box::pin(async {
-                Ok(vec![
-                    Stat::make("Revenue", "$12,340").description("+12%").description_icon("trending-up").color("success").chart([3, 5, 2, 8]),
-                    Stat::make("Orders", 120).description("3% down").description_icon("trending-down").description_icon_position("after").description_color("danger").icon("shopping-cart"),
-                    Stat::make("Refunds", Value::Null).placeholder("—"),
-                ])
-            })
+    StatsOverviewWidget::make("fx-widgets-kpi-stats").sort(2).heading("Key figures").description("Last 30 days").polling_interval("10s").columns(3).stats(|_| {
+        Box::pin(async {
+            Ok(vec![
+                Stat::make("Revenue", "$12,340").description("+12%").description_icon("trending-up").color("success").chart([3, 5, 2, 8]),
+                Stat::make("Orders", 120).description("3% down").description_icon("trending-down").description_icon_position("after").description_color("danger").icon("shopping-cart"),
+                Stat::make("Refunds", Value::Null).placeholder("—"),
+            ])
         })
+    })
 }
 
 #[tokio::test]
@@ -122,9 +116,10 @@ async fn stats_overview_widgets_match_php() {
 // ---------------------------------------------------------------- Widget envelope and custom widgets
 
 fn sales_map() -> CustomWidget {
-    CustomWidget::make("fx-widgets-sales-map", "SalesMap").sort(3).column_span(2).view_data(|ctx| {
-        Box::pin(async move { Ok(json!({ "regions": { "north": 3, "south": 1 }, "record": ctx.scope.record.map(|record| record.key) })) })
-    })
+    CustomWidget::make("fx-widgets-sales-map", "SalesMap")
+        .sort(3)
+        .column_span(2)
+        .view_data(|ctx| Box::pin(async move { Ok(json!({ "regions": { "north": 3, "south": 1 }, "record": ctx.scope.record.map(|record| record.key) })) }))
 }
 
 #[tokio::test]
@@ -243,9 +238,7 @@ async fn chart_assistive_content_matches_php() {
     let text = ChartWidget::make("fx-widgets-assistive-chart", "pie").assistive_content("Red 60% & <Green> 40%").data(move |_| Box::pin(async move { Ok(data()) }));
     assert_eq!(schema(&text, ctx()).await, fixture("chart-widget", "assistive_content_text_escaped"));
 
-    let html = ChartWidget::make("fx-widgets-assistive-html-chart", "pie")
-        .assistive_html("<table><tr><td>Red</td><td>60</td></tr></table>")
-        .data(move |_| Box::pin(async move { Ok(data()) }));
+    let html = ChartWidget::make("fx-widgets-assistive-html-chart", "pie").assistive_html("<table><tr><td>Red</td><td>60</td></tr></table>").data(move |_| Box::pin(async move { Ok(data()) }));
     assert_eq!(schema(&html, ctx()).await, fixture("chart-widget", "assistive_content_htmlable"));
 }
 
@@ -257,7 +250,11 @@ fn form_filters_chart(deferred: bool) -> ChartWidget {
         .filters_form(|_| Form::new().schema(schema![Select::make("range").options([("d", "Daily"), ("w", "Weekly")]).default("d").required()]))
         .data(|ctx| Box::pin(async move { Ok(json!({ "datasets": [{ "label": serde_json::to_string(&ctx.filters).unwrap(), "data": [1] }], "labels": ["x"] })) }));
 
-    if deferred { chart.deferred_filters().filters_apply_action(|action| action.label("Update chart").icon("refresh-cw")).filters_reset_action(|action| action.visible_when(|_, _| false)) } else { chart }
+    if deferred {
+        chart.deferred_filters().filters_apply_action(|action| action.label("Update chart").icon("refresh-cw")).filters_reset_action(|action| action.visible_when(|_, _| false))
+    } else {
+        chart
+    }
 }
 
 #[tokio::test]

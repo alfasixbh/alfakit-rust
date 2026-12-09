@@ -15,9 +15,9 @@ mod icon_picker;
 mod lucide;
 pub mod options;
 mod pickers;
+mod repeater;
 pub mod rules;
 mod scalars;
-mod repeater;
 mod select;
 mod slider;
 pub mod state;
@@ -35,8 +35,8 @@ pub use hidden::Hidden;
 pub use icon_picker::IconPicker;
 pub use options::{OptionEntry, Options, OptionsQuery, OptionsSearch};
 pub use pickers::{DatePicker, DateTimePicker, TimePicker};
-pub use scalars::{CodeEditor, ColorPicker, MoneyInput, OneTimeCodeInput, currency_decimals};
 pub use repeater::{Block, Builder, ItemLabel, Repeater, TableColumn};
+pub use scalars::{CodeEditor, ColorPicker, MoneyInput, OneTimeCodeInput, currency_decimals};
 pub use select::Select;
 pub use slider::{Flags, PipsMode, Slider};
 pub use state::StateUpdate;
@@ -92,11 +92,7 @@ impl Form {
     pub fn field_at(&self, path: &str, scope: &Scope) -> Option<&dyn Field> {
         let fields = self.fields_at(scope);
 
-        fields
-            .iter()
-            .find(|(at, _)| at == path)
-            .or_else(|| fields.iter().filter(|(at, _)| path.starts_with(&format!("{at}."))).max_by_key(|(at, _)| at.len()))
-            .map(|(_, field)| *field)
+        fields.iter().find(|(at, _)| at == path).or_else(|| fields.iter().filter(|(at, _)| path.starts_with(&format!("{at}."))).max_by_key(|(at, _)| at.len())).map(|(_, field)| *field)
     }
 
     /// Loads the options of relationship fields (`Select::relationship`) from the data source.
