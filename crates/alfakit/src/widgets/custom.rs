@@ -10,10 +10,12 @@ use crate::source::BoxFuture;
 
 /// A widget rendered by a registered frontend component.
 ///
-/// ```ignore
+/// ```
+/// # use alfakit::prelude::*;
+/// # use serde_json::json;
 /// CustomWidget::make("sales-map", "SalesMap").column_span(2).view_data(|ctx| Box::pin(async move {
 ///     Ok(json!({ "regions": { "north": 3 } }))
-/// }))
+/// }));
 /// ```
 #[derive(Clone)]
 pub struct CustomWidget {

@@ -15,10 +15,12 @@ type TableBuilder = Arc<dyn Fn(&Scope) -> Table + Send + Sync>;
 
 /// A table of records in a widget.
 ///
-/// ```ignore
+/// ```
+/// # use std::sync::Arc;
+/// # use alfakit::prelude::*;
 /// TableWidget::make("latest-posts").heading("Latest posts").model_labels("post", "posts")
 ///     .source(Arc::new(TableSource::new("posts")))
-///     .table(|_| Table::new().columns(columns![TextColumn::make("title")]).paginated([5]))
+///     .table(|_| Table::new().columns(columns![TextColumn::make("title")]).paginated([5]));
 /// ```
 #[derive(Clone)]
 pub struct TableWidget {

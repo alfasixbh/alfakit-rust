@@ -1,10 +1,10 @@
 //! Actions: buttons on pages, table rows, toolbars and modals. An action opens a URL, or
 //! opens a modal (a confirmation, content, a form) and runs a handler on the server.
 //!
-//! ```ignore
+//! ```
 //! use alfakit::prelude::*;
 //!
-//! Action::make("publish")
+//! let publish = Action::make("publish")
 //!     .icon("send")
 //!     .form(schema![TextInput::make("note").required()])
 //!     .action(|call| Box::pin(async move {

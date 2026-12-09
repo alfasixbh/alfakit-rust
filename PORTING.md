@@ -1,7 +1,7 @@
 # Porting AlfaKit to Laravel Rust: working notes for contributors and agents
 
-AlfaKit's server side (PHP, `~/Herd/alfakit/packages/alfakit`, read its `CLAUDE.md`) is being
-ported to this crate. The browser side is shared: `@alfakit/react` (and Vue, Svelte) from npm
+AlfaKit's server side (PHP, `~/Herd/alfakit/packages/alfakit`, read its `CLAUDE.md`) is
+ported to this crate, area by area; what is left is listed under "Not ported yet" below. The browser side is shared: `@alfakit/react` (and Vue, Svelte) from npm
 render whatever JSON the server sends. **The PHP package is the reference**: same JSON keys,
 same endpoints, same behaviour. The schema contract's TypeScript types are in
 `~/Herd/alfakit/packages/core/src/schema`.
@@ -30,9 +30,18 @@ cd playground && laravel migrate:fresh --seed && npm run build
 node tests/browser/smoke.mjs http://127.0.0.1:<yours>
 ```
 
-Never set a global rustup default. `rustfmt`/`clippy` are not installed. Laravel Rust's
-source is in `~/.cargo/registry/src/index.crates.io-*/laravel-rust-*-0.2.0`: read it rather
-than guessing APIs (its `docs` are at https://laravel.com/rust/docs).
+Never set a global rustup default. Before a commit, run what CI runs:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --features alfakit/sqlite -- -D warnings
+cargo test --workspace --all-targets --features alfakit/sqlite
+cargo test --doc -p alfakit --features sqlite
+```
+
+The crate targets Laravel Rust 0.3. Its source is in
+`~/.cargo/registry/src/index.crates.io-*/laravel-rust-0.3.0`: read it rather than guessing
+APIs (its docs are at https://laravel.com/rust/docs).
 
 ## Design rules
 
@@ -52,6 +61,65 @@ than guessing APIs (its `docs` are at https://laravel.com/rust/docs).
 - Public builder API mirrors the PHP names in snake_case (`max_length`, `searchable`,
   `record_actions`), so docs map one to one.
 - Every public item gets a doc comment; no `unwrap()` on request data.
+
+## Known divergences from the PHP package
+
+Deliberate or structural; keep them in step with the docs site's `docs/rust/parity` page.
+
+- **Data sources, not models.** A resource reads and writes through a `DataSource`, usually a
+  `TableSource` over one table. Relationships (`belongs_to`, `has_many`, `belongs_to_many`)
+  are declared on the source; only declared names reach SQL. Relationship aggregates
+  (`counts()`, `sum()`) are not ported: return them from the source as attributes.
+- **Rust names and closures.** Methods are snake_case; closures receive what they need as
+  arguments (`&Scope`, `&Record`, `&mut StateUpdate`, `ActionCall`) instead of PHP's injected
+  `$record`, `$get`, `$set`. Schemas are built per request from the `Scope`. Where PHP has
+  optional parameters, Rust takes an `Option` (`money(Some("EUR"))`).
+- **Authorisation** is `Resource::can()` per ability, not Laravel policies.
+- **Validation** uses Laravel Rust's rules; messages are Laravel's English ones; `unique()` is
+  not ported. Laravel's password reset "invalid token" message (`passwords.token` in PHP,
+  which AlfaKit's own language files don't have either) is English.
+- **Components and tokens.** Relation managers are `relationManager:<relationship>` (PHP: the
+  class). `page.class` is `<slug>/<page>` for resource pages; the context token carries
+  `{panel, resource, page, record, user, parent}` instead of PHP's page class and parameters
+  (it is opaque to clients). URLs are relative.
+- **Endpoints.** The panel advertises only the endpoints it serves (PHP always lists every
+  one). Not served, and so not advertised: `schemaDeferred`, `tableTotals`, `tableViews`,
+  `tableCells`, `pageCall`, `undo`, `dashboardLayout`, `conflicts`, `uploadChunks`,
+  `shortcuts` (the renderer then hides the matching feature; keyboard shortcuts work but can't
+  be customised). `tests/panel_fixtures.rs` strips them from the PHP fixtures.
+- **CSRF.** Laravel Rust 0.3 answers a token mismatch with `403`; panel routes answer `419`
+  (with `X-CSRF-Error: token-mismatch`), the status the renderers reload on, as PHP does.
+- **Flash data across concurrent requests.** PHP's `PreserveFlashData` re-reads the stored
+  session; Laravel Rust's store is private, so `http::middleware::PreserveFlashData` keeps a
+  redirect's flash data in the cache for a minute under the session id and puts back what a
+  concurrent request lost on the next page visit.
+- **Sign-in** is the panel's own page (`.login()`), as in PHP; a second panel created by
+  `alfakit:install --panel=<id>` gets its own.
+- **Formatting.** Dates are English in every locale; `TextEntry::markdown()` is not rendered.
+- **Header actions.** `Resource::header_actions()` runs for the list, edit and view pages.
+- **Names that collide with Rust**: the layout `Actions` component is `SchemaActions` in the
+  prelude; the table's row `Group` is `alfakit::tables::Group`; `Split` is the older name of
+  `Flex`.
+- **The PHP fixtures** were generated without AlfaKit's translation packs (their French and
+  Arabic strings are English).
+- **Tests.** No PHP-style testing helpers (`livewire()`-like assertions).
+
+## Not ported yet
+
+- Form fields `ModalTableSelect` and `MorphToSelect`; saving a multiple `Select`, a
+  `CheckboxList` or a `Repeater` into a relationship; `storeFileNamesIn()`; chunked uploads;
+  custom rich editor blocks, mentions and plugins; deferred schema loading.
+- Table column layouts (`Split`, `Stack`, `Panel`, `Grid`), `ColumnGroup`, `ViewColumn`, the
+  query builder filter, saved views, deferred totals and spreadsheet mode.
+- Action undo, `databaseTransaction()`, modal wizard steps, table selects in modals, edit
+  conflict detection; import and export.
+- Relation groups and `ManageRelatedRecords` pages; relation managers on the view page;
+  customisable dashboards (saved layouts) and custom page method calls (`pageCall`).
+- Multi-factor authentication and email verification.
+- Translation of the text tables, forms, actions and infolists send; non-English dates.
+- Multi-tenancy, clusters, plugins, real-time broadcasting (the bell polls), PWA, AI features,
+  and the PHP package's other commands (user creation, themes, upgrade, eject).
+- The Vue and Svelte renderers are untested with the crate; the installer sets up React.
 
 ## Working in parallel
 

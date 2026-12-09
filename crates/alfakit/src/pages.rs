@@ -1,18 +1,24 @@
 //! Pages that are not a resource's: custom pages (`impl Page`) and the dashboard. Each renders
 //! as `Alfakit/Page` with its own title, header actions and content blocks.
 //!
-//! ```ignore
+//! ```
+//! # use alfakit::{pages, prelude::*};
+//! # use alfakit::source::BoxFuture;
+//! # use serde_json::Value;
 //! struct Reports;
 //!
 //! impl Page for Reports {
 //!     fn slug(&self) -> &str { "reports" }
 //!     fn title(&self, scope: &Scope) -> String { scope.t("app.reports") }
 //!     fn content(&self, scope: &Scope) -> BoxFuture<'_, laravel::Result<Vec<Value>>> {
-//!         Box::pin(async { Ok(vec![pages::schema_block(&schema![…], scope)]) })
+//!         let block = pages::schema_block(&schema![Text::make("Reports go here.")], scope);
+//!         Box::pin(async move { Ok(vec![block]) })
 //!     }
 //! }
 //!
+//! # fn panel<User: HasPanelUser>() -> Panel<User> {
 //! Panel::<User>::new("admin").page(Reports)
+//! # }
 //! ```
 
 

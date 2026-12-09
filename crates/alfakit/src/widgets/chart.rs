@@ -31,10 +31,12 @@ enum Assistive {
 
 /// A chart. Its `data` loader returns Chart.js data:
 ///
-/// ```ignore
+/// ```
+/// # use alfakit::prelude::*;
+/// # use serde_json::json;
 /// ChartWidget::make("orders", "line").heading("Orders per month").data(|ctx| Box::pin(async move {
 ///     Ok(json!({ "datasets": [{ "label": "Orders", "data": [12, 19, 3] }], "labels": ["Jan", "Feb", "Mar"] }))
-/// }))
+/// }));
 /// ```
 #[derive(Clone)]
 pub struct ChartWidget {

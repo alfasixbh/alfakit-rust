@@ -4,8 +4,10 @@
 //! (`has_many`, `belongs_to_many`); the manager reads and writes it through
 //! [`crate::DataSource::related`], so every record it touches belongs to the parent.
 //!
-//! ```ignore
-//! fn relations(&self) -> Vec<RelationManager> {
+//! ```
+//! # use alfakit::prelude::*;
+//! # use alfakit::relations;
+//! fn relations() -> Vec<RelationManager> {
 //!     vec![RelationManager::make("comments").model_labels("comment", "comments")
 //!         .form(|_| Form::new().schema(schema![Textarea::make("body").required()]))
 //!         .table(|_| Table::new().columns(columns![TextColumn::make("body")])

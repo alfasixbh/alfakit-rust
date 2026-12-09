@@ -4,12 +4,12 @@
 //! Each column gets a [`Kind`] from its database type and name; the kind decides the code.
 //! Laravel Rust has no model casts or enums to read, so `enum` columns are plain strings here.
 //!
-//! The mapping only uses components the crate has today. Form fields whose PHP component is not
-//! ported yet fall back (the PHP component in brackets): dates, times [`DatePicker`,
-//! `DateTimePicker`, `TimePicker`] → `TextInput` with a format placeholder; JSON [`KeyValue`] and
-//! rich text [`RichEditor`] → `Textarea`; images [`FileUpload`], colours [`ColorPicker`] →
-//! `TextInput`. Change [`form_field`] when they land. Table columns and filters follow the PHP
-//! generator, except the date range filter (it needs `DatePicker`).
+//! The generated form keeps to text fields where the PHP generator picks a richer component
+//! (the PHP component in brackets): dates and times (`DatePicker`, `DateTimePicker`,
+//! `TimePicker`) → `TextInput` with a format placeholder; JSON (`KeyValue`) and rich text
+//! (`RichEditor`) → `Textarea`; images (`FileUpload`) and colours (`ColorPicker`) →
+//! `TextInput`. Those fields exist in [`crate::forms`] now; [`form_field`] can move to them.
+//! Table columns and filters follow the PHP generator, except the date range filter.
 
 use laravel::db;
 use laravel::str::Str;

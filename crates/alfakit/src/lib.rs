@@ -1,17 +1,102 @@
 //! # AlfaKit for Laravel Rust
 //!
-//! Admin panels for [Laravel Rust](https://laravel.com/rust), rendered by AlfaKit's React, Vue
-//! and Svelte frontends (`@alfakit/react`, `@alfakit/vue`, `@alfakit/svelte`). The server side of
-//! AlfaKit: panels, resources, forms, tables and actions described in Rust and sent to the
-//! frontend in AlfaKit's schema contract, the same JSON the PHP package sends.
+//! Admin panels for [Laravel Rust](https://laravel.com/rust): the server side of
+//! [AlfaKit](https://alfakit.dev), ported from its PHP package. Panels, resources, forms,
+//! tables, actions, infolists and widgets are described in Rust and sent to the browser as
+//! AlfaKit's schema contract, the same JSON the PHP package sends, so the unchanged
+//! `@alfakit/react` renderer draws them with Inertia. Validation, authorisation and queries
+//! stay on the server.
 //!
-//! ```ignore
+//! **Status: beta.** The crate targets Laravel Rust 0.3. See the
+//! [feature parity page](https://alfakit.dev/docs/rust/parity) for what is ported.
+//!
+//! ## Getting started
+//!
+//! Add the crate, register [`AlfakitServiceProvider`] and run `laravel alfakit:install`: it
+//! writes the panel module, its frontend entry and root view, and routes the panel. Then
+//! `laravel make:alfakit-resource Post --generate` writes a resource from the `posts` table.
+//! The [installation guide](https://alfakit.dev/docs/rust/installation) has every step.
+//!
+//! ## A resource
+//!
+//! A [`Resource`] names its records, where they are stored (a [`DataSource`], usually a
+//! [`TableSource`] over one table), and builds its form and table for each request's
+//! [`Scope`]:
+//!
+//! ```
+//! use std::sync::Arc;
+//!
 //! use alfakit::prelude::*;
 //!
-//! pub fn routes(route: &mut Router) {
-//!     Panel::<User>::new("admin").brand("Acme").resource(PostResource).routes(route);
+//! pub struct PostResource;
+//!
+//! impl Resource for PostResource {
+//!     fn slug(&self) -> &str {
+//!         "posts"
+//!     }
+//!
+//!     fn model_label(&self) -> &str {
+//!         "Post"
+//!     }
+//!
+//!     fn plural_model_label(&self) -> &str {
+//!         "Posts"
+//!     }
+//!
+//!     fn source(&self) -> Arc<dyn DataSource> {
+//!         Arc::new(TableSource::new("posts"))
+//!     }
+//!
+//!     fn form(&self, _scope: &Scope) -> Form {
+//!         Form::new().schema(schema![
+//!             TextInput::make("title").required().max_length(255),
+//!             Select::make("status").options([("draft", "Draft"), ("published", "Published")]).required(),
+//!             Textarea::make("body"),
+//!         ])
+//!     }
+//!
+//!     fn table(&self, _scope: &Scope) -> Table {
+//!         Table::new()
+//!             .columns(columns![
+//!                 TextColumn::make("title").searchable().sortable(),
+//!                 TextColumn::make("status").badge(),
+//!             ])
+//!             .paginated([10, 25, 50])
+//!     }
 //! }
 //! ```
+//!
+//! ## A panel
+//!
+//! A [`Panel`] serves its resources, pages and dashboard under one path, for one user type
+//! (any model that implements [`HasPanelUser`]), with its own sign-in page:
+//!
+//! ```
+//! # use std::sync::Arc;
+//! # use alfakit::prelude::*;
+//! # struct PostResource;
+//! # impl Resource for PostResource {
+//! #     fn slug(&self) -> &str { "posts" }
+//! #     fn model_label(&self) -> &str { "Post" }
+//! #     fn plural_model_label(&self) -> &str { "Posts" }
+//! #     fn source(&self) -> Arc<dyn DataSource> { Arc::new(TableSource::new("posts")) }
+//! #     fn form(&self, _scope: &Scope) -> Form { Form::new() }
+//! #     fn table(&self, _scope: &Scope) -> Table { Table::new() }
+//! # }
+//! use laravel::routing::Router;
+//!
+//! pub fn routes<User: HasPanelUser>(route: &mut Router) {
+//!     Panel::<User>::new("admin")
+//!         .path("admin")
+//!         .brand("Acme")
+//!         .root_view("alfakit")
+//!         .login()
+//!         .resource(PostResource)
+//!         .routes(route);
+//! }
+//! ```
+//!
+//! Most of what a panel definition needs is in [`prelude`].
 
 pub mod actions;
 pub mod auth;

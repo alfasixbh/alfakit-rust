@@ -160,11 +160,12 @@ impl Stat {
 
 /// A row of [`Stat`] cards.
 ///
-/// ```ignore
+/// ```
+/// # use alfakit::prelude::*;
 /// StatsOverviewWidget::make("post-stats").heading("Posts").stats(|ctx| Box::pin(async move {
 ///     let total = laravel::db::table("posts").count().await?;
 ///     Ok(vec![Stat::make("Posts", total).color("primary")])
-/// }))
+/// }));
 /// ```
 #[derive(Clone)]
 pub struct StatsOverviewWidget {

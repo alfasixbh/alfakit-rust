@@ -1,60 +1,43 @@
-# AlfaKit on Laravel Rust: proof of concept
+# The AlfaKit playground
 
-A Laravel Rust (0.2, beta) app that serves an AlfaKit panel. The server side is new Rust code in
-`src/alfakit`; the browser side is the published `@alfakit/react` 0.2.12, unchanged.
+A Laravel Rust 0.3 application that uses the `alfakit` crate from this repository (a path
+dependency) and the published `@alfakit/react` renderer. It is where the crate is tried in a
+browser and where the browser tests run. It is not published (`publish = false`).
 
 ## Run it
 
 ```bash
-export RUSTUP_TOOLCHAIN=1.100.1
 laravel migrate:fresh --seed     # SQLite in database/database.sqlite
-npm run build
+npm install && npm run build
 cargo run -- serve --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000/admin and sign in with the seeded local account, `admin@example.com` /
-`password`.
+Open http://127.0.0.1:8000/admin and sign in with the seeded local account
+`admin@example.com` / `password`. `/team` is a second panel with its own sign-in page.
 
-## What works (checked in a browser)
+## What is in it
 
-- Sign-in (a small React page of the app's own) and sign-out from AlfaKit's user menu.
-- The panel shell: sidebar navigation with the active item, breadcrumbs, theme, user menu.
-- Posts list: search (Inertia partial reload), sort by any sortable column, pagination, empty state.
-- Create and edit forms: TextInput, Textarea, Select, Toggle; required, max length and allowed-option
-  checks, with the messages on the fields; "Created" and "Saved" toasts.
-- Delete from the row, with the confirmation modal, back to the same filtered list with "Deleted".
-- The context token: every page carries an encrypted description of itself; the internal endpoints
-  act on the token, refuse a forged or missing one (400), another user's (403) and an old one (419).
-
-## Where the code is
-
-| File | What it does |
+| File | What it shows |
 | --- | --- |
-| `src/alfakit/mod.rs` | The `Resource` trait an app implements |
-| `src/alfakit/schema.rs` | Fields and columns: their schema JSON, defaults and validation |
-| `src/alfakit/panel.rs` | The panel and the shared `alfakit` prop |
-| `src/alfakit/handlers.rs` | List, create and edit pages; the `_alfakit/actions` and `_alfakit/actions/modal` endpoints |
-| `src/alfakit/token.rs` | The encrypted context token |
-| `src/admin/posts.rs` | The Posts resource: about 40 lines |
+| `src/admin/mod.rs` | Both panels: navigation, themes, languages (English and Arabic), the authentication pages, profile, notifications, global search |
+| `src/admin/posts.rs` | A full resource: table with filters, grouping, summaries and bulk actions; form; view page; relation managers (tags, comments) |
+| `src/admin/comments.rs` | A resource nested under posts (`/admin/posts/{post}/comments`) |
+| `src/admin/drafts.rs` | The layout components in a real form: wizard and tabs |
+| `src/admin/showcase.rs` | One of each form field |
+| `src/admin/dashboard.rs` | Stats, chart and table widgets with dashboard filters |
+| `src/admin/reports.rs` | A custom page |
 
-## What the proof of concept answered
+## Browser tests
 
-- **The schema contract is portable.** Nothing in `@alfakit/react` assumes PHP. The Rust server sends
-  the same JSON and the renderer cannot tell the difference.
-- **Tables built from the request are possible.** Laravel Rust's query builder takes column names at
-  runtime (`col(name)`, `order_by`), and rows can be read without a struct (`AnyRow::try_get`). A
-  column from the request is only used when the resource declares it, so nothing else reaches SQL.
-- **Validation cannot use Laravel Rust's own rules here.** `#[laravel::input]` structs are fixed at
-  compile time, while AlfaKit forms are described at runtime, so the fields validate themselves
-  (`Field::validate`) and the errors go back with `Inertia::back_with_errors`.
-- **AlfaKit's PHP "closures everywhere" style does not carry over.** Labels, options and rules are
-  plain values here; per-record logic would be trait methods.
-- **One renderer bug found.** `@alfakit/react` 0.2.12 re-renders forever on a panel that sends no
-  notification endpoints (the PHP server always sends them). Fixed in the AlfaKit repo, not released;
-  until then `panel.rs` sends the three endpoints.
+`tests/browser/*.mjs` drive Chromium through Playwright against a running playground. They load
+`@playwright/test` from the directory in `PLAYWRIGHT_FROM` (default: `~/Herd/alfakit/e2e`, the
+PHP repository's end-to-end folder); any folder with `@playwright/test` installed works. Run each
+against a freshly migrated and seeded database, one at a time (they change data, and signing in
+repeatedly trips the login throttle, so clear the `cache` table between runs):
 
-## Not done
+```bash
+laravel migrate:fresh --seed && sqlite3 database/database.sqlite "delete from cache"
+node tests/browser/actions.mjs http://127.0.0.1:8000
+```
 
-Relationships, filters, bulk actions, file uploads, other field types, authorization policies,
-translations, tenancy, plugins, a crate of its own with a `ServiceProvider`, tests. `rustfmt` and
-`clippy` are not installed for this toolchain, so the code has not been through them.
+CI runs them the same way (see `.github/workflows/ci.yml`).

@@ -3,12 +3,23 @@
 //! profile page, as in PHP's `AlfaSix\Alfakit\Auth\Pages`. Their forms post to the panel's
 //! action endpoint with a guest context token, like every other AlfaKit form.
 //!
-//! ```ignore
-//! Panel::<User>::new("admin")
-//!     .login()
-//!     .registration(|data: Registration| Box::pin(async move { User::register(data).await }))
-//!     .password_reset()
-//!     .profile(|user: User, update: ProfileUpdate| Box::pin(async move { user.rename(update).await }));
+//! ```
+//! # use alfakit::prelude::*;
+//! # use alfakit::source::BoxFuture;
+//! fn panel<User>(
+//!     register: fn(Registration) -> BoxFuture<'static, laravel::Result<User>>,
+//!     rename: fn(User, ProfileUpdate) -> BoxFuture<'static, laravel::Result<()>>,
+//! ) -> Panel<User>
+//! where
+//!     User: HasPanelUser,
+//!     for<'a> &'a User: Into<laravel::mail::Address>,
+//! {
+//!     Panel::<User>::new("admin")
+//!         .login()
+//!         .registration(register)
+//!         .password_reset()
+//!         .profile(rename)
+//! }
 //! ```
 //!
 //! Multi-factor authentication and email verification pages are not ported yet.

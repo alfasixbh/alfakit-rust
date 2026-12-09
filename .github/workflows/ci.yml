@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: '1.100.1'
+
+jobs:
+  rust:
+    name: fmt, clippy, tests, docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --features alfakit/sqlite -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace --all-targets --features alfakit/sqlite
+
+      - name: Doc tests
+        run: cargo test --doc -p alfakit --features sqlite
+
+      - name: Docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps -p alfakit --features sqlite
+
+      - name: Package
+        run: cargo package -p alfakit --locked
+
+  msrv:
+    name: Minimum Rust version (1.99)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.99'
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check the crate
+        run: cargo check -p alfakit --features sqlite --locked
+
+  browser:
+    name: Browser tests (playground)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PORT: 8091
+      PLAYWRIGHT_FROM: ${{ github.workspace }}/.playwright
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: playground/package-lock.json
+
+      - name: Build the playground
+        run: cargo build -p alfakit-playground
+
+      - name: Prepare the playground
+        working-directory: playground
+        run: |
+          cp .env.example .env
+          echo "APP_URL=http://127.0.0.1:${PORT}" >> .env
+          ../target/debug/alfakit-playground key:generate
+          npm ci
+          npm run build
+
+      - name: Install Playwright
+        run: |
+          mkdir -p "$PLAYWRIGHT_FROM"
+          cd "$PLAYWRIGHT_FROM"
+          npm init -y > /dev/null
+          npm install @playwright/test@1
+          npx playwright install --with-deps chromium
+
+      - name: Run each script on a fresh database
+        working-directory: playground
+        run: |
+          ../target/debug/alfakit-playground migrate:fresh --seed
+          APP_URL=http://127.0.0.1:${PORT} ../target/debug/alfakit-playground serve --host 127.0.0.1 --port ${PORT} > ../serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:${PORT}/admin/login && break; sleep 1; done
+          status=0
+          for script in tests/browser/*.mjs; do
+            ../target/debug/alfakit-playground migrate:fresh --seed > /dev/null
+            sqlite3 database/database.sqlite "delete from cache; delete from cache_locks"
+            echo "::group::${script}"
+            node "$script" http://127.0.0.1:${PORT} || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Server log
+        if: failure()
+        run: tail -200 serve.log

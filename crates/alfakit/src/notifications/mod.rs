@@ -1,18 +1,25 @@
 //! Notifications: the toasts an action (or any request) flashes to the next page, and the
 //! database notifications the panel's bell lists.
 //!
-//! ```ignore
+//! ```no_run
+//! use alfakit::HasPanelUser;
+//! use alfakit::actions::ActionCall;
 //! use alfakit::notifications::{Notification, NotificationAction};
 //!
 //! // In an action handler: shown as a toast on the page the browser lands on.
-//! call.notify(Notification::make().title("Saved").success());
+//! fn saved(call: &ActionCall) {
+//!     call.notify(Notification::make().title("Saved").success());
+//! }
 //!
 //! // From anywhere in the application: stored for the user's bell.
-//! Notification::make()
-//!     .title("Invoice paid")
-//!     .actions([NotificationAction::make("view").url("/admin/invoices/42")])
-//!     .send_to_database(&user.panel_user().key)
-//!     .await?;
+//! async fn invoice_paid(user: &impl HasPanelUser) -> laravel::Result<()> {
+//!     Notification::make()
+//!         .title("Invoice paid")
+//!         .actions([NotificationAction::make("view").url("/admin/invoices/42")])
+//!         .send_to_database(user.panel_user().key)
+//!         .await?;
+//!     Ok(())
+//! }
 //! ```
 //!
 //! The JSON is the PHP package's (`Notification::toArray()`), so the renderers' toasts and

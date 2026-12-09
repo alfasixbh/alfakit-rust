@@ -1,0 +1,205 @@
+# AlfaKit for Laravel Rust
+
+Admin panels for [Laravel Rust](https://laravel.com/rust), drawn by AlfaKit's React renderer.
+
+[![CI](https://github.com/alfasixbh/alfakit-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/alfasixbh/alfakit-rust/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/alfakit.svg)](https://crates.io/crates/alfakit)
+[![docs.rs](https://img.shields.io/docsrs/alfakit)](https://docs.rs/alfakit)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
+![Status: beta](https://img.shields.io/badge/status-beta-F47A22.svg)
+
+> **Beta.** This is the first release, 0.1.0. The API can change between 0.x releases, and part of
+> the PHP package is not ported yet (see [Feature status](#feature-status)). Try it, and please
+> report what breaks.
+
+## What it is
+
+[AlfaKit](https://alfakit.dev) is an admin panel builder for Laravel by
+[Alfa Six](https://alfasixbh.com). Its PHP package describes panels, resources, forms, tables,
+actions and widgets and sends them to the browser as JSON (the **schema contract**); a thin
+renderer package (`@alfakit/react`, `@alfakit/vue`, `@alfakit/svelte`) draws that JSON with
+shadcn components through Inertia.
+
+This crate is the same server side for Laravel Rust. You describe the panel in Rust; the crate
+sends the same JSON as the PHP package, checked against golden fixtures exported from it, so the
+unchanged `@alfakit/react` draws it. Validation, authorisation and queries stay in Rust on the
+server. The PHP package is the reference: method names are its names in snake_case
+(`max_length`, `searchable`, `record_actions`), so the PHP docs map one to one.
+
+## Requirements
+
+- Rust 1.99 or newer (edition 2024)
+- Laravel Rust 0.3 (`laravel-rust = "0.3"`) and the Laravel installer with Laravel Rust support
+- Node and npm, for the frontend build
+- SQLite, PostgreSQL or MySQL, as your application already uses
+
+## Install
+
+```bash
+laravel new my-app --rust
+cd my-app
+cargo add alfakit
+```
+
+The database driver is chosen on `laravel-rust`, as your application already does
+(`database-sqlite`, `database-postgres` or `database-mysql`); the crate picks it up from there.
+
+Register AlfaKit's commands in `src/app.rs`:
+
+```rust
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(alfakit::AlfakitServiceProvider);
+    })
+    // .with_migrations(…), .with_auth(…), .with_routing(…) as before
+```
+
+Then run the installer:
+
+```bash
+laravel alfakit:install      # --panel=<id> --path=<path> --brand=<name> --force --no-npm
+```
+
+It adds `@alfakit/react` and the stylesheet to the Vite build, writes the panel's entry
+(`resources/js/alfakit/app.tsx`) and root view (`resources/views/alfakit.html`), and writes the
+panel module `src/admin/mod.rs`, routed from `src/routes/web.rs`:
+
+```rust
+Panel::<User>::new("admin")
+    .path("admin")
+    .brand("My App")
+    .root_view("alfakit")
+    .login()
+    .password_reset()
+    .profile(update_profile)
+    .routes(route);
+```
+
+The panel has its own sign-in, password reset and profile pages. Running the installer again
+changes nothing.
+
+## Quick start
+
+```bash
+laravel migrate && laravel db:seed                    # the starter's users table and test user
+laravel make:alfakit-resource Post --generate         # form and table read from the posts table
+npm run build
+laravel serve
+```
+
+Open `/admin/login` and sign in with a row of `users` (the starter's seeder creates
+`test@example.com` / `password`).
+
+### Generators
+
+| Command | What it writes |
+| --- | --- |
+| `alfakit:install [--panel=admin] [--path=] [--brand=] [--force] [--no-npm]` | The frontend setup and a panel with its sign-in page |
+| `make:alfakit-panel <id> [--path=] [--brand=] [--force]` | Another panel, with its own sign-in page |
+| `make:alfakit-resource <Name> [--panel=admin] [--table=] [--generate] [--soft-deletes] [--view] [--nested=<Parent>] [--force]` | A resource, registered on the panel; `--generate` reads the table's columns |
+| `make:alfakit-relation-manager <Resource> <relationship> [--table=] [--foreign-key=] [--panel=admin] [--force]` | A relation manager |
+| `make:alfakit-page <Name> [--panel=admin] [--force]` | A custom page, registered on the panel |
+| `make:alfakit-widget <Name> [--panel=admin] [--force]` | A stats widget |
+| `alfakit:doctor [--strict]` | Checks the setup and says how to fix each failure |
+
+A resource in full:
+
+```rust
+use std::sync::Arc;
+
+use alfakit::prelude::*;
+
+pub struct PostResource;
+
+impl Resource for PostResource {
+    fn slug(&self) -> &str { "posts" }
+    fn model_label(&self) -> &str { "Post" }
+    fn plural_model_label(&self) -> &str { "Posts" }
+
+    fn source(&self) -> Arc<dyn DataSource> {
+        Arc::new(TableSource::new("posts"))
+    }
+
+    fn form(&self, _scope: &Scope) -> Form {
+        Form::new().schema(schema![
+            TextInput::make("title").required().max_length(255),
+            Select::make("status").options([("draft", "Draft"), ("published", "Published")]).required(),
+            Textarea::make("body"),
+        ])
+    }
+
+    fn table(&self, _scope: &Scope) -> Table {
+        Table::new()
+            .columns(columns![
+                TextColumn::make("title").searchable().sortable(),
+                TextColumn::make("status").badge(),
+            ])
+            .paginated([10, 25, 50])
+    }
+}
+```
+
+## Feature status
+
+| Area | Status |
+| --- | --- |
+| Resources (list, create, edit, view, delete), authorisation, nested resources | Ported |
+| Tables: columns, filters, search, sort, pagination, grouping, summaries, bulk actions, editable columns | Ported |
+| Actions and modals, prebuilt record and bulk actions, notifications (toasts and the database bell) | Ported |
+| Form fields (25 types, including repeaters, builders, uploads and rich editors), layout components, infolists | Ported |
+| Relation managers (has-many, belongs-to-many), widgets and dashboard filters, custom pages | Ported |
+| Panel configuration: themes, colours, fonts, navigation, user menu, several panels, global search, command palette | Ported |
+| Authentication: sign-in, registration, password reset, profile | Ported |
+| Languages and RTL: 13 language packs, switcher, currency and timezone | Partial: tables, forms and actions send English text |
+| Generators | Partial: install, panel, resource, relation manager, page, widget, doctor |
+| Renderers | React; Vue and Svelte are untested with the crate |
+| MFA, email verification, tenancy, import and export, plugins, clusters, real-time broadcasting | Not yet |
+
+The full list is on the [feature parity page](https://alfakit.dev/docs/rust/parity).
+
+### Differences from the PHP package
+
+- Resources read and write through a `DataSource` (usually a `TableSource` over one table), not
+  Eloquent models; relationships are declared on the source.
+- Closures receive what they need as arguments (`&Scope`, `&Record`, `&mut StateUpdate`) instead
+  of PHP's injected `$record`, `$get` and `$set`; schemas are built per request.
+- Authorisation is `Resource::can()` per ability, not policies. Validation uses Laravel Rust's
+  rules and English messages.
+- The panel advertises only the internal endpoints it serves; deferred schemas, table totals,
+  saved views, spreadsheet cells, undo, saved dashboard layouts, edit conflicts, chunked uploads
+  and customisable shortcuts are not served yet, and the renderer hides them.
+- Dates are formatted in English in every locale.
+
+[`PORTING.md`](PORTING.md) lists every known divergence and what is not ported yet.
+
+## Documentation
+
+- [AlfaKit for Laravel Rust](https://alfakit.dev/rust)
+- [Introduction](https://alfakit.dev/docs/rust/introduction), [installation](https://alfakit.dev/docs/rust/installation), [resources](https://alfakit.dev/docs/rust/resources), [forms](https://alfakit.dev/docs/rust/forms), [tables](https://alfakit.dev/docs/rust/tables), [generators](https://alfakit.dev/docs/rust/generators), [feature parity](https://alfakit.dev/docs/rust/parity)
+- API reference on [docs.rs](https://docs.rs/alfakit)
+- The [PHP documentation](https://alfakit.dev/docs) for concepts the port shares
+
+## Contributing
+
+The repository is a Cargo workspace: the crate in `crates/alfakit` and a Laravel Rust
+application in `playground` that uses it (see [`playground/README-ALFAKIT.md`](playground/README-ALFAKIT.md)).
+[`PORTING.md`](PORTING.md) has the design rules. Before a pull request:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --features alfakit/sqlite -- -D warnings
+cargo test --workspace --all-targets --features alfakit/sqlite
+cargo test --doc -p alfakit --features sqlite
+```
+
+A change to the JSON the crate sends must match the PHP package's: the golden fixtures in
+`crates/alfakit/tests/fixtures` are exported from it. `scripts/acceptance/install.sh` installs the
+crate into a fresh `laravel new --rust` application and walks the panel in Chrome.
+
+## Security
+
+Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+MIT. See [LICENSE.md](LICENSE.md).

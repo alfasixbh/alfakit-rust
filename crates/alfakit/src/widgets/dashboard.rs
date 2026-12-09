@@ -36,11 +36,15 @@ pub type DashboardContent = Arc<dyn Fn(Scope) -> BoxFuture<'static, laravel::Res
 /// The dashboard page at the panel's root (`Panel::dashboard`): its navigation item, content
 /// blocks built per request ([`Dashboard::content`]), and its widgets and filters.
 ///
-/// ```ignore
-/// Panel::new("admin").dashboard(
+/// ```
+/// # use std::sync::Arc;
+/// # use alfakit::prelude::*;
+/// # fn panel<User: HasPanelUser>(stats: StatsOverviewWidget, chart: ChartWidget) -> Panel<User> {
+/// Panel::<User>::new("admin").dashboard(
 ///     Dashboard::new().columns(2).widgets(vec![Arc::new(stats), Arc::new(chart)])
-///         .filters_form(|_| Form::new().schema(schema![Select::make("status").options([...])])),
+///         .filters_form(|_| Form::new().schema(schema![Select::make("status").options([("draft", "Draft"), ("published", "Published")])])),
 /// )
+/// # }
 /// ```
 #[derive(Clone)]
 pub struct Dashboard {
