@@ -34,6 +34,9 @@ APP_URL="$URL" "$BIN" serve --host 127.0.0.1 --port "$PORT" > "$LOG" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 60); do curl -fsS -o /dev/null "$URL/up" 2>/dev/null && break; sleep 1; done
 curl -fsS -o /dev/null "$URL/up" || { tail -50 "$LOG"; echo "the server did not start on $URL" >&2; exit 1; }
+# Another server already on the port answers /up too: make sure it is ours.
+sleep 2
+kill -0 "$SERVER_PID" 2>/dev/null || { tail -5 "$LOG"; echo "the server exited (is $PORT in use?)" >&2; exit 1; }
 
 status=0
 summary=()
