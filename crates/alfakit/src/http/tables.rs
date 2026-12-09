@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
+use laravel::axum::Extension;
 use laravel::http::{IntoResponse, Json, Response, StatusCode};
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
 use super::{authorize, rejected, scope_for};
 use crate::panel::{HasPanelUser, Panel, Visit};
-use laravel::axum::Extension;
 use crate::record::Record;
 use crate::resource::{Ability, Resource};
 use crate::scope::{PanelUser, Scope};

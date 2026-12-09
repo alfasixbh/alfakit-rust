@@ -14,6 +14,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use laravel::axum::Extension;
 use laravel::axum::extract::Query as RawQuery;
 use laravel::http::{IntoResponse, Json, Response};
 use laravel::prelude::*;
@@ -22,7 +23,6 @@ use serde_json::{Map, Value, json};
 use super::{authorize, rejected, scope_for};
 use crate::forms::{Form, OptionsQuery, OptionsSearch, StateUpdate, state};
 use crate::panel::{HasPanelUser, Panel, Visit};
-use laravel::axum::Extension;
 use crate::resource::{Ability, Resource};
 use crate::scope::{Operation, Scope};
 use crate::token::Context;

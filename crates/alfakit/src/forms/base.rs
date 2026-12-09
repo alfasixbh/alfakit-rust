@@ -411,53 +411,11 @@ pub fn breakpoints(value: Value) -> Value {
     }
 }
 
-const ACRONYMS: [&str; 30] = [
-    "api", "cc", "css", "csv", "ean", "faq", "gps", "html", "iban", "id", "ip", "isbn", "json", "otp", "pdf", "pin", "seo", "sku", "sms", "ssn", "swift", "uri",
-    "url", "utc", "uuid", "ulid", "upc", "vat", "vin", "xml",
-];
-
 /// The label of a field from its name (PHP's `Labels::fromName` for fields): the last segment,
 /// without an `_id` suffix, in words, acronyms upper-cased: `author_id` → `Author`,
 /// `seo_title` → `SEO title`.
 pub fn label_from_name(name: &str) -> String {
-    let segment = name.rsplit('.').find(|part| !part.is_empty()).unwrap_or_default();
-    let mut segment = segment.to_owned();
-
-    for suffix in ["_id", "Id", "_uuid", "_ulid"] {
-        if let Some(stripped) = segment.strip_suffix(suffix) {
-            segment = stripped.to_owned();
-            break;
-        }
-    }
-
-    if segment.is_empty() {
-        segment = "id".into();
-    }
-
-    // Str::snake: a break before each upper-case letter that follows a lower-case one.
-    let mut snake = String::new();
-    let mut previous_lower = false;
-
-    for character in segment.chars() {
-        if character.is_uppercase() && previous_lower {
-            snake.push(' ');
-        }
-        previous_lower = character.is_lowercase() || character.is_ascii_digit();
-        snake.extend(character.to_lowercase());
-    }
-
-    let words: Vec<String> = snake
-        .replace(['-', '_'], " ")
-        .split_whitespace()
-        .map(|word| if ACRONYMS.contains(&word) { word.to_uppercase() } else { word.to_owned() })
-        .collect();
-    let label = words.join(" ");
-    let mut characters = label.chars();
-
-    match characters.next() {
-        Some(first) => first.to_uppercase().chain(characters).collect(),
-        None => String::new(),
-    }
+    crate::support::label_from_name(name, false)
 }
 
 /// The builder methods every field type has, on a struct with a `base: FieldBase`.

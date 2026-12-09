@@ -2,12 +2,6 @@
 //! names (`Labels::fromName`, `Str::headline`), safe URLs (`Url::sanitize`), icon aliases
 //! (`Icons::resolve`) and HTML escaping (`e()`).
 
-/// Words kept in capitals in labels made from names (`Labels::ACRONYMS`).
-const ACRONYMS: &[&str] = &[
-    "api", "cc", "css", "csv", "ean", "faq", "gps", "html", "iban", "id", "ip", "isbn", "json", "otp", "pdf", "pin", "seo", "sku", "sms",
-    "ssn", "swift", "uri", "url", "utc", "uuid", "ulid", "upc", "vat", "vin", "xml",
-];
-
 /// The words of a name: `forceDelete` → `force delete`, `view_post` → `view post`.
 fn words(name: &str) -> Vec<String> {
     let mut words = Vec::new();
@@ -50,35 +44,7 @@ fn upper_first(text: &str) -> String {
 /// A label from a name, as PHP's `Labels::fromName`: `forceDelete` → `Force delete`,
 /// `author_id` → `Author`, `api_key` → `API key`.
 pub fn label_from_name(name: &str) -> String {
-    let mut segments: Vec<&str> = name.split('.').filter(|part| !part.is_empty()).collect();
-
-    if segments.len() > 1 && segments.last().is_some_and(|last| ["name", "title", "label"].contains(&last.to_lowercase().as_str())) {
-        segments.pop();
-    }
-
-    let mut all = Vec::new();
-
-    for segment in segments {
-        let mut segment = segment.to_owned();
-
-        for suffix in ["_id", "Id", "_uuid", "_ulid"] {
-            if let Some(stripped) = segment.strip_suffix(suffix) {
-                segment = stripped.to_owned();
-                break;
-            }
-        }
-
-        if segment.is_empty() {
-            segment = "id".into();
-        }
-
-        for word in words(&segment) {
-            let word = word.to_lowercase();
-            all.push(if ACRONYMS.contains(&word.as_str()) { word.to_uppercase() } else { word });
-        }
-    }
-
-    upper_first(&all.join(" "))
+    crate::support::label_from_name(name, true)
 }
 
 /// Every word capitalised, as Laravel's `Str::headline`: `view_post` → `View Post`.
@@ -162,20 +128,7 @@ fn decode_once(text: &str) -> String {
 
 /// `e()`: text made safe to show as HTML.
 pub fn escape_html(text: &str) -> String {
-    let mut escaped = String::with_capacity(text.len());
-
-    for character in text.chars() {
-        match character {
-            '&' => escaped.push_str("&amp;"),
-            '<' => escaped.push_str("&lt;"),
-            '>' => escaped.push_str("&gt;"),
-            '"' => escaped.push_str("&quot;"),
-            '\'' => escaped.push_str("&#039;"),
-            other => escaped.push(other),
-        }
-    }
-
-    escaped
+    crate::html::escape(text)
 }
 
 /// AlfaKit's icon aliases and their Lucide icons (`Icons::DEFAULTS`, the ones actions and

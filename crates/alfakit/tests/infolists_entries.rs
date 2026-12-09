@@ -136,11 +136,6 @@ const SKIPPED: &[(&str, &str)] = &[
     ("text-entry/datetime_translated_locale_ar", "dates are formatted in English only"),
     ("text-entry/money_locale_ar", "Arabic money formatting (RLM marks, US$) is not in the locale table"),
     ("text-entry/money_invalid_currency_throws", "PHP throws on an invalid currency; Rust leaves the value unformatted"),
-    ("text-entry/markdown", "markdown(): CommonMark rendering is not ported (needs a CommonMark crate)"),
-    ("text-entry/markdown_prose", "markdown() is not ported"),
-    ("text-entry/markdown_prefix_escaped", "markdown() is not ported"),
-    ("text-entry/markdown_wins_over_html", "markdown() is not ported"),
-    ("text-entry/markdown_limit_before_render", "markdown() is not ported"),
     ("text-entry/counts", "relationship aggregates: the data source loads `tags_count` as an attribute"),
     ("text-entry/counts_constrained", "relationship aggregates are the data source's"),
     ("text-entry/exists", "relationship aggregates are the data source's"),
@@ -346,6 +341,11 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("text-entry/boolean_string_state", || full(schema![TextEntry::make("number").boolean()]));
     cases.insert("text-entry/html_sanitised", || full(schema![TextEntry::make("notes").html(true)]));
     cases.insert("text-entry/html_unsanitised", || full(schema![TextEntry::make("notes").html(false)]));
+    cases.insert("text-entry/markdown", || full(schema![TextEntry::make("notes").markdown()]));
+    cases.insert("text-entry/markdown_prose", || full(schema![TextEntry::make("notes").markdown().prose()]));
+    cases.insert("text-entry/markdown_prefix_escaped", || full(schema![TextEntry::make("number").markdown().prefix("<b>").suffix(" & co")]));
+    cases.insert("text-entry/markdown_wins_over_html", || full(schema![TextEntry::make("notes").html(true).markdown()]));
+    cases.insert("text-entry/markdown_limit_before_render", || full(schema![TextEntry::make("notes").markdown().limit(20)]));
     cases.insert("text-entry/plain_text_not_sanitised", || full(schema![TextEntry::make("notes")]));
     cases.insert("text-entry/html_prefix_sanitised_together", || full(schema![TextEntry::make("number").html(true).prefix("<em>").suffix("</em><script>x</script>")]));
     cases.insert("text-entry/html_htmlable_from_format_trusted", || {

@@ -638,7 +638,7 @@ impl TextEntry {
         }
 
         if self.markdown {
-            text = format!("<p>{}</p>\n", html::escape(&text));
+            text = html::markdown(&text);
         }
 
         let text_item = Item { state: &Value::String(text.clone()), record: scope.record.as_ref(), related, scope };

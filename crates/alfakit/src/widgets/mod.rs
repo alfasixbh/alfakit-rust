@@ -354,20 +354,7 @@ pub fn find<'a>(lists: &[&'a [Arc<dyn Widget>]], id: &str, scope: &Scope) -> Opt
 
 /// Text as HTML: `&`, `<`, `>`, `"` and `'` escaped (PHP's `e()`).
 pub(crate) fn escape_html(text: &str) -> String {
-    let mut escaped = String::with_capacity(text.len());
-
-    for character in text.chars() {
-        match character {
-            '&' => escaped.push_str("&amp;"),
-            '<' => escaped.push_str("&lt;"),
-            '>' => escaped.push_str("&gt;"),
-            '"' => escaped.push_str("&quot;"),
-            '\'' => escaped.push_str("&#039;"),
-            other => escaped.push(other),
-        }
-    }
-
-    escaped
+    crate::html::escape(text)
 }
 
 /// A URL the browser may follow: relative, or `http`, `https`, `mailto` or `tel`. Anything
