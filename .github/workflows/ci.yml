@@ -73,12 +73,19 @@ jobs:
         run: cargo check -p alfakit --features sqlite --locked
 
   browser:
-    name: Browser tests (playground)
+    name: Browser tests (playground, ${{ matrix.renderer }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same scripts against @alfakit/react (the playground itself), @alfakit/vue and
+        # @alfakit/svelte (a copy set up by `alfakit:install --renderer=<name>`).
+        renderer: [react, vue, svelte]
     env:
       PORT: 8091
       PLAYWRIGHT_FROM: ${{ github.workspace }}/.playwright
+      SERVE_LOG: ${{ github.workspace }}/serve.log
     steps:
       - uses: actions/checkout@v4
 
@@ -97,7 +104,8 @@ jobs:
       - name: Build the playground
         run: cargo build -p alfakit-playground
 
-      - name: Prepare the playground
+      - name: Prepare the playground (React)
+        if: matrix.renderer == 'react'
         working-directory: playground
         run: |
           cp .env.example .env
@@ -105,6 +113,10 @@ jobs:
           ../target/debug/alfakit-playground key:generate
           npm ci
           npm run build
+
+      - name: Prepare a copy of the playground (${{ matrix.renderer }})
+        if: matrix.renderer != 'react'
+        run: APP_URL=http://127.0.0.1:${PORT} scripts/renderer-playground.sh ${{ matrix.renderer }} "${{ github.workspace }}/playground-${{ matrix.renderer }}"
 
       - name: Install Playwright
         run: |
@@ -115,20 +127,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run each script on a fresh database
-        working-directory: playground
-        run: |
-          ../target/debug/alfakit-playground migrate:fresh --seed
-          APP_URL=http://127.0.0.1:${PORT} ../target/debug/alfakit-playground serve --host 127.0.0.1 --port ${PORT} > ../serve.log 2>&1 &
-          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:${PORT}/admin/login && break; sleep 1; done
-          status=0
-          for script in tests/browser/*.mjs; do
-            ../target/debug/alfakit-playground migrate:fresh --seed > /dev/null
-            sqlite3 database/database.sqlite "delete from cache; delete from cache_locks"
-            echo "::group::${script}"
-            node "$script" http://127.0.0.1:${PORT} || status=1
-            echo "::endgroup::"
-          done
-          exit $status
+        run: scripts/browser-tests.sh "${{ matrix.renderer == 'react' && 'playground' || format('{0}/playground-{1}', github.workspace, matrix.renderer) }}" ${PORT}
 
       - name: Server log
         if: failure()
