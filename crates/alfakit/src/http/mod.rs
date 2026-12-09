@@ -283,7 +283,8 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let mut items: Vec<ActionItem> = Vec::new();
 
     // The view page's link, as the PHP edit page has it.
-    if resource.infolist(&scope.clone().with_operation(Operation::View)).is_some() {
+    let view_scope = scope.clone().with_operation(Operation::View);
+    if resource.infolist(&view_scope).is_some() && resource.can(Ability::View, &view_scope).await {
         items.push(ViewAction::make().into());
     }
 
@@ -321,7 +322,12 @@ async fn view<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, user: Pa
     let name = record_title(resource.as_ref(), &record);
     let list_url = panel.url(slug);
     let owner = actions::resource_owner(panel, &resource, &scope, Some(record.key.clone())).await;
-    let mut items: Vec<ActionItem> = vec![EditAction::make().into()];
+    let mut items: Vec<ActionItem> = Vec::new();
+
+    if resource.can(Ability::Update, &scope).await {
+        items.push(EditAction::make().into());
+    }
+
     items.extend(resource.header_actions("view", &scope));
     let header_actions = schemas(&items, &ActionContext::new(scope.clone()).with_record(Some(record.clone())).with_owner(Some(owner)));
 

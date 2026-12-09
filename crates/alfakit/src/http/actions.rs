@@ -187,11 +187,13 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, user: &PanelUser, sessio
             let mut items = Vec::new();
 
             // The edit page's View link and the view page's Edit link, as the pages show them.
-            if context.page == "edit" && resource.infolist(&scope.clone().with_operation(Operation::View)).is_some() {
+            let view_scope = scope.clone().with_operation(Operation::View);
+
+            if context.page == "edit" && resource.infolist(&view_scope).is_some() && resource.can(Ability::View, &view_scope).await {
                 items.push(ViewAction::make().into());
             }
 
-            if context.page == "view" {
+            if context.page == "view" && resource.can(Ability::Update, &scope).await {
                 items.push(EditAction::make().into());
             }
 
@@ -274,6 +276,25 @@ async fn located_in(located: super::relation_managers::Located, params: &Params)
     Ok(Located { chain, context: context.with_record(record), records, siblings: items })
 }
 
+/// Only the table-state keys of the page's query string (`tableQuery`, with or without its
+/// `?`), as the PHP package's `TableQueryString::apply()` takes them.
+fn table_query(query: &str) -> String {
+    let state = ["sort", "direction", "search", "filters", "columnSearch", "columns", "perPage", "group", "groupDirection", "activeTab", "reordering", "view"];
+
+    query
+        .trim_start_matches('?')
+        .split('&')
+        .filter(|pair| {
+            let key = crate::tables::support::url_decode(pair.split('=').next().unwrap_or_default());
+            let base = key.split('[').next().unwrap_or_default();
+            let name = base.rsplit_once('_').filter(|(prefix, _)| !prefix.is_empty()).map_or(base, |(_, name)| name);
+
+            state.contains(&base) || state.contains(&name)
+        })
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
 /// The rows a bulk action runs on: the posted keys, or every row matching the table's filters
 /// and search for "select all"; selectable rows only. Always looked up in the resource's own
 /// data source.
@@ -281,7 +302,7 @@ async fn selected_records(resource: &Arc<dyn Resource>, table: &crate::tables::T
     let source = resource.source();
 
     let records = if params.all_records {
-        let state = TableState::from_query_string(params.table_query.as_deref().unwrap_or_default(), table.identifier());
+        let state = TableState::from_query_string(&table_query(params.table_query.as_deref().unwrap_or_default()), table.identifier());
         table.all_filtered_records(scope, &state, source.as_ref()).await?
     } else if params.records.is_empty() {
         Vec::new()
