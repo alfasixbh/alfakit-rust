@@ -628,7 +628,7 @@ fn compare(column: db::Expr, operator: Operator, value: &Value) -> db::Condition
 /// column, and PostgreSQL has no `integer = boolean`: it is bound as the text `'1'` or `'0'`,
 /// which PostgreSQL reads as the column's type (boolean or integer) and SQLite and MySQL
 /// compare with a number.
-fn to_db_compared(value: &Value) -> db::Value {
+fn to_db_compared(value: &Value) -> db::Value<'static> {
     match value {
         Value::Bool(flag) => db::Value::Text(Some(if *flag { "1" } else { "0" }.into())),
         other => to_db(other),

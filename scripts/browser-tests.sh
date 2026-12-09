@@ -7,7 +7,7 @@
 # app-dir is `playground` (React) or a copy made by scripts/renderer-playground.sh (Vue,
 # Svelte); the scripts default to every playground/tests/browser/*.mjs. The server is the
 # playground binary (ALFAKIT_PLAYGROUND_BIN, default target/debug/alfakit-playground). Needs
-# Playwright as the scripts load it (PLAYWRIGHT_FROM).
+# sqlite3, and Playwright as the scripts load it (PLAYWRIGHT_FROM).
 #
 # The database is the app's (SQLite); DB_CONNECTION and DATABASE_URL pick a server instead,
 # e.g. DB_CONNECTION=pgsql DATABASE_URL=postgres://postgres@127.0.0.1:5432/alfakit_browser.
@@ -50,7 +50,11 @@ summary=()
 for script in "${SCRIPTS[@]}"; do
     "$BIN" migrate:fresh --seed > /dev/null 2>&1
     # Signing in repeatedly trips the login throttle: start each script with an empty cache.
-    "$BIN" cache:clear > /dev/null 2>&1
+    if [ "${DB_CONNECTION:-sqlite}" = sqlite ]; then
+        sqlite3 database/database.sqlite "delete from cache; delete from cache_locks"
+    else
+        "$BIN" cache:clear > /dev/null 2>&1
+    fi
     [ -n "${GITHUB_ACTIONS:-}" ] && echo "::group::$(basename "$script")"
     output="$(node "$script" "$URL" 2>&1)"
     code=$?
