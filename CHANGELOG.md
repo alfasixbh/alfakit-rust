@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - `make:alfakit-resource --generate` (and `make:alfakit-relation-manager`) write the PHP
@@ -142,6 +144,7 @@ The first release, a beta: AlfaKit's server side for Laravel Rust 0.3, drawn by 
   (multi-factor authentication, email verification, tenancy, import and export, plugins, and
   more).
 
-[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/alfasixbh/alfakit-rust/releases/tag/v0.1.0

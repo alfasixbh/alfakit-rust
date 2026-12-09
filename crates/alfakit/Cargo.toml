@@ -1,6 +1,6 @@
 [package]
 name = "alfakit"
-version = "0.1.1"
+version = "0.2.0"
 description = "Admin panels for Laravel Rust, rendered by AlfaKit's React frontend (beta)."
 keywords = ["laravel", "admin", "inertia", "panel", "crud"]
 categories = ["web-programming", "web-programming::http-server"]
