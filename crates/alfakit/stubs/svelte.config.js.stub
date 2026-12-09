@@ -1,0 +1,6 @@
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+// TypeScript in `<script lang="ts">` of your own Svelte components (fields, pages, widgets).
+export default {
+    preprocess: vitePreprocess({ script: true }),
+};

@@ -1,0 +1,20 @@
+import '../../css/alfakit.css';
+import { createAlfakit } from '@alfakit/vue';
+
+/**
+ * AlfaKit panel entry point, loaded by `resources/views/alfakit.html`.
+ *
+ * Components in ./fields, ./columns, ./entries, ./widgets, ./pages, ./components and
+ * ./blocks register themselves under their file name (fields/ColorWheel.vue renders the
+ * `ColorWheel` field type) and load only when a page uses them. Register anything else, or
+ * override a file, under `components`/`pages`.
+ */
+void createAlfakit({
+    discover: import.meta.glob('./{fields,columns,entries,widgets,pages,components,blocks}/**/*.vue'),
+    components: {
+        // 'map-picker': MapPicker,
+    },
+    pages: {
+        // 'Reports/Chart': ReportsChart,
+    },
+});

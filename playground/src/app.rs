@@ -9,6 +9,10 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        // AlfaKit's commands (`alfakit:install`, `alfakit:doctor`, the generators).
+        .with_providers(|providers| {
+            providers.add(alfakit::AlfakitServiceProvider);
+        })
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
