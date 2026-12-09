@@ -128,7 +128,7 @@ await check('list, search and the relationship column', async () => {
   const found = await rows()
   if (found.length !== 1 || !found[0].includes(`${title} edited`) || (withUser && !found[0].includes('Test User'))) throw new Error(JSON.stringify(found))
 })
-await check('search ignores case, the boolean filter and the view page', async () => {
+await check('search ignores case and the boolean filter', async () => {
   await page.goto(`${base}/admin/articles?search=${encodeURIComponent(title.toUpperCase())}`)
   const found = await rows()
   if (found.length !== 1 || !found[0].includes(`${title} edited`)) throw new Error(JSON.stringify(found))
