@@ -8,43 +8,112 @@
 //!   pickers' `set` and `page`): options of a searchable select, labels of chosen values, or a
 //!   page of icons.
 //!
-//! Both act on the page the context token names (a resource's create or edit page) and
-//! authorise like the page itself.
+//! Both act on the form the context token and `component` name, as PHP's `ResolvesSchemas`
+//! does, and authorise like the page or modal that shows it:
+//!
+//! - `form`: the create or edit page's form (of a resource or a nested resource), or the
+//!   dashboard's filters form;
+//! - `action:<owner>.<path>`: an action's modal form (`action:table.edit`,
+//!   `action:relationManager:tags.attach`, `action:create`), found the way running the action
+//!   finds it, with the request's record and selection; on the dashboard, `action:filter` is
+//!   the filters slide-over.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use laravel::axum::Extension;
 use laravel::axum::extract::Query as RawQuery;
+use laravel::axum::extract::RawQuery as QueryString;
 use laravel::http::{IntoResponse, Json, Response};
 use laravel::prelude::*;
 use serde_json::{Map, Value, json};
 
-use super::{authorize, rejected, scope_for};
+use super::{actions, authorize, dashboard, nested, rejected, scope_for};
 use crate::forms::{Form, OptionsQuery, OptionsSearch, StateUpdate, state};
 use crate::panel::{HasPanelUser, Panel, Visit};
-use crate::resource::{Ability, Resource};
+use crate::resource::Ability;
 use crate::scope::{Operation, Scope};
+use crate::source::DataSource;
 use crate::token::Context;
 
 /// Registers the schema endpoints in the panel's route group.
 pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>) {
     let p = panel.clone();
-    route.post("/_alfakit/schema/refresh", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| {
+    route.post("/_alfakit/schema/refresh", move |Extension(visit): Extension<Visit>, session: Session, Json(body): Json<Value>| {
         let p = p.clone();
-        async move { refresh(&p, &visit, body).await }
+        async move { refresh(&p, &visit, &session, body).await }
     });
 
     let p = panel.clone();
-    route.get("/_alfakit/schema/options", move |Extension(visit): Extension<Visit>, RawQuery(query): RawQuery<HashMap<String, String>>| {
-        let p = p.clone();
-        async move { options(&p, &visit, query).await }
-    });
+    route.get(
+        "/_alfakit/schema/options",
+        move |Extension(visit): Extension<Visit>, session: Session, RawQuery(query): RawQuery<HashMap<String, String>>, QueryString(raw): QueryString| {
+            let p = p.clone();
+            async move { options(&p, &visit, &session, query, super::query::parse(raw.as_deref().unwrap_or_default())).await }
+        },
+    );
 }
 
-/// The resource, scope and form of the page a token names, for the browser's state.
-async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, token: Option<&str>, sent: Map<String, Value>) -> laravel::Result<(Arc<dyn Resource>, Scope, Form)> {
-    let context = Context::open(token, &panel.id, &super::user_key(visit)).map_err(rejected)?;
+type BuildForm = Box<dyn Fn(&Scope) -> Arc<Form> + Send + Sync>;
+
+/// The form a schema request names: the scope it is built in (operation, record, user,
+/// without the browser's state), how to build it for a state, and the data source its
+/// relationship fields read.
+struct Target {
+    scope: Scope,
+    form: BuildForm,
+    source: Option<Arc<dyn DataSource>>,
+}
+
+impl Target {
+    async fn load_options(&self, form: &Form, scope: &Scope) -> laravel::Result<()> {
+        match &self.source {
+            Some(source) => form.load_options(source.as_ref(), scope).await,
+            None => Ok(()),
+        }
+    }
+}
+
+/// Finds the form a request's token and `component` name, after the checks of the page or
+/// modal that shows it.
+async fn target<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, request: &Value) -> laravel::Result<Target> {
+    let context = Context::open(request["token"].as_str(), &panel.id, &super::user_key(visit)).map_err(rejected)?;
+    let component = request["component"].as_str().filter(|component| !component.is_empty()).unwrap_or("form");
+
+    if context.page == dashboard::PAGE {
+        return match component {
+            "form" | "action:filter" => dashboard_filters(panel, visit),
+            _ => Err(laravel::abort(404)),
+        };
+    }
+
+    if let Some(reference) = component.strip_prefix("action:") {
+        let params = actions::Params::for_action_form(request, reference);
+        let (action, context) = actions::modal_form(panel, visit, session, &params).await?;
+
+        if !action.has_form(&context) {
+            return Err(laravel::abort(404));
+        }
+
+        let source = context.owner.as_ref().map(|owner| owner.source.clone());
+        let scope = context.scope.clone();
+        let form: BuildForm = Box::new(move |scope: &Scope| {
+            let mut context = context.clone();
+            context.scope = scope.clone();
+            action.resolve_form(&context).unwrap_or_else(|| Arc::new(Form::new()))
+        });
+
+        return Ok(Target { scope, form, source });
+    }
+
+    if component != "form" {
+        return Err(laravel::abort(404));
+    }
+
+    if context.parent.is_some() {
+        return nested_form(panel, visit, &context).await;
+    }
+
     let resource = super::top_level(panel, context.resource.as_deref().or_abort(404)?)?;
     let mut scope = scope_for(panel, visit);
 
@@ -62,17 +131,53 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, token:
         _ => return Err(laravel::abort(404)),
     }
 
-    let (scope, form) = build(resource.as_ref(), scope, sent).await?;
+    let source = Some(resource.source());
 
-    Ok((resource, scope, form))
+    Ok(Target { scope, form: Box::new(move |scope: &Scope| Arc::new(resource.form(scope))), source })
+}
+
+/// The create or edit page form of a nested resource.
+async fn nested_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, context: &Context) -> laravel::Result<Target> {
+    let nested = nested::from_context(panel, context, visit).await?;
+    let mut scope = scope_for(panel, visit);
+
+    match context.page.as_str() {
+        "create" => {
+            scope = scope.with_operation(Operation::Create);
+            authorize(nested.resource.as_ref(), Ability::Create, &scope).await?;
+        }
+        "edit" => {
+            let key = context.record.clone().or_abort(400)?;
+            let record = nested.source.find(key, Vec::new()).await?.or_abort(404)?;
+            scope = scope.with_operation(Operation::Edit).with_record(record);
+            authorize(nested.resource.as_ref(), Ability::Update, &scope).await?;
+        }
+        _ => return Err(laravel::abort(404)),
+    }
+
+    let resource = nested.resource.clone();
+
+    Ok(Target { scope, form: Box::new(move |scope: &Scope| Arc::new(resource.form(scope))), source: Some(nested.source.clone()) })
+}
+
+/// The dashboard's filters form (inline, or in the filter action's slide-over).
+fn dashboard_filters<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit) -> laravel::Result<Target> {
+    let board = panel.dashboard.clone().or_abort(404)?;
+    let scope = scope_for(panel, visit).with_operation(Operation::Create);
+
+    board.filters_form_for(&scope).or_abort(404)?;
+
+    let form: BuildForm = Box::new(move |scope: &Scope| Arc::new(board.filters_form_for(scope).map(|(_, form)| form).unwrap_or_else(Form::new)));
+
+    Ok(Target { scope, form, source: None })
 }
 
 /// Builds the form for the sent state: fields the browser doesn't have yet (just shown) start
 /// from the server's value, read-only and disabled fields keep it.
-async fn build(resource: &dyn Resource, scope: Scope, sent: Map<String, Value>) -> laravel::Result<(Scope, Form)> {
-    let draft = scope.clone().with_state(sent.clone());
-    let form = resource.form(&draft);
-    form.load_options(resource.source().as_ref(), &draft).await?;
+async fn build(target: &Target, sent: Map<String, Value>) -> laravel::Result<(Scope, Arc<Form>)> {
+    let draft = target.scope.clone().with_state(sent.clone());
+    let form = (target.form)(&draft);
+    target.load_options(&form, &draft).await?;
 
     let server = form.server_state(&draft);
     let mut current = sent;
@@ -85,16 +190,17 @@ async fn build(resource: &dyn Resource, scope: Scope, sent: Map<String, Value>) 
         }
     }
 
-    let scope = scope.with_state(current);
-    let form = resource.form(&scope);
-    form.load_options(resource.source().as_ref(), &scope).await?;
+    let scope = target.scope.clone().with_state(current);
+    let form = (target.form)(&scope);
+    target.load_options(&form, &scope).await?;
 
     Ok((scope, form))
 }
 
-async fn refresh<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, body: Value) -> laravel::Result<Response> {
+async fn refresh<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, body: Value) -> laravel::Result<Response> {
+    let target = target(panel, visit, session, &body).await?;
     let sent = body["state"].as_object().cloned().unwrap_or_default();
-    let (resource, scope, form) = page_form(panel, visit, body["token"].as_str(), sent).await?;
+    let (scope, form) = build(&target, sent).await?;
     let path = body["path"].as_str().unwrap_or_default().to_owned();
 
     if path.is_empty() {
@@ -118,14 +224,15 @@ async fn refresh<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, body: Va
     field.after_state_updated(&mut StateUpdate::new(&mut current, &scope, path, old));
 
     // Conditions may depend on what the callbacks set: build the form again for the new state.
-    let (scope, form) = build(resource.as_ref(), scope.clone(), current).await?;
+    let (scope, form) = build(&target, current).await?;
 
     Ok(Json(form.payload(&scope)).into_response())
 }
 
-async fn options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, query: HashMap<String, String>) -> laravel::Result<Response> {
+async fn options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, query: HashMap<String, String>, request: Value) -> laravel::Result<Response> {
+    let target = target(panel, visit, session, &request).await?;
     let sent = query.get("state").and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_object().cloned()).unwrap_or_default();
-    let (resource, scope, form) = page_form(panel, visit, query.get("token").map(String::as_str), sent).await?;
+    let (scope, form) = build(&target, sent).await?;
     let path = query.get("path").cloned().unwrap_or_default();
     let field = form.fields_at(&scope).into_iter().find(|(at, _)| *at == path).map(|(_, field)| field).or_abort(404)?;
 
@@ -160,14 +267,9 @@ async fn options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, query: H
         OptionsSearch::Ready(results) => results,
         OptionsSearch::Relationship { name, limit } => {
             let search = Some(search.search).filter(|search| !search.is_empty());
+            let source = target.source.as_ref().or_abort(404)?;
 
-            resource
-                .source()
-                .options(&name, search, limit)
-                .await?
-                .into_iter()
-                .map(|(value, label)| (crate::forms::options::value_key(&value), label))
-                .collect()
+            source.options(&name, search, limit).await?.into_iter().map(|(value, label)| (crate::forms::options::value_key(&value), label)).collect()
         }
     };
 

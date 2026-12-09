@@ -197,6 +197,13 @@ await check('attach tag', async () => {
   await page.getByRole('button', { name: 'Attach' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('combobox').click()
+  // The record select is searchable, as in PHP: typing asks `schema/options` about the modal form.
+  const searched = page.waitForResponse((response) => response.url().includes('/_alfakit/schema/options') && response.url().includes('search=ph'))
+  await page.keyboard.type('ph')
+  const response = await searched
+  if (response.status() !== 200) throw new Error(`options ${response.status()}`)
+  const options = (await response.json()).options.map((option) => option.label)
+  if (options.join() !== 'php') throw new Error(`options: ${options.join()}`)
   await page.getByRole('option', { name: 'php' }).click()
   await dialog.getByRole('button', { name: 'Attach', exact: true }).click()
   await toast('Attached')

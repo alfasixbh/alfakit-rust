@@ -368,17 +368,28 @@ fn chosen_keys(data: &Map<String, Value>) -> Vec<Value> {
     }
 }
 
-/// The record select of Associate/Attach: the relationship's options, loaded with the modal.
-/// (PHP's select is searchable and loads them through `schema/options`; until that endpoint
-/// serves action modals, a searchable select would offer nothing, so the browser filters
-/// these.)
+/// The record select of Associate/Attach, searchable like PHP's: searching goes through
+/// `schema/options` and matches the relationship's options (the records not linked yet, loaded
+/// with the relation manager), at most 50 of them, as PHP's `getSearchResultsUsing()` does.
 fn record_select(context: &ActionContext, multiple: bool) -> Select {
     let options = context.owner.as_ref().and_then(|owner| owner.relationship.as_ref()).map(|relationship| relationship.options.clone()).unwrap_or_default();
     let label = crate::actions::text::label_from_name(&owner_label(context));
-    let select = Select::make("recordId").label(label).options(options).required();
+    let labels = options.clone();
+    let select = Select::make("recordId")
+        .label(label)
+        .required()
+        .searchable()
+        .search_results_using(move |search| {
+            let search = search.to_lowercase();
+            options.iter().filter(|(_, label)| label.to_lowercase().contains(&search)).take(RECORD_SELECT_LIMIT).cloned().collect()
+        })
+        .option_label_using(move |value| labels.iter().find(|(key, _)| key_text(key) == key_text(value)).map(|(_, label)| label.clone()));
 
     if multiple { select.multiple() } else { select }
 }
+
+/// How many records the record select offers for a search (PHP's `limit(50)`).
+const RECORD_SELECT_LIMIT: usize = 50;
 
 /// Only options the select offered may be chosen.
 fn check_offered(call: &ActionCall, keys: &[Value]) -> Result<(), Interrupt> {

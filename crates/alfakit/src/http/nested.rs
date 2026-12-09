@@ -22,11 +22,11 @@ use crate::tables::TableState;
 use crate::token::Context;
 
 /// A nested resource under one parent record.
-struct Nested {
+pub(super) struct Nested {
     parent: Arc<dyn Resource>,
     parent_record: Record,
-    resource: Arc<dyn Resource>,
-    source: Arc<dyn DataSource>,
+    pub(super) resource: Arc<dyn Resource>,
+    pub(super) source: Arc<dyn DataSource>,
     /// `/admin/posts/1/comments`
     base: String,
 }
@@ -221,7 +221,7 @@ pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
 }
 
 /// The nesting a token names: `[parent slug, parent key]`.
-async fn from_context<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit) -> laravel::Result<Nested> {
+pub(super) async fn from_context<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Context, visit: &Visit) -> laravel::Result<Nested> {
     let parent = context.parent.as_ref().and_then(Value::as_array).or_abort(400)?;
     let slug = parent.first().and_then(Value::as_str).or_abort(400)?;
     let key = parent.get(1).cloned().or_abort(400)?;

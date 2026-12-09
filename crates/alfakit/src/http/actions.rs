@@ -99,6 +99,23 @@ impl Params {
     }
 }
 
+impl Params {
+    /// The parameters of a schema request about an action's modal form: `reference` is what
+    /// follows `action:` in its `component` (`table.edit`, `relationManager:tags.attach`,
+    /// `create`, `edit>preview`), the rest (record, selection, table query) is the request's.
+    pub(super) fn for_action_form(body: &Value, reference: &str) -> Self {
+        let mut params = Self::from_json(body);
+        let (owner, path) = match reference.rsplit_once('.') {
+            Some((owner, path)) => (Some(owner.to_owned()), path.to_owned()),
+            None => (None, reference.to_owned()),
+        };
+
+        params.component = owner;
+        params.action = path;
+        params
+    }
+}
+
 /// The action a request names, the context it runs in and the selected records.
 struct Located {
     chain: Vec<Action>,
@@ -537,10 +554,10 @@ pub(super) fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map
     inertia.back().into_response()
 }
 
-/// `GET|POST _alfakit/actions/modal`: the modal of an action.
-pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, params: Params) -> laravel::Result<Response> {
+/// The action a modal request names and its context, once the user may open its modal.
+async fn openable<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, params: &Params) -> laravel::Result<(Located, ActionContext)> {
     let context = Context::open(params.token.as_deref(), &panel.id, &super::user_key(visit)).map_err(rejected)?;
-    let located = locate(panel, visit, &session, &context, &params).await?;
+    let located = locate(panel, visit, session, &context, params).await?;
     let action = located.chain.last().or_abort(404)?;
     let mut arguments = action.arguments.clone();
     arguments.extend(params.arguments.clone());
@@ -555,6 +572,27 @@ pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit,
     {
         return Err(laravel::abort(403));
     }
+
+    Ok((located, action_context))
+}
+
+/// The modal form of the action a schema request names (`schema/refresh`, `schema/options`),
+/// after the checks opening its modal makes (PHP's `ResolvesSchemas`): the action and the
+/// context its form is built in.
+pub(super) async fn modal_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, params: &Params) -> laravel::Result<(Action, ActionContext)> {
+    let (located, context) = openable(panel, visit, session, params).await?;
+    let action = located.chain.last().or_abort(404)?.clone();
+
+    if action.is_disabled(&context) {
+        return Err(laravel::abort(403));
+    }
+
+    Ok((action, context))
+}
+
+/// `GET|POST _alfakit/actions/modal`: the modal of an action.
+pub(super) async fn modal<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: Session, params: Params) -> laravel::Result<Response> {
+    let (located, action_context) = openable(panel, visit, &session, &params).await?;
 
     let notifications = Notifications::new();
     let response = actions::modal_schema(&located.chain, &action_context, Some(&session), &notifications).await?;
