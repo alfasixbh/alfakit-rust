@@ -26,7 +26,8 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   field, column or filter for the parent's key (`post_id`, or another column related to the
   parent's table), which the parent record sets on create; before, the required select had no
   options and creating failed. `DataSource::has_many_foreign_key` (defaulted) tells the nesting
-  the foreign key.
+  the foreign key. A custom `DataSource` used as a nested child must now honour
+  `Constraint::Equals` in `list`, or other parents' records show.
 - Nested resources have no sidebar item (it led to a 404), and the navigation leaves out
   resources whose `can(Ability::ViewAny)` and pages whose `can_access()` refuse, as PHP's does.
   Pages are rendered with `Panel::shared_for`, which checks them; `Panel::shared` is unchanged
