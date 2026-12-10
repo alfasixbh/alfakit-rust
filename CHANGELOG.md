@@ -19,6 +19,25 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 - `make:alfakit-resource --generate` no longer imports `TimePicker` for a table that only has
   date-time columns (an unused import warning), and leaves out `.filters(…)` when the table has
   no filters instead of an empty `filters![]` over two lines.
+- A nested resource is read through its own `source()` when its parent's relationship is
+  has-many, kept to the parent record: its relationships (a `post.title` column, a relationship
+  select's options), casts and soft deletes work under the parent, as PHP scopes the child's
+  own query to the parent. `make:alfakit-resource --nested=Post --generate` no longer writes a
+  field, column or filter for the parent's key (`post_id`, or another column related to the
+  parent's table), which the parent record sets on create; before, the required select had no
+  options and creating failed. `DataSource::has_many_foreign_key` (defaulted) tells the nesting
+  the foreign key.
+- Nested resources have no sidebar item (it led to a 404), and the navigation leaves out
+  resources whose `can(Ability::ViewAny)` and pages whose `can_access()` refuse, as PHP's does.
+  Pages are rendered with `Panel::shared_for`, which checks them; `Panel::shared` is unchanged
+  otherwise.
+- Prebuilt record actions are authorised against each row's record (`View`, `Update`,
+  `Delete`, `Restore`, `ForceDelete`, `Replicate`), when the table is shown and when a row's
+  action runs, and record pages' header actions against the page's record: an Edit action the
+  user may not use is hidden instead of answering 403.
+- `make:alfakit-page` and `make:alfakit-resource` no longer register a struct on the panel
+  when they keep an existing file that doesn't define it (which broke the build); they say
+  why and exit with 1.
 - `alfakit:install` reports `vite.config.ts` once: "Updated" when it adds the renderer's plugin
   or the panel's entry, "up to date" otherwise.
 

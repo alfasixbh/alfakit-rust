@@ -27,7 +27,8 @@ impl Resource for CommentResource {
     }
 
     fn source(&self) -> Arc<dyn DataSource> {
-        Arc::new(TableSource::new("comments"))
+        // Read under the post through this source, so its relationships work when nested.
+        Arc::new(TableSource::new("comments").belongs_to("post", "posts", "post_id", "title"))
     }
 
     fn form(&self, _scope: &Scope) -> Form {
@@ -37,6 +38,7 @@ impl Resource for CommentResource {
     fn table(&self, _scope: &Scope) -> Table {
         Table::new().columns(columns![
             TextColumn::make("body").searchable(),
+            TextColumn::make("post.title").label("Post"),
             TextColumn::make("created_at").sortable()
         ])
     }

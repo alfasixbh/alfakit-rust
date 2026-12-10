@@ -498,7 +498,7 @@ async fn render_with<U: HasPanelUser>(panel: &Panel<U>, session: &Session, visit
         COMPONENT,
         json!({
             "errors": errors,
-            "alfakit": panel.shared(visit, unread),
+            "alfakit": panel.shared_for(visit, unread).await,
             "page": page,
             "alfakitAppearance": "system",
             "alfakitSidebarOpen": null,

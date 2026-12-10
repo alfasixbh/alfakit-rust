@@ -17,7 +17,7 @@ use crate::i18n::Translator;
 use crate::localization::{Locale, Localization, SwitcherPosition};
 use crate::navigation::{self, MenuItem, NavigationGroup, NavigationItem};
 use crate::pages::{Dashboard, Page};
-use crate::resource::Resource;
+use crate::resource::{Ability, Resource};
 use crate::scope::{PanelUser, Scope};
 use crate::theme::{FontProvider, ThemeOptions};
 use crate::widgets::Widget;
@@ -119,6 +119,13 @@ pub struct Panel<U: HasPanelUser> {
     pub(crate) toast_position: ToastPosition,
     pub(crate) localization: Localization,
     user: PhantomData<fn() -> U>,
+}
+
+/// Whether each page and resource of a panel, in order, may be opened (for the navigation).
+#[derive(Default)]
+struct NavigationAccess {
+    pages: Vec<bool>,
+    resources: Vec<bool>,
 }
 
 /// What the `alfakit` prop is built for: the request's user, language and path.
@@ -817,8 +824,25 @@ impl<U: HasPanelUser> Panel<U> {
         Scope::new(self.id.as_str(), visit.user.clone().unwrap_or_default()).with_translator(visit.translator()).with_formatting(formatting)
     }
 
-    /// The navigation items of the request, before grouping.
-    fn navigation_items_for(&self, scope: &Scope) -> Vec<NavigationItem> {
+    /// Which pages (`can_access`) and resources (`can(ViewAny)`) the user may open, in the
+    /// panel's order, for the navigation.
+    async fn navigation_access(&self, scope: &Scope) -> NavigationAccess {
+        let mut access = NavigationAccess::default();
+
+        for page in &self.pages {
+            access.pages.push(page.can_access(scope).await);
+        }
+
+        for resource in &self.resources {
+            access.resources.push(resource.parent().is_none() && resource.can(Ability::ViewAny, scope).await);
+        }
+
+        access
+    }
+
+    /// The navigation items of the request, before grouping. Without `access`, every page and
+    /// top-level resource is listed.
+    fn navigation_items_for(&self, scope: &Scope, access: Option<&NavigationAccess>) -> Vec<NavigationItem> {
         let mut items = self.navigation_items.clone();
 
         if let Some(dashboard) = &self.dashboard {
@@ -830,8 +854,8 @@ impl<U: HasPanelUser> Panel<U> {
             );
         }
 
-        for page in &self.pages {
-            if !page.should_register_navigation() {
+        for (index, page) in self.pages.iter().enumerate() {
+            if !page.should_register_navigation() || access.is_some_and(|access| !access.pages.get(index).copied().unwrap_or(true)) {
                 continue;
             }
 
@@ -851,7 +875,12 @@ impl<U: HasPanelUser> Panel<U> {
             items.push(item);
         }
 
-        for resource in &self.resources {
+        for (index, resource) in self.resources.iter().enumerate() {
+            // A nested resource is reached through its parent's records, as in PHP.
+            if resource.parent().is_some() || access.is_some_and(|access| !access.resources.get(index).copied().unwrap_or(true)) {
+                continue;
+            }
+
             let url = self.url(resource.slug());
             let mut item = NavigationItem::make(resource.navigation_label()).icon(resource.navigation_icon()).url(url.clone()).active_prefix(url).sort(resource.navigation_sort());
 
@@ -867,7 +896,22 @@ impl<U: HasPanelUser> Panel<U> {
 
     /// The `alfakit` prop: the panel as the renderers read it (`PanelSchema`).
     /// `unread_notifications`: the bell's count when database notifications are on.
+    ///
+    /// The navigation lists every page and top-level resource; [`Panel::shared_for`] leaves
+    /// out those the user may not open, as pages are rendered.
     pub fn shared(&self, visit: &Visit, unread_notifications: Option<u64>) -> Value {
+        self.shared_with(visit, unread_notifications, None)
+    }
+
+    /// [`Panel::shared`] with the navigation the user may open: pages whose `can_access` and
+    /// resources whose `can(Ability::ViewAny)` refuse are left out, as PHP's navigation does.
+    pub async fn shared_for(&self, visit: &Visit, unread_notifications: Option<u64>) -> Value {
+        let access = if visit.user.is_some() && self.navigation { Some(self.navigation_access(&self.scope(visit)).await) } else { None };
+
+        self.shared_with(visit, unread_notifications, access.as_ref())
+    }
+
+    fn shared_with(&self, visit: &Visit, unread_notifications: Option<u64>, access: Option<&NavigationAccess>) -> Value {
         let (app_name, debug) = app_config();
         let translator = visit.translator();
         let scope = self.scope(visit);
@@ -914,7 +958,7 @@ impl<U: HasPanelUser> Panel<U> {
         insert_some(&mut schema, "requestTimeout", self.request_timeout);
 
         let navigation = if user.is_some() && self.navigation {
-            navigation::split(navigation::build(self.navigation_items_for(&scope), &self.navigation_groups, self.collapsible_navigation_groups, &visit.path))
+            navigation::split(navigation::build(self.navigation_items_for(&scope, access), &self.navigation_groups, self.collapsible_navigation_groups, &visit.path))
         } else {
             (Vec::new(), json!({}))
         };

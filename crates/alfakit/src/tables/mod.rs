@@ -1275,7 +1275,14 @@ impl Table {
         } else {
             let count = page.records.len();
 
-            page.records.iter().enumerate().map(|(index, record)| self.record(scope, record, RowLoop { index, count }, &visible_columns, grouping.map(|(group, _)| group), &context)).collect()
+            let owners = self.record_owners(scope, &page.records).await;
+
+            page.records
+                .iter()
+                .zip(owners)
+                .enumerate()
+                .map(|(index, (record, owner))| self.record(scope, record, RowLoop { index, count }, &visible_columns, grouping.map(|(group, _)| group), &context, owner))
+                .collect()
         };
 
         let plural = self.plural_model_label_text(scope);
@@ -1403,15 +1410,49 @@ impl Table {
         Ok(Value::Object(table))
     }
 
+    /// The record abilities (`can(Update)`…) the table's record actions are authorised by.
+    pub(crate) fn record_abilities(&self) -> Vec<crate::resource::Ability> {
+        let mut abilities = Vec::new();
+
+        for ability in self.record_actions.iter().flat_map(ActionItem::resolvable_actions).filter_map(|action| action.ability) {
+            if !abilities.contains(&ability) {
+                abilities.push(ability);
+            }
+        }
+
+        abilities
+    }
+
+    /// Each row's action owner with the record's own abilities (`can(Update)` for that record),
+    /// as PHP authorises a record action against its record; `None` keeps the table's owner.
+    async fn record_owners(&self, scope: &Scope, records: &[Record]) -> Vec<Option<Arc<ActionOwner>>> {
+        let abilities = self.record_abilities();
+        let Some(owner) = self.action_owner.as_ref().filter(|owner| owner.can.is_some() && !abilities.is_empty()) else {
+            return vec![None; records.len()];
+        };
+        let mut owners = Vec::with_capacity(records.len());
+
+        for record in records {
+            owners.push(Some(owner.for_record(scope, record, &abilities).await));
+        }
+
+        owners
+    }
+
     /// One row: key, link, selectability, classes, group, cells and record actions.
-    fn record(&self, scope: &Scope, record: &Record, row: RowLoop, columns: &[&dyn Column], group: Option<&Group>, context: &ColumnContext) -> Value {
+    #[allow(clippy::too_many_arguments)]
+    fn record(&self, scope: &Scope, record: &Record, row: RowLoop, columns: &[&dyn Column], group: Option<&Group>, context: &ColumnContext, owner: Option<Arc<ActionOwner>>) -> Value {
         let mut cells = Map::new();
 
         for column in columns {
             cells.insert(column.name().to_owned(), column.cell(record, scope, row, context));
         }
 
-        let actions: Vec<Value> = schemas(&self.record_actions, &self.action_context(scope, Some(record)));
+        let action_context = match owner {
+            Some(owner) => ActionContext::new(scope.clone()).with_owner(Some(owner)).with_record(Some(record.clone())),
+            None => self.action_context(scope, Some(record)),
+        };
+        let actions: Vec<Value> = schemas(&self.record_actions, &action_context);
         let url = self.record_url.as_ref().and_then(|url| url(record)).and_then(|url| safe_url(&url));
         let mut object = Map::new();
 

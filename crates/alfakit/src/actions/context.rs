@@ -201,6 +201,25 @@ impl ActionOwner {
         self.abilities.iter().find(|(known, _)| *known == ability).is_none_or(|(_, allowed)| *allowed)
     }
 
+    /// The owner with `record`'s own answers to the record abilities (`View`, `Update`,
+    /// `Delete`, `Restore`, `ForceDelete`, `Replicate`) ahead of the page's, from [`Self::can`]
+    /// with the record in the scope, as PHP authorises a record action against its record.
+    /// The owner itself without `can`.
+    pub(crate) async fn for_record(self: &Arc<Self>, scope: &Scope, record: &Record, abilities: &[Ability]) -> Arc<Self> {
+        let Some(can) = self.can.clone().filter(|_| !abilities.is_empty()) else { return self.clone() };
+        let record_scope = scope.clone().with_record(record.clone());
+        let mut known = Vec::with_capacity(abilities.len() + self.abilities.len());
+
+        for ability in abilities {
+            known.push((*ability, can(*ability, record_scope.clone()).await));
+        }
+
+        // The record's answers come first: `allows` reads the first it finds.
+        known.extend(self.abilities.iter().copied());
+
+        Arc::new(Self { abilities: known, ..Self::clone(self) })
+    }
+
     /// A page URL of the owner.
     pub fn page_url(&self, page: &str, record: Option<&Record>) -> Option<String> {
         self.url.as_ref().and_then(|url| url(page, record))

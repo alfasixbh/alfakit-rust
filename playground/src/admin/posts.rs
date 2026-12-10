@@ -25,6 +25,19 @@ impl Resource for PostResource {
         Some("title")
     }
 
+    /// An archived post is read-only: a policy that depends on the record, so its Edit and
+    /// Delete actions are hidden on its row and pages.
+    fn can(&self, ability: Ability, scope: &Scope) -> alfakit::source::BoxFuture<'_, bool> {
+        let archived = scope
+            .record
+            .as_ref()
+            .and_then(|record| record.get("status"))
+            .is_some_and(|status| status == "archived");
+        let allowed = !(archived && matches!(ability, Ability::Update | Ability::Delete));
+
+        Box::pin(async move { allowed })
+    }
+
     fn source(&self) -> Arc<dyn DataSource> {
         Arc::new(
             TableSource::new("posts")

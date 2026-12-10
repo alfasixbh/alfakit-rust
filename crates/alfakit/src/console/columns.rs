@@ -560,6 +560,12 @@ pub fn filters(info: &TableInfo, soft_deletes: bool) -> Vec<String> {
     filters
 }
 
+/// Leaves out a nested resource's key to its parent (`post_id`, or another column related to
+/// the parent's table), which the parent record sets, as PHP's generator does.
+pub fn without_parent_key(info: &mut TableInfo, foreign_key: &str, parent_table: &str) {
+    info.columns.retain(|column| column.name != foreign_key && column.relation.as_ref().is_none_or(|relation| relation.table != parent_table));
+}
+
 /// The table's `.filters(…)` call around the filter lines (from [`lines`]), or nothing when
 /// there are none.
 pub fn filters_call(lines: &str) -> String {
@@ -712,6 +718,30 @@ mod tests {
         assert_eq!(form_field(&author), r#"Select::make("user_id").relationship("user").searchable().preload().required()"#);
         assert_eq!(table_column(&author), r#"TextColumn::make("user.name").searchable().sortable()"#);
         assert_eq!(filter(&author).as_deref(), Some(r#"SelectFilter::make("user").relationship("user").searchable().preload()"#));
+    }
+
+    #[test]
+    fn a_nested_resource_leaves_out_its_parent_key() {
+        let mut post = column("post_id", "integer", false);
+        post.kind = Kind::Relation;
+        post.relation = Some(Relation { name: "post".into(), table: "posts".into(), owner_key: "id".into(), title: "title".into() });
+        let mut article = column("article_id", "integer", true);
+        article.kind = Kind::Relation;
+        article.relation = Some(Relation { name: "article".into(), table: "posts".into(), owner_key: "id".into(), title: "title".into() });
+        let mut info = TableInfo { table: "comments".into(), key: "id".into(), columns: vec![post, article, column("body", "text", false), column("is_approved", "boolean", false)] };
+
+        without_parent_key(&mut info, "post_id", "posts");
+
+        let generated = [
+            default_form_columns(&info).into_iter().map(form_field).collect::<Vec<_>>(),
+            default_table_columns(&info).into_iter().map(table_column).collect(),
+            filters(&info, false),
+            vec![source_chain(&info, false)],
+        ]
+        .concat()
+        .join("\n");
+        assert!(!generated.contains("post") && !generated.contains("article"), "{generated}");
+        assert!(generated.contains("TernaryFilter::make(\"is_approved\")"), "{generated}");
     }
 
     #[test]

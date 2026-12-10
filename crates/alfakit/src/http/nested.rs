@@ -1,7 +1,9 @@
 //! Nested resources: a resource whose records belong to another resource's record, managed at
 //! `/posts/{post}/comments` (list), `…/create` and `…/{record}/edit`. The parent comes from the
 //! URL on pages and from the token on the endpoints; the records are read and written through
-//! the parent's related source, so a record of another parent is not found.
+//! the parent's related source, so a record of another parent is not found. A has-many child is
+//! read through its own `source()` (its relationships, casts and soft deletes) kept to the
+//! parent by the relationship's foreign key.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -99,7 +101,14 @@ async fn resolve<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, parent: 
     super::authorize(parent.as_ref(), Ability::View, &scope).await?;
 
     // A nesting through an undeclared relationship is a programming error.
-    let source = parent.source().related(&nesting.relationship, &parent_record.key).ok_or_else(|| laravel::abort(500))?;
+    let parent_source = parent.source();
+    let related = parent_source.related(&nesting.relationship, &parent_record.key).ok_or_else(|| laravel::abort(500))?;
+    // A has-many child is read through its own source (its relationships and casts), kept to
+    // the parent's records; a belongs-to-many one through the parent's relationship.
+    let source: Arc<dyn DataSource> = match parent_source.has_many_foreign_key(&nesting.relationship) {
+        Some(foreign_key) => Arc::new(crate::relations::NestedSource::new(resource.source(), related, foreign_key, parent_record.key.clone())),
+        None => related,
+    };
     let base = panel.url(&format!("{}/{}/{}", parent.slug(), parent_record.key_string(), resource.slug()));
 
     Ok(Nested { parent, parent_record, resource, source, base })

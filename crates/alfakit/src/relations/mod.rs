@@ -18,6 +18,7 @@
 
 mod source;
 
+pub(crate) use source::NestedSource;
 pub use source::{RelatedSource, Relation};
 
 use std::collections::HashMap;

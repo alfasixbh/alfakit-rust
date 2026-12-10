@@ -62,7 +62,9 @@ pub trait Resource: Send + Sync + 'static {
 
     /// Nested under another resource's records (`/posts/{post}/comments`): the parent resource's
     /// slug and the relationship (declared on the parent's source) that holds this resource's
-    /// records. A nested resource has no top-level pages and no navigation item.
+    /// records. A nested resource has no top-level pages and no navigation item. Its records
+    /// are read through its own `source()` (its relationships and casts) when the relationship
+    /// is has-many, kept to the parent record, which sets the foreign key on create.
     fn parent(&self) -> Option<ParentResource> {
         None
     }

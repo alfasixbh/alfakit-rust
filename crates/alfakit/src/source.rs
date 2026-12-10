@@ -136,6 +136,13 @@ pub trait DataSource: Send + Sync + 'static {
         let _ = relation;
         None
     }
+    /// The foreign key of a declared has-many relationship (`post_id` for a post's
+    /// `comments`), `None` otherwise. Nested resources read their records through their own
+    /// source with it.
+    fn has_many_foreign_key(&self, relation: &str) -> Option<String> {
+        let _ = relation;
+        None
+    }
     /// Belongs-to-many: links an existing record to the parent, with pivot values.
     fn attach(&self, key: Value, pivot: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
         let _ = (key, pivot);
@@ -691,6 +698,13 @@ impl DataSource for TableSource {
         self.relations.iter().find(|candidate| candidate.name() == relation).map(|relation| match relation {
             crate::relations::Relation::HasMany { .. } => crate::actions::RelationshipKind::HasMany,
             crate::relations::Relation::BelongsToMany { .. } => crate::actions::RelationshipKind::BelongsToMany,
+        })
+    }
+
+    fn has_many_foreign_key(&self, relation: &str) -> Option<String> {
+        self.relations.iter().find_map(|candidate| match candidate {
+            crate::relations::Relation::HasMany { name, foreign_key, .. } if name == relation => Some(foreign_key.clone()),
+            _ => None,
         })
     }
 

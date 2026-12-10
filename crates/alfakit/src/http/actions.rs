@@ -152,6 +152,14 @@ pub(super) async fn resource_owner<U: HasPanelUser>(panel: &Arc<Panel<U>>, resou
         owner.abilities.push((ability, resource.can(ability, scope).await));
     }
 
+    // A record's page: its header actions are authorised against the record. A table's rows
+    // add their own record's answers (`ActionOwner::for_record`).
+    if scope.record.is_some() {
+        for ability in [Ability::View, Ability::Update, Ability::Replicate] {
+            owner.abilities.push((ability, resource.can(ability, scope).await));
+        }
+    }
+
     owner.page_record = page_record;
 
     Arc::new(owner)
@@ -216,7 +224,7 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: 
 
     let owner = resource_owner(panel, &resource, &scope, page_record.as_ref().map(|record| record.key.clone())).await;
     let component = params.component.as_deref().unwrap_or("page");
-    let action_context = ActionContext::new(scope.clone()).with_owner(Some(owner));
+    let mut action_context = ActionContext::new(scope.clone()).with_owner(Some(owner));
 
     let (items, record, records) = match component {
         "page" => {
@@ -256,6 +264,9 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: 
                 (table.bulk_actions.clone(), None, records)
             } else if let Some(key) = &params.record {
                 let record = resource.source().find(key.clone(), Vec::new()).await?.or_abort(404)?;
+                // The row's action is authorised against its record, as the table showed it.
+                let owner = action_context.owner.clone().or_abort(500)?;
+                action_context = ActionContext::new(scope.clone()).with_owner(Some(owner.for_record(&scope, &record, &table.record_abilities()).await));
 
                 (table.record_actions.clone(), Some(record), Vec::new())
             } else {
@@ -279,7 +290,7 @@ async fn locate<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: 
 
 /// The action of a request in a relation manager's or nested resource's table.
 async fn located_in(located: super::relation_managers::Located, params: &Params) -> laravel::Result<Located> {
-    let context = ActionContext::new(located.scope.clone()).with_owner(Some(located.owner.clone()));
+    let mut context = ActionContext::new(located.scope.clone()).with_owner(Some(located.owner.clone()));
     let table = &located.table;
 
     let (items, record, records) = if params.bulk {
@@ -299,6 +310,8 @@ async fn located_in(located: super::relation_managers::Located, params: &Params)
         (table.bulk_actions.clone(), None, records)
     } else if let Some(key) = &params.record {
         let record = located.related.find(key.clone(), Vec::new()).await?.or_abort(404)?;
+        // The row's action is authorised against its record, as the table showed it.
+        context = ActionContext::new(located.scope.clone()).with_owner(Some(located.owner.for_record(&located.scope, &record, &table.record_abilities()).await));
 
         (table.record_actions.clone(), Some(record), Vec::new())
     } else {

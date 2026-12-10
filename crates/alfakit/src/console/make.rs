@@ -5,7 +5,7 @@ use laravel::console::{Console, command};
 use laravel::str::Str;
 
 use super::columns::{self, ColumnInfo, Kind, TableInfo};
-use super::files::{add_line_after_last, edit, insert_before, read, write};
+use super::files::{Outcome, add_line_after_last, edit, insert_before, read, write};
 use super::stubs::{self, render};
 
 /// Names derived from a class-like name: `BlogPost` → `blog_post`, `blog-posts`, `blog posts`.
@@ -110,10 +110,16 @@ pub async fn make_resource(
     let path = read(&module_file).and_then(|source| quoted_after(&source, ".path(\"")).unwrap_or_else(|| panel.clone());
 
     let (fields, table_columns, source, title_attribute, filters, bulk_actions, entries) = if generate {
-        let Some(info) = columns::inspect(&table).await? else {
+        let Some(mut info) = columns::inspect(&table).await? else {
             console.error(format!("The table `{table}` doesn't exist: run `laravel migrate` first, or pass --table."));
             return Ok(1);
         };
+
+        // A nested resource's records belong to the parent record in the URL, which sets the
+        // key on create: no field, column or filter for it.
+        if let Some(parent) = &parent {
+            columns::without_parent_key(&mut info, &format!("{}_id", parent.module), &parent.module.plural());
+        }
 
         if soft_deletes && !info.soft_deletes() {
             console.warn(format!("--soft-deletes: `{table}` has no deleted_at column, so the resource is generated without it. Add `table.soft_deletes();` to its migration and generate again."));
@@ -175,7 +181,10 @@ pub async fn make_resource(
     );
 
     let file = format!("src/{panel}/{}.rs", names.module);
-    write(console, &file, &contents, force)?;
+    let outcome = write(console, &file, &contents, force)?;
+    if !registrable(console, outcome, &file, &struct_name) {
+        return Ok(1);
+    }
     register(console, &module_file, &names.module, &format!(".resource({}::{struct_name})", names.module))?;
 
     match &parent {
@@ -191,6 +200,27 @@ pub async fn make_resource(
     }
 
     Ok(0)
+}
+
+/// Whether the struct of a written (or skipped) file can be registered on the panel: a file
+/// that was kept must define it, else registering it would break the build.
+fn registrable(console: &mut Console, outcome: Outcome, file: &str, struct_name: &str) -> bool {
+    if outcome != Outcome::Skipped || defines(read(file).as_deref().unwrap_or_default(), struct_name) {
+        return true;
+    }
+
+    console.warn(format!("{file} doesn't define `{struct_name}`, so it was not registered on the panel. Pick another name, or pass --force to overwrite the file."));
+    false
+}
+
+/// Whether Rust source defines `pub struct <name>`.
+fn defines(source: &str, struct_name: &str) -> bool {
+    source.lines().any(|line| {
+        let line = line.trim_start();
+        let line = line.strip_prefix("pub ").or_else(|| line.strip_prefix("pub(crate) ")).unwrap_or(line);
+
+        line.strip_prefix("struct ").is_some_and(|rest| rest.strip_prefix(struct_name).is_some_and(|rest| rest.starts_with([';', ' ', '{', '(', '<'])))
+    })
 }
 
 /// Adds `mod <module>;` and the builder call before `.routes(route)` in the panel module.
@@ -259,7 +289,11 @@ pub async fn make_page(
     let struct_name = format!("{}Page", names.studly);
     let contents = render(stubs::PAGE, &[("title", &headline(&names.label)), ("path", &path), ("slug", &names.module.replace('_', "-")), ("module", &names.module), ("struct", &struct_name)]);
 
-    write(console, &format!("src/{panel}/{}.rs", names.module), &contents, force)?;
+    let file = format!("src/{panel}/{}.rs", names.module);
+    let outcome = write(console, &file, &contents, force)?;
+    if !registrable(console, outcome, &file, &struct_name) {
+        return Ok(1);
+    }
     register(console, &module_file, &names.module, &format!(".page({}::{struct_name})", names.module))?;
 
     Ok(0)
@@ -386,5 +420,13 @@ mod tests {
         assert!(Names::new("1Post", "Resource").is_none());
         assert!(Names::new("Po st!", "Resource").is_none());
         assert_eq!(headline("blog posts"), "Blog Posts");
+    }
+
+    #[test]
+    fn a_kept_file_is_registered_only_when_it_defines_the_struct() {
+        assert!(defines("use x;\n\npub struct ReportsPage;\n", "ReportsPage"));
+        assert!(defines("struct ReportsPage {\n}", "ReportsPage"));
+        assert!(!defines("pub struct ReportsPageOld;\npub fn reports() {}", "ReportsPage"));
+        assert!(!defines("// pub struct ReportsPage;", "ReportsPage"));
     }
 }

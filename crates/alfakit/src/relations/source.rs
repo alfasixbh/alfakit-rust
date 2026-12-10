@@ -8,7 +8,7 @@ use laravel::db::{self, Values, col};
 use serde_json::{Map, Value};
 
 use crate::record::Record;
-use crate::source::{BoxFuture, Constraint, DataSource, ListQuery, Paginated, TableSource, row_to_map, to_db, values_of};
+use crate::source::{Aggregate, BoxFuture, Constraint, DataSource, ListQuery, Paginated, TableSource, row_to_map, to_db, values_of};
 
 /// A relationship declared on a [`TableSource`].
 #[derive(Clone, Debug)]
@@ -367,5 +367,120 @@ impl DataSource for RelatedSource {
                 })
                 .collect()
         })
+    }
+}
+
+/// A nested resource's records: the child resource's own source (its relationships, casts and
+/// soft deletes) kept to one parent record by the has-many foreign key, as PHP reads a nested
+/// resource through the parent's relationship with the child's model. Linking and unlinking go
+/// through the parent's relationship.
+pub(crate) struct NestedSource {
+    own: Arc<dyn DataSource>,
+    relationship: Arc<dyn DataSource>,
+    foreign_key: String,
+    parent: Value,
+}
+
+impl NestedSource {
+    pub(crate) fn new(own: Arc<dyn DataSource>, relationship: Arc<dyn DataSource>, foreign_key: String, parent: Value) -> Self {
+        Self { own, relationship, foreign_key, parent }
+    }
+
+    fn scoped(&self, mut query: ListQuery) -> ListQuery {
+        query.constraints.push(Constraint::Equals(self.foreign_key.clone(), self.parent.clone()));
+        query
+    }
+
+    fn owns(&self, record: &Record) -> bool {
+        record.get(&self.foreign_key).is_some_and(|key| same_key(key, &self.parent))
+    }
+
+    async fn owned(&self, key: &Value) -> laravel::Result<()> {
+        match self.own.find(key.clone(), Vec::new()).await? {
+            Some(record) if self.owns(&record) => Ok(()),
+            _ => Err(laravel::abort(404)),
+        }
+    }
+}
+
+impl DataSource for NestedSource {
+    fn list(&self, query: ListQuery) -> BoxFuture<'_, laravel::Result<Paginated>> {
+        self.own.list(self.scoped(query))
+    }
+
+    fn find(&self, key: Value, with: Vec<String>) -> BoxFuture<'_, laravel::Result<Option<Record>>> {
+        Box::pin(async move { Ok(self.own.find(key, with).await?.filter(|record| self.owns(record))) })
+    }
+
+    fn create(&self, mut attributes: Map<String, Value>) -> BoxFuture<'_, laravel::Result<Value>> {
+        attributes.insert(self.foreign_key.clone(), self.parent.clone());
+        self.own.create(attributes)
+    }
+
+    fn update(&self, key: Value, mut attributes: Map<String, Value>) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            self.owned(&key).await?;
+            // A record stays under its parent.
+            attributes.remove(&self.foreign_key);
+
+            if attributes.is_empty() { Ok(()) } else { self.own.update(key, attributes).await }
+        })
+    }
+
+    fn delete(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            self.owned(&key).await?;
+            self.own.delete(key).await
+        })
+    }
+
+    fn soft_deletes(&self) -> bool {
+        self.own.soft_deletes()
+    }
+
+    fn restore(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            self.owned(&key).await?;
+            self.own.restore(key).await
+        })
+    }
+
+    fn force_delete(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        Box::pin(async move {
+            self.owned(&key).await?;
+            self.own.force_delete(key).await
+        })
+    }
+
+    fn options(&self, relation: &str, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        self.own.options(relation, search, limit)
+    }
+
+    fn related(&self, relation: &str, parent: &Value) -> Option<Arc<dyn DataSource>> {
+        self.own.related(relation, parent)
+    }
+
+    fn relationship_kind(&self, relation: &str) -> Option<crate::actions::RelationshipKind> {
+        self.own.relationship_kind(relation)
+    }
+
+    fn has_many_foreign_key(&self, relation: &str) -> Option<String> {
+        self.own.has_many_foreign_key(relation)
+    }
+
+    fn option_labels(&self, relation: &str, keys: Vec<Value>) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        self.own.option_labels(relation, keys)
+    }
+
+    fn aggregate(&self, query: ListQuery, function: Aggregate, column: String, group_by: Option<String>) -> BoxFuture<'_, laravel::Result<Vec<(Value, Value)>>> {
+        self.own.aggregate(self.scoped(query), function, column, group_by)
+    }
+
+    fn associate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        self.relationship.associate(key)
+    }
+
+    fn dissociate(&self, key: Value) -> BoxFuture<'_, laravel::Result<()>> {
+        self.relationship.dissociate(key)
     }
 }
