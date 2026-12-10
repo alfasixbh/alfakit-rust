@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "alfakit"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "jiff 1.1.0",
  "laravel-rust",
