@@ -9,7 +9,7 @@ renderer.
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 ![Status: beta](https://img.shields.io/badge/status-beta-F47A22.svg)
 
-> **Beta.** This is 0.2.1: React, Vue and Svelte, and SQLite, PostgreSQL, MySQL and MariaDB. The API can change between 0.x releases, and part of
+> **Beta.** This is 0.2.2: React, Vue and Svelte, and SQLite, PostgreSQL, MySQL and MariaDB. The API can change between 0.x releases, and part of
 > the PHP package is not ported yet (see [Feature status](#feature-status)). Try it, and please
 > report what breaks.
 
