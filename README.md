@@ -149,9 +149,9 @@ Open `/admin/login` and sign in with a row of `users` (the starter's seeder crea
 | --- | --- | --- | --- | --- |
 | foreign key (`user_id`, or a constraint) | `Select::make("user_id").relationship("user").searchable().preload()` | `TextColumn::make("user.name").searchable().sortable()` | `SelectFilter` on the relationship | `TextEntry` of `user.name` |
 | `boolean`, `tinyint(1)`, `is_…`/`has_…` | `Toggle` (`Cast::Boolean`) | `IconColumn::boolean()` | `TernaryFilter` | `IconEntry::boolean()` |
-| `json`, `jsonb` | `KeyValue` (`Cast::Json`) | hidden until toggled | | `KeyValueEntry` |
-| text named `body`, `content`, `…_html` | `RichEditor` | text without tags, 50 characters | | `TextEntry::html(true)` |
-| other text | `Textarea` | 50 characters | | `TextEntry` |
+| `json`, `jsonb` | `KeyValue` (`Cast::Json`) | left out | | `KeyValueEntry` |
+| text named `body`, `content`, `…_html` | `RichEditor` | left out¹ | | `TextEntry::html(true)` |
+| other text | `Textarea` | left out¹ | | `TextEntry` |
 | `date` | `DatePicker` (`Cast::Date`) | `date()`, sortable | | `date()` |
 | `datetime`, `timestamp` | `DateTimePicker` | `date_time()`, sortable (`created_at`/`updated_at` hidden) | | `date_time()` |
 | `time` | `TimePicker` | searchable | | `TextEntry` |
@@ -162,6 +162,8 @@ Open `/admin/login` and sign in with a row of `users` (the starter's seeder crea
 | string named `…color…`/`…colour…` | `ColorPicker` | `ColorColumn` | | `ColorEntry` |
 | other string | `TextInput::max_length(n)` | searchable (sortable for `name`, `title`, `email`, `slug`) | | `TextEntry` |
 | `password` | left out | left out | | left out |
+
+¹ Long text is listed (tags stripped, 50 characters) only when the table would otherwise show nothing but keys and timestamps, like a comment's `post_id` and `body`.
 
 Non-null columns get `required()`, literal defaults `default(…)`, and `deleted_at` soft deletes
 with the trashed filter and the restore and force-delete bulk actions. Not generated (unlike
