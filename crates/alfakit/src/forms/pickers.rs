@@ -1,10 +1,13 @@
 //! `DatePicker`, `DateTimePicker` and `TimePicker`: one type (`DatePicker`) with three
 //! constructors, as in PHP where the two others extend `DatePicker`.
 //!
-//! Values are stored as text (`Y-m-d`, `Y-m-d H:i[:s]`, `H:i[:s]`). The `timezone()` is sent to
-//! the picker; stored values are not shifted between time zones (no timezone database here),
-//! so keep the panel and storage on the same zone (UTC by default).
+//! Values are stored as text (`Y-m-d`, `Y-m-d H:i[:s]`, `H:i[:s]`). A picker with a date and a
+//! time shows its value in its `timezone()` (default the panel's) and stores it in the
+//! application's (`Formatting::app_timezone`, UTC by default), as PHP's does; dates and times
+//! of day are not shifted.
 
+use jiff::civil;
+use jiff::tz::TimeZone;
 use laravel::validation::{Field as RuleField, InputValue, Message, Rule, RuleError, ValidationRule};
 use serde_json::{Map, Value, json};
 
@@ -157,7 +160,8 @@ impl DatePicker {
         self
     }
 
-    /// The time zone the picker shows (default the panel's, `Panel::timezone`).
+    /// The time zone the picker shows and reads a date and time in (default the panel's,
+    /// `Panel::timezone`); the value is stored in the application's.
     #[must_use]
     pub fn timezone(mut self, timezone: impl Into<String>) -> Self {
         self.timezone = Some(timezone.into());
@@ -274,6 +278,70 @@ impl DatePicker {
         self.parse(text).map(|moment| dates::format(moment, &self.resolved_format()))
     }
 
+    /// Whether values move between the stored time zone and the picker's: only with a date and
+    /// a time (PHP `shiftsTimezone()`).
+    fn shifts_timezone(&self) -> bool {
+        self.has_date() && self.has_time()
+    }
+
+    /// The time zone the picker shows: its own, else the panel's.
+    fn display_timezone(&self, scope: &Scope) -> String {
+        self.timezone.clone().unwrap_or_else(|| scope.formatting.timezone.clone())
+    }
+
+    /// `text` read in the time zone `from` and written, in the stored format, in `to`: the
+    /// field's format first, then a stored one (`2026-12-10 07:00:00`, `2026-12-10 07:00`, or
+    /// RFC 3339 with an offset, which wins over `from`). `None` when a zone is unknown or the
+    /// text is no date.
+    fn shift(&self, text: &str, from: &str, to: &str, scope: &Scope) -> Option<String> {
+        let (from, to) = (TimeZone::get(from).ok()?, TimeZone::get(to).ok()?);
+        let format = self.resolved_format();
+        let zoned = match dates::parse_in(text, &format) {
+            Some((year, month, day, hour, minute, second)) => {
+                let date = civil::Date::new(i16::try_from(year).ok()?, i8::try_from(month).ok()?, i8::try_from(day).ok()?).ok()?;
+                let time = civil::Time::new(i8::try_from(hour).ok()?, i8::try_from(minute).ok()?, i8::try_from(second).ok()?, 0).ok()?;
+
+                date.to_datetime(time).to_zoned_datetime(from).ok()?
+            }
+            None => crate::format::date::parse(text, &from, scope.formatting.now())?,
+        };
+        let local = zoned.with_time_zone(to).datetime();
+        let moment = (
+            i32::from(local.year()),
+            local.month().unsigned_abs().into(),
+            local.day().unsigned_abs().into(),
+            local.hour().unsigned_abs().into(),
+            local.minute().unsigned_abs().into(),
+            local.second().unsigned_abs().into(),
+        );
+
+        Some(dates::format(moment, &format))
+    }
+
+    /// A stored value as the picker shows it: in the stored format and, with a date and a time,
+    /// in the picker's time zone (PHP `normalizeDate()`).
+    fn for_display(&self, text: &str, scope: &Scope) -> Option<String> {
+        if self.shifts_timezone()
+            && let Some(shifted) = self.shift(text, &scope.formatting.app_timezone, &self.display_timezone(scope), scope)
+        {
+            return Some(shifted);
+        }
+
+        self.normalize(text)
+    }
+
+    /// A submitted value as it is stored: in the stored format and, with a date and a time, in
+    /// the application's time zone (PHP `denormalizeDate()`).
+    fn for_storage(&self, text: &str, scope: &Scope) -> Option<String> {
+        if self.shifts_timezone()
+            && let Some(shifted) = self.shift(text, &self.display_timezone(scope), &scope.formatting.app_timezone, scope)
+        {
+            return Some(shifted);
+        }
+
+        self.normalize(text)
+    }
+
     /// What a value is compared with `min_date()` / `max_date()` by: the day of a date, the
     /// time of a time of day, the whole moment of a date-time.
     fn comparable(&self, text: &str) -> Option<dates::Moment> {
@@ -388,17 +456,22 @@ impl ValidationRule for Bound {
 impl Field for DatePicker {
     field_common!();
 
-    fn default_state(&self, _scope: &Scope) -> Value {
+    fn default_state(&self, scope: &Scope) -> Value {
         match self.base.default.clone() {
-            Some(Value::String(text)) => json!(self.normalize(&text).unwrap_or(text)),
+            Some(Value::String(text)) => json!(self.for_display(&text, scope).unwrap_or(text)),
             Some(other) => other,
             None => Value::Null,
         }
     }
 
+    /// Without a scope: shown in the picker's own time zone, else UTC.
     fn hydrate(&self, record: &Record) -> Value {
+        self.hydrate_in(record, &Scope::new("", Default::default()))
+    }
+
+    fn hydrate_in(&self, record: &Record, scope: &Scope) -> Value {
         let value = match record.get(self.base.path()) {
-            Some(Value::String(text)) if !text.is_empty() => json!(self.normalize(text).unwrap_or_else(|| text.clone())),
+            Some(Value::String(text)) if !text.is_empty() => json!(self.for_display(text, scope).unwrap_or_else(|| text.clone())),
             Some(other) => other.clone(),
             None => Value::Null,
         };
@@ -406,10 +479,10 @@ impl Field for DatePicker {
         self.base.format(value)
     }
 
-    fn dehydrate(&self, value: Value, _scope: &Scope) -> Option<Value> {
+    fn dehydrate(&self, value: Value, scope: &Scope) -> Option<Value> {
         let value = match value {
             Value::String(text) if text.trim().is_empty() => Value::Null,
-            Value::String(text) => json!(self.normalize(&text).unwrap_or(text)),
+            Value::String(text) => json!(self.for_storage(&text, scope).unwrap_or(text)),
             other => other,
         };
 

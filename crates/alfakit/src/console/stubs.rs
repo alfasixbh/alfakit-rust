@@ -65,6 +65,16 @@ mod tests {
     }
 
     #[test]
+    fn a_resource_without_filters_has_no_filters_call() {
+        let without = render(RESOURCE, &[("columns", "                TextColumn::make(\"name\"),"), ("filters", &super::super::columns::filters_call(""))]);
+        assert!(!without.contains(".filters("));
+        assert!(without.contains("                TextColumn::make(\"name\"),\n            ])\n            .bulk_actions("));
+
+        let with = render(RESOURCE, &[("filters", &super::super::columns::filters_call("                TrashedFilter::make(),"))]);
+        assert!(with.contains("            ])\n            .filters(filters![\n                TrashedFilter::make(),\n            ])\n            .bulk_actions("));
+    }
+
+    #[test]
     fn the_root_view_keeps_its_template_tags() {
         assert!(ROOT_VIEW.contains("{{ vite(\"{{ entry }}\") }}"));
         assert!(ROOT_VIEW.contains("{{ inertia }}"));

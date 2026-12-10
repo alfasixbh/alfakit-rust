@@ -168,7 +168,7 @@ pub async fn make_resource(
             ("columns", &table_columns),
             ("parent", &parent_fn),
             ("infolist", &infolist),
-            ("filters", &filters),
+            ("filters", &columns::filters_call(&filters)),
             ("bulk_actions", &bulk_actions),
             ("imports", &columns::imports(&fields)),
         ],

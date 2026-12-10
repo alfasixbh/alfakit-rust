@@ -469,8 +469,9 @@ pub fn form_field(column: &ColumnInfo) -> String {
 /// The fields of [`crate::forms`] that the prelude leaves out, as the `use` line generated
 /// code needs for them (empty when it uses none).
 pub fn imports(code: &str) -> String {
-    let used: Vec<&str> =
-        ["ColorPicker", "DatePicker", "DateTimePicker", "FileUpload", "KeyValue", "RichEditor", "TimePicker"].into_iter().filter(|field| code.contains(&format!("{field}::make("))).collect();
+    // A whole name: `DateTimePicker::make(` doesn't use `TimePicker`.
+    let uses = |field: &str| code.match_indices(&format!("{field}::make(")).any(|(at, _)| !code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+    let used: Vec<&str> = ["ColorPicker", "DatePicker", "DateTimePicker", "FileUpload", "KeyValue", "RichEditor", "TimePicker"].into_iter().filter(|field| uses(field)).collect();
 
     match used.as_slice() {
         [] => String::new(),
@@ -557,6 +558,12 @@ pub fn filters(info: &TableInfo, soft_deletes: bool) -> Vec<String> {
     }
 
     filters
+}
+
+/// The table's `.filters(…)` call around the filter lines (from [`lines`]), or nothing when
+/// there are none.
+pub fn filters_call(lines: &str) -> String {
+    if lines.is_empty() { String::new() } else { format!("\n            .filters(filters![\n{lines}\n            ])") }
 }
 
 /// The bulk actions of a generated table: delete, and restore and force delete with soft deletes.
@@ -763,6 +770,11 @@ mod tests {
         assert_eq!(imports("KeyValue::make(\"meta\"), DatePicker::make(\"held_on\"), TextInput::make(\"a\")"), "use alfakit::forms::{DatePicker, KeyValue};\n");
         assert_eq!(imports("TimePicker::make(\"at\")"), "use alfakit::forms::TimePicker;\n");
         assert_eq!(imports("TextInput::make(\"a\")"), "");
+        // `DateTimePicker` alone doesn't import `TimePicker` (an unused import warning).
+        assert_eq!(imports("DateTimePicker::make(\"published_at\")"), "use alfakit::forms::DateTimePicker;\n");
+        assert_eq!(imports("DateTimePicker::make(\"a\"), TimePicker::make(\"b\")"), "use alfakit::forms::{DateTimePicker, TimePicker};\n");
+        assert_eq!(filters_call(""), "");
+        assert_eq!(filters_call(&lines(["TrashedFilter::make()".to_owned()], 16)), "\n            .filters(filters![\n                TrashedFilter::make(),\n            ])");
 
         let comments = TableInfo {
             table: "comments".into(),

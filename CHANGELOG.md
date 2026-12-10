@@ -8,6 +8,20 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Fixed
+
+- `DateTimePicker` (and a `DatePicker` with a time) shows the stored value, and a string
+  `default()`, in its time zone and stores what is typed in the application's, as PHP's does:
+  on a panel in `Asia/Bahrain`, a value stored as `07:00` UTC is edited as `10:00` and saved
+  back as `07:00`, matching the tables and infolists. The field's own `timezone()` overrides the panel's; dates and times of
+  day are not shifted. Stored values are read as `Y-m-d H:i:s`, `Y-m-d H:i` or RFC 3339 with an
+  offset, and written in the field's format.
+- `make:alfakit-resource --generate` no longer imports `TimePicker` for a table that only has
+  date-time columns (an unused import warning), and leaves out `.filters(…)` when the table has
+  no filters instead of an empty `filters![]` over two lines.
+- `alfakit:install` reports `vite.config.ts` once: "Updated" when it adds the renderer's plugin
+  or the panel's entry, "up to date" otherwise.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added

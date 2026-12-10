@@ -170,8 +170,10 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   joins `class` and `style` as PHP's `Attributes::merge()` does.
 - **DatePicker** reads a value in its `format()` first, then in a stored format
   (`2026-12-05`, `2026-12-05 10:00:00`, `10:00`), where PHP falls back to anything Carbon
-  parses; the PHP letters it reads are `Y y m n d j H G h g i s A a`. Values are not shifted
-  between time zones.
+  parses; the PHP letters it reads are `Y y m n d j H G h g i s A a`. As in PHP, a picker with a
+  date and a time shows its value in its `timezone()` (default the panel's) and stores it in the
+  application's (`Formatting::app_timezone`); a stored value with an offset (RFC 3339) is read
+  at that offset.
 - **Names that collide with Rust**: the layout `Actions` component is `SchemaActions` in the
   prelude; the table's row `Group` is `alfakit::tables::Group`; `Split` is the older name of
   `Flex`.

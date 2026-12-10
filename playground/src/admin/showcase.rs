@@ -70,7 +70,9 @@ impl Resource for ShowcaseResource {
                 Select::make("status")
                     .options([("draft", "Draft"), ("review", "In review"), ("published", "Published")])
                     .live(),
+                // Shown and typed in Bahrain's time (UTC+3), stored in UTC.
                 DateTimePicker::make("published_at")
+                    .timezone("Asia/Bahrain")
                     .visible_when(move |_| published)
                     .required_when(move |_| published),
                 CheckboxList::make("tags")
@@ -142,6 +144,9 @@ impl Resource for ShowcaseResource {
             .columns(columns![
                 TextColumn::make("title").sortable().searchable(),
                 TextColumn::make("status"),
+                TextColumn::make("published_at")
+                    .label("Published at (UTC)")
+                    .date_format("Y-m-d H:i"),
                 TextColumn::make("updated_at").sortable()
             ])
             .paginated([10])

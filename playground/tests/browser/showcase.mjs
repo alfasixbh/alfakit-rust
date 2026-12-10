@@ -125,6 +125,23 @@ await check('values are saved and shown again', async () => {
   if (!values.includes('lang') || !values.includes('en')) throw new Error('key-value row')
 })
 
+await check('a date-time picker in Bahrain time stores UTC', async () => {
+  // Typed 10:30 in Asia/Bahrain (the field's timezone): stored 07:30 UTC, which the table shows
+  // in the panel's (UTC); the edit form shows 10:30 again (checked above).
+  const edit = page.url()
+  await page.goto(`${base}/admin/showcase-items?search=${encodeURIComponent(title)}`)
+  await page.getByRole('row').filter({ hasText: title }).getByText('2026-02-03 07:30').waitFor({ timeout: 5000 })
+  await page.goto(edit)
+  await expectValue('published_at', '2026-02-03T10:30')
+  // Saved again without reloading: still 10:30, in the form and after a reload.
+  await field('published_at').fill('2026-02-03T11:45')
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await toast('Saved')
+  await expectValue('published_at', '2026-02-03T11:45')
+  await page.reload()
+  await expectValue('published_at', '2026-02-03T11:45')
+})
+
 await check('repeater and builder', async () => {
   await page.getByRole('button', { name: 'Add to items' }).click()
   await field('items-0-name').fill('Pen')

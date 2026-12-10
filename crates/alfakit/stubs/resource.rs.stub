@@ -34,10 +34,7 @@ impl Resource for {{ struct }} {
         Table::new()
             .columns(columns![
 {{ columns }}
-            ])
-            .filters(filters![
-{{ filters }}
-            ])
+            ]){{ filters }}
             .bulk_actions({{ bulk_actions }})
             .paginated([10, 25, 50])
     }

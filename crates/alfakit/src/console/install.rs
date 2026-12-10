@@ -130,8 +130,22 @@ fn frontend(console: &mut Console, renderer: Renderer, force: bool) -> laravel::
     write(console, "resources/views/alfakit.html", &renderer.root_view(), force)?;
 
     let vite = if read("vite.config.js").is_some() && read("vite.config.ts").is_none() { "vite.config.js" } else { "vite.config.ts" };
-    edit(console, vite, |source| add_vite_plugin(source, renderer))?;
-    edit(console, vite, |source| add_vite_input(source, renderer.entry()))?;
+    // One edit, so the file is reported once; a step that can't be done is reported after the
+    // other is written.
+    let mut partial = None;
+    edit(console, vite, |source| {
+        let (updated, hint) = update_vite_config(source, renderer);
+        match (updated, hint) {
+            (None, Some(hint)) => Err(hint),
+            (updated, hint) => {
+                partial = hint;
+                Ok(updated)
+            }
+        }
+    })?;
+    if let Some(hint) = partial {
+        console.warn(format!("Could not finish updating {vite} automatically. {hint}"));
+    }
 
     // Svelte reads TypeScript in components through `vitePreprocess`, as its starter kits do.
     if renderer == Renderer::Svelte && !["svelte.config.js", "svelte.config.mjs", "svelte.config.ts"].iter().any(|file| read(file).is_some()) {
@@ -234,6 +248,23 @@ fn add_packages(source: &str, renderer: Renderer, core: Option<&str>) -> Result<
     output.push('\n');
 
     Ok(Some(output))
+}
+
+/// Adds the renderer's Vite plugin and the panel entry to a Vite config: the new contents
+/// (`None` when it has both) and the hint for a change that couldn't be made.
+fn update_vite_config(source: &str, renderer: Renderer) -> (Option<String>, Option<String>) {
+    let mut current: Option<String> = None;
+    let mut hints = Vec::new();
+
+    for step in [add_vite_plugin as fn(&str, Renderer) -> Result<Option<String>, String>, |source: &str, renderer: Renderer| add_vite_input(source, renderer.entry())] {
+        match step(current.as_deref().unwrap_or(source), renderer) {
+            Ok(Some(updated)) => current = Some(updated),
+            Ok(None) => {}
+            Err(hint) => hints.push(hint),
+        }
+    }
+
+    (current, (!hints.is_empty()).then(|| hints.join(" ")))
 }
 
 /// Adds the panel entry to the inputs of `laravel-vite-plugin`.
@@ -411,6 +442,29 @@ mod tests {
 
     /// The Laravel Rust 0.3 starter's `vite.config.ts`, cut down.
     const STARTER_VITE: &str = "import inertia from '@inertiajs/vite';\nimport tailwindcss from '@tailwindcss/vite';\nimport react from '@vitejs/plugin-react';\nimport laravel from 'laravel-vite-plugin';\nimport { defineConfig, lazyPlugins } from 'vite-plus';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [\n        laravel({\n            input: 'resources/js/app.tsx',\n        }),\n        inertia(),\n        react(),\n        tailwindcss(),\n    ]),\n});\n";
+
+    #[test]
+    fn it_updates_the_vite_config_in_one_edit() {
+        // React: the starter has the plugin, so only the entry is added.
+        let (react, hint) = update_vite_config(STARTER_VITE, Renderer::React);
+        let react = react.unwrap();
+        assert!(hint.is_none() && react.contains("input: ['resources/js/app.tsx', 'resources/js/alfakit/app.tsx']") && !react.contains("vue"));
+        assert_eq!(update_vite_config(&react, Renderer::React), (None, None));
+
+        // Vue: the plugin and the entry at once.
+        let (vue, hint) = update_vite_config(STARTER_VITE, Renderer::Vue);
+        let vue = vue.unwrap();
+        assert!(hint.is_none() && vue.contains("        vue(),\n") && vue.contains("'resources/js/alfakit/app.ts']"));
+        assert_eq!(update_vite_config(&vue, Renderer::Vue), (None, None));
+
+        // A file without plugins or inputs (or none at all): the hints, nothing written.
+        let (none, hint) = update_vite_config("", Renderer::Vue);
+        assert!(none.is_none() && hint.unwrap().contains("vue()"));
+
+        // Only the entry can be added: written, with the plugin's hint.
+        let (entry, hint) = update_vite_config("export default {\n  build: { input: ['a.ts'] },\n}\n", Renderer::Vue);
+        assert!(entry.unwrap().contains("input: ['resources/js/alfakit/app.ts', 'a.ts']") && hint.unwrap().contains("vue()"));
+    }
 
     #[test]
     fn it_adds_the_vue_plugin_once() {
