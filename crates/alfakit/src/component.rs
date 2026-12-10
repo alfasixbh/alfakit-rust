@@ -175,6 +175,14 @@ pub trait Field: Component {
         record.get(self.state_path()).cloned().unwrap_or(Value::Null)
     }
 
+    /// Reads the field's value from a record in the request's scope (the panel's currency and
+    /// timezone, the language): what forms call. Defaults to [`Field::hydrate`]; a field whose
+    /// stored value depends on the scope overrides it (`MoneyInput` in the panel's currency).
+    fn hydrate_in(&self, record: &crate::record::Record, scope: &Scope) -> Value {
+        let _ = scope;
+        self.hydrate(record)
+    }
+
     /// The value as it is saved, or `None` to leave the column out (`dehydrated(false)`).
     fn dehydrate(&self, value: Value, scope: &Scope) -> Option<Value> {
         let _ = scope;

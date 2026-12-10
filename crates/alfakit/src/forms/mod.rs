@@ -133,8 +133,8 @@ impl Form {
         for (path, field) in self.fields_at(scope) {
             let value = match path.strip_suffix(field.state_path()).and_then(|prefix| prefix.strip_suffix('.')) {
                 // Nested under a layout's `statePath()`: the field reads the attribute's object.
-                Some(prefix) => field.hydrate(&nested_record(record, prefix)),
-                None => field.hydrate(record),
+                Some(prefix) => field.hydrate_in(&nested_record(record, prefix), scope),
+                None => field.hydrate_in(record, scope),
             };
             state::set_path(&mut state, &path, value);
         }

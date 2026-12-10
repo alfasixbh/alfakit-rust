@@ -114,8 +114,10 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   the defaults of money and dates (`Panel::scope` puts them in the scope's `Formatting`), as
   PHP's `alfakit()->getCurrency()` / `getTimezone()`, unless a column or entry sets its own;
   `TextColumn::money("")` is the panel's currency (PHP's `money()` without one), and the date
-  pickers send the panel's timezone. `MoneyInput` still defaults to USD: its hydration has no
-  scope to read the panel's currency from. `TextEntry::markdown()` is not rendered.
+  pickers send the panel's timezone. `MoneyInput` uses the panel's currency (and its decimals)
+  in its schema, rules, saving and reading, unless it sets `currency()`: forms read records
+  through `Field::hydrate_in(record, scope)`, which defaults to `hydrate`. `TextEntry::markdown()`
+  is not rendered.
 - **Validation messages** follow the request's language (`validation::validate_in`;
   `validate` is English). PHP reads them from the app's `lang/<locale>/validation.php`, which
   AlfaKit's docs have users publish from Laravel Lang (`php artisan lang:add ar`); AlfaKit's

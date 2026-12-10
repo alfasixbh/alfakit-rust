@@ -57,6 +57,11 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   carries them, so money and date table columns and infolist entries default to them unless
   they set their own (tables used USD and UTC, infolists the scope's defaults). Date pickers
   send the panel's timezone (they sent UTC). `TextColumn::money("")` is the panel's currency.
+- `MoneyInput` defaults to the panel's currency, as in PHP (it used USD): the schema's
+  `currency` and `decimals`, the `decimal:0,N` rule, and the amounts it saves and reads
+  (minor units included) follow it unless the input sets `currency()`. Forms read records
+  through the new `Field::hydrate_in(record, scope)`, which defaults to `Field::hydrate`, so
+  custom fields are unchanged.
 
 ## [0.2.0] - 2026-12-09
 

@@ -109,7 +109,7 @@ fn hydrate_item(components: &[Box<dyn Component>], scope: &Scope, data: &Value) 
     let mut state = Map::new();
 
     for field in component::fields(components, &scope) {
-        set_path(&mut state, field.state_path(), field.hydrate(&record));
+        set_path(&mut state, field.state_path(), field.hydrate_in(&record, &scope));
     }
 
     state

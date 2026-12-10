@@ -320,7 +320,8 @@ pub fn currency_decimals(code: &str) -> u32 {
 pub struct MoneyInput {
     pub(crate) base: FieldBase,
     pub(crate) affixes: Affixes,
-    currency: String,
+    /// The input's own currency; the panel's (the scope's) when `None`.
+    currency: Option<String>,
     minor_units: bool,
     min_value: Option<f64>,
     max_value: Option<f64>,
@@ -333,14 +334,21 @@ affix_methods!(MoneyInput);
 impl MoneyInput {
     /// A new field for the state path `name` (its label is made from the name).
     pub fn make(name: impl Into<String>) -> Self {
-        Self { base: FieldBase::new(name), affixes: Affixes::default(), currency: "USD".into(), minor_units: false, min_value: None, max_value: None }
+        Self { base: FieldBase::new(name), affixes: Affixes::default(), currency: None, minor_units: false, min_value: None, max_value: None }
     }
 
-    /// The ISO currency code (default the panel's, `USD`).
+    /// The ISO currency code (default the panel's, `Panel::currency`, as PHP's
+    /// `getCurrency()` falls back to `alfakit()->getCurrency()`).
     #[must_use]
     pub fn currency(mut self, code: impl Into<String>) -> Self {
-        self.currency = code.into().to_uppercase();
+        let code = code.into().trim().to_uppercase();
+        self.currency = (!code.is_empty()).then_some(code);
         self
+    }
+
+    /// The input's currency, else the scope's (the panel's).
+    fn currency_in(&self, scope: &Scope) -> String {
+        self.currency.clone().unwrap_or_else(|| scope.formatting.currency.to_uppercase())
     }
 
     /// Stores integer minor units (cents) instead of a decimal string.
@@ -364,18 +372,18 @@ impl MoneyInput {
         self
     }
 
-    fn decimals(&self) -> u32 {
-        currency_decimals(&self.currency)
+    fn decimals(&self, scope: &Scope) -> u32 {
+        currency_decimals(&self.currency_in(scope))
     }
 
-    fn fixed(&self, amount: f64) -> String {
-        format!("{amount:.*}", self.decimals() as usize)
+    fn fixed(&self, amount: f64, scope: &Scope) -> String {
+        format!("{amount:.*}", self.decimals(scope) as usize)
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
         let mut props = Map::new();
-        props.insert("currency".into(), json!(self.currency));
-        props.insert("decimals".into(), json!(self.decimals()));
+        props.insert("currency".into(), json!(self.currency_in(scope)));
+        props.insert("decimals".into(), json!(self.decimals(scope)));
         props.insert("min".into(), self.min_value.map_or(Value::Null, number));
         props.insert("max".into(), self.max_value.map_or(Value::Null, number));
         self.affixes.extend(&mut props);
@@ -399,21 +407,26 @@ impl Field for MoneyInput {
         self.base.default_or(Value::Null)
     }
 
+    /// Without a scope: the default currency (USD) unless the input sets one.
     fn hydrate(&self, record: &Record) -> Value {
+        self.hydrate_in(record, &Scope::new("", Default::default()))
+    }
+
+    fn hydrate_in(&self, record: &Record, scope: &Scope) -> Value {
         let value = stored(record, self.base.path());
         let value = match Self::amount_of(&value) {
-            Some(amount) if self.minor_units => json!(self.fixed(amount / 10f64.powi(self.decimals() as i32))),
-            Some(amount) => json!(self.fixed(amount)),
+            Some(amount) if self.minor_units => json!(self.fixed(amount / 10f64.powi(self.decimals(scope) as i32), scope)),
+            Some(amount) => json!(self.fixed(amount, scope)),
             None => value,
         };
 
         self.base.format(value)
     }
 
-    fn dehydrate(&self, value: Value, _scope: &Scope) -> Option<Value> {
+    fn dehydrate(&self, value: Value, scope: &Scope) -> Option<Value> {
         let value = match Self::amount_of(&value) {
-            Some(amount) if self.minor_units => json!((amount * 10f64.powi(self.decimals() as i32)).round() as i64),
-            Some(amount) => json!(self.fixed(amount)),
+            Some(amount) if self.minor_units => json!((amount * 10f64.powi(self.decimals(scope) as i32)).round() as i64),
+            Some(amount) => json!(self.fixed(amount, scope)),
             None => empty_to_null(value),
         };
 
@@ -422,7 +435,7 @@ impl Field for MoneyInput {
 
     fn rules(&self, scope: &Scope) -> FieldRules {
         self.base.rules_with(scope, |rules| {
-            let decimals = self.decimals() as usize;
+            let decimals = self.decimals(scope) as usize;
 
             rules.add("numeric", Rule::custom(Numeric));
             rules.add(format!("decimal:0,{decimals}"), Rule::decimal_between(0, decimals));

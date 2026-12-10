@@ -107,3 +107,32 @@ fn infolist_entries_use_the_panels_currency_and_timezone() {
     assert_eq!(entry(Box::new(TextEntry::make("amount").money(Some("USD"))), &scope), json!("$1,234.50"));
     assert_eq!(entry(Box::new(TextEntry::make("created_at").date_time(Some("Y-m-d H:i")).timezone("UTC")), &scope), json!("2026-03-02 22:30"));
 }
+
+#[tokio::test]
+async fn a_money_input_uses_the_panels_currency() {
+    use alfakit::forms::MoneyInput;
+
+    let scope = bahrain().with_operation(Operation::Edit);
+    let form = || Form::new().schema(schema![MoneyInput::make("price"), MoneyInput::make("total_cents").minor_units(), MoneyInput::make("fee").currency("USD")]);
+    let Value::Object(stored) = json!({ "price": "12.5", "total_cents": 12345, "fee": "3" }) else { unreachable!() };
+    let record = Record::new(1, stored);
+
+    // The schema: the panel's currency and its three decimals; the input's own currency wins.
+    let schema = alfakit::component::schemas(&form().components, &scope);
+    let fields: Vec<(Value, Value)> = schema.iter().map(|field| (field["currency"].clone(), field["decimals"].clone())).collect();
+    assert_eq!(fields, vec![(json!("BHD"), json!(3)), (json!("BHD"), json!(3)), (json!("USD"), json!(2))]);
+
+    // Reading: amounts with the currency's decimals, minor units in fils.
+    let state = form().state_of(&record, &scope);
+    assert_eq!(Value::Object(state), json!({ "price": "12.500", "total_cents": "12.345", "fee": "3.00" }));
+
+    // Saving: a decimal string, or fils.
+    let Value::Object(submitted) = json!({ "price": "7.25", "total_cents": "1.234", "fee": "4.5" }) else { unreachable!() };
+    let saved = form().validated(&submitted, &scope).await.unwrap().unwrap();
+    assert_eq!(Value::Object(saved), json!({ "price": "7.250", "total_cents": 1234, "fee": "4.50" }));
+
+    // Three decimals are fine in dinars, not in the input's own dollars.
+    let Value::Object(fils) = json!({ "price": "1.005", "fee": "1.005" }) else { unreachable!() };
+    let errors = form().validated(&fils, &scope).await.unwrap().unwrap_err();
+    assert!(!errors.contains_key("price") && errors.contains_key("fee"), "{errors:?}");
+}
