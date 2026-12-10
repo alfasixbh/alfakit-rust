@@ -85,7 +85,8 @@ pub struct TextColumn {
     copy_message: Option<String>,
     copy_message_duration: Option<u64>,
     wrap: bool,
-    locale: String,
+    /// The column's own number locale; else the request's (`Scope::formatting`).
+    locale: Option<String>,
     display_timezone: String,
 }
 
@@ -132,7 +133,7 @@ impl TextColumn {
             copy_message: None,
             copy_message_duration: None,
             wrap: false,
-            locale: "en".into(),
+            locale: None,
             display_timezone: "UTC".into(),
         }
     }
@@ -289,7 +290,7 @@ impl TextColumn {
             numeric.locale = Some(locale.clone());
         }
 
-        self.locale = locale;
+        self.locale = Some(locale);
         self
     }
 
@@ -608,14 +609,14 @@ impl TextColumn {
             && let Some(amount) = numeric_value(&state)
         {
             let currency = money.currency.clone().unwrap_or_else(|| "USD".into()).to_uppercase();
-            let locale = money.locale.clone().unwrap_or_else(|| self.locale.clone());
+            let locale = money.locale.clone().or_else(|| self.locale.clone()).unwrap_or_else(|| cell.scope.formatting.locale.clone());
             let amount = if money.in_minor_units { amount / format::minor_unit_divisor(&currency) } else { money.divide_by.map_or(amount, |divisor| amount / divisor) };
 
             state = Value::String(format::format_money(amount, &currency, &locale, money.decimal_places));
         } else if let Some(numeric) = &self.numeric
             && let Some(number) = numeric_value(&state)
         {
-            state = Value::String(self.format_number(numeric, number));
+            state = Value::String(self.format_number(numeric, number, &cell.scope.formatting.locale));
         }
 
         if matches!(state, Value::Array(_) | Value::Object(_)) {
@@ -667,7 +668,8 @@ impl TextColumn {
         }
     }
 
-    fn format_number(&self, numeric: &Numeric, number: f64) -> String {
+    /// A number in the column's locale, else `request_locale` (the app locale, as in PHP).
+    fn format_number(&self, numeric: &Numeric, number: f64, request_locale: &str) -> String {
         if numeric.decimal_separator.is_some() || numeric.thousands_separator.is_some() {
             let places = numeric.decimal_places.or(numeric.max_decimal_places).unwrap_or(0);
             let decimal = numeric.decimal_separator.clone().unwrap_or_else(|| ".".into());
@@ -680,7 +682,7 @@ impl TextColumn {
             return formatted;
         }
 
-        let locale = numeric.locale.clone().unwrap_or_else(|| self.locale.clone());
+        let locale = numeric.locale.clone().or_else(|| self.locale.clone()).unwrap_or_else(|| request_locale.to_owned());
 
         format::format_number(number, numeric.decimal_places, numeric.max_decimal_places, &locale)
     }

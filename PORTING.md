@@ -107,9 +107,9 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
 - **Formatting.** Dates use Carbon's month and day names, meridiems, ordinals, `L…` formats
   and relative-time lines for the 13 languages AlfaKit ships (`lang/dates.json`, generated
   from Carbon and checked against Carbon's output by `tests/dates_carbon.rs`); another
-  language's dates are English. Numbers and money follow `LocaleData` (en, de, fr, nl, hi_IN;
-  other languages, Arabic included, use English digits and separators where PHP's ICU may
-  not). The panel's `currency()` and `timezone()` don't reach formatted values yet (tables
+  language's dates are English. Numbers and money follow the request's language through
+  `LocaleData` (en, de, fr, nl, hi_IN; other languages, Arabic included, use English digits
+  and separators where PHP's ICU may not); table summaries are formatted in English. The panel's `currency()` and `timezone()` don't reach formatted values yet (tables
   default to USD and UTC, infolists to the scope's `Formatting`). `TextEntry::markdown()` is
   not rendered.
 - **Translations.** Laravel's own validation messages (`required`, `max`, `in`, …) are English

@@ -30,7 +30,9 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ### Changed
 
-- `Panel::scope` sets the scope's `Formatting.locale` to the request's language.
+- `Panel::scope` sets the scope's `Formatting.locale` to the request's language, so infolist
+  entries' and table columns' numbers and money follow it too (`de`: `1.234,50 €`) unless the
+  column or entry sets `.locale()`, as PHP follows the app locale. Table columns used English.
 - Plural lines pick their form by the language's rule; they used English's for every language.
 - AlfaKit's own validation messages use the PHP package's wording (`forms.*` keys), and the
   `text/*` upload type is "Text files", as in PHP.

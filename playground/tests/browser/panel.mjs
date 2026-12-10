@@ -123,9 +123,13 @@ await check('switch to Arabic: right to left, translated', async () => {
 await check('Arabic: table dates and actions', async () => {
   // Carbon's Arabic month names; the seeded posts were updated today.
   const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
-  await page.locator('tbody tr').first().waitFor()
+  // Wait for the Arabic rows: a renderer may still show the English ones for a moment.
+  await page
+    .waitForFunction((names) => names.some((month) => document.querySelector('tbody')?.innerText.includes(month)), months, { timeout: 5000 })
+    .catch(async () => {
+      throw new Error(`no Arabic month: ${(await page.locator('tbody').innerText()).slice(0, 200)}`)
+    })
   const body = await page.locator('tbody').innerText()
-  if (!months.some((month) => body.includes(month))) throw new Error(`no Arabic month: ${body.slice(0, 200)}`)
   if (/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/.test(body)) throw new Error('an English date')
   await page.getByText(/إضافة post/).first().waitFor({ timeout: 5000 })
 })
