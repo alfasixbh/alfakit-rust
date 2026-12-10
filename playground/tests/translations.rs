@@ -18,7 +18,9 @@ fn page(html: &str) -> Value {
     serde_json::from_str(&html[start..end]).expect("the page data is JSON")
 }
 
-async fn signed_in(app: &Application) -> User {
+/// A signed-in user and the key of the post it sees (keys are not 1 on a server database,
+/// whose sequences other tests have advanced).
+async fn signed_in(app: &Application) -> (User, i64) {
     app.travel_to(
         "2026-12-08T12:00:00Z"
             .parse::<laravel::time::Timestamp>()
@@ -29,8 +31,8 @@ async fn signed_in(app: &Application) -> User {
         .await
         .expect("a user");
 
-    db::table("posts")
-        .insert(
+    let post = db::table("posts")
+        .insert_get_id(
             Values::new()
                 .set("title", "First post")
                 .set("body", "Hello")
@@ -38,16 +40,17 @@ async fn signed_in(app: &Application) -> User {
                 .set("is_featured", false)
                 .set("created_at", "2026-03-02 22:30:00")
                 .set("updated_at", "2026-12-05 12:00:00"),
+            "id",
         )
         .await
         .expect("a post");
 
-    user
+    (user, post)
 }
 
 #[laravel::test]
 async fn the_list_page_is_arabic(app: Application) {
-    let user = signed_in(&app).await;
+    let (user, _) = signed_in(&app).await;
     let response = app
         .get("/admin/posts")
         .header("Accept-Language", "ar")
@@ -75,9 +78,9 @@ async fn the_list_page_is_arabic(app: Application) {
 
 #[laravel::test]
 async fn the_view_page_is_arabic(app: Application) {
-    let user = signed_in(&app).await;
+    let (user, post) = signed_in(&app).await;
     let response = app
-        .get("/admin/posts/1")
+        .get(format!("/admin/posts/{post}"))
         .header("Accept-Language", "ar")
         .acting_as(&user)
         .await;
@@ -92,7 +95,7 @@ async fn the_view_page_is_arabic(app: Application) {
 
 #[laravel::test]
 async fn english_stays_the_default(app: Application) {
-    let user = signed_in(&app).await;
+    let (user, _) = signed_in(&app).await;
     let response = app
         .get("/admin/posts")
         .header("Accept-Language", "en-US")

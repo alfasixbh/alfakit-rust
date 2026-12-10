@@ -33,38 +33,45 @@ fn records(value: &Value) -> Option<Vec<Value>> {
     }
 }
 
-async fn seeded() -> User {
+/// A post's key: inserted keys are not 1, 2… on a server database, whose sequences other tests
+/// have advanced.
+async fn post(title: &str, status: &str) -> i64 {
+    db::table("posts")
+        .insert_get_id(
+            Values::new()
+                .set("title", title)
+                .set("body", "Hello")
+                .set("status", status)
+                .set("is_featured", false),
+            "id",
+        )
+        .await
+        .expect("a post")
+}
+
+/// A user, and two posts with a comment each.
+async fn seeded() -> (User, i64, i64) {
     let user = create!(User::factory() { name: "Ada Admin", email: "ada@example.com" })
         .await
         .expect("a user");
 
-    for title in ["First post", "Second post"] {
-        db::table("posts")
-            .insert(
-                Values::new()
-                    .set("title", title)
-                    .set("body", "Hello")
-                    .set("status", "draft")
-                    .set("is_featured", false),
-            )
-            .await
-            .expect("a post");
-    }
+    let first = post("First post", "draft").await;
+    let second = post("Second post", "draft").await;
 
-    for (post, body) in [(1_i64, "On the first"), (2, "On the second")] {
+    for (post, body) in [(first, "On the first"), (second, "On the second")] {
         db::table("comments")
             .insert(Values::new().set("post_id", post).set("body", body))
             .await
             .expect("a comment");
     }
 
-    user
+    (user, first, second)
 }
 
 #[laravel::test]
 async fn nested_comments_use_their_own_relationships(app: Application) {
-    let user = seeded().await;
-    let response = app.get("/admin/posts/1/comments").acting_as(&user).await;
+    let (user, first, _) = seeded().await;
+    let response = app.get(format!("/admin/posts/{first}/comments")).acting_as(&user).await;
     let page = page(&response.assert_ok().text());
     let rows = records(&page["props"]["page"]).expect("the table's records");
     let text = serde_json::to_string(&rows).expect("the records as text");
@@ -85,15 +92,16 @@ async fn nested_comments_use_their_own_relationships(app: Application) {
 
 #[laravel::test]
 async fn a_nested_comment_is_created_under_the_post(app: Application) {
-    let user = seeded().await;
-    let shown = app.get("/admin/posts/2/comments/create").acting_as(&user).await;
+    let (user, _, second) = seeded().await;
+    let create = format!("/admin/posts/{second}/comments/create");
+    let shown = app.get(&create).acting_as(&user).await;
     let token = page(&shown.assert_ok().text())["props"]["page"]["token"]
         .as_str()
         .expect("a token")
         .to_owned();
 
     app.post("/admin/_alfakit/actions")
-        .from("/admin/posts/2/comments/create")
+        .from(&create)
         .acting_as(&user)
         .with_cookies_from(&shown)
         .json(json!({ "token": token, "action": "create", "data": { "body": "Nested" } }))
@@ -107,7 +115,7 @@ async fn a_nested_comment_is_created_under_the_post(app: Application) {
         .expect("a count");
     let under_post = db::table("comments")
         .filter(laravel::db::col("body").eq("Nested"))
-        .filter(laravel::db::col("post_id").eq(2_i64))
+        .filter(laravel::db::col("post_id").eq(second))
         .count()
         .await
         .expect("a count");
@@ -140,27 +148,16 @@ async fn record_actions_follow_each_records_policy(app: Application) {
         .await
         .expect("a user");
 
-    // Post 2 is archived: the playground's policy refuses Update and Delete for it.
-    for (title, status) in [("Open", "draft"), ("Old", "archived")] {
-        db::table("posts")
-            .insert(
-                Values::new()
-                    .set("title", title)
-                    .set("body", "Hello")
-                    .set("status", status)
-                    .set("is_featured", false),
-            )
-            .await
-            .expect("a post");
-    }
+    // The old post is archived: the playground's policy refuses Update and Delete for it.
+    let open_post = post("Open", "draft").await;
+    let archived = post("Old", "archived").await;
 
     let list = app.get("/admin/posts").acting_as(&user).await;
     let list_page = page(&list.assert_ok().text());
     let rows = records(&list_page["props"]["page"]).expect("the table's records");
     let row = |key: i64| rows.iter().find(|row| row["key"] == json!(key)).expect("a row").clone();
 
-    let open = action_names(&row(1));
-    let old = action_names(&row(2));
+    let (open, old) = (action_names(&row(open_post)), action_names(&row(archived)));
     assert!(
         open.contains(&"edit".to_owned()) && open.contains(&"delete".to_owned()),
         "{open:?}"
@@ -175,11 +172,14 @@ async fn record_actions_follow_each_records_policy(app: Application) {
     );
 
     // The view page has no Edit link for it, and its edit page is refused.
-    let view = app.get("/admin/posts/2").acting_as(&user).await;
+    let view = app.get(format!("/admin/posts/{archived}")).acting_as(&user).await;
     let header =
         serde_json::to_string(&page(&view.assert_ok().text())["props"]["page"]["headerActions"]).expect("text");
     assert!(!header.contains("\"name\":\"edit\""), "{header}");
-    app.get("/admin/posts/2/edit").acting_as(&user).await.assert_forbidden();
+    app.get(format!("/admin/posts/{archived}/edit"))
+        .acting_as(&user)
+        .await
+        .assert_forbidden();
 
     // Running a row's action: refused for the archived post, allowed for the open one.
     let token = list_page["props"]["page"]["token"]
@@ -197,8 +197,8 @@ async fn record_actions_follow_each_records_policy(app: Application) {
             .status()
             .as_u16()
     };
-    assert_eq!(run(2).await, 403);
-    assert!(run(1).await < 400);
+    assert_eq!(run(archived).await, 403);
+    assert!(run(open_post).await < 400);
     assert_eq!(
         db::table("posts")
             .filter(laravel::db::col("title").eq("Old"))
