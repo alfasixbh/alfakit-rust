@@ -56,7 +56,7 @@ impl Options {
     }
 
     /// Every option, groups flattened: `(value, label)` (AlfaKit's own labels in English; see
-    /// [`Options::localized`]).
+    /// `Options::localized`).
     pub fn flat(&self) -> Vec<(String, String)> {
         let english = crate::i18n::Translator::default();
 
