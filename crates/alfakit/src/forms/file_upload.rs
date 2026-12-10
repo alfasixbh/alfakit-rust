@@ -32,15 +32,16 @@ const POLICY_TTL: i64 = 43_200;
 /// The largest upload without a `max_size` (kilobytes), as PHP's `alfakit.uploads.max_size_kb`.
 pub const DEFAULT_MAX_KB: u64 = 12_288;
 
-/// The English UI strings of this module.
+/// The UI strings of this module: AlfaKit's translation keys (PHP `lang/en/forms.php`), and
+/// Laravel's own `max` rule message, which is English as the validator's other messages.
 pub(crate) mod text {
-    pub const IMAGES: &str = "Images";
-    pub const VIDEOS: &str = "Videos";
-    pub const AUDIO: &str = "Audio";
-    pub const TEXT: &str = "Text";
-    pub const INVALID_TYPE: &str = "This type of file is not allowed.";
+    pub const IMAGES: &str = "forms.file_upload.types.images";
+    pub const VIDEOS: &str = "forms.file_upload.types.videos";
+    pub const AUDIO: &str = "forms.file_upload.types.audio";
+    pub const TEXT: &str = "forms.file_upload.types.text";
+    pub const INVALID_TYPE: &str = "forms.file_upload.invalid_type";
     pub const TOO_LARGE: &str = "The file may not be greater than :max kilobytes.";
-    pub const UNKNOWN_FILE: &str = "The :attribute field has a file that can't be used.";
+    pub const UNAVAILABLE: &str = "forms.file_upload.unavailable";
 }
 
 const FILE_TYPE_LABELS: &[(&str, &str)] = &[
@@ -77,7 +78,7 @@ const FILE_TYPE_LABELS: &[(&str, &str)] = &[
     ("video/quicktime", "MOV"),
 ];
 
-fn type_label(kind: &str, extensions: &HashMap<String, String>) -> String {
+fn type_label(kind: &str, extensions: &HashMap<String, String>, scope: &Scope) -> String {
     if let Some((_, label)) = FILE_TYPE_LABELS.iter().find(|(known, _)| *known == kind) {
         return (*label).to_owned();
     }
@@ -92,10 +93,10 @@ fn type_label(kind: &str, extensions: &HashMap<String, String>) -> String {
 
     if subtype == "*" {
         return match group {
-            "image" => text::IMAGES.into(),
-            "video" => text::VIDEOS.into(),
-            "audio" => text::AUDIO.into(),
-            "text" => text::TEXT.into(),
+            "image" => scope.t(text::IMAGES),
+            "video" => scope.t(text::VIDEOS),
+            "audio" => scope.t(text::AUDIO),
+            "text" => scope.t(text::TEXT),
             other => other.to_uppercase(),
         };
     }
@@ -636,7 +637,7 @@ impl FileUpload {
         }
     }
 
-    fn accepted_types_label(&self) -> Option<String> {
+    fn accepted_types_label(&self, scope: &Scope) -> Option<String> {
         let types = self.accepted_types()?;
         let extensions: HashMap<String, String> = self.mime_type_map.iter().rev().filter_map(|(extension, mime)| mime.as_str().map(|mime| (mime.to_lowercase(), extension.clone()))).collect();
         let mut labels: Vec<String> = Vec::new();
@@ -646,7 +647,7 @@ impl FileUpload {
             if kind.is_empty() {
                 continue;
             }
-            let label = type_label(&kind, &extensions);
+            let label = type_label(&kind, &extensions, scope);
             if !labels.contains(&label) {
                 labels.push(label);
             }
@@ -730,7 +731,7 @@ impl FileUpload {
         props.insert("image".into(), truthy(self.image));
         props.insert("avatar".into(), truthy(self.avatar));
         props.insert("acceptedFileTypes".into(), json!(self.accepted_types()));
-        props.insert("acceptedFileTypesLabel".into(), json!(self.accepted_types_label()));
+        props.insert("acceptedFileTypesLabel".into(), json!(self.accepted_types_label(scope)));
         props.insert("maxSize".into(), json!(self.max_size));
         props.insert("minSize".into(), json!(self.min_size));
         props.insert("maxFiles".into(), if self.multiple { json!(self.max_files) } else { json!(1) });
@@ -790,6 +791,8 @@ impl ValidationRule for PathsShape {
 /// Each file is a temporary upload of the user's or one of the record's own files.
 struct KnownFiles {
     stored: Vec<String>,
+    /// `forms.file_upload.unavailable` in the request's language.
+    message: String,
 }
 
 impl ValidationRule for KnownFiles {
@@ -804,7 +807,7 @@ impl ValidationRule for KnownFiles {
             let known = if path.starts_with(TEMPORARY_PREFIX) { temporary_name(&path).is_some() } else { self.stored.contains(&path) };
 
             if !known {
-                return Err(field.reject(text::UNKNOWN_FILE));
+                return Err(field.reject(self.message.as_str()));
             }
         }
 
@@ -849,7 +852,7 @@ impl Field for FileUpload {
                 rules.add("max:1", Rule::custom(Count { count: 1, min: false }));
             }
 
-            rules.push(Rule::custom(KnownFiles { stored }));
+            rules.push(Rule::custom(KnownFiles { stored, message: scope.t(text::UNAVAILABLE) }));
 
             for index in 0..count {
                 let mut item = FieldRules { omit_presence: true, ..FieldRules::default() };

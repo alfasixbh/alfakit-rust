@@ -38,13 +38,30 @@ pub fn php_date(date: &ZonedDateTime, format: &str) -> String {
     crate::format::date::php_format(date, format)
 }
 
+/// Formats with a PHP `date()` pattern in a language, as Carbon's `translatedFormat()`
+/// ([`crate::format::date::translated_format`]).
+pub fn php_date_in(date: &ZonedDateTime, format: &str, locale: &str) -> String {
+    crate::format::date::translated_format(date, format, locale)
+}
+
 /// Formats with a Carbon `isoFormat()` pattern ([`crate::format::date::iso_format`]).
 pub fn iso_date(date: &ZonedDateTime, format: &str) -> String {
     crate::format::date::iso_format(date, format)
 }
 
+/// Formats with a Carbon `isoFormat()` pattern in a language
+/// ([`crate::format::date::iso_format_in`]).
+pub fn iso_date_in(date: &ZonedDateTime, format: &str, locale: &str) -> String {
+    crate::format::date::iso_format_in(date, format, locale)
+}
+
 /// "3 days ago", "2 weeks from now", as Carbon's `diffForHumans()` (relative to now).
 pub fn since(moment: Timestamp, now: Timestamp) -> String {
+    since_in(moment, now, crate::i18n::FALLBACK)
+}
+
+/// [`since`] in a language (`ar`: `منذ 3 أيام`).
+pub fn since_in(moment: Timestamp, now: Timestamp, locale: &str) -> String {
     let seconds = now.as_second() - moment.as_second();
     let future = seconds < 0;
     let seconds = seconds.abs();
@@ -66,9 +83,7 @@ pub fn since(moment: Timestamp, now: Timestamp) -> String {
         (seconds.max(1), "second")
     };
 
-    let plural = if count == 1 { "" } else { "s" };
-
-    if future { format!("{count} {unit}{plural} from now") } else { format!("{count} {unit}{plural} ago") }
+    crate::format::date::relative(count, unit, future, locale)
 }
 
 // ---------------------------------------------------------------- numbers
@@ -168,5 +183,8 @@ mod tests {
         assert_eq!(since(moment, now), "1 week ago");
         assert_eq!(since(parse_date("2026-02-01 09:00:00").expect("date"), now), "2 weeks from now");
         assert_eq!(since(parse_date("2026-01-10 08:30:00").expect("date"), now), "5 days ago");
+        assert_eq!(since_in(moment, now, "ar"), "منذ أسبوع");
+        assert_eq!(php_date_in(&date, "M j, Y", "ar"), "يناير 5, 2026");
+        assert_eq!(iso_date_in(&date, "LL", "de"), "5. Januar 2026");
     }
 }

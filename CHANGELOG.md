@@ -8,6 +8,35 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Added
+
+- Every UI string the server sends is in the request's language: form fields' own texts
+  (key-value labels and "Add row", Yes / No options, repeater and builder add labels, upload
+  type names, rich editor colours) and messages (key-value locks, builder block limits, slider
+  gaps, the icon picker, unavailable uploads, a refused upload type), the table's and
+  infolist's "and N more", and the key-value entry's labels. Tables, actions, filters,
+  summaries, notifications and the panel were already translated.
+- Dates in the request's language, as Carbon writes them: `date()`, `date_time()`,
+  `iso_date()`… and `since()` on table columns and infolist entries, and their tooltips, use
+  the language's month and day names, meridiems, ordinals, `L…` formats, native digits (`fa`)
+  and relative-time lines (`منذ 3 أيام`). `format::date::{translated_format, iso_format_in,
+  diff_for_humans_in, relative}` and `tables::format::{php_date_in, iso_date_in, since_in}`.
+  `lang/generate.php` writes the data (`lang/dates.json`) from Carbon, and
+  `tests/dates_carbon.rs` checks 1,417 cases in all 13 languages against Carbon's output.
+- `i18n::plural_index` and `i18n::select_plural`: Laravel's plural rules per language (six
+  forms in Arabic, three in Russian), used by `Translator::choice`.
+- A feature test renders the playground's panel in Arabic (`playground/tests/translations.rs`),
+  and `panel.mjs` checks the Arabic table's dates and actions in the browser.
+
+### Changed
+
+- `Panel::scope` sets the scope's `Formatting.locale` to the request's language.
+- Plural lines pick their form by the language's rule; they used English's for every language.
+- AlfaKit's own validation messages use the PHP package's wording (`forms.*` keys), and the
+  `text/*` upload type is "Text files", as in PHP.
+- `LocaleData` no longer has `more`, `key_label` and `value_label`: those words come from the
+  translator (`tables.list.more`, `forms.key_value.*`).
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

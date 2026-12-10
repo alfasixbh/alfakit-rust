@@ -1,8 +1,9 @@
-//! What a locale changes in formatted numbers, money and dates. `en` is complete; `de`, `fr`,
-//! `nl` and `hi_IN` have their number and money conventions (dates fall back to English).
-//! Another locale is a new entry in [`LocaleData::get`].
+//! What a locale changes in formatted numbers and money. `en` is complete; `de`, `fr`, `nl` and
+//! `hi_IN` have their number and money conventions (other locales use English ones). Another
+//! locale is a new entry in [`LocaleData::get`]. Dates are [`crate::format::date`]'s (every
+//! language AlfaKit ships) and words are the translator's ([`crate::i18n`]).
 
-/// A locale's number, money and date conventions.
+/// A locale's number and money conventions.
 pub struct LocaleData {
     /// The locale code.
     pub name: &'static str,
@@ -20,12 +21,6 @@ pub struct LocaleData {
     pub currency_space: bool,
     /// Currency symbols that differ from the code.
     pub symbols: &'static [(&'static str, &'static str)],
-    /// "and :count more" for limited lists.
-    pub more: &'static str,
-    /// The key column's default heading (`forms.key_value.key`).
-    pub key_label: &'static str,
-    /// The value column's default heading.
-    pub value_label: &'static str,
 }
 
 const EN_SYMBOLS: &[(&str, &str)] = &[
@@ -50,19 +45,7 @@ const EN_SYMBOLS: &[(&str, &str)] = &[
     ("PHP", "₱"),
 ];
 
-const EN: LocaleData = LocaleData {
-    name: "en",
-    decimal: ".",
-    group: ",",
-    minus: "-",
-    indian_grouping: false,
-    currency_suffix: false,
-    currency_space: false,
-    symbols: EN_SYMBOLS,
-    more: "and :count more",
-    key_label: "Key",
-    value_label: "Value",
-};
+const EN: LocaleData = LocaleData { name: "en", decimal: ".", group: ",", minus: "-", indian_grouping: false, currency_suffix: false, currency_space: false, symbols: EN_SYMBOLS };
 
 const DE: LocaleData = LocaleData {
     name: "de",
@@ -73,9 +56,6 @@ const DE: LocaleData = LocaleData {
     currency_suffix: true,
     currency_space: true,
     symbols: &[("USD", "$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "¥"), ("INR", "₹")],
-    more: "und :count weitere",
-    key_label: "Schlüssel",
-    value_label: "Wert",
 };
 
 const FR: LocaleData = LocaleData {
@@ -87,9 +67,6 @@ const FR: LocaleData = LocaleData {
     currency_suffix: true,
     currency_space: true,
     symbols: &[("USD", "$US"), ("EUR", "€"), ("GBP", "£GB"), ("INR", "₹")],
-    more: "and :count more",
-    key_label: "Key",
-    value_label: "Value",
 };
 
 const NL: LocaleData = LocaleData {
@@ -101,9 +78,6 @@ const NL: LocaleData = LocaleData {
     currency_suffix: false,
     currency_space: true,
     symbols: &[("USD", "US$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "JP¥"), ("INR", "₹")],
-    more: "and :count more",
-    key_label: "Key",
-    value_label: "Value",
 };
 
 const HI_IN: LocaleData = LocaleData {
@@ -115,9 +89,6 @@ const HI_IN: LocaleData = LocaleData {
     currency_suffix: false,
     currency_space: false,
     symbols: &[("USD", "$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "JP¥"), ("INR", "₹")],
-    more: "and :count more",
-    key_label: "Key",
-    value_label: "Value",
 };
 
 impl LocaleData {

@@ -14,6 +14,10 @@ PHP package is the reference**: same JSON keys, same endpoints, same behaviour. 
     `component.rs` (`Component`, `Field` traits), `validation.rs` (Laravel's runtime `Rules`).
   - `forms/` (fields, `Form`), `layout/`, `tables/`, `actions/`, `resource.rs`, `panel.rs`,
     `http/` (routes and endpoints), `token.rs`.
+  - `i18n.rs` (`Translator`: `scope.t("group.key")`, Laravel's plural rules), `format/` (dates
+    as Carbon writes them, numbers, money), `localization.rs` (the request's language).
+- `crates/alfakit/lang`: AlfaKit's PHP strings (`<locale>.json`), ICU locale data
+  (`locales.json`) and Carbon's date words (`dates.json`), all written by `lang/generate.php`.
 - `crates/alfakit/tests`: integration tests; `tests/fixtures/<area>/*.json` are golden JSON
   generated from the PHP package (see each folder's README). Some areas may still be generating.
 - `playground/`: a Laravel Rust app using the crate (SQLite by default, or PostgreSQL / MySQL /
@@ -56,8 +60,11 @@ APIs (its docs are at https://laravel.com/rust/docs).
 - **Match the PHP JSON exactly** (key names, omitted defaults vs `null`); compare against the
   fixtures as parsed JSON. When a fixture and the TS types disagree, the fixture wins.
 - **Only allowlisted column names reach SQL** (declared columns/relations), never request text.
-- **Every UI string the server sends is English by default and translatable later**: keep them
-  in one place per module (a `const` or a `t("key", "English")` helper once i18n lands).
+- **Every UI string the server sends is translated**: `scope.t("group.key")` (or
+  `t_with` / `choice`) with a key of PHP's `lang/en/*.php`, which `lang/generate.php` copies
+  into `lang/<locale>.json`; keep the keys in one place per module. Renderer strings go to the
+  client as `alfakit.translations`. Dates go through `format::date` with the scope's
+  `formatting.locale` (`translated_format`, `iso_format_in`, `diff_for_humans_in`).
 - Errors from a form go back through the panel's own session key (see `http/mod.rs`
   `back_with_errors`); flash with `Inertia::flash`.
 - Public builder API mirrors the PHP names in snake_case (`max_length`, `searchable`,
@@ -97,7 +104,20 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   concurrent request lost on the next page visit.
 - **Sign-in** is the panel's own page (`.login()`), as in PHP; a second panel created by
   `alfakit:install --panel=<id>` gets its own.
-- **Formatting.** Dates are English in every locale; `TextEntry::markdown()` is not rendered.
+- **Formatting.** Dates use Carbon's month and day names, meridiems, ordinals, `L…` formats
+  and relative-time lines for the 13 languages AlfaKit ships (`lang/dates.json`, generated
+  from Carbon and checked against Carbon's output by `tests/dates_carbon.rs`); another
+  language's dates are English. Numbers and money follow `LocaleData` (en, de, fr, nl, hi_IN;
+  other languages, Arabic included, use English digits and separators where PHP's ICU may
+  not). The panel's `currency()` and `timezone()` don't reach formatted values yet (tables
+  default to USD and UTC, infolists to the scope's `Formatting`). `TextEntry::markdown()` is
+  not rendered.
+- **Translations.** Laravel's own validation messages (`required`, `max`, `in`, …) are English
+  in every language: Laravel Rust's validator has no translations (PHP reads them from the
+  app's `validation` file). AlfaKit's own messages (key-value locks, builder block limits,
+  slider gaps, the icon picker, unavailable uploads, a refused upload type) are translated.
+  Plural lines use Laravel's plural rules per language (`i18n::plural_index`); dates use
+  Carbon's (Symfony's), which differ for Brazilian Portuguese's zero.
 - **Header actions.** `Resource::header_actions()` runs for the list, edit and view pages.
 - **Redirects** (PHP 0.2.15's `Url::safeRedirect()`, `html::safe_redirect`). PHP's
   `successRedirectUrl($url, external: true)` is `success_redirect_url_external(url)`. A
@@ -122,7 +142,8 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   prelude; the table's row `Group` is `alfakit::tables::Group`; `Split` is the older name of
   `Flex`.
 - **The PHP fixtures** were generated without AlfaKit's translation packs (their French and
-  Arabic strings are English).
+  Arabic strings are English), except the infolist entries' locale cases (`de`, `fr`, `ar`
+  dates, lists and key-value labels), which the crate matches.
 - **Tests.** No PHP-style testing helpers (`livewire()`-like assertions).
 - **Databases.** `TableSource` reads rows by trying the types each driver returns, so dates,
   times, timestamps and decimals come back as text (as from PDO): `row_to_map` in
@@ -176,7 +197,6 @@ pointer into a submenu in steps (a jump closes a right-to-left reka-ui submenu).
 - Relation groups and `ManageRelatedRecords` pages; relation managers on the view page;
   customisable dashboards (saved layouts) and custom page method calls (`pageCall`).
 - Multi-factor authentication and email verification.
-- Translation of the text tables, forms, actions and infolists send; non-English dates.
 - Multi-tenancy, clusters, plugins, real-time broadcasting (the bell polls), PWA, AI features,
   and the PHP package's other commands (user creation, themes, upgrade, eject).
 

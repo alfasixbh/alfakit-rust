@@ -8,6 +8,10 @@
  *                        from packages/translations/lang/<locale>)
  *   lang/locales.json    {"<code>": {"label", "direction", "firstDayOfWeek"}} from ICU, so the
  *                        crate needs no ICU of its own
+ *   lang/dates.json      {"<code>": {...}} Carbon's month and day names, meridiems, ordinals,
+ *                        `isoFormat()` long formats and `diffForHumans()` lines for each
+ *                        language (`format/date.rs`), read from Carbon in AlfaKit's vendor
+ *                        directory with Carbon's own closures already evaluated
  *
  * Run it again after the PHP strings change:
  *
@@ -60,4 +64,137 @@ foreach ($sources as $locale => $dir) {
 
 file_put_contents("{$out}/locales.json", json_encode($locales, $flags)."\n");
 
+require "{$root}/vendor/autoload.php";
+
+$dates = [];
+
+foreach (array_keys($locales) as $code) {
+    $dates[$code] = carbonDates($code);
+}
+
+file_put_contents("{$out}/dates.json", json_encode($dates, $flags)."\n");
+
 echo 'Wrote '.count($sources)." languages to {$out}\n";
+
+/**
+ * What `format/date.rs` needs to write dates like Carbon in one language. Arrays of day names
+ * start on Sunday. `*Standalone` names are the nominative forms a language uses when the day
+ * number is not next to the month (Russian); `monthsAfterDay` / `weekdaysAfterPreposition`
+ * say that the language picks between the forms with Carbon's only regular expressions of that
+ * kind (checked here, so a new one fails loudly instead of being ignored).
+ *
+ * @return array<string, mixed>
+ */
+function carbonDates(string $code): array
+{
+    $date = Carbon\CarbonImmutable::create(2026, 1, 1, 0, 0, 0, 'UTC')->locale($code);
+    $messages = $date->getLocalTranslator()->getMessages($code);
+    $message = static fn (string $key): mixed => $messages[$key] ?? null;
+    $names = static function (string $key) use ($message, $code): array {
+        $names = $message($key);
+
+        if (! is_array($names)) {
+            throw new RuntimeException("Carbon's {$key} for {$code} is not a list");
+        }
+
+        return array_values($names);
+    };
+
+    $data = [
+        'months' => $names('months'),
+        'monthsShort' => $names('months_short'),
+        'weekdays' => $names('weekdays'),
+        'weekdaysShort' => $names('weekdays_short'),
+        'weekdaysMin' => $names('weekdays_min'),
+    ];
+
+    $monthsRegexp = $message('months_regexp');
+    $weekdaysRegexp = $message('weekdays_regexp');
+
+    if (is_string($monthsRegexp)) {
+        if ($monthsRegexp !== '/(DD?o?\.?(\[[^\[\]]*\]|\s)+MMMM?|L{2,4}|l{2,4})/') {
+            throw new RuntimeException("Unknown months_regexp for {$code}: {$monthsRegexp}");
+        }
+
+        $data['monthsAfterDay'] = true;
+
+        foreach (['months', 'months_short'] as $key) {
+            if (is_array($message("{$key}_standalone"))) {
+                $data[lcfirst(str_replace('_', '', ucwords($key, '_'))).'Standalone'] = $names("{$key}_standalone");
+            }
+        }
+    }
+
+    if (is_string($weekdaysRegexp)) {
+        if ($weekdaysRegexp !== '/\[\s*(В|в)\s*((?:прошлую|следующую|эту)\s*)?\]\s*dddd/') {
+            throw new RuntimeException("Unknown weekdays_regexp for {$code}: {$weekdaysRegexp}");
+        }
+
+        $data['weekdaysAfterPreposition'] = true;
+
+        foreach (['weekdays', 'weekdays_short', 'weekdays_min'] as $key) {
+            if (is_array($message("{$key}_standalone"))) {
+                $data[lcfirst(str_replace('_', '', ucwords($key, '_'))).'Standalone'] = $names("{$key}_standalone");
+            }
+        }
+    }
+
+    // Languages that write numbers in their own digits in some formats (`OD`, `OY`…).
+    if (is_array($message('alt_numbers'))) {
+        $data['altNumbers'] = array_values($names('alt_numbers'));
+        $data['altNumbersPow'] = is_array($message('alt_numbers_pow')) ? (object) $message('alt_numbers_pow') : new stdClass;
+    }
+
+    foreach (range(0, 23) as $hour) {
+        $data['meridiem'][] = $date->setTime($hour, 0)->isoFormat('A');
+        $data['meridiemLower'][] = $date->setTime($hour, 0)->isoFormat('a');
+    }
+
+    foreach (range(1, 31) as $day) {
+        $data['dayOrdinals'][] = $date->setDate(2026, 1, $day)->isoFormat('Do');
+    }
+
+    foreach (range(1, 12) as $month) {
+        $data['monthOrdinals'][] = $date->setDate(2026, $month, 1)->isoFormat('Mo');
+    }
+
+    $formats = $date->getIsoFormats();
+
+    foreach ($formats as $token => $format) {
+        // As Carbon's isoFormat() does for a missing lower-case format.
+        $data['formats'][$token] = $format ?? (string) preg_replace_callback('/MMMM|MM|DD|dddd/', static fn ($code) => mb_substr($code[0], 1), $formats[strtoupper($token)] ?? '');
+    }
+
+    // diffForHumans(): each unit's plural line (its `<unit>_ago` / `<unit>_from_now` variant
+    // when the language has one, as German's dative) with `ago` / `from_now` already applied
+    // to every form (some languages change the unit's case there), conditions kept, and
+    // `:optional-space` filled in as CarbonInterval::forHumans() does.
+    $list = $message('list');
+    $space = ((is_array($list) ? ($list[0] ?? null) : $list) ?? ' ') === '' ? '' : ' ';
+
+    foreach (['year', 'month', 'week', 'day', 'hour', 'minute', 'second'] as $unit) {
+        foreach (['past' => 'ago', 'future' => 'from_now'] as $direction => $key) {
+            $line = $message("{$unit}_{$key}") ?? $message($unit);
+
+            if (! is_string($line)) {
+                throw new RuntimeException("Carbon's {$unit} for {$code} is not a line");
+            }
+
+            $line = str_replace(':optional-space', $space, $line);
+            $wrap = $message($key);
+            $forms = array_map(static function (string $form) use ($wrap): string {
+                preg_match('/^(\s*[\{\[][^\}\]]*[\}\]])?(.*)$/s', $form, $parts);
+                // A closure may look at the text (Italian: `tra 2 mesi`, `in un mese`): give it
+                // a number where the count goes, then put `:count` back.
+                $digit = (string) (array_values(array_diff(['7', '8', '9', '6', '5'], str_split($parts[2])))[0] ?? '7');
+                $text = $wrap instanceof Closure ? str_replace($digit, ':count', $wrap(str_replace(':count', $digit, $parts[2]))) : str_replace(':time', $parts[2], (string) $wrap);
+
+                return $parts[1].$text;
+            }, explode('|', $line));
+
+            $data['relative'][$unit][$direction] = str_replace(':optional-space', $space, implode('|', $forms));
+        }
+    }
+
+    return $data;
+}

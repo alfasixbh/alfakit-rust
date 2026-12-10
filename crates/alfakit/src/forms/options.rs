@@ -16,6 +16,21 @@ pub fn value_key(value: &Value) -> String {
     }
 }
 
+/// Marks a label that is a translation key ([`phrase`]): the field translates it for the
+/// request when it builds its schema ([`Options::localized`]), as PHP calls `__()` there.
+const PHRASE_MARK: char = '\u{1}';
+
+/// A label that is AlfaKit's translation key (`forms.select.boolean.true`), translated into
+/// the request's language when the schema is built.
+pub(crate) fn phrase(key: &str) -> String {
+    format!("{PHRASE_MARK}{key}")
+}
+
+/// A label in a language: a [`phrase`] is translated, any other label is shown as given.
+pub(crate) fn localize(label: &str, translator: &crate::i18n::Translator) -> String {
+    label.strip_prefix(PHRASE_MARK).map_or_else(|| label.to_owned(), |key| translator.t(key, &[]))
+}
+
 /// One option or a labelled group of options.
 #[derive(Clone)]
 pub enum OptionEntry {
@@ -40,13 +55,16 @@ impl Options {
         self.entries = options.into_iter().map(|(value, label)| OptionEntry::Item(value_key(&value.into()), label.into())).collect();
     }
 
-    /// Every option, groups flattened: `(value, label)`.
+    /// Every option, groups flattened: `(value, label)` (AlfaKit's own labels in English; see
+    /// [`Options::localized`]).
     pub fn flat(&self) -> Vec<(String, String)> {
+        let english = crate::i18n::Translator::default();
+
         self.entries
             .iter()
             .flat_map(|entry| match entry {
-                OptionEntry::Item(value, label) => vec![(value.clone(), label.clone())],
-                OptionEntry::Group(_, items) => items.clone(),
+                OptionEntry::Item(value, label) => vec![(value.clone(), localize(label, &english))],
+                OptionEntry::Group(_, items) => items.iter().map(|(value, label)| (value.clone(), localize(label, &english))).collect(),
             })
             .collect()
     }
@@ -104,6 +122,21 @@ impl Options {
 
     /// The `options` key: `[{value, label, description?, icon?, color?, disabled?}]`, groups as
     /// `{label, options}`.
+    /// The options with AlfaKit's own labels (Yes / No) in the request's language.
+    pub(crate) fn localized(&self, scope: &crate::scope::Scope) -> Options {
+        let translate = |label: &String| localize(label, &scope.translator);
+        let entries = self
+            .entries
+            .iter()
+            .map(|entry| match entry {
+                OptionEntry::Item(value, label) => OptionEntry::Item(value.clone(), translate(label)),
+                OptionEntry::Group(group, items) => OptionEntry::Group(group.clone(), items.iter().map(|(value, label)| (value.clone(), translate(label))).collect()),
+            })
+            .collect();
+
+        Options { entries, ..self.clone() }
+    }
+
     pub fn schema(&self, details: Details) -> Value {
         Value::Array(
             self.entries

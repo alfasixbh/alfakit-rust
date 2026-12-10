@@ -674,9 +674,9 @@ impl TextEntry {
         let shown = parsed.with_time_zone(timezone);
 
         Value::String(match (&self.date, self.since) {
-            (_, true) => date::diff_for_humans(&shown, now),
-            (Some(DateFormat::Iso(format)), false) => date::iso_format(&shown, format),
-            (Some(DateFormat::Php(format)), false) => date::php_format(&shown, format),
+            (_, true) => date::diff_for_humans_in(&shown, now, &formatting.locale),
+            (Some(DateFormat::Iso(format)), false) => date::iso_format_in(&shown, format, &formatting.locale),
+            (Some(DateFormat::Php(format)), false) => date::translated_format(&shown, format, &formatting.locale),
             (None, false) => text.to_owned(),
         })
     }
@@ -746,7 +746,7 @@ impl TextEntry {
         {
             let remaining = formatted.len() - limit;
             formatted.truncate(limit);
-            formatted.push(Value::String(LocaleData::get(&scope.formatting.locale).more.replace(":count", &remaining.to_string())));
+            formatted.push(Value::String(scope.t_with("tables.list.more", &[("count", &remaining.to_string())])));
         }
 
         Value::Array(formatted)
@@ -798,9 +798,9 @@ impl TextEntry {
         let format = tooltip.format.clone().unwrap_or_default();
 
         Some(match tooltip.kind {
-            "since" => date::diff_for_humans(&shown, formatting.now()),
-            "iso" => date::iso_format(&shown, &format),
-            _ => date::php_format(&shown, &format),
+            "since" => date::diff_for_humans_in(&shown, formatting.now(), &formatting.locale),
+            "iso" => date::iso_format_in(&shown, &format, &formatting.locale),
+            _ => date::translated_format(&shown, &format, &formatting.locale),
         })
     }
 

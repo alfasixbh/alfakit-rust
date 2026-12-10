@@ -97,7 +97,8 @@ impl Translator {
         }
     }
 
-    /// A plural line (`{1} :count column|[2,*] :count columns`) for `count`; `:count` is
+    /// A plural line (`{1} :count column|[2,*] :count columns`) for `count`, with the
+    /// language's plural form as Laravel picks it (Arabic has six, Russian three); `:count` is
     /// replaced too.
     pub fn choice(&self, key: &str, count: i64, replace: &[(&str, &str)]) -> String {
         let Some(Value::String(line)) = self.get(key) else {
@@ -107,7 +108,7 @@ impl Translator {
         let mut all: Vec<(&str, &str)> = replace.to_vec();
         all.push(("count", count_text.as_str()));
 
-        replace_placeholders(&select_plural(line, count), &all)
+        replace_placeholders(&select_plural(line, count, &self.locale), &all)
     }
 
     /// A whole group (`ui`), in this language or English: what `alfakit.translations` carries.
@@ -116,13 +117,14 @@ impl Translator {
     }
 }
 
-/// Laravel's plural selection: explicit `{n}` and `[a,b]` / `[a,*]` ranges, else the first
-/// form for one and the second for any other count.
-fn select_plural(line: &str, count: i64) -> String {
+/// Laravel's plural selection (`MessageSelector::choose`): an explicit `{n}`, `[a,b]`, `[a,*]`
+/// (or Carbon's `[-Inf,Inf]`) form that matches `count`, else the form at the language's
+/// [`plural_index`], else the first.
+pub fn select_plural(line: &str, count: i64, locale: &str) -> String {
     let forms: Vec<&str> = line.split('|').collect();
 
     for form in &forms {
-        let form = form.trim();
+        let form = form.trim_start();
 
         if let Some(rest) = form.strip_prefix('{')
             && let Some((number, text)) = rest.split_once('}')
@@ -135,8 +137,8 @@ fn select_plural(line: &str, count: i64) -> String {
             && let Some((range, text)) = rest.split_once(']')
             && let Some((from, to)) = range.split_once(',')
         {
-            let from_ok = from.trim() == "*" || from.trim().parse::<i64>().is_ok_and(|from| count >= from);
-            let to_ok = to.trim() == "*" || to.trim().parse::<i64>().is_ok_and(|to| count <= to);
+            let from_ok = matches!(from.trim(), "*" | "-Inf") || from.trim().parse::<i64>().is_ok_and(|from| count >= from);
+            let to_ok = matches!(to.trim(), "*" | "Inf" | "+Inf") || to.trim().parse::<i64>().is_ok_and(|to| count <= to);
 
             if from_ok && to_ok {
                 return text.trim().to_owned();
@@ -153,10 +155,111 @@ fn select_plural(line: &str, count: i64) -> String {
         }
     };
 
-    match forms.as_slice() {
-        [single] => strip(single),
-        [one, other, ..] => strip(if count == 1 { one } else { other }),
-        [] => String::new(),
+    let index = plural_index(locale, count);
+
+    forms.get(index).filter(|_| forms.len() > 1).or(forms.first()).map(|form| strip(form)).unwrap_or_default()
+}
+
+/// Laravel's `MessageSelector::getPluralIndex()`: which form of a plural line a language uses
+/// for `count` (by the language part of the code: `pt_BR` is `pt`).
+pub fn plural_index(locale: &str, count: i64) -> usize {
+    let n = count.unsigned_abs();
+    let (n10, n100) = (n % 10, n % 100);
+    let language = locale.split(['_', '-']).next().unwrap_or(locale);
+
+    match language {
+        "az" | "bo" | "dz" | "id" | "ja" | "jv" | "ka" | "km" | "kn" | "ko" | "ms" | "th" | "tr" | "vi" | "zh" => 0,
+        "af" | "bn" | "bg" | "ca" | "da" | "de" | "el" | "en" | "eo" | "es" | "et" | "eu" | "fa" | "fi" | "fo" | "fur" | "fy" | "gl" | "gu" | "ha" | "he" | "hu" | "is" | "it" | "ku" | "lb" | "ml"
+        | "mn" | "mr" | "nah" | "nb" | "ne" | "nl" | "nn" | "no" | "om" | "or" | "pa" | "pap" | "ps" | "pt" | "so" | "sq" | "sv" | "sw" | "ta" | "te" | "tk" | "ur" | "zu" => usize::from(n != 1),
+        "am" | "bh" | "fil" | "fr" | "gun" | "hi" | "hy" | "ln" | "mg" | "nso" | "ti" | "wa" | "xbr" => usize::from(n > 1),
+        "be" | "bs" | "hr" | "ru" | "sr" | "uk" => {
+            if n10 == 1 && n100 != 11 {
+                0
+            } else if (2..=4).contains(&n10) && !(10..20).contains(&n100) {
+                1
+            } else {
+                2
+            }
+        }
+        "cs" | "sk" => match n {
+            1 => 0,
+            2..=4 => 1,
+            _ => 2,
+        },
+        "ga" => match n {
+            1 => 0,
+            2 => 1,
+            _ => 2,
+        },
+        "lt" => {
+            if n10 == 1 && n100 != 11 {
+                0
+            } else if n10 >= 2 && !(10..20).contains(&n100) {
+                1
+            } else {
+                2
+            }
+        }
+        "sl" => match n100 {
+            1 => 0,
+            2 => 1,
+            3 | 4 => 2,
+            _ => 3,
+        },
+        "mk" => usize::from(n10 != 1),
+        "mt" => {
+            if n == 1 {
+                0
+            } else if n == 0 || (2..=10).contains(&n100) {
+                1
+            } else if (11..=19).contains(&n100) {
+                2
+            } else {
+                3
+            }
+        }
+        "lv" => {
+            if n == 0 {
+                0
+            } else if n10 == 1 && n100 != 11 {
+                1
+            } else {
+                2
+            }
+        }
+        "pl" => {
+            if n == 1 {
+                0
+            } else if (2..=4).contains(&n10) && !(12..=14).contains(&n100) {
+                1
+            } else {
+                2
+            }
+        }
+        "cy" => match n {
+            1 => 0,
+            2 => 1,
+            8 | 11 => 2,
+            _ => 3,
+        },
+        "ro" => {
+            if n == 1 {
+                0
+            } else if n == 0 || (1..20).contains(&n100) {
+                1
+            } else {
+                2
+            }
+        }
+        "ar" => match (n, n100) {
+            (0, _) => 0,
+            (1, _) => 1,
+            (2, _) => 2,
+            (_, 3..=10) => 3,
+            (_, 11..=99) => 4,
+            _ => 5,
+        },
+        _ => 0,
     }
 }
 
@@ -197,5 +300,58 @@ mod tests {
         assert_eq!(Translator::new("pt_PT").locale(), "pt_PT");
         assert_eq!(Translator::default().choice("panel.dashboard.customize.span", 2, &[]), "2 columns");
         assert_eq!(Translator::default().choice("panel.dashboard.customize.span", 1, &[]), "1 column");
+    }
+
+    #[test]
+    fn falls_back_to_english_line_by_line() {
+        // A language without the line (or an unknown language) gets English's.
+        assert_eq!(Translator::new("xx").t("auth.login.title", &[]), "Sign in");
+        assert_eq!(Translator::new("ar_SA").t("auth.login.title", &[]), Translator::new("ar").t("auth.login.title", &[]));
+        assert_eq!(Translator::new("ar").t("forms.key_value.key", &[]), "المفتاح");
+        assert_eq!(Translator::new("ar").t("forms.repeater.add", &[("label", "items")]), "إضافة إلى items");
+    }
+
+    #[test]
+    fn capitalises_placeholders_like_laravel() {
+        let line = replace_placeholders(":Label and :LABEL and :label", &[("label", "showcase item")]);
+
+        assert_eq!(line, "Showcase item and SHOWCASE ITEM and showcase item");
+    }
+
+    #[test]
+    fn picks_plural_forms_per_language() {
+        // Laravel's MessageSelector::getPluralIndex (checked against PHP for 0–200).
+        let arabic = [(0, 0), (1, 1), (2, 2), (3, 3), (10, 3), (11, 4), (99, 4), (100, 5), (102, 5), (103, 3), (111, 4)];
+        for (count, index) in arabic {
+            assert_eq!(plural_index("ar", count), index, "ar {count}");
+        }
+
+        let russian = [(0, 2), (1, 0), (2, 1), (4, 1), (5, 2), (11, 2), (12, 2), (21, 0), (22, 1), (25, 2), (101, 0), (111, 2)];
+        for (count, index) in russian {
+            assert_eq!(plural_index("ru", count), index, "ru {count}");
+        }
+
+        assert_eq!((plural_index("fr", 0), plural_index("fr", 1), plural_index("fr", 2)), (0, 0, 1));
+        assert_eq!((plural_index("en", 0), plural_index("pt_BR", 1), plural_index("de", 2)), (1, 0, 1));
+        assert_eq!((plural_index("ja", 5), plural_index("zh_CN", 1), plural_index("tr", 2)), (0, 0, 0));
+
+        // Three Russian forms; a two-form Arabic line falls back to its first form, as Laravel.
+        let ru = Translator::new("ru");
+        assert!(ru.choice("ui.form.icon_picker.results", 1, &[]).ends_with("значок"));
+        assert!(ru.choice("ui.form.icon_picker.results", 3, &[]).ends_with("значка"));
+        assert!(ru.choice("ui.form.icon_picker.results", 7, &[]).ends_with("значков"));
+        assert_eq!(select_plural("a|b", 5, "ar"), "a");
+        assert_eq!(select_plural("a|b", 1, "ar"), "b");
+    }
+
+    #[test]
+    fn reads_explicit_conditions_first() {
+        let line = "{0} none|{1} one|[2,4] few|[5,*] many";
+
+        assert_eq!(select_plural(line, 0, "en"), "none");
+        assert_eq!(select_plural(line, 3, "en"), "few");
+        assert_eq!(select_plural(line, 9, "en"), "many");
+        // Carbon's open bounds.
+        assert_eq!(select_plural("{1}:count day|[-Inf,Inf]:count days", 7, "en"), ":count days");
     }
 }

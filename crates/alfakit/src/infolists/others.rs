@@ -516,8 +516,10 @@ impl KeyValueEntry {
             Value::Object(_) | Value::Array(_) => state.clone(),
             _ => json!([]),
         };
-        let locale = scope.formatting.locale_data();
-        let props = vec![("keyLabel", json!(self.key_label.as_deref().unwrap_or(locale.key_label))), ("valueLabel", json!(self.value_label.as_deref().unwrap_or(locale.value_label)))];
+        let props = vec![
+            ("keyLabel", json!(self.key_label.clone().unwrap_or_else(|| scope.t("forms.key_value.key")))),
+            ("valueLabel", json!(self.value_label.clone().unwrap_or_else(|| scope.t("forms.key_value.value")))),
+        ];
 
         let item = Item { state: &state, record: scope.record.as_ref(), related: None, scope };
         let url = json!(self.entry.url(&item));

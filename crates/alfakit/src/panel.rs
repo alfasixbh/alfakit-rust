@@ -803,9 +803,11 @@ impl<U: HasPanelUser> Panel<U> {
         self.command_palette.unwrap_or_else(|| self.has_global_search())
     }
 
-    /// A [`Scope`] for this panel and visit.
+    /// A [`Scope`] for this panel and visit: its strings and dates in the visit's language.
     pub fn scope(&self, visit: &Visit) -> Scope {
-        Scope::new(self.id.as_str(), visit.user.clone().unwrap_or_default()).with_translator(visit.translator())
+        let formatting = crate::format::Formatting { locale: visit.locale.code().to_owned(), ..crate::format::Formatting::default() };
+
+        Scope::new(self.id.as_str(), visit.user.clone().unwrap_or_default()).with_translator(visit.translator()).with_formatting(formatting)
     }
 
     /// The navigation items of the request, before grouping.

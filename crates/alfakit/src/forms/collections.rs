@@ -12,12 +12,12 @@ use crate::scope::Scope;
 use crate::validation::FieldRules;
 use crate::{field_common, field_component, field_methods};
 
-/// The English UI strings of this module.
+/// The translation keys of this module's UI strings (PHP `lang/en/forms.php`).
 mod text {
-    pub const KEY: &str = "Key";
-    pub const VALUE: &str = "Value";
-    pub const ADD_ROW: &str = "Add row";
-    pub const LOCKED: &str = "The :attribute rows can't be changed this way.";
+    pub const KEY: &str = "forms.key_value.key";
+    pub const VALUE: &str = "forms.key_value.value";
+    pub const ADD_ROW: &str = "forms.key_value.add";
+    pub const LOCKED: &str = "forms.key_value.locked";
 }
 
 // ---------------------------------------------------------------- TagsInput
@@ -342,11 +342,11 @@ impl KeyValue {
 
     fn to_schema(&self, scope: &Scope) -> Value {
         let props = crate::props![
-            ("keyLabel", self.key_label.as_deref().unwrap_or(text::KEY)),
-            ("valueLabel", self.value_label.as_deref().unwrap_or(text::VALUE)),
+            ("keyLabel", self.key_label.clone().unwrap_or_else(|| scope.t(text::KEY))),
+            ("valueLabel", self.value_label.clone().unwrap_or_else(|| scope.t(text::VALUE))),
             ("keyPlaceholder", &self.key_placeholder),
             ("valuePlaceholder", &self.value_placeholder),
-            ("addActionLabel", self.add_action_label.as_deref().unwrap_or(text::ADD_ROW)),
+            ("addActionLabel", self.add_action_label.clone().unwrap_or_else(|| scope.t(text::ADD_ROW))),
             ("addable", self.addable),
             ("deletable", self.deletable),
             ("reorderable", self.reorderable),
@@ -390,7 +390,14 @@ impl Field for KeyValue {
             if self.locked()
                 && let Some(server) = server
             {
-                rules.push(Rule::custom(Locks { server, addable: self.addable, deletable: self.deletable, editable_keys: self.editable_keys, editable_values: self.editable_values }));
+                rules.push(Rule::custom(Locks {
+                    server,
+                    message: scope.t(text::LOCKED),
+                    addable: self.addable,
+                    deletable: self.deletable,
+                    editable_keys: self.editable_keys,
+                    editable_values: self.editable_values,
+                }));
             }
         })
     }
@@ -400,6 +407,8 @@ impl Field for KeyValue {
 /// record's rows).
 struct Locks {
     server: Map<String, Value>,
+    /// `forms.key_value.locked` in the request's language.
+    message: String,
     addable: bool,
     deletable: bool,
     editable_keys: bool,
@@ -442,7 +451,7 @@ impl ValidationRule for Locks {
             ok = false;
         }
 
-        if ok { Ok(()) } else { Err(field.reject(text::LOCKED)) }
+        if ok { Ok(()) } else { Err(field.reject(self.message.as_str())) }
     }
 
     fn implicit(&self) -> bool {

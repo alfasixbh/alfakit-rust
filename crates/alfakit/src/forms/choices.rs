@@ -4,7 +4,7 @@ use laravel::validation::Rule;
 use serde_json::{Map, Value, json};
 
 use super::base::{FieldBase, truthy};
-use super::options::{Details, Options, value_key};
+use super::options::{Details, Options, phrase, value_key};
 use super::rules::{Boolean, In, IsArray};
 use super::select::to_list;
 use crate::component::Field;
@@ -13,9 +13,11 @@ use crate::scope::Scope;
 use crate::validation::FieldRules;
 use crate::{field_common, field_component, field_methods, option_methods};
 
+/// Yes / No options: the given labels, else AlfaKit's (`forms.select.boolean.*`, translated
+/// for the request).
 fn yes_no(yes: Option<&str>, no: Option<&str>) -> Options {
     let mut options = Options::default();
-    options.set([("1", yes.unwrap_or("Yes")), ("0", no.unwrap_or("No"))]);
+    options.set([("1", yes.map_or_else(|| phrase("forms.select.boolean.true"), str::to_owned)), ("0", no.map_or_else(|| phrase("forms.select.boolean.false"), str::to_owned))]);
     options
 }
 
@@ -67,8 +69,10 @@ impl Radio {
 
     /// Yes / No, saved as a boolean; `boolean_labels("On", "Off")` renames them.
     #[must_use]
-    pub fn boolean(self) -> Self {
-        self.boolean_labels("Yes", "No")
+    pub fn boolean(mut self) -> Self {
+        self.boolean = true;
+        self.options.entries = yes_no(None, None).entries;
+        self
     }
 
     /// Sets `boolean_labels` (boolean labels).
@@ -80,7 +84,7 @@ impl Radio {
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
-        let props = crate::props![("options", self.options.schema(Details::ALL)), ("inline", truthy(self.inline))];
+        let props = crate::props![("options", self.options.localized(scope).schema(Details::ALL)), ("inline", truthy(self.inline))];
 
         self.base.to_schema("Radio", scope, props)
     }
@@ -239,7 +243,7 @@ impl CheckboxList {
 
     fn to_schema(&self, scope: &Scope) -> Value {
         let props = crate::props![
-            ("options", self.options.schema(Details { descriptions: true, icons: false, colors: false })),
+            ("options", self.options.localized(scope).schema(Details { descriptions: true, icons: false, colors: false })),
             ("searchable", truthy(self.searchable)),
             ("noSearchResultsMessage", &self.no_search_results_message),
             ("searchPrompt", &self.search_prompt),
@@ -349,8 +353,10 @@ impl ToggleButtons {
 
     /// Yes / No buttons (green check, red cross), saved as a boolean.
     #[must_use]
-    pub fn boolean(self) -> Self {
-        self.boolean_labels("Yes", "No")
+    pub fn boolean(mut self) -> Self {
+        self.boolean = true;
+        self.options.entries = yes_no(None, None).entries;
+        self
     }
 
     /// Sets `boolean_labels` (boolean labels).
@@ -406,7 +412,7 @@ impl ToggleButtons {
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
-        let mut options = self.options.schema(Details { descriptions: false, icons: true, colors: true });
+        let mut options = self.options.localized(scope).schema(Details { descriptions: false, icons: true, colors: true });
 
         if self.boolean
             && let Value::Array(items) = &mut options

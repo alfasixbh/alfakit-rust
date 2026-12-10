@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 
 use super::affixes::Affixes;
 use super::base::{FieldBase, truthy};
-use super::options::{Details, OptionEntry, Options, OptionsQuery, OptionsSearch, value_key};
+use super::options::{Details, OptionEntry, Options, OptionsQuery, OptionsSearch, phrase, value_key};
 use super::rules::{Count, In, IsArray};
 use crate::component::Field;
 use crate::record::Record;
@@ -189,7 +189,7 @@ impl Select {
     #[must_use]
     pub fn boolean(mut self) -> Self {
         self.boolean = true;
-        self.options.set([("1", "Yes"), ("0", "No")]);
+        self.options.set([("1", phrase("forms.select.boolean.true")), ("0", phrase("forms.select.boolean.false"))]);
         if self.base.placeholder.is_none() {
             self.base.placeholder = Some("-".into());
         }
@@ -379,7 +379,7 @@ impl Select {
     }
 
     fn to_schema(&self, scope: &Scope) -> Value {
-        let options = self.effective_options();
+        let options = self.effective_options().localized(scope);
         let remote = self.searchable && ((self.relationship.is_some() && !self.preload) || self.search_results.is_some());
         let selected_labels = self.searchable.then(|| {
             let labels: Map<String, Value> = self.selected(scope).iter().filter_map(|value| self.label_for(&options, value).map(|label| (value_key(value), json!(label)))).collect();

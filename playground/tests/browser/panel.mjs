@@ -120,6 +120,15 @@ await check('switch to Arabic: right to left, translated', async () => {
   if (p.alfakit.translations.search === 'Search') throw new Error('ui strings not translated')
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/arabic.png` })
 })
+await check('Arabic: table dates and actions', async () => {
+  // Carbon's Arabic month names; the seeded posts were updated today.
+  const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+  await page.locator('tbody tr').first().waitFor()
+  const body = await page.locator('tbody').innerText()
+  if (!months.some((month) => body.includes(month))) throw new Error(`no Arabic month: ${body.slice(0, 200)}`)
+  if (/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/.test(body)) throw new Error('an English date')
+  await page.getByText(/إضافة post/).first().waitFor({ timeout: 5000 })
+})
 await check('switch back to English', async () => {
   await pickLanguage('English')
   await page.waitForFunction(() => document.documentElement.dir === 'ltr', null, { timeout: 5000 })

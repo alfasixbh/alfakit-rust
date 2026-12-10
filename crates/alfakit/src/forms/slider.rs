@@ -607,6 +607,8 @@ struct Differences {
     min: Option<f64>,
     max: Option<f64>,
     span: f64,
+    /// `forms.slider.difference` in the request's language (`:min` and `:max` still in it).
+    message: String,
 }
 
 impl ValidationRule for Differences {
@@ -634,7 +636,7 @@ impl ValidationRule for Differences {
                 let min = format_number(self.min.unwrap_or(0.0));
                 let max = format_number(self.max.unwrap_or(self.span));
 
-                return Err(field.reject(format!("The :attribute values must be between {min} and {max} apart.")));
+                return Err(field.reject(self.message.replace(":min", &min).replace(":max", &max)));
             }
         }
 
@@ -696,7 +698,7 @@ impl Field for Slider {
         self.base.rules_with(scope, |rules| {
             rules.add("array", Rule::custom(IsArray));
             rules.add("min:1", Rule::custom(Count { count: 1, min: true }));
-            rules.push(Rule::custom(Differences { min: self.min_difference, max: self.max_difference, span: self.max - self.min }));
+            rules.push(Rule::custom(Differences { min: self.min_difference, max: self.max_difference, span: self.max - self.min, message: scope.t("forms.slider.difference") }));
 
             for index in 0..count {
                 let mut item = self.value_rules();

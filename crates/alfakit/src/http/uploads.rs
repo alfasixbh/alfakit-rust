@@ -34,7 +34,10 @@ struct UploadForm {
 pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>) {
     let _ = panel;
 
-    route.post("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Valid(form): Valid<UploadForm>| async move { store(&owner_of(&super::user_key(&visit)), form).await });
+    route.post(
+        "/_alfakit/uploads",
+        move |Extension(visit): Extension<Visit>, Valid(form): Valid<UploadForm>| async move { store(&owner_of(&super::user_key(&visit)), form, &visit.translator()).await },
+    );
 
     route.delete("/_alfakit/uploads", move |Extension(visit): Extension<Visit>, Json(body): Json<Value>| async move { destroy(&owner_of(&super::user_key(&visit)), body).await });
 }
@@ -49,7 +52,7 @@ fn invalid(message: String) -> Response {
     (StatusCode::UNPROCESSABLE_ENTITY, Json(json!({ "message": message, "errors": { "file": [message] } }))).into_response()
 }
 
-async fn store(owner: &str, form: UploadForm) -> laravel::Result<Response> {
+async fn store(owner: &str, form: UploadForm, translator: &crate::i18n::Translator) -> laravel::Result<Response> {
     let policy = UploadPolicy::open(form.policy.as_deref(), owner);
     let file = form.file;
     let max = policy.max.unwrap_or(crate::forms::file_upload::DEFAULT_MAX_KB);
@@ -72,7 +75,7 @@ async fn store(owner: &str, form: UploadForm) -> laravel::Result<Response> {
     };
 
     if BLOCKED_TYPES.contains(&mime.as_str()) || !policy.accepts(&mime, &original) {
-        return Ok(invalid(text::INVALID_TYPE.to_owned()));
+        return Ok(invalid(translator.t(text::INVALID_TYPE, &[])));
     }
 
     let extension = extension.filter(|extension| !extension.is_empty() && extension.len() <= 10 && extension.chars().all(|c| c.is_ascii_alphanumeric()));

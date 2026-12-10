@@ -575,7 +575,7 @@ impl TextColumn {
             {
                 let remaining = formatted.len() - limit;
                 formatted.truncate(limit);
-                formatted.push(Value::String(format!("and {remaining} more")));
+                formatted.push(Value::String(cell.scope.t_with("tables.list.more", &[("count", &remaining.to_string())])));
             }
 
             return Value::Array(formatted);
@@ -601,7 +601,7 @@ impl TextColumn {
         }
 
         if self.since || self.date.is_some() {
-            state = self.format_date(state);
+            state = self.format_date(state, &cell.scope.formatting.locale);
         }
 
         if let Some(money) = &self.money
@@ -651,17 +651,18 @@ impl TextColumn {
         Value::String(text)
     }
 
-    fn format_date(&self, state: Value) -> Value {
+    /// A date in the request's language (Carbon's `translatedFormat()` / `isoFormat()`).
+    fn format_date(&self, state: Value, locale: &str) -> Value {
         let Some(moment) = format::parse_date(&value_text(&state)) else { return state };
         let date = format::in_timezone(moment, self.timezone_name());
 
         if self.since {
-            return Value::String(format::since(moment, laravel::now().timestamp()));
+            return Value::String(format::since_in(moment, laravel::now().timestamp(), locale));
         }
 
         match &self.date {
-            Some(DateFormat::Php(pattern)) => Value::String(format::php_date(&date, pattern)),
-            Some(DateFormat::Iso(pattern)) => Value::String(format::iso_date(&date, pattern)),
+            Some(DateFormat::Php(pattern)) => Value::String(format::php_date_in(&date, pattern, locale)),
+            Some(DateFormat::Iso(pattern)) => Value::String(format::iso_date_in(&date, pattern, locale)),
             None => state,
         }
     }
@@ -689,10 +690,12 @@ impl TextColumn {
         let moment = format::parse_date(&value_text(cell.state))?;
         let date = format::in_timezone(moment, timezone.as_deref().unwrap_or(self.timezone_name()));
 
+        let locale = cell.scope.formatting.locale.as_str();
+
         Some(match kind {
-            Tooltip::Php(pattern) => format::php_date(&date, pattern),
-            Tooltip::Iso(pattern) => format::iso_date(&date, pattern),
-            Tooltip::Since => format::since(moment, laravel::now().timestamp()),
+            Tooltip::Php(pattern) => format::php_date_in(&date, pattern, locale),
+            Tooltip::Iso(pattern) => format::iso_date_in(&date, pattern, locale),
+            Tooltip::Since => format::since_in(moment, laravel::now().timestamp(), locale),
         })
     }
 }

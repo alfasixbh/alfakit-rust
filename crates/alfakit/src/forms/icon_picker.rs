@@ -15,7 +15,8 @@ use crate::scope::Scope;
 use crate::validation::FieldRules;
 use crate::{field_common, field_component, field_methods};
 
-const INVALID: &str = "The selected :attribute is not one of the available icons.";
+/// The message of a value that is not one of the picker's icons.
+const INVALID: &str = "forms.icon_picker.invalid";
 
 /// An icon picker.
 #[derive(Clone)]
@@ -253,13 +254,13 @@ fn search(icons: &[(String, String)], search: &str, prefix: Option<&str>) -> Vec
     ranked.into_iter().map(|(_, value)| value).collect()
 }
 
-/// The value is one of the picker's icons.
-struct AllowedIcon(Arc<IconPicker>);
+/// The value is one of the picker's icons (the message in the request's language).
+struct AllowedIcon(Arc<IconPicker>, String);
 
 impl ValidationRule for AllowedIcon {
     async fn validate(&self, field: &RuleField<'_>) -> Result<(), RuleError> {
         match field.value {
-            Some(InputValue::String(value)) if !value.is_empty() && !self.0.is_allowed(value) => Err(field.reject(INVALID)),
+            Some(InputValue::String(value)) if !value.is_empty() && !self.0.is_allowed(value) => Err(field.reject(self.1.as_str())),
             _ => Ok(()),
         }
     }
@@ -290,7 +291,7 @@ impl Field for IconPicker {
 
         self.base.rules_with(scope, |rules| {
             rules.add("string", Rule::string());
-            rules.push(Rule::custom(AllowedIcon(picker)));
+            rules.push(Rule::custom(AllowedIcon(picker, scope.t(INVALID))));
         })
     }
 

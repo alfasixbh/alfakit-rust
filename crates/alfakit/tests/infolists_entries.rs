@@ -10,6 +10,7 @@ use alfakit::actions::Action;
 use alfakit::component::{self, Component};
 use alfakit::format::Formatting;
 use alfakit::html::HtmlString;
+use alfakit::i18n::Translator;
 use alfakit::infolists::*;
 use alfakit::{Operation, Record, Scope, schema};
 use common::{assert_schema, cases, scope};
@@ -92,7 +93,7 @@ fn empty(components: Vec<Box<dyn Component>>) -> (Scope, Vec<Box<dyn Component>>
 }
 
 fn in_locale(locale: &str, components: Vec<Box<dyn Component>>) -> (Scope, Vec<Box<dyn Component>>) {
-    (scope(Operation::View).with_record(order()).with_formatting(formatting(locale)), components)
+    (scope(Operation::View).with_record(order()).with_formatting(formatting(locale)).with_translator(Translator::new(locale)), components)
 }
 
 fn raw_state(state: Value, components: Vec<Box<dyn Component>>) -> (Scope, Vec<Box<dyn Component>>) {
@@ -123,11 +124,6 @@ const SKIPPED: &[(&str, &str)] = &[
     ("entry/hint_icon_alias", "Icons::register(): registered icon aliases are global state; not ported"),
     ("text-entry/limit_closure", "limit() from a closure: compute the limit in the builder"),
     ("text-entry/date_cast_raw_carbon", "Eloquent `date` cast: Rust shows the stored value (`2026-03-01`)"),
-    ("text-entry/since_locale_fr", "dates are formatted in English only"),
-    ("text-entry/iso_datetime_locale_de", "dates are formatted in English only"),
-    ("text-entry/iso_datetime_locale_ar", "dates are formatted in English only"),
-    ("text-entry/datetime_translated_locale_de", "dates are formatted in English only"),
-    ("text-entry/datetime_translated_locale_ar", "dates are formatted in English only"),
     ("text-entry/money_locale_ar", "Arabic money formatting (RLM marks, US$) is not in the locale table"),
     ("text-entry/money_invalid_currency_throws", "PHP throws on an invalid currency; Rust leaves the value unformatted"),
     ("text-entry/counts", "relationship aggregates: the data source loads `tags_count` as an attribute"),
@@ -141,7 +137,6 @@ const SKIPPED: &[(&str, &str)] = &[
     ("image-entry/private_disk_temporary_url", "signed temporary URLs: use image_url_using()"),
     ("image-entry/visibility_private_on_public_disk", "disk visibility: use image_url_using()"),
     ("image-entry/visibility_public_on_private_disk", "disk visibility: use image_url_using()"),
-    ("key-value-entry/default_labels_locale_ar", "Arabic labels are not in the locale table"),
     ("view-entry/view_and_data", "Eloquent serialisation of related models (timestamps); Rust passes the data source's values through"),
     ("view-entry/model_collection_state", "Eloquent serialisation of related models (pivot, timestamps)"),
     ("view-entry/carbon_state", "Carbon serialisation; Rust passes the stored value through"),
@@ -277,6 +272,11 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("text-entry/datetime_tooltip_custom", || full(schema![TextEntry::make("shipped_at").since().date_time_tooltip(Some("Y-m-d H:i"))]));
     cases.insert("text-entry/time_tooltip", || full(schema![TextEntry::make("shipped_at").date(None).time_tooltip(None)]));
     cases.insert("text-entry/iso_datetime_tooltip", || full(schema![TextEntry::make("shipped_at").date(None).iso_date_time_tooltip(None)]));
+    cases.insert("text-entry/since_locale_fr", || in_locale("fr", schema![TextEntry::make("shipped_at").since()]));
+    cases.insert("text-entry/iso_datetime_locale_de", || in_locale("de", schema![TextEntry::make("shipped_at").iso_date_time(None)]));
+    cases.insert("text-entry/iso_datetime_locale_ar", || in_locale("ar", schema![TextEntry::make("shipped_at").iso_date_time(None)]));
+    cases.insert("text-entry/datetime_translated_locale_de", || in_locale("de", schema![TextEntry::make("shipped_at").date_time(Some("l j F Y H:i"))]));
+    cases.insert("text-entry/datetime_translated_locale_ar", || in_locale("ar", schema![TextEntry::make("shipped_at").date_time(None)]));
     cases.insert("text-entry/since_tooltip", || full(schema![TextEntry::make("shipped_at").date_time(None).since_tooltip()]));
     cases.insert("text-entry/tooltip_wins_over_date_tooltip", || full(schema![TextEntry::make("shipped_at").date(None).date_tooltip(None).tooltip("Explicit")]));
     cases.insert("text-entry/date_tooltip_on_null", || empty(schema![TextEntry::make("shipped_at").date_tooltip(None)]));
@@ -459,6 +459,7 @@ fn builders() -> BTreeMap<&'static str, Build> {
     cases.insert("key-value-entry/list_state", || full(schema![KeyValueEntry::make("tags_list")]));
     cases.insert("key-value-entry/labels", || full(schema![KeyValueEntry::make("meta").key_label("Property").value_label("Setting")]));
     cases.insert("key-value-entry/default_labels_locale_de", || in_locale("de", schema![KeyValueEntry::make("meta")]));
+    cases.insert("key-value-entry/default_labels_locale_ar", || in_locale("ar", schema![KeyValueEntry::make("meta")]));
 
     // ------------------------------------------------ code-entry
     cases.insert("code-entry/json_cast_array_pretty", || full(schema![CodeEntry::make("payload")]));

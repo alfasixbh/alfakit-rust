@@ -25,7 +25,8 @@ const MARKDOWN_TOOLBAR: &[&str] = &["bold", "italic", "strike", "link", "|", "he
 const GRID_FLOATING_TOOLBAR: &[&str] = &["gridAddColumnBefore", "gridAddColumnAfter", "gridDeleteColumn", "gridDelete"];
 const ATTACHMENT_TYPES: &[&str] = &["image/png", "image/jpeg", "image/gif", "image/webp"];
 
-/// The default `textColor` palette: value and English label.
+/// The default `textColor` palette: value and English name (its label is the translation of
+/// `forms.rich_editor.text_colors.<name>`).
 const TEXT_COLORS: &[(&str, &str)] = &[
     ("#dc2626", "Red"),
     ("#ea580c", "Orange"),
@@ -247,7 +248,7 @@ impl EditorOptions {
         let has_text_color = all.contains("textColor");
         let colors: Vec<Value> = match &self.text_colors {
             Some(colors) => colors.iter().filter(|(value, _)| is_safe_color(value)).map(|(value, label)| json!({ "value": value, "label": label })).collect(),
-            None => TEXT_COLORS.iter().map(|(value, label)| json!({ "value": value, "label": label })).collect(),
+            None => TEXT_COLORS.iter().map(|(value, label)| json!({ "value": value, "label": scope.t(&format!("forms.rich_editor.text_colors.{}", label.to_lowercase())) })).collect(),
         };
         let policy = UploadPolicy::token(Some(self.max_size), Some(self.accepted_file_types.clone()), owner_of(&scope.user.key));
 

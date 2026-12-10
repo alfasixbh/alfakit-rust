@@ -24,10 +24,11 @@ use crate::{field_common, field_methods};
 
 const TEMPLATE_INDEX: &str = "__INDEX__";
 
-/// The English UI strings of this module.
+/// The UI strings of this module.
 mod text {
-    /// `Add to {label}`.
-    pub fn add_to(label: &str) -> String {
+    /// The default add button label, `forms.repeater.add` or `forms.builder.add` in the
+    /// request's language: `Add to {label}`.
+    pub fn add_to(scope: &crate::scope::Scope, key: &str, label: &str) -> String {
         let mut words = label.split(' ');
         let first = words.next().unwrap_or_default();
         // Labels::forSentence: lower-case the first word unless it is an acronym.
@@ -35,7 +36,7 @@ mod text {
         let rest: Vec<&str> = words.collect();
         let sentence = if rest.is_empty() { first } else { format!("{first} {}", rest.join(" ")) };
 
-        format!("Add to {sentence}")
+        scope.t_with(key, &[("label", &sentence)])
     }
 }
 
@@ -215,7 +216,7 @@ impl ListOptions {
         }
     }
 
-    fn controls(&self, label: &str, props: &mut Map<String, Value>) {
+    fn controls(&self, scope: &Scope, add_key: &str, label: &str, props: &mut Map<String, Value>) {
         props.insert("minItems".into(), json!(self.min_items));
         props.insert("maxItems".into(), json!(self.max_items));
         props.insert("addable".into(), json!(self.addable));
@@ -226,7 +227,7 @@ impl ListOptions {
         props.insert("cloneable".into(), truthy(self.cloneable));
         props.insert("collapsible".into(), truthy(self.collapsible));
         props.insert("collapsed".into(), truthy(self.collapsed));
-        props.insert("addActionLabel".into(), json!(self.add_action_label.clone().unwrap_or_else(|| text::add_to(label))));
+        props.insert("addActionLabel".into(), json!(self.add_action_label.clone().unwrap_or_else(|| text::add_to(scope, add_key, label))));
         props.insert("addActionAlignment".into(), json!(self.add_action_alignment));
         props.insert("itemNumbers".into(), truthy(self.item_numbers));
     }
@@ -591,7 +592,7 @@ impl Repeater {
         props.insert("template".into(), render(&self.components, &empty, &format!("{path}.{TEMPLATE_INDEX}")));
         props.insert("templateState".into(), map_or_list(template_state(&self.components, scope)));
         props.insert("simple".into(), truthy(self.simple));
-        self.list.controls(&self.base.label(), &mut props);
+        self.list.controls(scope, "forms.repeater.add", &self.base.label(), &mut props);
         props.insert("grid".into(), self.grid.clone().unwrap_or(Value::Null));
         props.insert("table".into(), table);
         props.insert("compact".into(), truthy(!self.simple && !self.table.is_empty() && self.compact));
@@ -1066,7 +1067,7 @@ impl Builder {
         props.insert("blockActionsMenu".into(), truthy(self.block_actions_menu));
         props.insert("blockPreviews".into(), truthy(self.block_previews));
         props.insert("interactivePreviews".into(), truthy(self.block_previews && self.interactive_previews));
-        self.list.controls(&self.base.label(), &mut props);
+        self.list.controls(scope, "forms.builder.add", &self.base.label(), &mut props);
         props.insert("virtualize".into(), self.list.virtualize());
 
         self.base.to_schema("Builder", scope, props)
@@ -1087,18 +1088,18 @@ impl Component for Builder {
     }
 }
 
-/// No more blocks of each kind than its `max_items`.
+/// No more blocks of each kind than its `max_items`: `(block, max, message)`.
 struct BlockLimits(Vec<(String, usize, String)>);
 
 impl laravel::validation::ValidationRule for BlockLimits {
     async fn validate(&self, field: &laravel::validation::Field<'_>) -> Result<(), laravel::validation::RuleError> {
         let Some(laravel::validation::InputValue::Array(items)) = field.value else { return Ok(()) };
 
-        for (name, max, label) in &self.0 {
+        for (name, max, message) in &self.0 {
             let count = items.iter().filter(|item| item.get("type").and_then(|kind| kind.as_str()) == Some(name.as_str())).count();
 
             if count > *max {
-                return Err(field.reject(format!("The :attribute field may not have more than {max} {label} blocks.")));
+                return Err(field.reject(message.as_str()));
             }
         }
 
@@ -1158,7 +1159,11 @@ impl Field for Builder {
         self.base.rules_with(scope, |rules| {
             self.list.rules(rules);
 
-            let limits: Vec<(String, usize, String)> = self.blocks.iter().filter_map(|block| block.max_items.map(|max| (block.name.clone(), max, block.label_text().to_lowercase()))).collect();
+            let limits: Vec<(String, usize, String)> = self
+                .blocks
+                .iter()
+                .filter_map(|block| block.max_items.map(|max| (block.name.clone(), max, scope.choice("forms.builder.block_max_items", max as i64, &[("block", &block.label_text())]))))
+                .collect();
 
             if !limits.is_empty() {
                 rules.push(Rule::custom(BlockLimits(limits)));
