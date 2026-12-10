@@ -21,6 +21,15 @@ pub struct LocaleData {
     pub currency_space: bool,
     /// Currency symbols that differ from the code.
     pub symbols: &'static [(&'static str, &'static str)],
+    /// "and :count more" for limited lists, in English or German as in 0.2.0.
+    #[deprecated(since = "0.2.1", note = "AlfaKit translates it with the request's translator (`tables.list.more`); this field is no longer read")]
+    pub more: &'static str,
+    /// The key column's default heading, as in 0.2.0.
+    #[deprecated(since = "0.2.1", note = "AlfaKit translates it with the request's translator (`forms.key_value.key`); this field is no longer read")]
+    pub key_label: &'static str,
+    /// The value column's default heading, as in 0.2.0.
+    #[deprecated(since = "0.2.1", note = "AlfaKit translates it with the request's translator (`forms.key_value.value`); this field is no longer read")]
+    pub value_label: &'static str,
 }
 
 const EN_SYMBOLS: &[(&str, &str)] = &[
@@ -45,8 +54,22 @@ const EN_SYMBOLS: &[(&str, &str)] = &[
     ("PHP", "₱"),
 ];
 
-const EN: LocaleData = LocaleData { name: "en", decimal: ".", group: ",", minus: "-", indian_grouping: false, currency_suffix: false, currency_space: false, symbols: EN_SYMBOLS };
+#[allow(deprecated)] // The 0.2.0 fields stay filled for code that reads them.
+const EN: LocaleData = LocaleData {
+    name: "en",
+    decimal: ".",
+    group: ",",
+    minus: "-",
+    indian_grouping: false,
+    currency_suffix: false,
+    currency_space: false,
+    symbols: EN_SYMBOLS,
+    more: "and :count more",
+    key_label: "Key",
+    value_label: "Value",
+};
 
+#[allow(deprecated)] // The 0.2.0 fields stay filled for code that reads them.
 const DE: LocaleData = LocaleData {
     name: "de",
     decimal: ",",
@@ -56,8 +79,12 @@ const DE: LocaleData = LocaleData {
     currency_suffix: true,
     currency_space: true,
     symbols: &[("USD", "$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "¥"), ("INR", "₹")],
+    more: "und :count weitere",
+    key_label: "Schlüssel",
+    value_label: "Wert",
 };
 
+#[allow(deprecated)] // The 0.2.0 fields stay filled for code that reads them.
 const FR: LocaleData = LocaleData {
     name: "fr",
     decimal: ",",
@@ -67,8 +94,12 @@ const FR: LocaleData = LocaleData {
     currency_suffix: true,
     currency_space: true,
     symbols: &[("USD", "$US"), ("EUR", "€"), ("GBP", "£GB"), ("INR", "₹")],
+    more: "and :count more",
+    key_label: "Key",
+    value_label: "Value",
 };
 
+#[allow(deprecated)] // The 0.2.0 fields stay filled for code that reads them.
 const NL: LocaleData = LocaleData {
     name: "nl",
     decimal: ",",
@@ -78,8 +109,12 @@ const NL: LocaleData = LocaleData {
     currency_suffix: false,
     currency_space: true,
     symbols: &[("USD", "US$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "JP¥"), ("INR", "₹")],
+    more: "and :count more",
+    key_label: "Key",
+    value_label: "Value",
 };
 
+#[allow(deprecated)] // The 0.2.0 fields stay filled for code that reads them.
 const HI_IN: LocaleData = LocaleData {
     name: "hi_IN",
     decimal: ".",
@@ -89,6 +124,9 @@ const HI_IN: LocaleData = LocaleData {
     currency_suffix: false,
     currency_space: false,
     symbols: &[("USD", "$"), ("EUR", "€"), ("GBP", "£"), ("JPY", "JP¥"), ("INR", "₹")],
+    more: "and :count more",
+    key_label: "Key",
+    value_label: "Value",
 };
 
 impl LocaleData {

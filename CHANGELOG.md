@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+
 ### Added
 
 - Every UI string the server sends is in the request's language: form fields' own texts
@@ -48,8 +50,9 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 - Plural lines pick their form by the language's rule; they used English's for every language.
 - AlfaKit's own validation messages use the PHP package's wording (`forms.*` keys), and the
   `text/*` upload type is "Text files", as in PHP.
-- `LocaleData` no longer has `more`, `key_label` and `value_label`: those words come from the
-  translator (`tables.list.more`, `forms.key_value.*`).
+- `LocaleData`'s `more`, `key_label` and `value_label` are deprecated and no longer read: those
+  words come from the translator (`tables.list.more`, `forms.key_value.*`). They keep their 0.2.0
+  values so code that reads them still compiles, and will be removed in 0.3.
 
 ### Fixed
 
@@ -209,7 +212,8 @@ The first release, a beta: AlfaKit's server side for Laravel Rust 0.3, drawn by 
   (multi-factor authentication, email verification, tenancy, import and export, plugins, and
   more).
 
-[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/alfasixbh/alfakit-rust/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/alfasixbh/alfakit-rust/releases/tag/v0.1.0
