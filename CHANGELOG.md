@@ -8,6 +8,29 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Fixed
+
+- Images inserted in a `RichEditor` or `MarkdownEditor` while editing are no longer lost on
+  save. The form posted `<img src="tmp:…">` (or `![alt](tmp:…)`), and the sanitiser dropped the
+  `src`, leaving `<img alt="…" />` and the file in the temporary folder. Saving now moves each
+  upload to the editor's `file_attachments_disk()` and `file_attachments_directory()` and
+  points the image at the stored file's URL before the HTML is sanitised, as PHP's
+  `storeFileAttachments()` does. Images whose key is unknown, expired, another user's or of a
+  type or size the editor refuses are removed with their image, so the content never references
+  a temporary file; the field's rules report a wrong type or a file over
+  `file_attachments_max_size()`. The new `Field::store_attachments` hook (defaulted) runs on the
+  submitted value after validation, before `dehydrate`.
+- `AssociateAction` offers records: the related rows of no parent yet (a `NULL` foreign key, as
+  PHP's), labelled by the relation manager's `record_title_attribute()` (by key without one) and
+  searchable like Attach's select. Before, it offered none and refused every key ("The selected
+  comment is invalid."). The new `DataSource::associable` (defaulted) lists them;
+  `TableSource`'s has-many relationships implement it.
+- `DissociateAction` and `DissociateBulkAction` on a relationship whose foreign key is `NOT
+  NULL` show a failure notification ("The record could not be processed.", or how many of the
+  selected records could not be) instead of a 500 with the database error; the records stay
+  linked. Dissociating sets the foreign key to `NULL`, so it needs a nullable column. Other
+  database errors still fail the request, as in PHP.
+
 ## [0.2.2] - 2026-12-10
 
 ### Fixed

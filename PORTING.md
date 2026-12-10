@@ -225,7 +225,8 @@ pointer into a submenu in steps (a jump closes a right-to-left reka-ui submenu).
 
 - Form fields `ModalTableSelect` and `MorphToSelect`; saving a multiple `Select`, a
   `CheckboxList` or a `Repeater` into a relationship; `storeFileNamesIn()`; chunked uploads;
-  custom rich editor blocks, mentions and plugins; deferred schema loading.
+  custom rich editor blocks, mentions and plugins; deferred schema loading; moving the uploads
+  of a `FileUpload` or an editor inside a `Repeater` or `Builder` item into place.
 - Table column layouts (`Split`, `Stack`, `Panel`, `Grid`), `ColumnGroup`, `ViewColumn`, the
   query builder filter, saved views, deferred totals and spreadsheet mode.
 - Action undo, `databaseTransaction()`, modal wizard steps, table selects in modals, edit

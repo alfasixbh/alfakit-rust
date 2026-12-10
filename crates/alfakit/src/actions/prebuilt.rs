@@ -441,6 +441,39 @@ impl AssociateAction {
     }
 }
 
+/// Whether a database error is a `NOT NULL` violation (on every driver).
+fn is_not_null_violation(error: &laravel::Error) -> bool {
+    error.downcast_ref::<laravel::db::DatabaseError>().and_then(laravel::db::DatabaseError::as_server_error).is_some_and(|server| matches!(server.kind, laravel::db::ErrorKind::NotNullViolation))
+}
+
+/// Dissociates each record; returns how many could not be, because the foreign key is `NOT
+/// NULL` (dissociating sets it to `NULL`). Other errors fail the action.
+async fn dissociate_each(relationship: &super::context::Relationship, keys: Vec<Value>) -> laravel::Result<usize> {
+    let mut failed = 0;
+
+    for key in keys {
+        match relationship.dissociate(vec![key]).await {
+            Ok(()) => {}
+            Err(error) if is_not_null_violation(&error) => failed += 1,
+            Err(error) => return Err(error),
+        }
+    }
+
+    Ok(failed)
+}
+
+/// A failure toast instead of the success one (`The record could not be processed.`), as for
+/// a bulk action's failed records.
+fn report_dissociate_failures(call: &ActionCall, failed: usize, total: usize) {
+    if failed == 0 {
+        return;
+    }
+
+    let notification = crate::notifications::Notification::make().title(super::lang::bulk_failed(&call.scope, failed, total));
+
+    call.notify(if failed == total { notification.danger() } else { notification.warning() });
+}
+
 /// Unlinks a record from the relation manager's parent (`HasMany`).
 pub struct DissociateAction;
 
@@ -460,7 +493,8 @@ impl DissociateAction {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::HasMany)?;
                     let record = require_record(&call)?;
-                    relationship.dissociate(vec![record.key]).await?;
+                    let failed = dissociate_each(&relationship, vec![record.key]).await?;
+                    report_dissociate_failures(&call, failed, 1);
 
                     Ok(ActionOutcome::default())
                 })
@@ -487,8 +521,10 @@ impl DissociateBulkAction {
             .action(|call| {
                 Box::pin(async move {
                     let relationship = relationship_of(&call, RelationshipKind::HasMany)?;
-                    let keys = call.records.iter().map(|record| record.key.clone()).collect();
-                    relationship.dissociate(keys).await?;
+                    let keys: Vec<Value> = call.records.iter().map(|record| record.key.clone()).collect();
+                    let total = keys.len();
+                    let failed = dissociate_each(&relationship, keys).await?;
+                    report_dissociate_failures(&call, failed, total);
 
                     Ok(ActionOutcome::default())
                 })

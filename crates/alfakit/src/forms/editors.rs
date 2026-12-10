@@ -2,8 +2,9 @@
 //! rendered on the server).
 //!
 //! Saved HTML is sanitised (`sanitize_html`): text formatting, headings, lists, quotes, code,
-//! tables, links with the allowed protocols, images, and inline colours and alignment. Not
-//! ported: custom blocks, mentions, editor plugins and moving pasted attachments into place.
+//! tables, links with the allowed protocols, images, and inline colours and alignment. Images
+//! inserted while editing are moved to the attachments disk and directory when the form is
+//! saved (`attachments.rs`). Not ported: custom blocks, mentions and editor plugins.
 
 use std::collections::{HashMap, HashSet};
 
@@ -292,6 +293,15 @@ impl EditorOptions {
         props
     }
 
+    /// Moves the images inserted while editing into place ([`super::attachments::store`]).
+    fn store_attachments<'a>(&'a self, value: Value, scope: Scope) -> crate::source::BoxFuture<'a, laravel::Result<Value>> {
+        Box::pin(async move {
+            let options = super::attachments::AttachmentOptions { disk: &self.disk, directory: self.directory.as_deref(), accepted_file_types: &self.accepted_file_types, max_size: self.max_size };
+
+            super::attachments::store(value, &options, &scope).await
+        })
+    }
+
     fn translatable_schema(&self, schema: &mut Value, required: bool) {
         if let Some(translatable) = &self.translatable {
             schema["translatable"] = translatable.schema(required);
@@ -497,12 +507,13 @@ pub fn markdown_to_html(markdown: &str) -> String {
     crate::html::markdown(markdown)
 }
 
-fn text_rules(base: &FieldBase, scope: &Scope, translatable: &Option<Translatable>) -> FieldRules {
+fn text_rules(base: &FieldBase, scope: &Scope, editor: &EditorOptions) -> FieldRules {
     let rules = base.rules_with(scope, |rules| {
         rules.add("string", Rule::string());
+        rules.push(Rule::custom(super::attachments::AttachmentRule::new(&editor.accepted_file_types, editor.max_size, scope)));
     });
 
-    match translatable {
+    match &editor.translatable {
         Some(translatable) => translatable.rules(rules),
         None => rules,
     }
@@ -575,7 +586,11 @@ impl Field for RichEditor {
     }
 
     fn rules(&self, scope: &Scope) -> FieldRules {
-        text_rules(&self.base, scope, &self.editor.translatable)
+        text_rules(&self.base, scope, &self.editor)
+    }
+
+    fn store_attachments(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Value>> {
+        self.editor.store_attachments(value, scope)
     }
 }
 
@@ -646,6 +661,10 @@ impl Field for MarkdownEditor {
     }
 
     fn rules(&self, scope: &Scope) -> FieldRules {
-        text_rules(&self.base, scope, &self.editor.translatable)
+        text_rules(&self.base, scope, &self.editor)
+    }
+
+    fn store_attachments(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Value>> {
+        self.editor.store_attachments(value, scope)
     }
 }

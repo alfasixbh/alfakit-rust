@@ -110,8 +110,12 @@ impl Resource for ShowcaseResource {
                     .translatable(["en", "ar"]),
             ]),
             Section::make("Editors").schema(schema![
-                RichEditor::make("body_html").label("Rich text"),
-                MarkdownEditor::make("body_markdown").label("Markdown"),
+                RichEditor::make("body_html")
+                    .label("Rich text")
+                    .file_attachments_directory("editor"),
+                MarkdownEditor::make("body_markdown")
+                    .label("Markdown")
+                    .file_attachments_directory("editor"),
             ]),
             Section::make("Files").columns(2).schema(schema![
                 FileUpload::make("cover").image().disk("public").directory("covers"),

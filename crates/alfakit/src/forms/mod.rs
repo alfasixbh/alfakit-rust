@@ -4,6 +4,7 @@
 //! JSON (`tests/fixtures/forms`). The form state is a JSON object nested by state path.
 
 mod affixes;
+mod attachments;
 mod base;
 mod choices;
 mod collections;
@@ -225,10 +226,23 @@ impl Form {
 
     /// Validates submitted data with every visible field's rules and returns what is saved.
     pub async fn validated(&self, data: &Map<String, Value>, scope: &Scope) -> laravel::Result<Result<Map<String, Value>, Map<String, Value>>> {
-        let data = self.client_state(data, scope);
+        let mut data = self.client_state(data, scope);
 
         if let Err(errors) = crate::validation::validate_in(&scope.translator, &data, self.rules(scope)).await? {
             return Ok(Err(errors));
+        }
+
+        // Editors' images are stored from the content as sent, before it is sanitised (which
+        // drops `tmp:` sources).
+        for (path, field) in self.fields_at(scope) {
+            if field.is_disabled(scope) {
+                continue;
+            }
+
+            if let Some(value) = state::get_path(&data, &path).cloned() {
+                let stored = field.store_attachments(value, scope.clone()).await?;
+                state::set_path(&mut data, &path, stored);
+            }
         }
 
         let mut values = self.dehydrated(&data, scope);

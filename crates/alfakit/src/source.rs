@@ -158,6 +158,13 @@ pub trait DataSource: Send + Sync + 'static {
         let _ = (search, limit);
         Box::pin(async { Ok(Vec::new()) })
     }
+    /// Has-many: `key => title` of the records that may be associated: those of no parent yet
+    /// (a `NULL` foreign key, as PHP's `AssociateAction`), labelled by `title_column` (by key
+    /// without one).
+    fn associable(&self, title_column: Option<String>, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        let _ = (title_column, search, limit);
+        Box::pin(async { Ok(Vec::new()) })
+    }
     /// The labels of related records by key, for a relationship select's chosen values.
     fn option_labels(&self, relation: &str, keys: Vec<Value>) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
         let _ = (relation, keys);

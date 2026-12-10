@@ -72,7 +72,8 @@ impl RelationManager {
         self
     }
 
-    /// The attribute that names a related record in modal headings.
+    /// The attribute that names a related record in modal headings and in Associate's select
+    /// (a column of the related table).
     #[must_use]
     pub fn record_title_attribute(mut self, attribute: impl Into<String>) -> Self {
         self.record_title_attribute = Some(attribute.into());
@@ -164,7 +165,16 @@ impl RelationManager {
         let mut owner = self.base_owner(related.clone());
 
         if let Some(kind) = parent_source.relationship_kind(&self.relationship) {
-            let options = if kind == RelationshipKind::BelongsToMany { related.attachable(None, 50).await? } else { Vec::new() };
+            // The records Attach and Associate offer (not linked yet), at most 50 as PHP's selects.
+            let options = match kind {
+                RelationshipKind::BelongsToMany => related.attachable(None, 50).await?,
+                RelationshipKind::HasMany => match related.associable(self.record_title_attribute.clone(), None, 50).await {
+                    Ok(options) => options,
+                    // A title attribute that is not a column of the related table: by key.
+                    Err(_) if self.record_title_attribute.is_some() => related.associable(None, None, 50).await?,
+                    Err(error) => return Err(error),
+                },
+            };
 
             owner.relationship = Some(Relationship { name: self.relationship.clone(), parent: parent.key.clone(), parent_source: parent_source.clone(), kind, options });
         }

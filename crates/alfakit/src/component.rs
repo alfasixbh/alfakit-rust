@@ -228,6 +228,14 @@ pub trait Field: Component {
         Box::pin(async { Ok(()) })
     }
 
+    /// Resolves a validated value as the browser sent it, before [`Field::dehydrate`]: the rich
+    /// and Markdown editors move the images inserted while editing (`tmp:` upload keys) to their
+    /// attachments disk and point them at the stored files' URLs. The default keeps the value.
+    fn store_attachments(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Value>> {
+        let _ = scope;
+        Box::pin(async move { Ok(value) })
+    }
+
     /// Finishes a validated, dehydrated value before it is saved (moves uploaded files into
     /// place). `None` leaves the column out.
     fn save(&self, value: Value, scope: Scope) -> crate::source::BoxFuture<'_, laravel::Result<Option<Value>>> {

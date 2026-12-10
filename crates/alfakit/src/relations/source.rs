@@ -368,6 +368,39 @@ impl DataSource for RelatedSource {
                 .collect()
         })
     }
+
+    fn associable(&self, title_column: Option<String>, search: Option<String>, limit: u64) -> BoxFuture<'_, laravel::Result<Vec<(Value, String)>>> {
+        Box::pin(async move {
+            let Relation::HasMany { related, foreign_key, .. } = &self.relation else {
+                return Ok(Vec::new());
+            };
+            let title = title_column.filter(|column| !column.is_empty()).unwrap_or_else(|| related.key.clone());
+            let mut builder = db::table(related.table.as_str()).filter(col(format!("{}.{foreign_key}", related.table)).is_null());
+
+            if related.soft_deletes {
+                builder = builder.filter(col(format!("{}.deleted_at", related.table)).is_null());
+            }
+
+            if let Some(term) = search.filter(|term| !term.trim().is_empty()) {
+                builder = builder.filter(crate::source::contains(col(format!("{}.{title}", related.table)), term.trim()));
+            }
+
+            let rows = builder.order_by(col(format!("{}.{title}", related.table)).asc()).limit(limit).into_query().select().await?;
+
+            rows.iter()
+                .map(|row| {
+                    let map = row_to_map(row)?;
+                    let label = match map.get(&title) {
+                        Some(Value::String(text)) => text.clone(),
+                        Some(Value::Null) | None => String::new(),
+                        Some(other) => other.to_string(),
+                    };
+
+                    Ok((map.get(&related.key).cloned().unwrap_or(Value::Null), label))
+                })
+                .collect()
+        })
+    }
 }
 
 /// A nested resource's records: the child resource's own source (its relationships, casts and

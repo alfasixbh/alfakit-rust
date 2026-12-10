@@ -175,6 +175,30 @@ await check('rich and markdown editors', async () => {
   await page.getByText(/Plain/).first().waitFor({ timeout: 5000 })
 })
 
+await check('rich and markdown editor images are stored on save', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  for (const name of ['body_html', 'body_markdown']) {
+    const input = field(name).locator('xpath=ancestor::*[.//input[@type="file"]][1]').locator('input[type="file"]').first()
+    await input.setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: png })
+    await field(name).locator('img').first().waitFor({ timeout: 10000 })
+  }
+  // Saved twice from the same page: the second save must keep the stored images.
+  for (let save = 0; save < 2; save++) {
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await toast('Saved')
+    await page.locator('[data-sonner-toast]').first().waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
+  }
+  await page.reload()
+  for (const name of ['body_html', 'body_markdown']) {
+    const image = field(name).locator('img').first()
+    await image.waitFor({ timeout: 5000 })
+    const src = await image.getAttribute('src')
+    if (!src || !src.includes('/storage/editor/')) throw new Error(`${name} src ${src}`)
+    const status = await page.evaluate(async (url) => (await fetch(url)).status, src)
+    if (status !== 200) throw new Error(`${name} ${src}: ${status}`)
+  }
+})
+
 await check('file uploads', async () => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
   await field('cover').setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: png })
