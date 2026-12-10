@@ -5,7 +5,7 @@
 //! the picker; stored values are not shifted between time zones (no timezone database here),
 //! so keep the panel and storage on the same zone (UTC by default).
 
-use laravel::validation::{Field as RuleField, InputValue, Rule, RuleError, ValidationRule};
+use laravel::validation::{Field as RuleField, InputValue, Message, Rule, RuleError, ValidationRule};
 use serde_json::{Map, Value, json};
 
 use super::affixes::Affixes;
@@ -157,7 +157,7 @@ impl DatePicker {
         self
     }
 
-    /// The time zone the picker shows (default `UTC`).
+    /// The time zone the picker shows (default the panel's, `Panel::timezone`).
     #[must_use]
     pub fn timezone(mut self, timezone: impl Into<String>) -> Self {
         self.timezone = Some(timezone.into());
@@ -307,7 +307,7 @@ impl DatePicker {
         props.insert("maxDate".into(), json!(self.max_date.as_deref().map(|date| self.normalize(date).unwrap_or_else(|| date.to_owned()))));
         props.insert("disabledDates".into(), if disabled.is_empty() { Value::Null } else { json!(disabled) });
         props.insert("native".into(), json!(self.native));
-        props.insert("timezone".into(), json!(self.timezone.clone().unwrap_or_else(|| "UTC".into())));
+        props.insert("timezone".into(), json!(self.timezone.clone().unwrap_or_else(|| scope.formatting.timezone.clone())));
         props.insert("firstDayOfWeek".into(), json!(first_day));
         props.insert("hoursStep".into(), json!(if self.has_time() { Self::step(self.hours_step) } else { None }));
         props.insert("minutesStep".into(), json!(if self.has_time() { Self::step(self.minutes_step) } else { None }));
@@ -374,11 +374,11 @@ impl ValidationRule for Bound {
         let date = &self.display;
 
         if self.after && value < self.bound {
-            return Err(field.reject(format!("The :attribute field must be a date after or equal to {date}.")));
+            return Err(field.reject(Message::new("The :attribute field must be a date after or equal to :date.").with("date", date.clone())));
         }
 
         if !self.after && value > self.bound {
-            return Err(field.reject(format!("The :attribute field must be a date before or equal to {date}.")));
+            return Err(field.reject(Message::new("The :attribute field must be a date before or equal to :date.").with("date", date.clone())));
         }
 
         Ok(())
@@ -430,7 +430,7 @@ impl Field for DatePicker {
             let days: Vec<String> = self.disabled_dates.iter().filter_map(|date| self.parse(date)).map(|moment| dates::format(moment, "Y-m-d")).collect();
 
             if !days.is_empty() {
-                rules.push(Rule::custom(NotOnDays { picker: self.clone(), days }));
+                rules.push_as("not_in", Rule::custom(NotOnDays { picker: self.clone(), days }));
             }
 
             // A time of day has no year, month or day, which Laravel's `date` rule requires.

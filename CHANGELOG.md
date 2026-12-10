@@ -27,8 +27,20 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   forms in Arabic, three in Russian), used by `Translator::choice`.
 - A feature test renders the playground's panel in Arabic (`playground/tests/translations.rs`),
   and `panel.mjs` checks the Arabic table's dates and actions in the browser.
+- Laravel's validation messages in the request's language, from Laravel Lang (MIT, the lines
+  `php artisan lang:add` publishes for PHP; `lang/validation/<locale>.json`, written by
+  `lang/generate.php` with `LARAVEL_LANG_PATH`): forms (pages, modals, wizard steps),
+  editable table cells, tags items, the sign-in, registration, password reset and profile
+  pages, and the language switcher. A rule without its own message gets the language's line
+  (`max.string`, `max.numeric`, `max.array` as Laravel picks them) and names the field by its
+  label. English is unchanged. `validation::validate_in`, `validation::messages`
+  (`Translator::validation_message`, `ValueKind`, `translate`) and `FieldRules::push_as`.
+  `playground/tests/validation_i18n.rs` submits invalid forms in Arabic.
 
 ### Changed
+
+- The authentication pages name their fields by their labels in validation messages, as PHP's
+  pages do ("The email address field is required."; it was "email").
 
 - `Panel::scope` sets the scope's `Formatting.locale` to the request's language, so infolist
   entries' and table columns' numbers and money follow it too (`de`: `1.234,50 €`) unless the
@@ -38,6 +50,13 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   `text/*` upload type is "Text files", as in PHP.
 - `LocaleData` no longer has `more`, `key_label` and `value_label`: those words come from the
   translator (`tables.list.more`, `forms.key_value.*`).
+
+### Fixed
+
+- The panel's `currency()` and `timezone()` now reach formatted values, as in PHP: `Panel::scope`
+  carries them, so money and date table columns and infolist entries default to them unless
+  they set their own (tables used USD and UTC, infolists the scope's defaults). Date pickers
+  send the panel's timezone (they sent UTC). `TextColumn::money("")` is the panel's currency.
 
 ## [0.2.0] - 2026-12-09
 
@@ -126,7 +145,17 @@ The fixes of AlfaKit 0.2.15 that apply to the crate.
   one included), a custom page on a resource's URL, two pages with one slug, a nested resource
   on its parent's edit page (`edit`), or a nested resource whose parent the panel lacks.
 
+### Fixed
+
+- The panel's `currency()` and `timezone()` now reach formatted values, as in PHP: `Panel::scope`
+  carries them, so money and date table columns and infolist entries default to them unless
+  they set their own (tables used USD and UTC, infolists the scope's defaults). Date pickers
+  send the panel's timezone (they sent UTC). `TextColumn::money("")` is the panel's currency.
+
 ### Changed
+
+- The authentication pages name their fields by their labels in validation messages, as PHP's
+  pages do ("The email address field is required."; it was "email").
 
 - `RunEnv` has a new public field, `host` (the request's host, for the redirect rule). Code that
   builds a `RunEnv` without `..RunEnv::default()` must add it.

@@ -22,9 +22,9 @@ use crate::validation::FieldRules;
 /// Routes for guests and users.
 pub(super) fn guest_routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>) {
     let p = panel.clone();
-    route.post("/_alfakit/locale", move |session: Session, inertia: Inertia, Json(body): Json<Value>| {
+    route.post("/_alfakit/locale", move |Extension(visit): Extension<Visit>, session: Session, inertia: Inertia, Json(body): Json<Value>| {
         let p = p.clone();
-        async move { switch_locale(&p, session, inertia, body).await }
+        async move { switch_locale(&p, &visit, session, inertia, body).await }
     });
 }
 
@@ -48,13 +48,13 @@ pub(super) fn routes<U: HasPanelUser>(route: &mut Router, panel: &Arc<Panel<U>>)
 }
 
 /// `POST _alfakit/locale` `{locale}`: keeps the picked language in the session, then back.
-async fn switch_locale<U: HasPanelUser>(panel: &Panel<U>, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
+async fn switch_locale<U: HasPanelUser>(panel: &Panel<U>, visit: &Visit, session: Session, inertia: Inertia, body: Value) -> laravel::Result<Response> {
     let codes: Vec<String> = panel.localization().locales().iter().map(|locale| locale.code().to_owned()).collect();
     let data = body.as_object().cloned().unwrap_or_default();
     let mut field = FieldRules::new();
     field.rules = vec![Rule::required(), Rule::string(), Rule::one_of(codes)];
 
-    if let Err(errors) = crate::validation::validate(&data, vec![("locale".to_owned(), field)]).await? {
+    if let Err(errors) = crate::validation::validate_in(&visit.translator(), &data, vec![("locale".to_owned(), field)]).await? {
         return Ok(back_with_errors(&session, &inertia, errors));
     }
 

@@ -805,7 +805,14 @@ impl<U: HasPanelUser> Panel<U> {
 
     /// A [`Scope`] for this panel and visit: its strings and dates in the visit's language.
     pub fn scope(&self, visit: &Visit) -> Scope {
-        let formatting = crate::format::Formatting { locale: visit.locale.code().to_owned(), ..crate::format::Formatting::default() };
+        // The panel's currency and timezone are the defaults of money and dates, as in PHP
+        // (`alfakit()->getCurrency()`, `getTimezone()`), unless a column or entry sets its own.
+        let formatting = crate::format::Formatting {
+            locale: visit.locale.code().to_owned(),
+            currency: self.localization.currency.clone(),
+            timezone: self.localization.timezone.clone(),
+            ..crate::format::Formatting::default()
+        };
 
         Scope::new(self.id.as_str(), visit.user.clone().unwrap_or_default()).with_translator(visit.translator()).with_formatting(formatting)
     }

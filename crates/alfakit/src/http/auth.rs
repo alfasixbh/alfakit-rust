@@ -17,6 +17,7 @@ use super::middleware::{INTENDED, PanelAuthenticate};
 use super::{back_with_errors, finish, render, user_key};
 use crate::actions::ActionOutcome;
 use crate::auth::{LOGIN, PROFILE, ProfileUpdate, REGISTER, REQUEST_PASSWORD_RESET, RESET_PASSWORD, Registration};
+use crate::i18n::Translator;
 use crate::panel::{HasPanelUser, Panel, Visit};
 use crate::token::Context;
 use crate::validation::FieldRules;
@@ -96,18 +97,21 @@ fn text(data: &Map<String, Value>, key: &str) -> String {
     data.get(key).and_then(Value::as_str).unwrap_or_default().trim().to_owned()
 }
 
-/// Validates `data` with Laravel's rules; errors keyed by field.
-async fn check(data: &Map<String, Value>, fields: Vec<(&str, Vec<Rule>)>) -> laravel::Result<Result<(), Map<String, Value>>> {
+/// Validates `data` with Laravel's rules; errors keyed by field, in the request's language.
+/// Each field is `(name, label key, rules)`: messages name it by its label, as PHP's pages
+/// label their fields (`auth.register.email`, "email address").
+async fn check(t: &Translator, data: &Map<String, Value>, fields: Vec<(&str, &str, Vec<Rule>)>) -> laravel::Result<Result<(), Map<String, Value>>> {
     let fields = fields
         .into_iter()
-        .map(|(name, rules)| {
+        .map(|(name, label, rules)| {
             let mut field = FieldRules::new();
             field.rules = rules;
+            field.label = Some(t.t(label, &[]));
             (name.to_owned(), field)
         })
         .collect();
 
-    crate::validation::validate(data, fields).await
+    crate::validation::validate_in(t, data, fields).await
 }
 
 fn one_error(field: &str, message: String) -> Map<String, Value> {
@@ -137,7 +141,7 @@ pub(super) async fn action<U: HasPanelUser>(
 
     match (page, name) {
         (LOGIN, "authenticate") if panel.auth.login => {
-            if let Err(errors) = check(&data, vec![("email", vec![Rule::required(), Rule::email()]), ("password", vec![Rule::required()])]).await? {
+            if let Err(errors) = check(&t, &data, vec![("email", "auth.login.email", vec![Rule::required(), Rule::email()]), ("password", "auth.login.password", vec![Rule::required()])]).await? {
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
@@ -171,12 +175,12 @@ pub(super) async fn action<U: HasPanelUser>(
         (REGISTER, "register") => {
             let create = panel.auth.registration.clone().or_abort(404)?;
             let rules = vec![
-                ("name", vec![Rule::required(), Rule::string(), Rule::max_length(255)]),
-                ("email", vec![Rule::required(), Rule::email(), Rule::max_length(255), Rule::unique_in::<String>(panel.auth.users_table.clone(), "email").into()]),
-                ("password", vec![Rule::required(), Rule::min_length(8), Rule::confirmed()]),
+                ("name", "auth.register.name", vec![Rule::required(), Rule::string(), Rule::max_length(255)]),
+                ("email", "auth.register.email", vec![Rule::required(), Rule::email(), Rule::max_length(255), Rule::unique_in::<String>(panel.auth.users_table.clone(), "email").into()]),
+                ("password", "auth.register.password", vec![Rule::required(), Rule::min_length(8), Rule::confirmed()]),
             ];
 
-            if let Err(errors) = check(&data, rules).await? {
+            if let Err(errors) = check(&t, &data, rules).await? {
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
@@ -191,7 +195,7 @@ pub(super) async fn action<U: HasPanelUser>(
         (REQUEST_PASSWORD_RESET, "request") => {
             let send = panel.auth.password_reset.clone().or_abort(404)?;
 
-            if let Err(errors) = check(&data, vec![("email", vec![Rule::required(), Rule::email()])]).await? {
+            if let Err(errors) = check(&t, &data, vec![("email", "auth.password_reset.request.email", vec![Rule::required(), Rule::email()])]).await? {
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
@@ -205,9 +209,13 @@ pub(super) async fn action<U: HasPanelUser>(
         (RESET_PASSWORD, "reset") => {
             panel.auth.password_reset.as_ref().or_abort(404)?;
 
-            let rules = vec![("token", vec![Rule::required()]), ("email", vec![Rule::required(), Rule::email()]), ("password", vec![Rule::required(), Rule::min_length(8), Rule::confirmed()])];
+            let rules = vec![
+                ("token", "token", vec![Rule::required()]),
+                ("email", "auth.password_reset.reset.email", vec![Rule::required(), Rule::email()]),
+                ("password", "auth.password_reset.reset.password", vec![Rule::required(), Rule::min_length(8), Rule::confirmed()]),
+            ];
 
-            if let Err(errors) = check(&data, rules).await? {
+            if let Err(errors) = check(&t, &data, rules).await? {
                 return Ok(back_with_errors(session, inertia, errors));
             }
 
@@ -234,17 +242,18 @@ pub(super) async fn action<U: HasPanelUser>(
             let email = text(&data, "email");
             let new_password = data.get("password").and_then(Value::as_str).filter(|password| !password.is_empty()).map(str::to_owned);
             let mut rules = vec![
-                ("name", vec![Rule::required(), Rule::string(), Rule::max_length(255)]),
+                ("name", "auth.profile.name", vec![Rule::required(), Rule::string(), Rule::max_length(255)]),
                 (
                     "email",
+                    "auth.profile.email",
                     vec![Rule::required(), Rule::email(), Rule::max_length(255), Rule::unique_in::<String>(panel.auth.users_table.clone(), "email").ignore(crate::source::to_db(&current.key)).into()],
                 ),
             ];
             if new_password.is_some() {
-                rules.push(("password", vec![Rule::min_length(8), Rule::confirmed()]));
+                rules.push(("password", "auth.profile.password", vec![Rule::min_length(8), Rule::confirmed()]));
             }
 
-            if let Err(errors) = check(&data, rules).await? {
+            if let Err(errors) = check(&t, &data, rules).await? {
                 return Ok(back_with_errors(session, inertia, errors));
             }
 

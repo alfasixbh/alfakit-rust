@@ -11,7 +11,8 @@ PHP package is the reference**: same JSON keys, same endpoints, same behaviour. 
 
 - `crates/alfakit/src`: the library.
   - `scope.rs` (per-request context), `record.rs`, `source.rs` (`DataSource`, `TableSource`),
-    `component.rs` (`Component`, `Field` traits), `validation.rs` (Laravel's runtime `Rules`).
+    `component.rs` (`Component`, `Field` traits), `validation.rs` (Laravel's runtime `Rules`;
+    `validation/messages.rs`: their messages in the request's language).
   - `forms/` (fields, `Form`), `layout/`, `tables/`, `actions/`, `resource.rs`, `panel.rs`,
     `http/` (routes and endpoints), `token.rs`.
   - `i18n.rs` (`Translator`: `scope.t("group.key")`, Laravel's plural rules), `format/` (dates
@@ -84,8 +85,8 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   `$record`, `$get`, `$set`. Schemas are built per request from the `Scope`. Where PHP has
   optional parameters, Rust takes an `Option` (`money(Some("EUR"))`).
 - **Authorisation** is `Resource::can()` per ability, not Laravel policies.
-- **Validation** uses Laravel Rust's rules; messages are Laravel's English ones; `unique()` is
-  not ported. Laravel's password reset "invalid token" message (`passwords.token` in PHP,
+- **Validation** uses Laravel Rust's rules; messages follow the request's language (see
+  "Validation messages" below); `unique()` is not ported. Laravel's password reset "invalid token" message (`passwords.token` in PHP,
   which AlfaKit's own language files don't have either) is English.
 - **Components and tokens.** Relation managers are `relationManager:<relationship>` (PHP: the
   class). `page.class` is `<slug>/<page>` for resource pages; the context token carries
@@ -109,12 +110,43 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   from Carbon and checked against Carbon's output by `tests/dates_carbon.rs`); another
   language's dates are English. Numbers and money follow the request's language through
   `LocaleData` (en, de, fr, nl, hi_IN; other languages, Arabic included, use English digits
-  and separators where PHP's ICU may not); table summaries are formatted in English. The panel's `currency()` and `timezone()` don't reach formatted values yet (tables
-  default to USD and UTC, infolists to the scope's `Formatting`). `TextEntry::markdown()` is
-  not rendered.
-- **Translations.** Laravel's own validation messages (`required`, `max`, `in`, …) are English
-  in every language: Laravel Rust's validator has no translations (PHP reads them from the
-  app's `validation` file). AlfaKit's own messages (key-value locks, builder block limits,
+  and separators where PHP's ICU may not); table summaries are formatted in English. The panel's `currency()` and `timezone()` are
+  the defaults of money and dates (`Panel::scope` puts them in the scope's `Formatting`), as
+  PHP's `alfakit()->getCurrency()` / `getTimezone()`, unless a column or entry sets its own;
+  `TextColumn::money("")` is the panel's currency (PHP's `money()` without one), and the date
+  pickers send the panel's timezone. `MoneyInput` still defaults to USD: its hydration has no
+  scope to read the panel's currency from. `TextEntry::markdown()` is not rendered.
+- **Validation messages** follow the request's language (`validation::validate_in`;
+  `validate` is English). PHP reads them from the app's `lang/<locale>/validation.php`, which
+  AlfaKit's docs have users publish from Laravel Lang (`php artisan lang:add ar`); AlfaKit's
+  own packs have none. The crate embeds the same lines: `lang/validation/<locale>.json` for
+  every shipped language but English, the keys of Laravel's `validation.php` (`required`,
+  `max.string`) from laravel-lang/lang's `locales/<locale>/php.json` (MIT,
+  `lang/validation/LICENSE`), written by `lang/generate.php` when `LARAVEL_LANG_PATH` names an
+  installed laravel-lang/lang (the same files as the Go port's). Laravel Rust renders a
+  failure's message as it fails, so nothing is rewritten afterwards: before validation each
+  rule without a message of its own gets the language's line as its `Rule::message`, which
+  Laravel Rust fills in with the field's label (`:attribute`, `:Attribute`) and the rule's
+  values (`:max`, `:min`, `:date`). The line is picked by the rule's Laravel name: the name
+  `FieldRules::add` was given (`max:120` is `max`), `FieldRules::push_as` for rules without a
+  listed name (`in` on a list's items, `exists`, `not_in`), else the Laravel Rust rule's kind,
+  read from its `Debug` text because `Rule` keeps it private (`validation/messages.rs`
+  `rule_name`, pinned by a unit test over every rule AlfaKit builds). Size rules take the
+  field's kind as Laravel's `getAttributeType()` does (`numeric`/`integer`/`decimal`, then
+  `array`/`list`, else `string`), except Laravel Rust's `min_value`/`max_value`/`between`
+  (numeric) and `min_items`/`max_items` (array). AlfaKit's own rules that report Laravel's
+  English (`numeric`, `min`, `max`, `in`, dates) reject with `Message` placeholders so the
+  line's values are filled in. Covered: form validation (pages, modals, wizard steps),
+  editable table cells (and the select column's choice), tags items, the authentication
+  pages and the language switcher. The authentication pages label their fields with PHP's
+  keys (`auth.register.email`), so English says "The email address field is required." as
+  PHP does. Rules Laravel Lang has no line for (`after_today`, `before_today`,
+  `today_or_after`, `today_or_before`, `allowed_keys`, `required_keys`, password strength),
+  English, and rules with their own message keep Laravel Rust's or AlfaKit's text. Laravel
+  Rust capitalises only `:attribute`: a line's `:Other` or `:Values` (Turkish and German lines
+  of rules AlfaKit doesn't build) stays unfilled. The `attributes` and `custom` lines are not
+  used; tag items are named by the field, as PHP's `TagsInput` names `tags.*`.
+- **Translations.** AlfaKit's own messages (key-value locks, builder block limits,
   slider gaps, the icon picker, unavailable uploads, a refused upload type) are translated.
   Plural lines use Laravel's plural rules per language (`i18n::plural_index`); dates use
   Carbon's (Symfony's), which differ for Brazilian Portuguese's zero.

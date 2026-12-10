@@ -664,6 +664,13 @@ impl Column for SelectColumn {
         let text = value_text(state);
         let allowed = self.all_options(context).iter().any(|option| option.value == text && !option.disabled);
 
-        if allowed { Ok(()) } else { Err(format!("The selected {} is invalid.", self.base.label().to_lowercase())) }
+        if allowed {
+            return Ok(());
+        }
+
+        // Laravel's `in` message, in the request's language.
+        let template = context.translator.validation_message("in", crate::validation::messages::ValueKind::String).unwrap_or("The selected :attribute is invalid.");
+
+        Err(crate::validation::messages::fill_attribute(template, &self.base.label().to_lowercase()))
     }
 }

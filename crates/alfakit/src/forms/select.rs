@@ -471,9 +471,11 @@ impl Field for Select {
 
                 // Each chosen value must be an option (PHP lists these per item path).
                 if let Some(label) = &self.option_label {
-                    rules.push(Rule::custom(EachKnown(label.clone())));
-                } else if !options.is_empty() || self.relationship.is_some() {
-                    rules.push(Rule::custom(In(options.enabled_values())));
+                    rules.push_as("in", Rule::custom(EachKnown(label.clone())));
+                } else if self.relationship.is_some() {
+                    rules.push_as("exists", Rule::custom(In(options.enabled_values())));
+                } else if !options.is_empty() {
+                    rules.push_as("in", Rule::custom(In(options.enabled_values())));
                 }
 
                 return;
@@ -484,10 +486,10 @@ impl Field for Select {
             }
 
             if let Some(label) = &self.option_label {
-                rules.push(Rule::custom(KnownLabel(label.clone())));
+                rules.push_as("in", Rule::custom(KnownLabel(label.clone())));
             } else if self.relationship.is_some() {
                 // `exists` on the relationship: the loaded options are the related records.
-                rules.push(Rule::custom(In(options.enabled_values())));
+                rules.push_as("exists", Rule::custom(In(options.enabled_values())));
             } else if !options.is_empty() {
                 rules.add(options.in_rule_name(), Rule::custom(In(options.enabled_values())));
             }

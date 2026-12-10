@@ -2,7 +2,7 @@
 //! `boolean`, `array`, `in` on lists, numeric `min`/`max`, dates), as custom rules with
 //! Laravel's English messages.
 
-use laravel::validation::{Field, InputValue, Rule, RuleError, ValidationRule};
+use laravel::validation::{Field, InputValue, Message, Rule, RuleError, ValidationRule};
 
 /// A number as text: `12`, `-3.5`, `1e3`.
 pub(crate) fn numeric_text(text: &str) -> Option<f64> {
@@ -118,11 +118,11 @@ impl ValidationRule for Bound {
         let shown = format_number(self.value);
 
         if self.min && number < self.value {
-            return Err(field.reject(format!("The :attribute field must be at least {shown}.")));
+            return Err(field.reject(Message::new("The :attribute field must be at least :min.").with("min", shown)));
         }
 
         if !self.min && number > self.value {
-            return Err(field.reject(format!("The :attribute field must not be greater than {shown}.")));
+            return Err(field.reject(Message::new("The :attribute field must not be greater than :max.").with("max", shown)));
         }
 
         Ok(())
@@ -145,11 +145,11 @@ impl ValidationRule for Count {
         let count = self.count;
 
         if self.min && length < count {
-            return Err(field.reject(format!("The :attribute field must have at least {count} items.")));
+            return Err(field.reject(Message::new("The :attribute field must have at least :min items.").with("min", count.to_string())));
         }
 
         if !self.min && length > count {
-            return Err(field.reject(format!("The :attribute field must not have more than {count} items.")));
+            return Err(field.reject(Message::new("The :attribute field must not have more than :max items.").with("max", count.to_string())));
         }
 
         Ok(())
@@ -182,11 +182,11 @@ impl ValidationRule for DateBound {
         let date = &self.date;
 
         if self.after && value < bound {
-            return Err(field.reject(format!("The :attribute field must be a date after or equal to {date}.")));
+            return Err(field.reject(Message::new("The :attribute field must be a date after or equal to :date.").with("date", date.clone())));
         }
 
         if !self.after && value > bound {
-            return Err(field.reject(format!("The :attribute field must be a date before or equal to {date}.")));
+            return Err(field.reject(Message::new("The :attribute field must be a date before or equal to :date.").with("date", date.clone())));
         }
 
         Ok(())

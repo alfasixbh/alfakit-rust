@@ -182,7 +182,14 @@ impl Field for TagsInput {
             rules.add("array", Rule::custom(IsArray));
 
             if !self.nested_rules.is_empty() {
-                rules.push(Rule::custom(EachTag(self.nested_rules.iter().map(|(_, rule)| rule.clone()).collect())));
+                // Each tag's rules report Laravel's lines in the request's language (`tags.*`).
+                let kind = crate::validation::messages::ValueKind::of(self.nested_rules.iter().map(|(name, _)| name.as_str()));
+                let translated = self
+                    .nested_rules
+                    .iter()
+                    .map(|(name, rule)| crate::validation::messages::translate(&scope.translator, rule.clone(), Some(name.split(':').next().unwrap_or_default()), kind))
+                    .collect();
+                rules.push(Rule::custom(EachTag(translated)));
             }
         })
     }

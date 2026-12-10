@@ -282,7 +282,7 @@ impl Field for CheckboxList {
 
             // Each checked value must be an enabled option (PHP lists these per item path).
             if !self.options.is_empty() {
-                rules.push(Rule::custom(In(self.options.enabled_values())));
+                rules.push_as("in", Rule::custom(In(self.options.enabled_values())));
             }
         })
     }
@@ -473,7 +473,7 @@ impl Field for ToggleButtons {
             if self.multiple {
                 rules.add("array", Rule::custom(IsArray));
                 if !self.options.is_empty() {
-                    rules.push(Rule::custom(In(self.options.enabled_values())));
+                    rules.push_as("in", Rule::custom(In(self.options.enabled_values())));
                 }
             } else if self.boolean {
                 rules.add("boolean", Rule::custom(Boolean));

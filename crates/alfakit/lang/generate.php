@@ -12,10 +12,26 @@
  *                        `isoFormat()` long formats and `diffForHumans()` lines for each
  *                        language (`format/date.rs`), read from Carbon in AlfaKit's vendor
  *                        directory with Carbon's own closures already evaluated
+ *   lang/validation/<locale>.json
+ *                        {"required": "…", "max.string": "…"} Laravel's validation messages for
+ *                        every language AlfaKit ships except English, from Laravel Lang
+ *                        (laravel-lang/lang, MIT, see lang/validation/LICENSE): the lines of
+ *                        `locales/<locale>/php.json` whose keys are in Laravel's own
+ *                        `validation.php` (`source/framework/13.x`), without `attributes` and
+ *                        `custom`. They are what `php artisan lang:add <locale>` publishes into
+ *                        an app's `lang/<locale>/validation.php`, which PHP AlfaKit's messages
+ *                        come from (`validation_messages.rs`). English stays Laravel Rust's own
+ *                        messages.
  *
  * Run it again after the PHP strings change:
  *
  *   ALFAKIT_PATH=~/Herd/alfakit php crates/alfakit/lang/generate.php
+ *
+ * and, to refresh the validation messages, point LARAVEL_LANG_PATH at an installed
+ * laravel-lang/lang (any app's vendor/laravel-lang/lang after `composer require
+ * laravel-lang/common --dev`):
+ *
+ *   ALFAKIT_PATH=~/Herd/alfakit LARAVEL_LANG_PATH=/path/to/vendor/laravel-lang/lang php crates/alfakit/lang/generate.php
  */
 
 declare(strict_types=1);
@@ -75,6 +91,93 @@ foreach (array_keys($locales) as $code) {
 file_put_contents("{$out}/dates.json", json_encode($dates, $flags)."\n");
 
 echo 'Wrote '.count($sources)." languages to {$out}\n";
+
+$laravelLang = rtrim((string) getenv('LARAVEL_LANG_PATH'), '/');
+
+if ($laravelLang === '') {
+    echo "LARAVEL_LANG_PATH not set: validation messages left as they are\n";
+} else {
+    writeValidationMessages($laravelLang, array_keys($sources), $out, $flags);
+}
+
+/**
+ * Laravel Lang's validation lines for each language but English (`lang/validation/<locale>.json`).
+ *
+ * @param  list<string>  $locales
+ */
+function writeValidationMessages(string $laravelLang, array $locales, string $out, int $flags): void
+{
+    $english = "{$laravelLang}/source/framework/13.x/validation.php";
+
+    if (! is_file($english)) {
+        fwrite(STDERR, "Laravel Lang not found at {$laravelLang} (no {$english})\n");
+        exit(1);
+    }
+
+    $keys = validationKeys(require $english);
+    $version = 'unknown';
+    $installed = dirname($laravelLang, 2).'/composer/installed.json';
+
+    if (is_file($installed)) {
+        $packages = json_decode((string) file_get_contents($installed), true);
+
+        foreach ($packages['packages'] ?? $packages as $package) {
+            if (($package['name'] ?? '') === 'laravel-lang/lang') {
+                $version = $package['version'];
+            }
+        }
+    }
+
+    @mkdir("{$out}/validation");
+    $written = 0;
+
+    foreach ($locales as $locale) {
+        if ($locale === 'en') {
+            continue;
+        }
+
+        $file = "{$laravelLang}/locales/{$locale}/php.json";
+
+        if (! is_file($file)) {
+            fwrite(STDERR, "Laravel Lang has no {$locale}: its validation messages stay English\n");
+            continue;
+        }
+
+        $lines = array_intersect_key(json_decode((string) file_get_contents($file), true), $keys);
+        ksort($lines);
+        file_put_contents("{$out}/validation/{$locale}.json", json_encode($lines, $flags)."\n");
+        $written++;
+    }
+
+    copy("{$laravelLang}/LICENSE", "{$out}/validation/LICENSE");
+
+    echo "Wrote validation messages of {$written} languages from laravel-lang/lang {$version}\n";
+}
+
+/**
+ * The keys of Laravel's `validation.php`, nested ones dotted (`max.string`), without
+ * `attributes` and `custom`.
+ *
+ * @return array<string, true>
+ */
+function validationKeys(array $lines, string $prefix = ''): array
+{
+    $keys = [];
+
+    foreach ($lines as $key => $line) {
+        if ($prefix === '' && in_array($key, ['attributes', 'custom'], true)) {
+            continue;
+        }
+
+        if (is_array($line)) {
+            $keys += validationKeys($line, "{$prefix}{$key}.");
+        } else {
+            $keys["{$prefix}{$key}"] = true;
+        }
+    }
+
+    return $keys;
+}
 
 /**
  * What `format/date.rs` needs to write dates like Carbon in one language. Arrays of day names

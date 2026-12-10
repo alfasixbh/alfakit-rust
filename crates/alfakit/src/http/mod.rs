@@ -645,7 +645,7 @@ async fn validate_step<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, bo
     let paths = step_state_paths(&schemas, &step).or_abort(404)?;
     let rules = form.fields_at(&scope).into_iter().filter(|(at, _)| paths.iter().any(|path| path == at)).map(|(at, field)| (at, field.rules(&scope))).collect();
 
-    match crate::validation::validate(&state, rules).await? {
+    match crate::validation::validate_in(&scope.translator, &state, rules).await? {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
         Err(errors) => {
             let errors: Map<String, Value> = errors.into_iter().map(|(path, message)| (path, json!([message]))).collect();

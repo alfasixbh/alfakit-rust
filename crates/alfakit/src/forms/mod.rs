@@ -227,7 +227,7 @@ impl Form {
     pub async fn validated(&self, data: &Map<String, Value>, scope: &Scope) -> laravel::Result<Result<Map<String, Value>, Map<String, Value>>> {
         let data = self.client_state(data, scope);
 
-        if let Err(errors) = crate::validation::validate(&data, self.rules(scope)).await? {
+        if let Err(errors) = crate::validation::validate_in(&scope.translator, &data, self.rules(scope)).await? {
             return Ok(Err(errors));
         }
 

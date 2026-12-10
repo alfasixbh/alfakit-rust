@@ -87,7 +87,6 @@ pub struct TextColumn {
     wrap: bool,
     /// The column's own number locale; else the request's (`Scope::formatting`).
     locale: Option<String>,
-    display_timezone: String,
 }
 
 column_methods!(TextColumn);
@@ -134,7 +133,6 @@ impl TextColumn {
             copy_message_duration: None,
             wrap: false,
             locale: None,
-            display_timezone: "UTC".into(),
         }
     }
 
@@ -201,7 +199,7 @@ impl TextColumn {
         self
     }
 
-    /// The timezone dates are shown in (default the panel's, UTC).
+    /// The timezone dates are shown in (default the panel's, `Panel::timezone`).
     #[must_use]
     pub fn timezone(mut self, timezone: impl Into<String>) -> Self {
         self.timezone = Some(timezone.into());
@@ -252,10 +250,12 @@ impl TextColumn {
         self
     }
 
-    /// Money in the panel's currency (USD) or `currency`.
+    /// Money in `currency` (`"EUR"`); an empty code is the panel's currency
+    /// (`Panel::currency`, USD by default), as PHP's `money()` without one.
     #[must_use]
     pub fn money(mut self, currency: impl Into<String>) -> Self {
-        self.money = Some(Money { currency: Some(currency.into()), ..Money::default() });
+        let currency = currency.into();
+        self.money = Some(Money { currency: (!currency.trim().is_empty()).then_some(currency), ..Money::default() });
         self
     }
 
@@ -554,8 +554,9 @@ impl TextColumn {
 
     // ------------------------------------------------------------ formatting
 
-    fn timezone_name(&self) -> &str {
-        self.timezone.as_deref().unwrap_or(&self.display_timezone)
+    /// The column's timezone, else the panel's (the scope's).
+    fn timezone_name<'a>(&'a self, scope: &'a Scope) -> &'a str {
+        self.timezone.as_deref().unwrap_or(&scope.formatting.timezone)
     }
 
     /// The display of the state: a list of formatted items or one formatted value.
@@ -602,13 +603,13 @@ impl TextColumn {
         }
 
         if self.since || self.date.is_some() {
-            state = self.format_date(state, &cell.scope.formatting.locale);
+            state = self.format_date(state, cell.scope);
         }
 
         if let Some(money) = &self.money
             && let Some(amount) = numeric_value(&state)
         {
-            let currency = money.currency.clone().unwrap_or_else(|| "USD".into()).to_uppercase();
+            let currency = money.currency.clone().unwrap_or_else(|| cell.scope.formatting.currency.clone()).to_uppercase();
             let locale = money.locale.clone().or_else(|| self.locale.clone()).unwrap_or_else(|| cell.scope.formatting.locale.clone());
             let amount = if money.in_minor_units { amount / format::minor_unit_divisor(&currency) } else { money.divide_by.map_or(amount, |divisor| amount / divisor) };
 
@@ -653,9 +654,10 @@ impl TextColumn {
     }
 
     /// A date in the request's language (Carbon's `translatedFormat()` / `isoFormat()`).
-    fn format_date(&self, state: Value, locale: &str) -> Value {
+    fn format_date(&self, state: Value, scope: &Scope) -> Value {
+        let locale = scope.formatting.locale.as_str();
         let Some(moment) = format::parse_date(&value_text(&state)) else { return state };
-        let date = format::in_timezone(moment, self.timezone_name());
+        let date = format::in_timezone(moment, self.timezone_name(scope));
 
         if self.since {
             return Value::String(format::since_in(moment, laravel::now().timestamp(), locale));
@@ -690,7 +692,7 @@ impl TextColumn {
     fn tooltip_for(&self, cell: &Cell) -> Option<String> {
         let (kind, timezone) = self.date_tooltip.as_ref()?;
         let moment = format::parse_date(&value_text(cell.state))?;
-        let date = format::in_timezone(moment, timezone.as_deref().unwrap_or(self.timezone_name()));
+        let date = format::in_timezone(moment, timezone.as_deref().unwrap_or(self.timezone_name(cell.scope)));
 
         let locale = cell.scope.formatting.locale.as_str();
 

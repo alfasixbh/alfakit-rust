@@ -219,7 +219,7 @@ impl Resource for PostResource {
 | Relation managers (has-many, belongs-to-many), widgets and dashboard filters, custom pages | Ported |
 | Panel configuration: themes, colours, fonts, navigation, user menu, several panels, global search, command palette | Ported |
 | Authentication: sign-in, registration, password reset, profile | Ported |
-| Languages and RTL: 13 language packs, switcher, translated text and dates | Ported; Laravel's validation messages are English, and the panel's currency and timezone don't reach formatted values yet |
+| Languages and RTL: 13 language packs, switcher, translated text and dates | Ported, Laravel's validation messages included (Laravel Lang's lines) |
 | Generators | Partial: install, panel, resource, relation manager, page, widget, doctor |
 | Renderers: React, Vue and Svelte (`alfakit:install --renderer`) | Tested: every browser script runs against each in CI |
 | MFA, email verification, tenancy, import and export, plugins, clusters, real-time broadcasting | Not yet |
@@ -233,13 +233,14 @@ The full list is on the [feature parity page](https://alfakit.dev/docs/rust/pari
 - Closures receive what they need as arguments (`&Scope`, `&Record`, `&mut StateUpdate`) instead
   of PHP's injected `$record`, `$get` and `$set`; schemas are built per request.
 - Authorisation is `Resource::can()` per ability, not policies. Validation uses Laravel Rust's
-  rules and English messages.
+  rules, with Laravel Lang's messages in the request's language.
 - The panel advertises only the internal endpoints it serves; deferred schemas, table totals,
   saved views, spreadsheet cells, undo, saved dashboard layouts, edit conflicts, chunked uploads
   and customisable shortcuts are not served yet, and the renderer hides them.
 - Text and dates follow the request's language (the switcher's pick, else the browser's, else
   the panel's default): AlfaKit's strings from its 13 language packs, dates with Carbon's
-  month and day names (`مارس 3, 2026`). Laravel's validation messages stay English.
+  month and day names (`مارس 3, 2026`), and Laravel's validation messages from Laravel Lang
+  (`حقل العنوان مطلوب.`).
 
 [`PORTING.md`](PORTING.md) lists every known divergence and what is not ported yet.
 

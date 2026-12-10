@@ -13,7 +13,7 @@ license.workspace = true
 repository.workspace = true
 # The golden PHP fixtures (12 MB) and the script that regenerates the language files stay in the
 # repository; the language JSON and the generator stubs ship (`include_str!`).
-include = ["src/**/*.rs", "lang/*.json", "stubs/*.stub", "Cargo.toml", "LICENSE.md"]
+include = ["src/**/*.rs", "lang/*.json", "lang/validation/*.json", "lang/validation/LICENSE", "stubs/*.stub", "Cargo.toml", "LICENSE.md"]
 
 [dependencies]
 jiff = { version = "1", features = ["tzdb-bundle-always"] }
