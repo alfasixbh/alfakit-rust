@@ -81,6 +81,25 @@ impl Renderer {
         }
     }
 
+    /// The panel's own error page (registered as `Error` by the entry) and its template.
+    pub fn error_page(self) -> (&'static str, &'static str) {
+        match self {
+            Self::React => ("resources/js/alfakit/Error.tsx", stubs::ERROR_TSX),
+            Self::Vue => ("resources/js/alfakit/Error.vue", stubs::ERROR_VUE),
+            Self::Svelte => ("resources/js/alfakit/Error.svelte", stubs::ERROR_SVELTE),
+        }
+    }
+
+    /// The module declaration TypeScript needs for the entry's component imports (Vue's and
+    /// Svelte's; the starter's TypeScript reads `.tsx` itself).
+    pub fn module_declaration(self) -> Option<(&'static str, &'static str)> {
+        match self {
+            Self::React => None,
+            Self::Vue => Some(("resources/js/alfakit/env.d.ts", stubs::ENV_VUE)),
+            Self::Svelte => Some(("resources/js/alfakit/env.d.ts", stubs::ENV_SVELTE)),
+        }
+    }
+
     /// The npm packages the panel needs, with the versions the installer adds: the renderer,
     /// `tw-animate-css` (its styles import it) and, for Vue and Svelte, the framework, its
     /// Inertia adapter and its Vite plugin (a Laravel Rust starter only has React's).

@@ -146,24 +146,22 @@ pub(super) async fn action<U: HasPanelUser>(
             }
 
             let email = text(&data, "email");
-            // Five failed attempts a minute per panel and email, as in PHP.
+            // Five failed attempts per panel and email lock the form until a minute after the
+            // first, as PHP's RateLimiter does.
             let throttle = format!("alfakit:{}:login:{}", panel.id, email.to_lowercase());
-            let limit = laravel::rate_limit::Limit::per_minute(5);
 
-            if let Err(too_many) = laravel::rate_limit::check(&throttle, limit).await? {
-                let seconds = std::time::Duration::from(too_many.retry_after()).as_millis().div_ceil(1000).max(1).to_string();
-
-                return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.throttled", &[("seconds", &seconds)]))));
+            if let Some(seconds) = crate::throttle::too_many(&throttle, 5).await? {
+                return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.throttled", &[("seconds", &seconds.to_string())]))));
             }
 
             let password = Password::from(data.get("password").and_then(Value::as_str).unwrap_or_default().to_owned());
             let Some(user) = auth.validate(&email, &password).await? else {
-                laravel::rate_limit::hit(&throttle, limit).await?;
+                crate::throttle::hit(&throttle, 60).await?;
 
                 return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.failed", &[]))));
             };
 
-            laravel::rate_limit::clear(&throttle).await?;
+            crate::throttle::clear(&throttle).await?;
             let remember = data.get("remember").and_then(Value::as_bool).unwrap_or(false);
 
             auth.login(&user).remember(remember).await?;

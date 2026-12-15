@@ -66,6 +66,34 @@ pub struct ExtraRule {
     pub rule: Arc<dyn Fn() -> Rule + Send + Sync>,
 }
 
+/// The Laravel name of `unique(table, column)`: `unique:table,column`.
+#[doc(hidden)]
+pub fn unique_rule_name(table: &str, column: &str) -> String {
+    format!("unique:{table},{column}")
+}
+
+/// `(table, column)` of a `unique:table,column` rule name (no ignored id or extra columns).
+fn parse_unique_rule_name(name: &str) -> Option<(&str, &str)> {
+    let (table, column) = name.strip_prefix("unique:")?.split_once(',')?;
+
+    (!table.is_empty() && !column.is_empty() && !column.contains(',')).then_some((table, column))
+}
+
+/// The rule of `unique(table, column)`, ignoring the row whose `id` is `ignore`.
+#[doc(hidden)]
+pub fn unique_rule(table: &str, column: &str, ignore: Option<&Value>) -> Rule {
+    use laravel::prelude::DatabaseRules;
+
+    let rule = Rule::unique_in::<String>(table, column);
+
+    match ignore {
+        Some(Value::Number(number)) if number.as_i64().is_some() => rule.ignore(number.as_i64().unwrap_or_default()).into(),
+        Some(Value::String(key)) => rule.ignore(key.clone()).into(),
+        Some(other) if !other.is_null() => rule.ignore(crate::tables::support::value_text(other)).into(),
+        _ => rule.into(),
+    }
+}
+
 /// An item of a content slot (`aboveLabel`, `belowContent`, …).
 #[derive(Clone)]
 pub enum SlotItem {
@@ -298,6 +326,10 @@ impl FieldBase {
 
         for extra in &self.extra_rules {
             match &extra.name {
+                // `unique()` ignores the record of an edit page's form.
+                Some(name) if let (Some((table, column)), Some(record), Some(crate::scope::Operation::Edit)) = (parse_unique_rule_name(name), scope.record.as_ref(), scope.operation) => {
+                    rules.add(name.clone(), unique_rule(table, column, Some(&record.key)));
+                }
                 Some(name) => {
                     rules.add(name.clone(), (extra.rule)());
                 }
@@ -729,6 +761,21 @@ macro_rules! field_methods {
             pub fn rule(mut self, rule: impl Fn() -> laravel::validation::Rule + Send + Sync + 'static) -> Self {
                 self.base.extra_rules.push($crate::forms::ExtraRule { name: None, rule: std::sync::Arc::new(rule) });
                 self
+            }
+
+            /// The value must not be in `column` of another row of `table` (`unique:table,column`,
+            /// compared as text). On an edit page (the scope's operation is `Edit`) the record
+            /// being edited is ignored, by its `id`, as PHP's `unique(ignoreRecord: true)`.
+            /// Action modals (a table row's or a relation manager's Edit modal) build their form
+            /// in the page's scope, so there no record is ignored. For another key column, a
+            /// typed value or extra conditions, use `named_rule("unique", …)` with
+            /// `Rule::unique_in` yourself.
+            #[must_use]
+            pub fn unique(self, table: impl Into<String>, column: impl Into<String>) -> Self {
+                let (table, column) = (table.into(), column.into());
+                let name = $crate::forms::unique_rule_name(&table, &column);
+
+                self.named_rule(name, move || $crate::forms::unique_rule(&table, &column, None))
             }
 
             /// A validation rule with its Laravel name (`"alpha"`, `"max:10"`), listed in the

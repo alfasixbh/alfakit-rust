@@ -34,6 +34,9 @@ use crate::record::Record;
 use crate::scope::Scope;
 use crate::source::{Aggregate, Constraint, DataSource, ListQuery, Paginated};
 
+/// The most options a searchable filter's search answers with (a `Select`'s default limit).
+const FILTER_OPTIONS_LIMIT: usize = 50;
+
 /// Translation keys of the tables' UI strings.
 pub mod strings {
     pub const RECORD: &str = "tables.record";
@@ -365,17 +368,18 @@ impl Table {
     }
 
     /// Actions over the selected records (`BulkAction`s, `BulkActionGroup`s):
-    /// `bulk_actions([DeleteBulkAction::make()])`.
+    /// `bulk_actions([DeleteBulkAction::make()])`. A plain `Action` given here runs as a bulk
+    /// action (on `call.records`), as in PHP.
     #[must_use]
     pub fn bulk_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
-        self.bulk_actions = actions.into_iter().map(Into::into).collect();
+        self.bulk_actions = actions.into_iter().map(|item| item.into().into_bulk()).collect();
         self
     }
 
     /// Bulk actions under one "Bulk actions" menu.
     #[must_use]
     pub fn grouped_bulk_actions(mut self, actions: impl IntoIterator<Item = impl Into<ActionItem>>) -> Self {
-        self.bulk_actions = vec![BulkActionGroup::make(actions).into()];
+        self.bulk_actions = vec![ActionItem::from(BulkActionGroup::make(actions)).into_bulk()];
         self
     }
 
@@ -963,6 +967,57 @@ impl Table {
         self.filters.iter().filter(|filter| !filter.is_hidden(scope)).map(AsRef::as_ref).collect()
     }
 
+    /// What the schema options endpoint answers for a searchable select of the filters form
+    /// (`component=table.filters`, `path=category.value`): `{options}` matching `search`, or
+    /// `{labels}` of chosen `values`. Only the options the filter shows are searched (a
+    /// relationship filter's are the related records, loaded as for the page). `None` when
+    /// no visible filter has a searchable select at `path`.
+    pub(crate) async fn filter_options(&self, scope: &Scope, source: &dyn DataSource, path: &str, search: &str, values: Option<&[Value]>) -> laravel::Result<Option<Value>> {
+        fn find<'a>(node: &'a Value, path: &str) -> Option<&'a Map<String, Value>> {
+            match node {
+                Value::Object(map) if map.get("statePath").and_then(Value::as_str) == Some(path) && map.get("type").and_then(Value::as_str) == Some("Select") => Some(map),
+                Value::Object(map) => map.values().find_map(|item| find(item, path)),
+                Value::Array(items) => items.iter().find_map(|item| find(item, path)),
+                _ => None,
+            }
+        }
+
+        fn flatten(options: &Value, found: &mut Vec<(String, String)>) {
+            for option in options.as_array().into_iter().flatten() {
+                match option.get("options") {
+                    Some(group) => flatten(group, found),
+                    None => found.push((option.get("value").map(value_text).unwrap_or_default(), option.get("label").map(value_text).unwrap_or_default())),
+                }
+            }
+        }
+
+        let name = path.split('.').next().unwrap_or_default();
+        let Some(filter) = self.visible_filters(scope).into_iter().find(|filter| filter.name() == name) else { return Ok(None) };
+        let context = self.context(scope, source).await?;
+        let form = Value::Array(filter.form(scope, &context));
+        let Some(field) = find(&form, path).filter(|field| field.get("searchable") == Some(&Value::Bool(true))) else { return Ok(None) };
+        let mut options = Vec::new();
+        flatten(field.get("options").unwrap_or(&Value::Null), &mut options);
+
+        if let Some(values) = values {
+            let labels: Map<String, Value> = values
+                .iter()
+                .filter_map(|value| {
+                    let key = value_text(value);
+                    options.iter().find(|(option, _)| *option == key).map(|(_, label)| (key, json!(label)))
+                })
+                .collect();
+
+            return Ok(Some(json!({ "labels": labels })));
+        }
+
+        let search = search.to_lowercase();
+        let matching: Vec<Value> =
+            options.into_iter().filter(|(_, label)| label.to_lowercase().contains(&search)).take(FILTER_OPTIONS_LIMIT).map(|(value, label)| json!({ "value": value, "label": label })).collect();
+
+        Ok(Some(json!({ "options": matching })))
+    }
+
     /// The columns shown, honouring the column manager.
     pub fn visible_columns(&self, scope: &Scope, state: &TableState) -> Vec<&dyn Column> {
         self.columns
@@ -1249,6 +1304,8 @@ impl Table {
         let mut query = self.query(scope, state);
         let per_page = self.per_page(state);
         let unpaginated = !self.paginated || per_page == json!("all") || self.is_unpaginated_for_reordering(state);
+        // The Reorder button only for users the reorder endpoint lets through (`can(Update)`).
+        let reorderable = self.is_reorderable() && self.allows_update(scope).await;
 
         query.per_page = if unpaginated { 0 } else { per_page.as_u64().unwrap_or(10).max(1) };
 
@@ -1364,9 +1421,9 @@ impl Table {
         set("maxSelectableRecords", json!(self.max_selectable_records.filter(|_| selection)));
         set("selectionScope", if selection { json!(self.selection_scope(state, grouping, select_groups_only)) } else { Value::Null });
         set("pollingInterval", json!(self.polling_interval));
-        set("reorderable", json!(self.is_reorderable().then_some(true)));
+        set("reorderable", json!(reorderable.then_some(true)));
 
-        if self.is_reorderable() {
+        if reorderable {
             set("reordering", json!(state.reordering.then_some(true)));
             set("paginatedWhileReordering", json!(self.paginated_while_reordering.then_some(true)));
         }
@@ -1423,10 +1480,31 @@ impl Table {
         abilities
     }
 
+    /// Whether the user may update the table's records (no record in the scope): what the
+    /// reorder endpoint checks. `true` without an owner that answers abilities.
+    async fn allows_update(&self, scope: &Scope) -> bool {
+        let Some(owner) = &self.action_owner else { return true };
+
+        if let Some((_, allowed)) = owner.abilities.iter().find(|(ability, _)| *ability == crate::resource::Ability::Update) {
+            return *allowed;
+        }
+
+        match &owner.can {
+            Some(can) => can(crate::resource::Ability::Update, scope.clone()).await,
+            None => true,
+        }
+    }
+
     /// Each row's action owner with the record's own abilities (`can(Update)` for that record),
     /// as PHP authorises a record action against its record; `None` keeps the table's owner.
+    /// `Update` is asked too when an inline-editable column is shown, to disable its cells.
     async fn record_owners(&self, scope: &Scope, records: &[Record]) -> Vec<Option<Arc<ActionOwner>>> {
-        let abilities = self.record_abilities();
+        let mut abilities = self.record_abilities();
+
+        if !abilities.contains(&crate::resource::Ability::Update) && self.columns.iter().any(|column| column.editable().is_some() && !column.is_hidden(scope)) {
+            abilities.push(crate::resource::Ability::Update);
+        }
+
         let Some(owner) = self.action_owner.as_ref().filter(|owner| owner.can.is_some() && !abilities.is_empty()) else {
             return vec![None; records.len()];
         };
@@ -1444,8 +1522,21 @@ impl Table {
     fn record(&self, scope: &Scope, record: &Record, row: RowLoop, columns: &[&dyn Column], group: Option<&Group>, context: &ColumnContext, owner: Option<Arc<ActionOwner>>) -> Value {
         let mut cells = Map::new();
 
+        // As PHP's `isDisabledForRecord()`: a user refused `update` on the record gets its
+        // inline-editable cells disabled (the cell endpoint refuses the edit anyway).
+        let may_update = owner.as_ref().is_none_or(|owner| owner.allows(crate::resource::Ability::Update));
+
         for column in columns {
-            cells.insert(column.name().to_owned(), column.cell(record, scope, row, context));
+            let mut cell = column.cell(record, scope, row, context);
+
+            if !may_update
+                && column.editable().is_some()
+                && let Value::Object(object) = &mut cell
+            {
+                object.insert("disabled".into(), Value::Bool(true));
+            }
+
+            cells.insert(column.name().to_owned(), cell);
         }
 
         let action_context = match owner {
@@ -1671,4 +1762,36 @@ macro_rules! filters {
     ($($filter:expr),* $(,)?) => {
         vec![$(Box::new($filter) as Box<dyn $crate::tables::TableFilter>),*]
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Table;
+    use crate::actions::{Action, ActionGroup, ActionItem, BulkActionGroup, find};
+
+    /// What the action endpoint resolves for a bulk request (`"bulk": 1`): the first action
+    /// must be a bulk action.
+    fn resolves_as_bulk(items: &[ActionItem], name: &str) -> bool {
+        find(items, name).and_then(|chain| chain.first().map(Action::is_bulk)).unwrap_or(false)
+    }
+
+    #[test]
+    fn plain_actions_given_as_bulk_actions_run_as_bulk_actions() {
+        let table = Table::new().bulk_actions([
+            ActionItem::from(Action::make("feature")),
+            ActionGroup::make([Action::make("archive"), Action::make("publish")]).into(),
+            BulkActionGroup::make([Action::make("tag")]).into(),
+        ]);
+
+        for name in ["feature", "archive", "publish", "tag"] {
+            assert!(resolves_as_bulk(&table.bulk_actions, name), "{name}");
+        }
+
+        let grouped = Table::new().grouped_bulk_actions([Action::make("feature")]);
+        assert!(resolves_as_bulk(&grouped.bulk_actions, "feature"));
+
+        // Header and record actions stay as they are.
+        let table = Table::new().header_actions([Action::make("feature")]);
+        assert!(!resolves_as_bulk(&table.header_actions, "feature"));
+    }
 }

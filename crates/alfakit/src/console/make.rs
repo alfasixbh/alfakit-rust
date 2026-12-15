@@ -127,7 +127,7 @@ pub async fn make_resource(
 
         show_columns(console, &info);
 
-        let fields = columns::lines(columns::default_form_columns(&info).into_iter().map(columns::form_field), 12);
+        let fields = columns::lines(columns::default_form_columns(&info).into_iter().map(|column| columns::form_field_in(column, Some(&info.table))), 12);
         let table_columns = columns::lines(columns::default_table_columns(&info).into_iter().map(columns::table_column), 16);
 
         let filters = columns::lines(columns::filters(&info, info.soft_deletes()), 16);
@@ -158,11 +158,14 @@ pub async fn make_resource(
         .as_ref()
         .map(|parent| format!("\n    fn parent(&self) -> Option<ParentResource> {{\n        Some(ParentResource::new({:?}, {table:?}))\n    }}\n", parent.plural.replace(' ', "-")))
         .unwrap_or_default();
+    let parent_slug = parent.as_ref().map(|parent| parent.plural.replace(' ', "-"));
+    let url = resource_url(parent_slug.as_deref(), &table, &slug);
     let contents = render(
         stubs::RESOURCE,
         &[
             ("table", &table),
             ("path", &path),
+            ("url", &url),
             ("slug", &slug),
             ("struct", &struct_name),
             ("label", &names.label),
@@ -407,9 +410,27 @@ pub async fn make_relation_manager(
     Ok(0)
 }
 
+/// Where a generated resource's pages are, under the panel's path: its slug, or for a nested
+/// resource under its parent record (`posts/{record}/comments`).
+fn resource_url(parent_slug: Option<&str>, table: &str, slug: &str) -> String {
+    match parent_slug {
+        Some(parent) => format!("{parent}/{{record}}/{table}"),
+        None => slug.to_owned(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_nested_resources_header_shows_its_url_under_the_parent() {
+        assert_eq!(resource_url(Some("posts"), "comments", "comments"), "posts/{record}/comments");
+        assert_eq!(resource_url(None, "blog_posts", "blog-posts"), "blog-posts");
+
+        let header = render(stubs::RESOURCE, &[("table", "comments"), ("path", "admin"), ("url", &resource_url(Some("posts"), "comments", "comments"))]);
+        assert!(header.starts_with("//! The `comments` table, managed at `/admin/posts/{record}/comments`."), "{}", header.lines().next().unwrap_or_default());
+    }
 
     #[test]
     fn it_derives_names() {

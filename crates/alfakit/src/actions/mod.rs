@@ -24,6 +24,8 @@ mod modal;
 mod prebuilt;
 mod prop;
 mod run;
+
+pub(crate) use run::{constraint_failure, is_constraint_violation};
 pub mod text;
 
 pub use action::{Action, ActionResult, Handler, Modal, ModalContent, PASSWORD_CONFIRMATION_INPUT, PATH_SEPARATOR};

@@ -397,12 +397,10 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv, s
         return Ok(None);
     }
 
+    // Five wrong passwords lock the confirmation until a minute after the first, as in PHP.
     let key = format!("alfakit-password-confirmation:{}", env.rate_limit_key);
-    let limit = laravel::rate_limit::Limit::per_minute(5);
 
-    if let Err(too_many) = laravel::rate_limit::check(&key, limit).await? {
-        let seconds = too_many.retry_after().as_secs_f64().ceil() as u64;
-
+    if let Some(seconds) = crate::throttle::too_many(&key, 5).await? {
         return Ok(Some(password_error(&lang::password_throttled(scope, seconds))));
     }
 
@@ -412,12 +410,12 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv, s
     };
 
     if !matches {
-        laravel::rate_limit::hit(&key, limit).await?;
+        crate::throttle::hit(&key, 60).await?;
 
         return Ok(Some(password_error(&scope.t(lang::PASSWORD_INCORRECT))));
     }
 
-    laravel::rate_limit::clear(&key).await?;
+    crate::throttle::clear(&key).await?;
 
     if let Some(session) = &env.session {
         session.put(PASSWORD_CONFIRMED_AT, unix_now());
@@ -426,10 +424,9 @@ async fn confirm_password(action: &Action, request: &RunRequest, env: &RunEnv, s
     Ok(None)
 }
 
-fn rate_limit_of(action: &Action) -> Option<laravel::rate_limit::Limit> {
-    use laravel::time::ToSpan;
-
-    action.rate_limit.map(|(max, seconds)| laravel::rate_limit::Limit::per(max, (seconds as i64).seconds()))
+/// `rate_limit(max, seconds)`: `max` runs until `seconds` after the first (PHP's fixed window).
+fn rate_limit_of(action: &Action) -> Option<(u32, u64)> {
+    action.rate_limit
 }
 
 /// The modal form's state when it opens: `mount_using`, `fill_form`, the record (mutated by
@@ -537,10 +534,9 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     let limit = rate_limit_of(&action);
     let limit_key = format!("alfakit-action:{}|{}", env.rate_limit_key, chain.iter().map(|action| action.name.as_str()).collect::<Vec<_>>().join(">"));
 
-    if let Some(limit) = limit
-        && let Err(too_many) = laravel::rate_limit::check(&limit_key, limit).await?
+    if let Some((max, _)) = limit
+        && let Some(seconds) = crate::throttle::too_many(&limit_key, max).await?
     {
-        let seconds = (too_many.retry_after().as_secs_f64().ceil() as u64).max(1);
         let title = context.scope.t(action.rate_limited_notification_title.as_deref().unwrap_or(lang::RATE_LIMITED));
         let body = lang::rate_limited_body(&context.scope, seconds);
         env.notifications.send(Notification::make().danger().title(title).body(body));
@@ -590,7 +586,7 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     }
 
     if let Some(limit) = limit {
-        laravel::rate_limit::hit(&limit_key, limit).await?;
+        crate::throttle::hit(&limit_key, limit.1).await?;
     }
 
     let sent_before = env.notifications.count();
@@ -608,6 +604,16 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     .await;
 
     if let Err(interrupt) = ran {
+        // A row the database refuses (a `NOT NULL` column left out of a replica, a duplicate
+        // unique value…) is a failure toast, not a server error; the modal stays open.
+        if let Interrupt::Error(error) = &interrupt
+            && is_constraint_violation(error)
+        {
+            env.notifications.send(constraint_failure(&call.scope, action.bulk));
+
+            return Ok(RunOutcome::stopped(&name, RunStatus::Halted));
+        }
+
         return interrupted(&name, interrupt);
     }
 
@@ -670,6 +676,27 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
         download,
         result: outcome.result,
     })
+}
+
+/// Whether a database error is a constraint violation (`NOT NULL`, unique, foreign key or
+/// `CHECK`), on every driver.
+pub(crate) fn is_constraint_violation(error: &laravel::Error) -> bool {
+    use laravel::db::ErrorKind;
+
+    error
+        .downcast_ref::<laravel::db::DatabaseError>()
+        .and_then(laravel::db::DatabaseError::as_server_error)
+        .is_some_and(|server| matches!(server.kind, ErrorKind::NotNullViolation | ErrorKind::UniqueViolation | ErrorKind::ForeignKeyViolation | ErrorKind::CheckViolation))
+}
+
+/// The danger toast of a write the database refused: "The record could not be processed."
+/// (the selection's "Something went wrong" for a bulk action).
+pub(crate) fn constraint_failure(scope: &Scope, bulk: bool) -> Notification {
+    if bulk {
+        Notification::make().danger().title(scope.t("panel.errors.default.title")).body(scope.t("panel.errors.default.body"))
+    } else {
+        Notification::make().danger().title(lang::bulk_failed(scope, 1, 1))
+    }
 }
 
 fn interrupted(name: &str, interrupt: Interrupt) -> laravel::Result<RunOutcome> {

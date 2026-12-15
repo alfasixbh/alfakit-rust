@@ -1,0 +1,21 @@
+interface Props {
+    error: {
+        status: number;
+        message: string;
+    };
+}
+
+/**
+ * The page of an error answer (403, 404, 500…) to a visit inside the panel, registered as
+ * `Error` in ./app.tsx. The application's own pages keep resources/js/pages/Error.tsx.
+ */
+export default function ErrorPage({ error }: Props) {
+    return (
+        <div className="flex min-h-svh items-center justify-center px-6">
+            <main className="flex items-center gap-4 text-muted-foreground">
+                <span className="border-e pe-4 text-lg font-medium text-foreground">{error.status}</span>
+                <p className="text-sm">{error.message}</p>
+            </main>
+        </div>
+    );
+}

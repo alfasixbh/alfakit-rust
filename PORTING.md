@@ -86,7 +86,9 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   optional parameters, Rust takes an `Option` (`money(Some("EUR"))`).
 - **Authorisation** is `Resource::can()` per ability, not Laravel policies.
 - **Validation** uses Laravel Rust's rules; messages follow the request's language (see
-  "Validation messages" below); `unique()` is not ported. Laravel's password reset "invalid token" message (`passwords.token` in PHP,
+  "Validation messages" below). `unique(table, column)` takes the table and column (PHP reads
+  them from the model) and ignores the record on edit pages only; in modals (a row's Edit
+  action, a relation manager) it ignores none, so saving a row unchanged there is refused. Laravel's password reset "invalid token" message (`passwords.token` in PHP,
   which AlfaKit's own language files don't have either) is English.
 - **Components and tokens.** Relation managers are `relationManager:<relationship>` (PHP: the
   class). `page.class` is `<slug>/<page>` for resource pages; the context token carries
@@ -191,8 +193,19 @@ Deliberate or structural; keep them in step with the docs site's `docs/rust/pari
   `NO_BACKSLASH_ESCAPES`. PostgreSQL sorts `null` last (as in PHP).
   MariaDB needs a `mariadb://` URL: with `mysql://` Laravel Rust sends MySQL 8's upsert syntax.
 - **Generator.** `--generate` follows `ResourceCodeBuilder` (the table is in the README); it
-  has no `unique()`, enum or date range filter output, and reads MariaDB's JSON columns from
+  writes `unique()` only for text, email and URL columns of resource pages, has no enum or date
+  range filter output, and reads MariaDB's JSON columns from
   their `json_valid()` check.
+- **Reorder and editable cells.** A user refused `Update` gets no Reorder button (PHP shows it
+  and the reorder request fails); editable cells are disabled per record, as PHP's
+  `isDisabledForRecord()`.
+- **Database refusals.** A `NOT NULL`, unique, foreign key or check violation raised while an
+  action runs (a handler, Replicate, a page form's create or save) is a danger notification
+  ("The record could not be processed.") and the form keeps its values; PHP gives a 500. Other
+  database errors still fail the request.
+- **Rate limits.** Login, password confirmation and `Action::rate_limit` use a fixed window from
+  the first attempt (PHP's `RateLimiter`), kept in the cache under `alfakit-throttle:*`, not
+  Laravel Rust's `rate_limit` (GCRA, which gives back one attempt every `decay / max` seconds).
 
 ## Renderers
 

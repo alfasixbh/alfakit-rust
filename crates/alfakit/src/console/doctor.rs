@@ -104,6 +104,20 @@ fn frontend(report: &mut Report) {
         format!("run `laravel alfakit:install --renderer={}`", renderer.name()),
     );
     report.check(source.contains("alfakit.css"), Status::Error, format!("{entry} imports resources/css/alfakit.css"), "add `import '../../css/alfakit.css';`");
+    // A page of the application imported into the panel entry leaves the application's own
+    // entry (Vite moves it into this one): its manifest loses it and its error pages break.
+    report.check(
+        !imports_application_pages(&source),
+        Status::Warning,
+        format!("{entry} keeps the application's pages out of the panel"),
+        "it imports a file of resources/js/pages: register a page of the panel's own instead (`laravel alfakit:install --force` writes resources/js/alfakit/Error.*)",
+    );
+    report.check(
+        source.contains("Error:") || source.contains("'Error'") || source.contains("\"Error\""),
+        Status::Warning,
+        format!("{entry} registers an `Error` page"),
+        "errors on visits inside the panel (403, 404, 500) answer with the `Error` page: register one under `pages` (`laravel alfakit:install --force` writes resources/js/alfakit/Error.*)",
+    );
 
     let view = read("resources/views/alfakit.html").unwrap_or_default();
     report.check(
@@ -126,6 +140,12 @@ fn frontend(report: &mut Report) {
         "The frontend is built",
         "run `npm run build` (or `npm run dev` while you work)",
     );
+}
+
+/// Whether a panel entry imports a file of the application's `resources/js/pages`, statically
+/// (`import Error from '../pages/Error'`): a lazy `import()` keeps the page in its own chunk.
+fn imports_application_pages(source: &str) -> bool {
+    source.lines().map(str::trim_start).filter(|line| line.starts_with("import ")).any(|line| ["'../pages/", "\"../pages/", "'@/pages/", "\"@/pages/"].iter().any(|path| line.contains(path)))
 }
 
 /// Checks each panel module; returns the tables their resources read.
@@ -224,5 +244,18 @@ async fn database(report: &mut Report, mut tables: Vec<String>) {
         };
 
         report.check(exists.unwrap_or(false), Status::Error, format!("The `{table}` table exists"), fix);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::imports_application_pages;
+
+    #[test]
+    fn it_spots_static_imports_of_the_applications_pages() {
+        assert!(imports_application_pages("import ErrorPage from '../pages/Error';"));
+        assert!(imports_application_pages("import ErrorPage from \"@/pages/Error.vue\";"));
+        assert!(!imports_application_pages("import ErrorPage from './Error';"));
+        assert!(!imports_application_pages("    Error: () => import('../pages/Error'),"));
     }
 }

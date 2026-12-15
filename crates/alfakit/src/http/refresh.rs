@@ -16,7 +16,9 @@
 //! - `action:<owner>.<path>`: an action's modal form (`action:table.edit`,
 //!   `action:relationManager:tags.attach`, `action:create`), found the way running the action
 //!   finds it, with the request's record and selection; on the dashboard, `action:filter` is
-//!   the filters slide-over.
+//!   the filters slide-over;
+//! - `table.filters`, `relationManager:<name>.filters`: a table's filters form (options
+//!   endpoint only), as the table that shows it is authorised.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -227,6 +229,10 @@ async fn refresh<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session:
 }
 
 async fn options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, query: HashMap<String, String>, request: Value) -> laravel::Result<Response> {
+    if let Some(owner) = request["component"].as_str().and_then(|component| component.strip_suffix(".filters")) {
+        return filter_options(panel, visit, session, &query, &request, owner).await;
+    }
+
     let target = target(panel, visit, session, &request).await?;
     let sent = query.get("state").and_then(|text| serde_json::from_str::<Value>(text).ok()).and_then(|value| value.as_object().cloned()).unwrap_or_default();
     let (scope, form) = build(&target, sent).await?;
@@ -273,4 +279,58 @@ async fn options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session:
     let options: Vec<Value> = results.into_iter().map(|(value, label)| json!({ "value": value, "label": label })).collect();
 
     Ok(Json(json!({ "options": options })).into_response())
+}
+
+/// `schema/options` for a searchable select of a table's filters form (`table.filters`, on a
+/// list page or a nested resource's list page, or `relationManager:<name>.filters`).
+async fn filter_options<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, session: &Session, query: &HashMap<String, String>, request: &Value, owner: &str) -> laravel::Result<Response> {
+    let context = Context::open(request["token"].as_str(), &panel.id, &super::user_key(visit)).map_err(rejected)?;
+
+    let (table, source, scope) = if owner == "table" {
+        if context.parent.is_some() {
+            if context.page != "list" {
+                return Err(laravel::abort(404));
+            }
+
+            let nested = nested::from_context(panel, &context, visit).await?;
+            let scope = scope_for(panel, visit);
+            authorize(nested.resource.as_ref(), Ability::ViewAny, &scope).await?;
+
+            (nested.resource.table(&scope), nested.source.clone(), scope)
+        } else {
+            if context.page != "list" {
+                return Err(laravel::abort(404));
+            }
+
+            let resource = super::top_level(panel, context.resource.as_deref().or_abort(404)?)?;
+            let scope = scope_for(panel, visit);
+            authorize(resource.as_ref(), Ability::ViewAny, &scope).await?;
+            let user = super::signed_in(visit);
+
+            (super::tables::table_for(panel, &resource, &scope, session, &user), resource.source(), scope)
+        }
+    } else if owner.starts_with(super::relation_managers::PREFIX) {
+        let located = super::relation_managers::locate(panel, &context, visit, owner).await?;
+
+        (located.table, located.related, located.scope)
+    } else {
+        return Err(laravel::abort(404));
+    };
+
+    let path = query.get("path").cloned().unwrap_or_default();
+    let mut values: Vec<(usize, Value)> = query
+        .iter()
+        .filter_map(|(key, value)| {
+            let index = key.strip_prefix("values[")?.strip_suffix(']')?.parse::<usize>().ok()?;
+            Some((index, json!(value)))
+        })
+        .collect();
+    values.sort_by_key(|(index, _)| *index);
+    let values: Vec<Value> = values.into_iter().map(|(_, value)| value).collect();
+    let wants_labels = !values.is_empty() || query.contains_key("values");
+    let search = query.get("search").map(String::as_str).unwrap_or_default();
+
+    let answer = table.filter_options(&scope, source.as_ref(), &path, search, wants_labels.then_some(values.as_slice())).await?.or_abort(404)?;
+
+    Ok(Json(answer).into_response())
 }

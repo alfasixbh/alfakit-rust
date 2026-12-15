@@ -1,0 +1,7 @@
+// Lets TypeScript (`npm run types:check`, `npm run check`) read the panel's .vue imports.
+declare module '*.vue' {
+    import type { DefineComponent } from 'vue';
+
+    const component: DefineComponent<object, object, unknown>;
+    export default component;
+}

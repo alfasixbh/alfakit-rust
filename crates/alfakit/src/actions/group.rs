@@ -244,6 +244,17 @@ impl From<ActionGroup> for ActionItem {
 }
 
 impl ActionItem {
+    /// The item with every action in it (nested groups included) marked as a bulk action.
+    pub(crate) fn into_bulk(self) -> Self {
+        match self {
+            Self::Action(action) => Self::Action(Box::new(action.bulk())),
+            Self::Group(mut group) => {
+                group.actions = group.actions.into_iter().map(Self::into_bulk).collect();
+                Self::Group(group)
+            }
+        }
+    }
+
     /// The actions of the item: itself, or its group's (nested groups included).
     pub fn flat_actions(&self) -> Vec<&Action> {
         match self {

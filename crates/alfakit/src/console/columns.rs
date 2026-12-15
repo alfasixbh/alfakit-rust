@@ -5,7 +5,7 @@
 //! Laravel Rust has no model casts or enums to read, so `enum` columns are plain strings here.
 //!
 //! The fields, columns, filters and entries follow the PHP generator's, except the date range
-//! filter and `unique()` rules (the port's text input has none).
+//! filter; image uploads go to the public disk, which the image column and entry read.
 
 use laravel::db;
 use laravel::str::Str;
@@ -436,6 +436,18 @@ fn literal(value: &Literal) -> String {
 /// The form field of a column, as the PHP generator writes it:
 /// `TextInput::make("title").max_length(120).required()`.
 pub fn form_field(column: &ColumnInfo) -> String {
+    form_field_in(column, None)
+}
+
+/// [`form_field`] for a column of `table` on a resource's create and edit pages: a text,
+/// email or URL column with a single-column unique index also gets
+/// `.unique("<table>", "<column>")` (the edited record is ignored), as PHP's
+/// `unique(ignoreRecord: true)`.
+pub fn form_field_in(column: &ColumnInfo, table: Option<&str>) -> String {
+    let unique = match table {
+        Some(table) if column.unique && matches!(column.kind, Kind::String | Kind::Email | Kind::Url) => format!(".unique({table:?}, {:?})", column.name),
+        _ => String::new(),
+    };
     let name = format!("{:?}", column.name);
     let required = if column.nullable { "" } else { ".required()" };
     let max = format!(".max_length({})", column.length.unwrap_or(255));
@@ -455,12 +467,13 @@ pub fn form_field(column: &ColumnInfo) -> String {
         Kind::Time => format!("TimePicker::make({name}){required}"),
         Kind::Integer => format!("TextInput::make({name}).integer(){required}"),
         Kind::Decimal => format!("TextInput::make({name}).numeric(){required}"),
-        Kind::Email => format!("TextInput::make({name}).email(){max}{required}"),
+        Kind::Email => format!("TextInput::make({name}).email(){max}{required}{unique}"),
         Kind::Password => format!("TextInput::make({name}).password().revealable(){required}"),
-        Kind::Image => format!("FileUpload::make({name}).image(){required}"),
+        // On the public disk, served under /storage, where ImageColumn and ImageEntry read it.
+        Kind::Image => format!("FileUpload::make({name}).image().disk(\"public\"){required}"),
         Kind::Color => format!("ColorPicker::make({name}){required}"),
-        Kind::Url => format!("TextInput::make({name}).url(){max}{required}"),
-        Kind::Key | Kind::String => format!("TextInput::make({name}){max}{required}"),
+        Kind::Url => format!("TextInput::make({name}).url(){max}{required}{unique}"),
+        Kind::Key | Kind::String => format!("TextInput::make({name}){max}{required}{unique}"),
     };
 
     format!("{field}{default}")
@@ -705,12 +718,24 @@ mod tests {
         assert_eq!(form_field(&column("published_at", "datetime", false)), r#"DateTimePicker::make("published_at").required()"#);
         assert_eq!(form_field(&column("opens_at", "time", true)), r#"TimePicker::make("opens_at")"#);
         assert_eq!(form_field(&column("price", "decimal(8,2)", true)), r#"TextInput::make("price").numeric()"#);
-        assert_eq!(form_field(&column("cover_image", "varchar(255)", true)), r#"FileUpload::make("cover_image").image()"#);
+        assert_eq!(form_field(&column("cover_image", "varchar(255)", true)), r#"FileUpload::make("cover_image").image().disk("public")"#);
         assert_eq!(form_field(&column("accent_color", "varchar(255)", false)), r#"ColorPicker::make("accent_color").required()"#);
         assert_eq!(form_field(&column("password", "varchar(255)", false)), r#"TextInput::make("password").password().revealable().required()"#);
         assert_eq!(form_field(&column("contact_email", "varchar", true)), r#"TextInput::make("contact_email").email().max_length(255)"#);
         assert_eq!(form_field(&column("views", "integer", false)), r#"TextInput::make("views").integer().required()"#);
         assert_eq!(form_field(&column("published_on", "date", true)), r#"DatePicker::make("published_on")"#);
+
+        // A unique text column checks the table, on a resource's pages only.
+        let mut slug = column("slug", "varchar(255)", false);
+        slug.unique = true;
+        assert_eq!(form_field_in(&slug, Some("categories")), r#"TextInput::make("slug").max_length(255).required().unique("categories", "slug")"#);
+        assert_eq!(form_field(&slug), r#"TextInput::make("slug").max_length(255).required()"#);
+        let mut email = column("contact_email", "varchar", true);
+        email.unique = true;
+        assert_eq!(form_field_in(&email, Some("teams")), r#"TextInput::make("contact_email").email().max_length(255).unique("teams", "contact_email")"#);
+        let mut code = column("code", "integer", false);
+        code.unique = true;
+        assert_eq!(form_field_in(&code, Some("teams")), r#"TextInput::make("code").integer().required()"#);
 
         let mut author = column("user_id", "integer", false);
         author.kind = Kind::Relation;

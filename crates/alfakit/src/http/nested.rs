@@ -263,7 +263,11 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
                 Ok(values) => values,
                 Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };
-            let key = nested.source.create(values).await?;
+            let key = match nested.source.create(values).await {
+                Ok(key) => key,
+                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name)),
+                Err(error) => return Err(error),
+            };
             let record = Record::new(key, serde_json::Map::new());
 
             ActionOutcome::notify(scope.t("forms.actions.created")).redirect(nested.edit_url(&record))
@@ -282,7 +286,11 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
                 Err(errors) => return Ok(super::actions::back_with_errors(&session, &inertia, errors)),
             };
 
-            nested.source.update(key, values).await?;
+            match nested.source.update(key, values).await {
+                Ok(_) => {}
+                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name)),
+                Err(error) => return Err(error),
+            }
 
             ActionOutcome::notify(scope.t("forms.actions.saved"))
         }

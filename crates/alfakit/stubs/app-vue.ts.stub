@@ -1,6 +1,8 @@
 import '../../css/alfakit.css';
 import { createAlfakit } from '@alfakit/vue';
 
+import ErrorPage from './Error.vue';
+
 /**
  * AlfaKit panel entry point, loaded by `resources/views/alfakit.html`.
  *
@@ -15,6 +17,9 @@ void createAlfakit({
         // 'map-picker': MapPicker,
     },
     pages: {
+        // Error answers (403, 404, 500…) to visits inside the panel: a page of the panel's own,
+        // so the application's resources/js/pages stay out of this entry.
+        Error: ErrorPage,
         // 'Reports/Chart': ReportsChart,
     },
 });

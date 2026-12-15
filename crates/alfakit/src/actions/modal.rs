@@ -125,7 +125,7 @@ pub async fn modal_schema(chain: &[Action], context: &ActionContext, session: Op
             Some(json!({
                 "components": components,
                 "state": state,
-                "columns": form.columns.clone().unwrap_or(json!({ "default": 1, "lg": 2 })),
+                "columns": crate::forms::base::columns(form.columns.clone()),
             }))
         }
         None => {

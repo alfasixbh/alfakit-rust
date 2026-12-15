@@ -1,4 +1,4 @@
-//! The `{{ table }}` table, managed at `/{{ path }}/{{ slug }}`.
+//! The `{{ table }}` table, managed at `/{{ path }}/{{ url }}`.
 
 use std::sync::Arc;
 

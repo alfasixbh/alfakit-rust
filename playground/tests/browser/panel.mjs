@@ -63,6 +63,9 @@ await check('the sixth failed sign-in is throttled', async () => {
     // The renderer doesn't show the same error again once the field changed: read the prop.
     const error = (await props()).errors?.email ?? ''
     if (!(attempt < 5 ? /do not match/ : /Too many login attempts/).test(error)) throw new Error(`attempt ${attempt}: ${error}`)
+    // Locked until a minute after the first attempt (PHP's RateLimiter), not a few seconds.
+    const seconds = Number(/(\d+) seconds?/.exec(error)?.[1] ?? 0)
+    if (attempt === 5 && seconds < 40) throw new Error(`locked for ${seconds} seconds: ${error}`)
   }
   await page.getByText(/Too many login attempts/).waitFor({ timeout: 5000 })
   await page.getByLabel('Email address').fill('admin@example.com')

@@ -8,6 +8,47 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Added
+
+- `unique(table, column)` on every field: a duplicate value is refused with Laravel's
+  `validation.unique` message. On an edit page the record being edited is ignored, so it saves
+  with its own value; in modals (a row's Edit action, a relation manager) no record is ignored.
+  `make:alfakit-resource --generate` writes it for text, email and URL columns with a unique
+  index.
+- `Operator` is in the prelude, for `TableSource::where_col` and custom filter queries.
+- `alfakit:doctor` warns when the panel entry imports the application's pages (`../pages/…`)
+  or registers no `Error` page.
+
+### Fixed
+
+- `Form::columns(2)` (and a modal form's) is sent as `{"default": 1, "lg": 2}`, as PHP
+  normalises it; the number alone left the form in one column.
+- A plain `Action` given to `Table::bulk_actions()` or `grouped_bulk_actions()`, alone or in a
+  group, runs as a bulk action on the selected records. Before, the action endpoint could not
+  find it ("not found").
+- A searchable `SelectFilter` (`relationship(…).searchable()`, as `--generate` writes for
+  belongs-to columns) searches and labels its options through
+  `_alfakit/schema/options?component=table.filters`, on list pages, nested resources and
+  relation managers. Before, the endpoint answered 404 and the filter offered nothing.
+- `make:alfakit-resource --generate` gives image columns `.disk("public")`, so uploads are
+  stored where the table's `ImageColumn` reads them, and the header comment of a nested resource
+  shows its real URL (`/admin/posts/{record}/comments`).
+- `alfakit:install` writes `resources/js/alfakit/Error.{tsx,vue,svelte}` and registers it as
+  the panel's `Error` page, instead of the entry importing the application's
+  `resources/js/pages`, which pulled `Error.tsx` out of the Vite manifest (the application's
+  error page then failed to load) and broke `npm run check` in Vue and Svelte starter kits. For
+  Vue and Svelte it also writes `resources/js/alfakit/env.d.ts` with the `*.vue` / `*.svelte`
+  module declaration.
+- Editable cells (`ToggleColumn`, `TextInputColumn`, …) are disabled on the rows whose record
+  the user may not update, and the Reorder button is hidden when the user may not update.
+- A `NOT NULL`, unique, foreign key or check violation raised while an action runs (an action
+  handler, `ReplicateAction`, a page's create or save form) shows a danger notification ("The
+  record could not be processed.") and keeps the form open with its values, instead of a 500
+  with the database error. Other database errors still fail the request.
+- The login throttle, password confirmation and `Action::rate_limit` lock for the whole window
+  from the first attempt (five failed sign-ins lock for 60 seconds), as PHP's `RateLimiter`.
+  They used Laravel Rust's `rate_limit`, which gave back one attempt every 12 seconds.
+
 ## [0.2.3] - 2026-12-10
 
 ### Fixed

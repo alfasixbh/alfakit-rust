@@ -550,9 +550,11 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
             Ok(values) => values,
             Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
         };
-        let key = match resource.source().create(values).await? {
-            Value::String(text) => text,
-            other => other.to_string(),
+        let key = match resource.source().create(values).await {
+            Ok(Value::String(text)) => text,
+            Ok(other) => other.to_string(),
+            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action)),
+            Err(error) => return Err(error),
         };
 
         notifications.send(crate::notifications::Notification::make().success().title(scope.t("forms.actions.created")));
@@ -571,7 +573,11 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
             Err(errors) => return Ok(back_with_errors(session, inertia, errors)),
         };
 
-        resource.source().update(key, values).await?;
+        match resource.source().update(key, values).await {
+            Ok(_) => {}
+            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action)),
+            Err(error) => return Err(error),
+        }
         notifications.send(crate::notifications::Notification::make().success().title(scope.t("forms.actions.saved")));
         None
     };
@@ -583,6 +589,18 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
         Some(url) => Redirect::to(url).into_response(),
         None => inertia.back().into_response(),
     })
+}
+
+/// A page form's save the database refused (a duplicate unique value, a `NOT NULL` column
+/// left empty…): a danger toast and back to the form, instead of a server error.
+pub(super) fn refused_by_database(inertia: &Inertia, scope: &crate::scope::Scope, action: &str) -> Response {
+    let notifications = Notifications::new();
+
+    notifications.send(crate::actions::constraint_failure(scope, false));
+    notifications.flash(inertia);
+    inertia.flash("alfakitAction", json!({ "name": action, "status": "halted", "closeModal": false }));
+
+    inertia.back().into_response()
 }
 
 pub(super) fn back_with_errors(session: &Session, inertia: &Inertia, errors: Map<String, Value>) -> Response {

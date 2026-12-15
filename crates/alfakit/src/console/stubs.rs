@@ -9,6 +9,16 @@ pub const APP_TSX: &str = include_str!("../../stubs/app.tsx.stub");
 pub const APP_VUE: &str = include_str!("../../stubs/app-vue.ts.stub");
 /// The Svelte panel entry: `resources/js/alfakit/app.ts`.
 pub const APP_SVELTE: &str = include_str!("../../stubs/app-svelte.ts.stub");
+/// The React panel's error page: `resources/js/alfakit/Error.tsx`.
+pub const ERROR_TSX: &str = include_str!("../../stubs/error.tsx.stub");
+/// The Vue panel's error page: `resources/js/alfakit/Error.vue`.
+pub const ERROR_VUE: &str = include_str!("../../stubs/error-vue.vue.stub");
+/// The Svelte panel's error page: `resources/js/alfakit/Error.svelte`.
+pub const ERROR_SVELTE: &str = include_str!("../../stubs/error-svelte.svelte.stub");
+/// The `.vue` module declaration TypeScript reads the Vue entry's imports with.
+pub const ENV_VUE: &str = include_str!("../../stubs/env-vue.d.ts.stub");
+/// The `.svelte` module declaration TypeScript reads the Svelte entry's imports with.
+pub const ENV_SVELTE: &str = include_str!("../../stubs/env-svelte.d.ts.stub");
 /// `svelte.config.js`, written for the Svelte renderer when the application has none.
 pub const SVELTE_CONFIG: &str = include_str!("../../stubs/svelte.config.js.stub");
 /// The panel stylesheet: `resources/css/alfakit.css` (`{{ renderer }}`: react, vue or svelte).

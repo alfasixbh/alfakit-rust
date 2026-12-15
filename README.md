@@ -166,9 +166,11 @@ Open `/admin/login` and sign in with a row of `users` (the starter's seeder crea
 ¹ Long text is listed (tags stripped, 50 characters) only when the table would otherwise show nothing but keys and timestamps, like a comment's `post_id` and `body`.
 
 Non-null columns get `required()`, literal defaults `default(…)`, and `deleted_at` soft deletes
-with the trashed filter and the restore and force-delete bulk actions. Not generated (unlike
-PHP): `unique()` rules, enum selects (Laravel Rust has no model casts or enums to read), and
-the optional date range filter. SQLite reports JSON columns as `text`, so they get a
+with the trashed filter and the restore and force-delete bulk actions. Text, email and URL
+columns with a unique index get `.unique("table", "column")` on resource pages, and image
+columns `FileUpload::make(…).image().disk("public")`. Not generated (unlike PHP): `unique()` on
+integer columns and in relation manager forms, enum selects (Laravel Rust has no model casts or
+enums to read), and the optional date range filter. SQLite reports JSON columns as `text`, so they get a
 `Textarea` there.
 
 A resource in full:

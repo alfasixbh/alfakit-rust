@@ -5,7 +5,7 @@
 
 mod affixes;
 mod attachments;
-mod base;
+pub(crate) mod base;
 mod choices;
 mod collections;
 pub mod dates;
@@ -27,7 +27,7 @@ mod toggle;
 mod translatable;
 
 pub use affixes::Affixes;
-pub use base::{ExtraRule, FieldBase, Flag, SlotItem, StateCallback, breakpoints, columns, label_from_name, number};
+pub use base::{ExtraRule, FieldBase, Flag, SlotItem, StateCallback, breakpoints, columns, label_from_name, number, unique_rule, unique_rule_name};
 pub use choices::{CheckboxList, Radio, ToggleButtons};
 pub use collections::{KeyValue, TagsInput};
 pub use editors::{MarkdownEditor, RichEditor, ToolbarButtonGroup, ToolbarItem};
@@ -175,7 +175,7 @@ impl Form {
             "operation": operation,
             "components": component::schemas(&self.components, scope),
             "state": state,
-            "columns": self.columns.clone().unwrap_or(json!({ "default": 1, "lg": 2 })),
+            "columns": base::columns(self.columns.clone()),
             "actions": actions,
         })
     }
@@ -185,7 +185,7 @@ impl Form {
         json!({
             "components": component::schemas(&self.components, scope),
             "state": self.visible_state(&scope.state, scope),
-            "columns": self.columns.clone().unwrap_or(json!({ "default": 1, "lg": 2 })),
+            "columns": base::columns(self.columns.clone()),
         })
     }
 

@@ -126,6 +126,13 @@ fn frontend(console: &mut Console, renderer: Renderer, force: bool) -> laravel::
     }
 
     write(console, renderer.entry(), renderer.entry_stub(), force)?;
+    let (error_page, error_stub) = renderer.error_page();
+    write(console, error_page, error_stub, force)?;
+
+    if let Some((declaration, stub)) = renderer.module_declaration() {
+        write(console, declaration, stub, force)?;
+    }
+
     write(console, "resources/css/alfakit.css", &renderer.stylesheet(), force)?;
     write(console, "resources/views/alfakit.html", &renderer.root_view(), force)?;
 

@@ -123,6 +123,7 @@ pub mod source;
 pub mod support;
 pub mod tables;
 pub mod theme;
+mod throttle;
 pub mod token;
 pub mod validation;
 pub mod widgets;
@@ -157,7 +158,7 @@ pub mod prelude {
     // The tables' row grouping is `alfakit::tables::Group` (the prelude's `Group` is the schema component).
     pub use crate::filters;
     pub use crate::localization::SwitcherPosition;
-    pub use crate::source::BoxFuture;
+    pub use crate::source::{BoxFuture, Operator};
     pub use crate::tables::{
         Average, CheckboxColumn, ColorColumn, Count, Filter, IconColumn, ImageColumn, Indicator, Range, SelectColumn, SelectFilter, Sum, Table, TernaryFilter, TextColumn, TextInputColumn,
         ToggleColumn, TrashedFilter,

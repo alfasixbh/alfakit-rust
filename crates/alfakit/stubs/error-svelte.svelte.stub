@@ -1,0 +1,14 @@
+<script lang="ts">
+    /**
+     * The page of an error answer (403, 404, 500…) to a visit inside the panel, registered as
+     * `Error` in ./app.ts. The application's own pages keep resources/js/pages/Error.tsx.
+     */
+    let { error }: { error: { status: number; message: string } } = $props();
+</script>
+
+<div class="flex min-h-svh items-center justify-center px-6">
+    <main class="flex items-center gap-4 text-muted-foreground">
+        <span class="border-e pe-4 text-lg font-medium text-foreground">{error.status}</span>
+        <p class="text-sm">{error.message}</p>
+    </main>
+</div>

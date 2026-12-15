@@ -217,7 +217,11 @@ impl Resource for PostResource {
             ])
             .filters(filters![
                 SelectFilter::make("status").options(statuses).multiple(),
-                SelectFilter::make("author").relationship("author").has_empty_option(),
+                SelectFilter::make("author")
+                    .relationship("author")
+                    .searchable()
+                    .preload()
+                    .has_empty_option(),
                 TernaryFilter::make("is_featured").label("Featured"),
                 TrashedFilter::make(),
             ])

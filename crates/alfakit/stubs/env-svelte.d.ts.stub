@@ -1,0 +1,7 @@
+// Lets TypeScript (`npm run types:check`, `npm run check`) read the panel's .svelte imports.
+declare module '*.svelte' {
+    import type { Component } from 'svelte';
+
+    const component: Component<Record<string, unknown>>;
+    export default component;
+}
