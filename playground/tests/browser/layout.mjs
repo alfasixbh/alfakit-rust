@@ -61,6 +61,8 @@ await check('edit form: sections and view header action', async () => {
 await check('wizard: step validated on the server', async () => {
   await page.goto(`${base}/admin/drafts/create`)
   await visible(page.getByText('Title and text'))
+  // A HasWizard page: no Create (or Cancel) before the last step.
+  if (await page.getByRole('button', { name: 'Create', exact: true }).count()) throw new Error('Create on step 1')
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await visible(page.getByText('The title field is required.'))
 })

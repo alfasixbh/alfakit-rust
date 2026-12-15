@@ -194,7 +194,7 @@ pub(super) async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sess
         "title": title,
         "heading": title,
         "breadcrumbs": breadcrumbs,
-        "content": [form.block(&scope, "create", state, super::form_actions(&scope, "create", &scope.t("forms.actions.create"), &nested.base))],
+        "content": [form.wizard_block(&scope, "create", state, super::form_actions(&scope, "create", &scope.t("forms.actions.create"), &nested.base), nested.resource.has_wizard("create"))],
         "token": token(panel, &nested, "create", None, visit)?,
     });
 
@@ -227,7 +227,7 @@ pub(super) async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Sessio
         "title": title,
         "heading": title,
         "breadcrumbs": breadcrumbs,
-        "content": [form.block(&scope, "edit", state, super::form_actions(&scope, "save", &scope.t("forms.actions.save"), &nested.base))],
+        "content": [form.wizard_block(&scope, "edit", state, super::form_actions(&scope, "save", &scope.t("forms.actions.save"), &nested.base), nested.resource.has_wizard("edit"))],
         "token": token(panel, &nested, "edit", Some(record.key.clone()), visit)?,
         "record": record.key,
     });
@@ -265,7 +265,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
             };
             let key = match nested.source.create(values).await {
                 Ok(key) => key,
-                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name)),
+                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name, error)),
                 Err(error) => return Err(error),
             };
             let record = Record::new(key, serde_json::Map::new());
@@ -288,7 +288,7 @@ pub(super) async fn action<U: HasPanelUser>(panel: &Arc<Panel<U>>, context: &Con
 
             match nested.source.update(key, values).await {
                 Ok(_) => {}
-                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name)),
+                Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(super::actions::refused_by_database(&inertia, &scope, &name, error)),
                 Err(error) => return Err(error),
             }
 

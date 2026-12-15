@@ -2,7 +2,8 @@
 //! - a searchable relationship filter (`SelectFilter::relationship().searchable()`, as
 //!   `make:alfakit-resource --generate` writes it) searches its options through
 //!   `_alfakit/schema/options?component=table.filters`;
-//! - a row whose record the user may not update gets its editable cells disabled.
+//! - a row whose record the user may not update gets its editable cells disabled;
+//! - a `has_wizard` create page says `wizard: true` on its form (buttons on the last step).
 
 use app::models::User;
 use laravel::db::{self, Values};
@@ -108,4 +109,27 @@ async fn editable_cells_are_disabled_where_the_user_may_not_update(app: Applicat
 
     assert_eq!(featured(archived)["disabled"], json!(true));
     assert!(featured(open).get("disabled").is_none(), "{}", featured(open));
+}
+
+#[laravel::test]
+async fn a_wizard_create_page_says_so_on_its_form(app: Application) {
+    let user = create!(User::factory() { name: "Ada Admin", email: "ada@example.com" })
+        .await
+        .expect("a user");
+    let draft = post("Draft", "draft", None).await;
+
+    let create = app.get("/admin/drafts/create").acting_as(&user).await;
+    let form = page(&create.assert_ok().text())["props"]["page"]["content"][0].clone();
+    assert_eq!(
+        (form["type"].clone(), form["wizard"].clone()),
+        (json!("Form"), json!(true)),
+        "{form}"
+    );
+
+    // Its edit page (tabs) and other resources' pages keep their buttons on every step.
+    for url in [format!("/admin/drafts/{draft}/edit"), "/admin/posts/create".to_owned()] {
+        let shown = app.get(&url).acting_as(&user).await;
+        let form = page(&shown.assert_ok().text())["props"]["page"]["content"][0].clone();
+        assert!(form.get("wizard").is_none(), "{url}: {form}");
+    }
 }

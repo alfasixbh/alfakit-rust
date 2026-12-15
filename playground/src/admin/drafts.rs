@@ -31,6 +31,11 @@ impl Resource for DraftResource {
         Arc::new(TableSource::new("posts"))
     }
 
+    /// The create page is a wizard (PHP's `HasWizard`): Create shows on the last step only.
+    fn has_wizard(&self, page: &str) -> bool {
+        page == "create"
+    }
+
     fn form(&self, scope: &Scope) -> Form {
         let content = || {
             schema![

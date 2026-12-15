@@ -180,6 +180,18 @@ impl Form {
         })
     }
 
+    /// [`block`](Self::block) of a page whose form is a wizard (`wizard: true`): the renderers
+    /// show its buttons on the wizard's last step only. See `Resource::has_wizard`.
+    pub fn wizard_block(&self, scope: &Scope, operation: &str, state: Map<String, Value>, actions: Vec<Value>, wizard: bool) -> Value {
+        let mut block = self.block(scope, operation, state, actions);
+
+        if wizard {
+            block["wizard"] = Value::Bool(true);
+        }
+
+        block
+    }
+
     /// The payload of a refresh (`FormPayload`): components and state for the scope.
     pub fn payload(&self, scope: &Scope) -> Value {
         json!({

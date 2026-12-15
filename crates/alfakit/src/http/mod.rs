@@ -384,7 +384,7 @@ async fn create<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit:
         "title": title,
         "heading": title,
         "breadcrumbs": [{ "label": headline(resource.plural_model_label()), "url": list_url }, { "label": scope.t("panel.resources.create.breadcrumb") }],
-        "content": [form.block(&scope, "create", state, actions)],
+        "content": [form.wizard_block(&scope, "create", state, actions, resource.has_wizard("create"))],
         "token": Context::new(&panel.id, Some(slug), "create", None, user.key.clone()).seal()?,
     });
 
@@ -421,7 +421,7 @@ async fn edit<U: HasPanelUser>(panel: &Arc<Panel<U>>, session: Session, visit: &
     items.extend(resource.header_actions("edit", &scope));
     let header_actions = schemas(&items, &ActionContext::new(scope.clone()).with_record(Some(record.clone())).with_owner(Some(owner)));
 
-    let mut content = vec![form.block(&scope, "edit", state, actions)];
+    let mut content = vec![form.wizard_block(&scope, "edit", state, actions, resource.has_wizard("edit"))];
     let extra = relation_managers::blocks(&resource, &scope, &record, headers, query, &mut content).await?;
     let page = json!({
         "class": format!("{slug}/edit"),

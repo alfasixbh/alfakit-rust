@@ -15,6 +15,10 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   with its own value; in modals (a row's Edit action, a relation manager) no record is ignored.
   `make:alfakit-resource --generate` writes it for text, email and URL columns with a unique
   index.
+- `Resource::has_wizard(page)` (defaulted to `false`): a create or edit page whose form is a
+  `Wizard` says `wizard: true` on its form, as PHP's `HasWizard` Create pages, and the renderers
+  show Create and Cancel (Save on edit) on the wizard's last step only. Before, Create showed on
+  step 1 and the record could be saved without the later steps.
 - `Operator` is in the prelude, for `TableSource::where_col` and custom filter queries.
 - `alfakit:doctor` warns when the panel entry imports the application's pages (`../pages/…`)
   or registers no `Error` page.
@@ -38,16 +42,22 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
   `resources/js/pages`, which pulled `Error.tsx` out of the Vite manifest (the application's
   error page then failed to load) and broke `npm run check` in Vue and Svelte starter kits. For
   Vue and Svelte it also writes `resources/js/alfakit/env.d.ts` with the `*.vue` / `*.svelte`
-  module declaration.
+  module declaration. Existing applications: run `laravel alfakit:doctor`; if it warns,
+  `laravel alfakit:install --force` rewrites the entry and writes the `Error` page (it
+  overwrites changes to the entry), or by hand: add a page of your own under
+  `resources/js/alfakit/`, register it as `Error` in the entry's `pages`, and remove the import
+  of `../pages`.
 - Editable cells (`ToggleColumn`, `TextInputColumn`, …) are disabled on the rows whose record
   the user may not update, and the Reorder button is hidden when the user may not update.
 - A `NOT NULL`, unique, foreign key or check violation raised while an action runs (an action
   handler, `ReplicateAction`, a page's create or save form) shows a danger notification ("The
   record could not be processed.") and keeps the form open with its values, instead of a 500
-  with the database error. Other database errors still fail the request.
+  with the database error. The error is still reported (logged). Other database errors still
+  fail the request.
 - The login throttle, password confirmation and `Action::rate_limit` lock for the whole window
   from the first attempt (five failed sign-ins lock for 60 seconds), as PHP's `RateLimiter`.
-  They used Laravel Rust's `rate_limit`, which gave back one attempt every 12 seconds.
+  They used Laravel Rust's `rate_limit`, which gave back one attempt every 12 seconds. Attempts
+  are counted atomically in the cache (`alfakit-throttle:*`), so concurrent attempts all count.
 
 ## [0.2.3] - 2026-12-10
 

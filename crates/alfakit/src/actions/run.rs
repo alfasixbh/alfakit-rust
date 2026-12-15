@@ -606,13 +606,16 @@ pub async fn execute(chain: &[Action], context: ActionContext, request: RunReque
     if let Err(interrupt) = ran {
         // A row the database refuses (a `NOT NULL` column left out of a replica, a duplicate
         // unique value…) is a failure toast, not a server error; the modal stays open.
-        if let Interrupt::Error(error) = &interrupt
-            && is_constraint_violation(error)
-        {
-            env.notifications.send(constraint_failure(&call.scope, action.bulk));
+        // The error is still reported (logged), so the cause can be found.
+        let interrupt = match interrupt {
+            Interrupt::Error(error) if is_constraint_violation(&error) => {
+                laravel::report(error);
+                env.notifications.send(constraint_failure(&call.scope, action.bulk));
 
-            return Ok(RunOutcome::stopped(&name, RunStatus::Halted));
-        }
+                return Ok(RunOutcome::stopped(&name, RunStatus::Halted));
+            }
+            interrupt => interrupt,
+        };
 
         return interrupted(&name, interrupt);
     }

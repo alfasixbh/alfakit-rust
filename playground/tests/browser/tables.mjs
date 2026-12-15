@@ -84,6 +84,24 @@ await check('relationship filter: posts without an author', async () => {
   expect(titles.join(',') === 'Post 10,Post 5', titles.join(','))
 })
 
+await check('searchable relationship filter: search, pick, label', async () => {
+  await visit('?perPage=25')
+  await page.getByRole('button', { name: 'Filters' }).click()
+  const searched = page.waitForResponse((response) => response.url().includes('/_alfakit/schema/options') && response.url().includes('component=table.filters'), { timeout: 5000 }).catch(() => null)
+  await page.getByRole('combobox', { name: 'Author' }).click()
+  await page.waitForFunction(() => document.activeElement?.tagName === 'INPUT')
+  await page.keyboard.type('Bob')
+  await page.getByRole('option', { name: 'Bob Writer' }).click()
+  await page.waitForURL(/filters%5Bauthor%5D%5Bvalue%5D=\d|filters\[author\]\[value\]=\d/)
+  await page.keyboard.press('Escape')
+  // A search that reached the server was answered (before 0.2.4 the endpoint said 404).
+  const response = await searched
+  if (response && response.status() !== 200) throw new Error(`options ${response.status()}`)
+  const authors = await column('Author')
+  expect(authors.length > 0 && authors.every((author) => author === 'Bob Writer'), authors.join(','))
+  await page.getByText('Author: Bob Writer').first().waitFor({ timeout: 5000 })
+})
+
 await check('ternary filter from the filters form', async () => {
   await visit('?perPage=25')
   await page.getByRole('button', { name: 'Filters' }).click()

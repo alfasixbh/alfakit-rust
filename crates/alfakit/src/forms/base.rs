@@ -66,17 +66,23 @@ pub struct ExtraRule {
     pub rule: Arc<dyn Fn() -> Rule + Send + Sync>,
 }
 
-/// The Laravel name of `unique(table, column)`: `unique:table,column`.
+/// Ends the name of a rule added by `unique()`, so a user's own `named_rule("unique:…", …)` is
+/// never taken for one (and rewritten to ignore the edited record). Removed before the name is
+/// used as the rule's Laravel name.
+const UNIQUE_HELPER: &str = "\u{0}alfakit-unique";
+
+/// The stored name of `unique(table, column)`: `unique:table,column`, marked as the helper's.
 #[doc(hidden)]
 pub fn unique_rule_name(table: &str, column: &str) -> String {
-    format!("unique:{table},{column}")
+    format!("unique:{table},{column}{UNIQUE_HELPER}")
 }
 
-/// `(table, column)` of a `unique:table,column` rule name (no ignored id or extra columns).
-fn parse_unique_rule_name(name: &str) -> Option<(&str, &str)> {
-    let (table, column) = name.strip_prefix("unique:")?.split_once(',')?;
+/// The Laravel name, table and column of a rule added by `unique()`, else `None`.
+fn parse_unique_rule_name(name: &str) -> Option<(&str, &str, &str)> {
+    let laravel = name.strip_suffix(UNIQUE_HELPER)?;
+    let (table, column) = laravel.strip_prefix("unique:")?.split_once(',')?;
 
-    (!table.is_empty() && !column.is_empty() && !column.contains(',')).then_some((table, column))
+    Some((laravel, table, column))
 }
 
 /// The rule of `unique(table, column)`, ignoring the row whose `id` is `ignore`.
@@ -327,8 +333,9 @@ impl FieldBase {
         for extra in &self.extra_rules {
             match &extra.name {
                 // `unique()` ignores the record of an edit page's form.
-                Some(name) if let (Some((table, column)), Some(record), Some(crate::scope::Operation::Edit)) = (parse_unique_rule_name(name), scope.record.as_ref(), scope.operation) => {
-                    rules.add(name.clone(), unique_rule(table, column, Some(&record.key)));
+                Some(name) if let Some((laravel, table, column)) = parse_unique_rule_name(name) => {
+                    let ignore = scope.record.as_ref().filter(|_| scope.operation == Some(crate::scope::Operation::Edit)).map(|record| &record.key);
+                    rules.add(laravel.to_owned(), unique_rule(table, column, ignore));
                 }
                 Some(name) => {
                     rules.add(name.clone(), (extra.rule)());

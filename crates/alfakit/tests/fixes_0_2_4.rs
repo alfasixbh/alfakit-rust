@@ -38,6 +38,15 @@ fn a_forms_column_count_applies_from_lg() {
     assert_eq!(Form::new().payload(&scope)["columns"], json!({ "default": 1, "lg": 2 }));
 }
 
+#[laravel::test(app = create)]
+async fn a_modal_forms_column_count_applies_from_lg() {
+    let action = Action::make("edit_title").form_using(|_context| Form::new().columns(2).schema(schema![TextInput::make("title")]));
+    let context = ActionContext::new(scope());
+    let modal = actions::modal_schema(&[action], &context, None, &Default::default()).await.unwrap().into_json();
+
+    assert_eq!(modal["form"]["columns"], json!({ "default": 1, "lg": 2 }), "{modal}");
+}
+
 // ---------------------------------------------------------------- 6. editable cells, reorder
 
 /// The owner of a table whose user may do anything but update.
@@ -244,4 +253,42 @@ async fn a_rate_limit_locks_until_its_window_ends() {
     let body = notifications.iter().find_map(|notification| notification["body"].as_str()).unwrap_or_default().to_owned();
     let seconds: u64 = body.split(|c: char| !c.is_ascii_digit()).find(|part| !part.is_empty()).and_then(|part| part.parse().ok()).unwrap_or(0);
     assert!(seconds > 50, "{body}");
+}
+
+#[laravel::test(app = create)]
+async fn a_users_own_unique_named_rule_is_left_alone() {
+    seed().await;
+    let news = category(1).await;
+    let edit = scope().with_operation(Operation::Edit).with_record(news);
+
+    // Not `unique()`: a rule of the user's that happens to share its Laravel name is kept as
+    // written (here it ignores nothing), not rewritten to ignore the edited record.
+    let form = Form::new().schema(schema![TextInput::make("slug").named_rule("unique:categories,slug", || {
+        use laravel::prelude::DatabaseRules;
+        laravel::validation::Rule::unique_in::<String>("categories", "slug").into()
+    })]);
+    let refused = form.validated(&object(json!({ "slug": "news" })), &edit).await.unwrap().err();
+    assert!(refused.is_some_and(|errors| errors.contains_key("slug")));
+
+    // `unique()` reports the plain Laravel name.
+    assert_eq!(categories_form().fields(&edit)[1].rules(&edit).names.iter().filter(|name| name.starts_with("unique")).cloned().collect::<Vec<_>>(), ["unique:categories,slug"]);
+}
+
+/// `Operator` comes with the prelude, for `TableSource::where_col` and custom filter queries.
+#[test]
+fn the_prelude_has_operator() {
+    let _ = Operator::NotEquals;
+}
+
+// ---------------------------------------------------------------- wizard pages (HasWizard)
+
+#[test]
+fn a_wizard_pages_form_block_says_wizard() {
+    let form = Form::new().schema(schema![Wizard::make(vec![Step::make("One").schema(schema![TextInput::make("title")])])]);
+    let scope = scope().with_operation(Operation::Create);
+
+    // As PHP's `serializeForm()`: `wizard: true` only for a `HasWizard` page, absent otherwise.
+    assert_eq!(form.wizard_block(&scope, "create", Map::new(), Vec::new(), true)["wizard"], json!(true));
+    assert!(form.wizard_block(&scope, "create", Map::new(), Vec::new(), false).get("wizard").is_none());
+    assert!(form.block(&scope, "create", Map::new(), Vec::new()).get("wizard").is_none());
 }

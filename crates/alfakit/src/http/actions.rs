@@ -553,7 +553,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
         let key = match resource.source().create(values).await {
             Ok(Value::String(text)) => text,
             Ok(other) => other.to_string(),
-            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action)),
+            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action, error)),
             Err(error) => return Err(error),
         };
 
@@ -575,7 +575,7 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
 
         match resource.source().update(key, values).await {
             Ok(_) => {}
-            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action)),
+            Err(error) if crate::actions::is_constraint_violation(&error) => return Ok(refused_by_database(inertia, &scope, &params.action, error)),
             Err(error) => return Err(error),
         }
         notifications.send(crate::notifications::Notification::make().success().title(scope.t("forms.actions.saved")));
@@ -591,9 +591,11 @@ async fn page_form<U: HasPanelUser>(panel: &Arc<Panel<U>>, visit: &Visit, contex
     })
 }
 
-/// A page form's save the database refused (a duplicate unique value, a `NOT NULL` column
-/// left empty…): a danger toast and back to the form, instead of a server error.
-pub(super) fn refused_by_database(inertia: &Inertia, scope: &crate::scope::Scope, action: &str) -> Response {
+/// A page form's create or save the database refused (a duplicate unique value, a `NOT NULL`
+/// column left empty…): a danger toast and back to the form with its values, instead of a
+/// server error. The error is still reported (logged).
+pub(super) fn refused_by_database(inertia: &Inertia, scope: &crate::scope::Scope, action: &str, error: laravel::Error) -> Response {
+    laravel::report(error);
     let notifications = Notifications::new();
 
     notifications.send(crate::actions::constraint_failure(scope, false));

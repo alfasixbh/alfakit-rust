@@ -99,6 +99,17 @@ pub trait Resource: Send + Sync + 'static {
         if page == "list" { vec![crate::actions::CreateAction::make().into()] } else { Vec::new() }
     }
 
+    /// Whether the form of a page (`create` or `edit`) is a wizard, as PHP's `HasWizard` Create
+    /// pages: the form block says `wizard: true` and the renderers show its buttons (Create,
+    /// Create & create another, Cancel; Save on edit) on the wizard's last step only, so the
+    /// record can't be saved before every step was seen. Return `form()` with a
+    /// [`Wizard`](crate::layout::Wizard) of steps for those pages. A `Wizard` in a form of a
+    /// page that says `false` (the default) keeps the buttons on every step.
+    fn has_wizard(&self, page: &str) -> bool {
+        let _ = page;
+        false
+    }
+
     /// Authorisation, per ability: `view_any`, `create`, `update`, `delete`. Allowed by default;
     /// check the scope's user (and record) to refuse.
     fn can(&self, ability: Ability, scope: &Scope) -> BoxFuture<'_, bool> {
