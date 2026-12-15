@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-15
+
 ### Added
 
 - `unique(table, column)` on every field: a duplicate value is refused with Laravel's
@@ -324,7 +326,8 @@ The first release, a beta: AlfaKit's server side for Laravel Rust 0.3, drawn by 
   (multi-factor authentication, email verification, tenancy, import and export, plugins, and
   more).
 
-[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/alfasixbh/alfakit-rust/compare/v0.2.0...v0.2.1
