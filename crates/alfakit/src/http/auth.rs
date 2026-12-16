@@ -130,6 +130,7 @@ pub(super) async fn action<U: HasPanelUser>(
     panel: &Arc<Panel<U>>,
     auth: Auth<U>,
     visit: &Visit,
+    ip: Option<std::net::IpAddr>,
     session: &Session,
     inertia: &Inertia,
     passwords: Result<Passwords<U>, laravel::Error>,
@@ -146,9 +147,11 @@ pub(super) async fn action<U: HasPanelUser>(
             }
 
             let email = text(&data, "email");
-            // Five failed attempts per panel and email lock the form until a minute after the
-            // first, as PHP's RateLimiter does.
-            let throttle = format!("alfakit:{}:login:{}", panel.id, email.to_lowercase());
+            // Five failed attempts per panel, email and client address lock the form until a
+            // minute after the first, as PHP's RateLimiter does (`email|ip`): wrong passwords
+            // typed elsewhere don't lock the account's owner out.
+            let ip = ip.map(|ip| ip.to_string()).unwrap_or_default();
+            let throttle = format!("alfakit:{}:login:{}|{ip}", panel.id, email.to_lowercase());
 
             if let Some(seconds) = crate::throttle::too_many(&throttle, 5).await? {
                 return Ok(back_with_errors(session, inertia, one_error("email", t.t("auth.login.throttled", &[("seconds", &seconds.to_string())]))));

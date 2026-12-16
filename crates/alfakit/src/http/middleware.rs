@@ -17,6 +17,10 @@ use crate::panel::{HasPanelUser, Panel, Visit};
 /// The session key Laravel Rust's `Redirect::intended` reads.
 pub(crate) const INTENDED: &str = "url.intended";
 
+/// The client's address (behind trusted proxies, the one they report), for the sign-in throttle.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ClientIp(pub std::net::IpAddr);
+
 /// Finds the signed-in user and the request's language, and adds a [`Visit`] to the request.
 pub struct PanelVisit<U: HasPanelUser> {
     pub panel: Arc<Panel<U>>,
@@ -30,7 +34,9 @@ impl<U: HasPanelUser> laravel::http::Middleware for PanelVisit<U> {
         let locale = self.panel.localization.resolve(picked.as_deref(), request.header("accept-language"));
         let visit = Visit { user, locale, path: request.path().to_owned(), csrf: session.map(|session| session.token()).unwrap_or_default() };
 
+        let ip = ClientIp(request.ip());
         request.extensions_mut().insert(visit);
+        request.extensions_mut().insert(ip);
 
         Ok(next.run(request).await)
     }

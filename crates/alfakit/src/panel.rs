@@ -118,8 +118,12 @@ pub struct Panel<U: HasPanelUser> {
     pub(crate) credit_url: String,
     pub(crate) toast_position: ToastPosition,
     pub(crate) localization: Localization,
+    pub(crate) slots: Vec<(String, SlotHtml)>,
     user: PhantomData<fn() -> U>,
 }
+
+/// HTML for a named slot, built for each visit; `None` leaves the slot empty on that visit.
+pub(crate) type SlotHtml = Arc<dyn Fn(&Visit) -> Option<String> + Send + Sync>;
 
 /// Whether each page and resource of a panel, in order, may be opened (for the navigation).
 #[derive(Default)]
@@ -215,6 +219,7 @@ impl<U: HasPanelUser> Panel<U> {
             credit_url: "https://alfasixbh.com".into(),
             toast_position: ToastPosition::TopEnd,
             localization: Localization::default(),
+            slots: Vec::new(),
             user: PhantomData,
         }
     }
@@ -280,6 +285,16 @@ impl<U: HasPanelUser> Panel<U> {
     #[must_use]
     pub fn credit_url(mut self, url: impl Into<String>) -> Self {
         self.credit_url = url.into();
+        self
+    }
+
+    /// HTML in one of the renderers' named slots (`auth.login.form.before`, `sidebar.footer`,
+    /// `topbar.end`…), as PHP's `Panel::slot()` with a view: `html` runs for each page the panel
+    /// renders and gets the visit (user, language, path); `None` leaves the slot empty. The
+    /// HTML is not escaped: escape what users typed.
+    #[must_use]
+    pub fn slot(mut self, name: impl Into<String>, html: impl Fn(&Visit) -> Option<String> + Send + Sync + 'static) -> Self {
+        self.slots.push((name.into(), Arc::new(html)));
         self
     }
 
@@ -931,10 +946,21 @@ impl<U: HasPanelUser> Panel<U> {
         insert_some(&mut schema, "colorCss", self.theme.color_css());
         schema.insert("theme".into(), self.theme.schema(self.top_navigation));
 
+        let mut slots = Map::new();
         if self.credit {
             let label = translator.t("ui.developed_by", &[("company", "<strong>Alfa Six</strong>")]);
             let html = format!(r#"<footer data-slot="credit"><a href="{}" target="_blank" rel="noopener noreferrer">{CREDIT_LOGO}<span>{label}</span></a></footer>"#, escape_html(&self.credit_url));
-            schema.insert("slots".into(), json!({ "footer": [{ "type": "html", "html": html }] }));
+            slots.insert("footer".into(), json!([{ "type": "html", "html": html }]));
+        }
+        for (name, html) in &self.slots {
+            if let Some(html) = html(visit)
+                && let Value::Array(items) = slots.entry(name.clone()).or_insert_with(|| json!([]))
+            {
+                items.push(json!({ "type": "html", "html": html }));
+            }
+        }
+        if !slots.is_empty() {
+            schema.insert("slots".into(), Value::Object(slots));
         }
 
         let mut dark_mode = json!({ "enabled": self.dark_mode, "forced": self.dark_mode_forced });

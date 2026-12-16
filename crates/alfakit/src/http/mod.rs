@@ -93,13 +93,14 @@ impl<U: HasPanelUser> Panel<U> {
                     "/_alfakit/actions",
                     move |auth: Auth<U>,
                           Extension(visit): Extension<Visit>,
+                          ip: Option<Extension<middleware::ClientIp>>,
                           session: Session,
                           inertia: Inertia,
                           headers: HeaderMap,
                           passwords: Result<Passwords<U>, laravel::Error>,
                           Json(body): Json<Value>| {
                         let p = p.clone();
-                        async move { action(&p, auth, visit, session, inertia, headers, passwords, body).await }
+                        async move { action(&p, auth, visit, ip.map(|Extension(ip)| ip.0), session, inertia, headers, passwords, body).await }
                     },
                 );
 
@@ -537,6 +538,7 @@ async fn action<U: HasPanelUser>(
     panel: &Arc<Panel<U>>,
     auth: Auth<U>,
     visit: Visit,
+    ip: Option<std::net::IpAddr>,
     session: Session,
     inertia: Inertia,
     headers: HeaderMap,
@@ -549,7 +551,7 @@ async fn action<U: HasPanelUser>(
         let name = body["action"].as_str().unwrap_or_default().to_owned();
         let data = body["data"].as_object().cloned().unwrap_or_default();
 
-        return auth::action(panel, auth, &visit, &session, &inertia, passwords, &context.page, &name, data).await;
+        return auth::action(panel, auth, &visit, ip, &session, &inertia, passwords, &context.page, &name, data).await;
     }
 
     // Everything else is for signed-in users.
