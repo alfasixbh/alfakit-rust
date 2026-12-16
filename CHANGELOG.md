@@ -8,6 +8,25 @@ adheres to [Semantic Versioning](https://semver.org/). While the version is 0.x,
 
 ## [Unreleased]
 
+### Added
+
+- `Panel::slot(name, html)`: HTML in one of the renderers' named slots (`auth.login.form.before`,
+  `sidebar.footer`, `topbar.end`…), built for each visit from the user, language and path, as
+  PHP's `Panel::slot()` with a view. It sits next to the footer credit in `alfakit.slots`.
+
+### Fixed
+
+- The sign-in throttle counts wrong passwords per email *and client IP* (`email|ip`), as PHP's
+  `Login::throttleKey()`. Before, five wrong passwords typed anywhere locked the account's owner
+  out for a minute too.
+
+### Playground
+
+- The public demo (`playground/DEMO.md`): `DEMO_MODE=true` shows the shared sign-in on the login
+  page, turns off registration, password reset and the profile page, rate-limits writes and
+  uploads per visitor IP, and shows a maintenance page while `demo:reset` rebuilds the database
+  from the `demo` seeder (hourly in the scheduler). `TRUSTED_PROXIES` lists the reverse proxies.
+
 ## [0.2.4] - 2026-12-15
 
 ### Added

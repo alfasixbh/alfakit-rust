@@ -18,3 +18,5 @@ node_modules
 
 /playground/database/*.sqlite*
 /playground/storage/*.sqlite*
+/playground/storage/framework
+/playground/alfakit-playground

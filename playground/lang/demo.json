@@ -1,0 +1,32 @@
+{
+    "en": {
+        "login": {
+            "heading": "Try the live demo",
+            "hint": "Sign in with :email and the password :password. Everyone shares this account, and the data is rebuilt every hour.",
+            "fill": "Fill in the demo account"
+        },
+        "reset": {
+            "minutes": "{1} The demo data resets in 1 minute.|[2,*] The demo data resets in :count minutes.",
+            "note": "Changes are visible to everyone until then."
+        },
+        "maintenance": {
+            "title": "Back shortly",
+            "body": "The demo is being rebuilt with fresh sample data. This takes a few seconds; the page reloads by itself."
+        }
+    },
+    "ar": {
+        "login": {
+            "heading": "جرّب العرض التجريبي",
+            "hint": "سجّل الدخول بالبريد :email وكلمة المرور :password. يتشارك الجميع هذا الحساب، وتُعاد البيانات إلى حالتها الأولى كل ساعة.",
+            "fill": "املأ بيانات الحساب التجريبي"
+        },
+        "reset": {
+            "minutes": "{1} تُعاد البيانات التجريبية خلال دقيقة واحدة.|[2,*] تُعاد البيانات التجريبية خلال :count دقيقة.",
+            "note": "يرى الجميع تغييراتك حتى ذلك الحين."
+        },
+        "maintenance": {
+            "title": "نعود قريبًا",
+            "body": "يُعاد بناء العرض التجريبي ببيانات جديدة. يستغرق ذلك بضع ثوانٍ، وستُحدَّث الصفحة تلقائيًا."
+        }
+    }
+}

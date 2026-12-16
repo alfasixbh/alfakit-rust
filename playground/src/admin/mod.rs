@@ -65,13 +65,22 @@ fn update_profile(user: User, update: ProfileUpdate) -> BoxFuture<'static, larav
     })
 }
 
-pub fn routes(route: &mut Router) {
-    Panel::<User>::new("admin")
-        .brand("AlfaKit Rust")
-        .login()
-        .registration(register)
-        .password_reset()
-        .profile(update_profile)
+/// `demo`: the public demo (`DEMO.md`). One account is shared by every visitor, so there is no
+/// registration, password reset or profile page (a visitor could change its email or password
+/// and lock everyone else out); the login page shows the sign-in, and the sidebar the minutes
+/// until the hourly reset.
+pub fn routes(route: &mut Router, demo: bool) {
+    let mut admin = Panel::<User>::new("admin").brand("AlfaKit Rust").login();
+
+    admin = if demo {
+        admin
+            .slot("auth.login.form.before", crate::demo::login_hint)
+            .slot("sidebar.footer", crate::demo::reset_note)
+    } else {
+        admin.registration(register).password_reset().profile(update_profile)
+    };
+
+    admin
         .locales(["en", "ar"])
         .navigation_groups(["Content"])
         .user_menu_items([MenuItem::make("Team panel").icon("users").url("/team")])
@@ -84,11 +93,17 @@ pub fn routes(route: &mut Router) {
         .resource(showcase::ShowcaseResource)
         .routes(route);
 
-    Panel::<User>::new("team")
+    let mut team = Panel::<User>::new("team")
         .brand("Team")
         .theme("alfakit")
         .login()
-        .colors([("primary", "#0f766e")])
-        .resource(posts::PostResource)
-        .routes(route);
+        .colors([("primary", "#0f766e")]);
+
+    if demo {
+        team = team
+            .slot("auth.login.form.before", crate::demo::login_hint)
+            .slot("sidebar.footer", crate::demo::reset_note);
+    }
+
+    team.resource(posts::PostResource).routes(route);
 }

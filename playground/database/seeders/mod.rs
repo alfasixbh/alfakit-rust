@@ -1,7 +1,11 @@
+mod demo;
+
 use laravel::db::{self, Values, seeder};
 use laravel::model::create;
 
 use crate::models::User;
+
+pub use demo::{POSTS as DEMO_POSTS, demo};
 
 /// The panel's sign-in for local testing: admin@example.com / password.
 #[seeder(default, without_events)]

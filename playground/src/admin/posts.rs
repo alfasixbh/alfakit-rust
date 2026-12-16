@@ -194,7 +194,12 @@ impl Resource for PostResource {
     }
 
     fn table(&self, _scope: &Scope) -> Table {
-        let statuses = [("draft", "Draft"), ("review", "Review"), ("published", "Published")];
+        let statuses = [
+            ("draft", "Draft"),
+            ("review", "Review"),
+            ("published", "Published"),
+            ("archived", "Archived"),
+        ];
 
         Table::new()
             .columns(columns![

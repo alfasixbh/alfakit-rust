@@ -7,6 +7,9 @@
 @source '../js';
 
 @source not '../../src';
+
+/* The public demo's slot HTML (src/demo/mod.rs), which the scan above leaves out. */
+@source inline('mb-6 mx-2 mb-2 mt-0.5 mt-1 mt-3 p-4 px-1.5 px-3 py-0.5 py-2 h-8 inline-flex items-center rounded rounded-md rounded-lg rounded-xl border border-border border-primary/30 bg-background bg-muted/50 bg-primary bg-primary/5 hover:bg-primary/90 shadow-xs text-start text-xs text-sm font-mono font-medium font-semibold text-foreground text-muted-foreground text-primary-foreground');
 @source not '../../storage';
 @source not '../../target';
 

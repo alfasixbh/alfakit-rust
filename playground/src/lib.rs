@@ -3,6 +3,7 @@ pub mod admin;
 mod app;
 pub mod config;
 mod console;
+pub mod demo;
 pub mod events;
 pub mod http;
 pub mod listeners;

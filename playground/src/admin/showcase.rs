@@ -112,17 +112,24 @@ impl Resource for ShowcaseResource {
             Section::make("Editors").schema(schema![
                 RichEditor::make("body_html")
                     .label("Rich text")
-                    .file_attachments_directory("editor"),
+                    .file_attachments_directory("editor")
+                    .file_attachments_max_size(2048),
                 MarkdownEditor::make("body_markdown")
                     .label("Markdown")
-                    .file_attachments_directory("editor"),
+                    .file_attachments_directory("editor")
+                    .file_attachments_max_size(2048),
             ]),
             Section::make("Files").columns(2).schema(schema![
-                FileUpload::make("cover").image().disk("public").directory("covers"),
+                FileUpload::make("cover")
+                    .image()
+                    .disk("public")
+                    .directory("covers")
+                    .max_size(4096),
                 FileUpload::make("attachments")
                     .multiple()
                     .directory("attachments")
                     .max_files(3)
+                    .max_size(4096)
                     .accepted_file_types(["application/pdf", "text/plain"]),
             ]),
             Section::make("Lists").schema(schema![

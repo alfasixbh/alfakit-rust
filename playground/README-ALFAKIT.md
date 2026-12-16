@@ -15,6 +15,9 @@ cargo run -- serve --host 127.0.0.1 --port 8000
 Open http://127.0.0.1:8000/admin and sign in with the seeded local account
 `admin@example.com` / `password`. `/team` is a second panel with its own sign-in page.
 
+The public demo (https://demo-rust.alfakit.dev) is this playground with `DEMO_MODE=true` and
+the `demo` seeder: see [DEMO.md](DEMO.md).
+
 ## What is in it
 
 | File | What it shows |
